@@ -11,12 +11,21 @@ Jedna osoba, u principu, može biti više od jednog od ovih istovremeno (zaposle
 
 ## Role
 
-Svaki Korisnik ima tačno jednu **Rolu**, i Rola je ono što zapravo određuje šta osoba može da vidi i radi. Postoje četiri role:
+Svaki Korisnik ima tačno jednu **Rolu**, i Rola je ono što zapravo određuje šta osoba može da vidi i radi. Seed pravi osam rola: četiri osnovne i četiri pomoćne (ispod).
 
 - **Admin** — puna operativna kontrola nad platformom.
 - **Zaposleni** — pristup sopstvenom kalendaru, dodeljenim terminima, i (ako je na proviziji) sopstvenoj zaradi.
 - **Partner** — pristup sopstvenim alatima za referale i zaradi.
 - **Korisnik** — podrazumevana rola za svakog ko se registruje; može da zakazuje termine i upravlja sopstvenim porudžbinama.
+
+Pomoćne role (prioritet 30, odnosno 20) imaju samo pristup admin panelu i jednoj oblasti:
+
+- **menadzer bloga** — blog, galerija, SEO, kategorije i tagovi.
+- **menadzer usluga** — usluge, paketi, kategorije i tagovi.
+- **menadzer prodavnice** — proizvodi i prodavnica. Porudžbine se dodaju ručno roli kad treba.
+- **claude asistent** — nalog na koji se kače API tokeni (vidi `21-claude-asistent-pristup.md`); dozvole su samo gornja granica koju token dodatno sužava.
+
+Kuponi, porudžbine, korisnici, marketing, pravne stranice, logovi i izveštaji ostaju kod admina. Ponovno pokretanje seed-a vraća ove role na zadate dozvole.
 
 ## Dozvole
 

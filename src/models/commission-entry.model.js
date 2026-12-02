@@ -87,4 +87,22 @@ const CommissionEntrySchema = new Schema(
 CommissionEntrySchema.index({ employee: 1, status: 1 });
 CommissionEntrySchema.index({ partner: 1, status: 1 });
 
+// One commission per (source, earner type): the "was it already recorded?" count-then-insert in
+// commission.service.js is not safe on its own against two racing "completed" events (or two
+// processes), which would have credited the same money twice. An appointment can legitimately
+// have one employee entry AND one partner entry, hence earnerType in the key. Partial indexes,
+// because each entry has exactly one of the three source fields.
+CommissionEntrySchema.index(
+  { sourceType: 1, appointment: 1, earnerType: 1 },
+  { unique: true, partialFilterExpression: { appointment: { $type: "objectId" } }, name: "uniq_commission_appointment_earner" }
+);
+CommissionEntrySchema.index(
+  { sourceType: 1, order: 1, earnerType: 1 },
+  { unique: true, partialFilterExpression: { order: { $type: "objectId" } }, name: "uniq_commission_order_earner" }
+);
+CommissionEntrySchema.index(
+  { sourceType: 1, packagePurchase: 1, earnerType: 1 },
+  { unique: true, partialFilterExpression: { packagePurchase: { $type: "objectId" } }, name: "uniq_commission_package_earner" }
+);
+
 export default model("CommissionEntry", CommissionEntrySchema);

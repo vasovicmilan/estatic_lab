@@ -122,6 +122,11 @@
               <div class="col-12">
                 <hr>
                 <div class="form-check mb-2">
+                  <input type="hidden" name="notifyCustomerSent" value="1">
+                  <input class="form-check-input" type="checkbox" id="notifyCustomer" name="notifyCustomer" value="1" <%= (submitted.notifyCustomerSent ? submitted.notifyCustomer : true) ? 'checked' : '' %>>
+                  <label class="form-check-label" for="notifyCustomer">Obavesti klijenta mejlom <span class="text-muted small">(termin se odmah potvrđuje; ako je već prošao, odmah se označava kao završen - tada obično isključi ovu opciju)</span></label>
+                </div>
+                <div class="form-check mb-2">
                   <input class="form-check-input" type="checkbox" id="overridePrice" name="overridePrice" value="1" data-manual-override-toggle <%= submitted.overridePrice ? 'checked' : '' %>>
                   <label class="form-check-label" for="overridePrice">Ručno podesi cenu (nagrada, poklon, i slično)</label>
                 </div>

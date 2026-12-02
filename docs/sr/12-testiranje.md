@@ -30,7 +30,7 @@ npx playwright test --list   # samo prikazuje koji testovi postoje, ne pokreće 
 ## Šta je pokriveno
 
 ### Jedinični testovi
-Jedinični i integracioni testovi zajedno: **3605 testova u 1196 grupa** (stanje od 26.11.2026; tačan broj daje `npm test`). Na svežem klonu jedan test pada iz razloga okruženja: `static-cross-origin` traži `src/public/favicon.ico`, koji je u `.gitignore`; gde fajl postoji, test ima šta da posluži. Jedinični su pod `test/unit/`, organizovani po servisu/mapperu/repozitorijumu/validatoru. Finansijski najosetljiviji servisi — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju pokrivenosti.
+Jedinični testovi: **3016 testova u 941 grupi** (2.12.2026, `test/unit`, 241 fajl). Integracioni testovi (`test/integration`, 72 fajla) rade nad bazom u memoriji i dodaju se na to; tačan zbir daje `npm test`. Na svežem klonu jedan test pada iz razloga okruženja: `static-cross-origin` traži `src/public/favicon.ico`, koji je u `.gitignore`; gde fajl postoji, test ima šta da posluži. Jedinični su pod `test/unit/`, organizovani po servisu/mapperu/repozitorijumu/validatoru. Finansijski najosetljiviji servisi — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju pokrivenosti.
 
 ### Provera slobodnih termina pri izmeni (SrediMe)
 `appointment.service.test.js` pokriva i pomeranje i preraspodelu: SrediMe blok, sudar sa sopstvenim terminom zaposlenog i slobodan termin koji se normalno upisuje. Vidi `02-usluge-zakazivanje-termini.md`.

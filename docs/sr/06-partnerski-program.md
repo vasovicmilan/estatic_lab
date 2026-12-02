@@ -40,7 +40,7 @@ Uz svaku od te dve stope, partner opciono može imati i **gornju granicu iznosa 
 
 Partner u bilo kom trenutku može da vidi svoje tekuće brojke: koliko je ukupno zaradio, koliko mu je već isplaćeno, koliko je trenutno rezervisano (čekajući period vraćanja porudžbine iznad), i koliko je zaista raspoloživo da zatraži odmah. Može zatražiti isplatu za bilo koji iznos do onoga što je trenutno raspoloživo.
 
-Administrator pregleda zahteve za isplatu i može ih odobriti, označiti kao isplaćene, ili odbiti uz objašnjenje — ili direktno evidentirati isplatu bez čekanja na zahtev, za slučajeve obrađene van uobičajenog toka zahteva. Bez obzira koji put se koristi, partner biva obavešten putem email-a čim se status njegove isplate promeni, tako da uvek zna gde stvari stoje bez potrebe da pita.
+Administrator pregleda zahteve za isplatu i može ih odobriti, označiti kao isplaćene, ili odbiti uz objašnjenje — ili direktno evidentirati isplatu bez čekanja na zahtev, za slučajeve obrađene van uobičajenog toka zahteva (i ona se posle upisa još jednom proverava prema raspoloživom stanju, pa dvostruki klik ne može da isplati više od zarađenog). Bez obzira koji put se koristi, partner biva obavešten putem email-a čim se status njegove isplate promeni, tako da uvek zna gde stvari stoje bez potrebe da pita.
 
 ## Partnerov sopstveni panel
 
@@ -50,3 +50,7 @@ Svaki partner ima ličnu oblast naloga koja pokriva:
 - Kompletnu, pretraživu istoriju svake provizije koju je zaradio, sa mogućnošću filtriranja po statusu i po vrsti kupovine iz koje potiče.
 - Kompletnu istoriju svakog zahteva za isplatu koji je podneo i njegovog ishoda.
 - Stranicu "katalog" koja navodi usluge, pakete, i (kad kod pokriva artikle) proizvode sa sajta, svaki sa već ugrađenim ličnim referalnim linkom spremnim za kopiranje — tako da deljenje konkretne ponude ne zahteva ručno sastavljanje linka. Lista proizvoda je **filtrirana na osnovu stvarne podobnosti** za partnerov kod — poštuje i belu listu (`applicableProducts`, ako je podešena) i isključene kategorije artikala (pogledajte `05-kuponi-i-popusti.md`), tako da partner nikad ne dobije link koji izgleda kao da radi, a na checkout-u tiho ne važi. Ako kod isključuje neku kategoriju, stranica to i eksplicitno navodi po imenu, umesto da artikli iz nje jednostavno nestanu bez objašnjenja.
+
+## Jedna provizija po izvoru
+
+Za isti termin, porudžbinu ili kupovinu paketa može postojati najviše jedna provizija po vrsti primaoca (zaposleni, partner); to garantuje jedinstveni indeks u bazi, a ne samo provera pre upisa. Ponovljen događaj „završeno“ ili istovremeni zahtevi stoga ne mogu duplo da knjiže istu proviziju. Napomena za produkciju: indeksi se grade pri prvom pokretanju — ako u bazi već postoje duplikati, prvo ih očistiti.

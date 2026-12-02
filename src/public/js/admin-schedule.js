@@ -12,9 +12,7 @@
     const fromLabel = document.createElement("label");
     fromLabel.className = "form-label small mb-1";
     fromLabel.textContent = "Od";
-    const fromInput = document.createElement("input");
-    fromInput.type = "time";
-    fromInput.className = "form-control form-control-sm";
+    const fromInput = window.buildTimeSelect(slot?.from);
     fromInput.dataset.scheduleFrom = "";
     fromInput.value = slot?.from || "";
     fromWrap.appendChild(fromLabel);
@@ -31,9 +29,7 @@
     const toLabel = document.createElement("label");
     toLabel.className = "form-label small mb-1";
     toLabel.textContent = "Do";
-    const toInput = document.createElement("input");
-    toInput.type = "time";
-    toInput.className = "form-control form-control-sm";
+    const toInput = window.buildTimeSelect(slot?.to);
     toInput.dataset.scheduleTo = "";
     toInput.value = slot?.to || "";
     toWrap.appendChild(toLabel);
@@ -64,12 +60,23 @@
     label.textContent = day.label;
     header.appendChild(label);
 
+    const btns = document.createElement("div");
+    btns.className = "d-flex gap-2";
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn btn-sm btn-outline-secondary";
+    copyBtn.innerHTML = '<i class="bi bi-files"></i> Kopiraj na sve dane';
+    copyBtn.title = "Isto radno vreme postavlja za sve ostale dane (postojeće se prepisuje)";
+    copyBtn.dataset.scheduleCopy = "";
+    btns.appendChild(copyBtn);
+
     const addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.className = "btn btn-sm btn-outline-primary";
     addBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Dodaj termin';
     addBtn.dataset.scheduleAddSlot = "";
-    header.appendChild(addBtn);
+    btns.appendChild(addBtn);
+    header.appendChild(btns);
     wrapper.appendChild(header);
 
     const slotsContainer = document.createElement("div");
@@ -135,7 +142,19 @@
       const dayEl = e.target.closest("[data-schedule-day]");
       if (!dayEl) return;
 
-      if (e.target.closest("[data-schedule-add-slot]")) {
+      if (e.target.closest("[data-schedule-copy]")) {
+        const source = readDay(dayEl).slots;
+        if (!source.length) return;
+        if (!window.confirm("Ovo radno vreme će zameniti radno vreme svih ostalih dana. Nastaviti?")) return;
+        daysList.querySelectorAll("[data-schedule-day]").forEach((other) => {
+          if (other === dayEl) return;
+          const box = other.querySelector("[data-schedule-slots]");
+          box.innerHTML = "";
+          source.forEach((slot) => box.appendChild(buildSlotRow(slot)));
+          updateEmptyNotice(other);
+        });
+        sync(container);
+      } else if (e.target.closest("[data-schedule-add-slot]")) {
         dayEl.querySelector("[data-schedule-slots]").appendChild(buildSlotRow(null));
         updateEmptyNotice(dayEl);
         sync(container);

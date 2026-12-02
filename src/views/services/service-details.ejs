@@ -121,7 +121,7 @@
                   <span class="badge <%= variant.najbolji ? 'text-bg-warning' : 'text-bg-secondary' %> mb-2 align-self-start"><%= variant.oznaka || "Najbolja vrednost" %></span>
                 <% } %>
                 <h3 class="h5"><%= variant.naziv %></h3>
-                <p class="text-muted small mono"><%= variant.trajanje %> &middot; <%= variant.brojSeansi %> seansi</p>
+                <p class="text-muted small mono"><%= variant.trajanje %> &middot; <%= sessionsLabel(variant.brojSeansi) %></p>
                 <div class="mt-auto pt-2 border-top">
                   <div class="d-flex align-items-baseline gap-2 mb-3">
                     <strong class="fs-5 price-mono"><%= variant.cena %></strong>

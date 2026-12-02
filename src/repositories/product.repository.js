@@ -31,6 +31,24 @@ export async function findProductDocById(id, { session } = {}) {
   return Product.findById(id).session(session || null);
 }
 
+/**
+ * Atomic stock change for ONE variation: the filter and the $inc happen in a single server-side
+ * operation. `delta` < 0 only matches while stock >= |delta|, so two checkouts racing for the last
+ * unit can't both succeed (the old read -> subtract in JS -> save() path could, and outside a
+ * transaction silently lost updates). Returns the variation's new stock, or null if nothing matched
+ * (product/variation gone, or not enough stock for a decrease).
+ */
+export async function adjustVariationStock(productId, variantId, delta, { session } = {}) {
+  const variationMatch = delta < 0 ? { _id: variantId, stock: { $gte: -delta } } : { _id: variantId };
+  const updated = await Product.findOneAndUpdate(
+    { _id: productId, variations: { $elemMatch: variationMatch } },
+    { $inc: { "variations.$.stock": delta } },
+    { returnDocument: "after", session, projection: { variations: { $elemMatch: { _id: variantId } } } }
+  ).lean();
+  const variation = updated?.variations?.[0];
+  return variation ? variation.stock : null;
+}
+
 export async function findProductBySlug(slug, { populateFields = [], session } = {}) {
   let query = Product.findOne({ slug }).session(session || null);
   query = applyPopulate(query, populateFields);
@@ -126,6 +144,7 @@ export default {
   createProduct,
   findProductById,
   findProductDocById,
+  adjustVariationStock,
   findProductBySlug,
   findProductBySku,
   findProductsByIds,

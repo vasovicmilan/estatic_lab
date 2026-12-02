@@ -37,7 +37,7 @@ Discount codes, referral-linked coupons, and the payout side of the partner prog
 The admin panel (Content & Marketing > Site Settings, `/admin/sajt`) edits everything in one singleton `SiteSettings` document, with no code change or redeploy needed:
 
 - **Hero image** — the homepage's headline image. If it's never been set by hand, the code's default image is used instead.
-- **Booking policy** — the gap between appointments, the slot grid step, the self-cancellation cutoff, the reschedule thresholds (see `02-services-booking-appointments.md`). Used to be hardcoded in `booking.config.js`, now admin-editable.
+- **Booking policy** — the gap between appointments, the slot grid step, the self-cancellation cutoff, the reschedule thresholds (see `02-services-booking-appointments.md`). Values are stored in the database and read through `runtime-settings.cache.js`.
 - **Currency** — code, display symbol, and symbol position. Only controls how a price is *displayed* (e.g. "2500 RSD" vs "€2500") - it doesn't change the underlying data or convert between currencies.
 
 Changes here take effect immediately, without a server restart - the app keeps the current values in memory (`runtime-settings.cache.js`) and refreshes them the moment a change is saved.
@@ -52,7 +52,7 @@ The texts on the public pages (Content & Marketing > Site Texts, `/admin/sajt/sa
 - **FAQ** — questions and answers.
 - **Partnership program** — intro, steps (the step number is assigned from the order) and highlights.
 - **Home intro**, **Why us**, **Team page intro** — the texts and cards on the home page and the team page.
-- **Home hero**, **Services / Packages / Blog page intro**, **Shop intro** (intro + trust cards + FAQ), **Contact page & location** (intro, address, Google Maps embed, Google sign-in notice) — previously hardcoded in presenters; now in the database and the public API (`GET /api/v1/home`, `/contact-page`, `/list-intro/:page`, `/testimonials`, `/blog/archive/:type/:slug`), so the EJS site and Angular show the same thing.
+- **Home hero**, **Services / Packages / Blog page intro**, **Shop intro** (intro + trust cards + FAQ), **Contact page & location** (intro, address, Google Maps embed, Google sign-in notice) — stored in the database and exposed through the public API (`GET /api/v1/home`, `/contact-page`, `/list-intro/:page`, `/testimonials`, `/blog/archive/:type/:slug`), so the EJS site and Angular show the same thing.
 - **Page SEO** (`/admin/sajt/sadrzaj/seo-stranica`) — SEO title and description for all 13 static/listing pages (home, services, packages, shop, blog, team, partners, contact, About, FAQ, privacy, terms, partnership). The backend is the single source of truth: the EJS site and the public API `GET /api/v1/page-seo/:page` (title, description, canonical, robots, OG/Twitter, JSON-LD; home also carries Organization JSON-LD) read the same data, and the Angular frontend only applies it.
 
 A change is visible on the site immediately, and every save is written to the audit log (`SITE_CONTENT_*_UPDATED`). Requires the `manage_site_content` permission.

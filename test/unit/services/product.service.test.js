@@ -185,6 +185,26 @@ describe("product.service", () => {
       };
     }
 
+    // mimics the repository's atomic conditional $inc on the fake variation
+    function mockAdjust(t, variation) {
+      return t.mock.method(productRepo, "adjustVariationStock", async (pid, vid, delta) => {
+        if (delta < 0 && variation.stock < -delta) return null;
+        variation.stock += delta;
+        return variation.stock;
+      });
+    }
+
+    it("throws 400 when the atomic update loses the race for the last units (stock changed after the read)", async (t) => {
+      const variation = buildProductVariation({ stock: 2 });
+      t.mock.method(productRepo, "findProductDocById", async () => fakeProductDoc(variation));
+      t.mock.method(productRepo, "adjustVariationStock", async () => null);
+
+      await assert.rejects(
+        () => productService.decreaseVariationStock(id().toString(), variation._id.toString(), 1),
+        (err) => err.statusCode === 400
+      );
+    });
+
     it("rejects when requested quantity exceeds available stock", async (t) => {
       const variation = buildProductVariation({ stock: 2 });
       t.mock.method(productRepo, "findProductDocById", async () => fakeProductDoc(variation));
@@ -208,6 +228,7 @@ describe("product.service", () => {
     it("decrements stock and does NOT emit any stock event while comfortably above the threshold", async (t) => {
       const variation = buildProductVariation({ stock: 20, lowStockThreshold: 5 });
       t.mock.method(productRepo, "findProductDocById", async () => fakeProductDoc(variation));
+      mockAdjust(t, variation);
 
       let emitted = false;
       const handler = () => { emitted = true; };
@@ -227,6 +248,7 @@ describe("product.service", () => {
     it("emits product:low_stock once remaining stock crosses the threshold", async (t) => {
       const variation = buildProductVariation({ stock: 6, lowStockThreshold: 5 });
       t.mock.method(productRepo, "findProductDocById", async () => fakeProductDoc(variation));
+      mockAdjust(t, variation);
 
       let received;
       const handler = (payload) => { received = payload; };
@@ -244,6 +266,7 @@ describe("product.service", () => {
     it("emits product:out_of_stock (not low_stock) once stock hits zero", async (t) => {
       const variation = buildProductVariation({ stock: 1, lowStockThreshold: 5 });
       t.mock.method(productRepo, "findProductDocById", async () => fakeProductDoc(variation));
+      mockAdjust(t, variation);
 
       let lowStockFired = false;
       let outOfStockFired = false;
@@ -281,6 +304,7 @@ describe("product.service", () => {
       const variation = buildProductVariation({ stock: 3 });
       const fakeDoc = { _id: id(), variations: { id: () => variation }, save: async () => {} };
       t.mock.method(productRepo, "findProductDocById", async () => fakeDoc);
+      t.mock.method(productRepo, "adjustVariationStock", async (pid, vid, delta) => (variation.stock += delta));
 
       await productService.restoreVariationStock(id().toString(), variation._id.toString(), 4);
 

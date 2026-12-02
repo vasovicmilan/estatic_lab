@@ -80,7 +80,7 @@
           <p class="text-muted small mb-1">Po statusu</p>
           <p class="small mb-0">
             <% (data.summary.appointments.byStatus || []).forEach(function(s) { %>
-              <%= s.label %>: <%= s.count %><br>
+              <%= statusLabel(s.label) %>: <%= s.count %><br>
             <% }) %>
           </p>
         </div></div>

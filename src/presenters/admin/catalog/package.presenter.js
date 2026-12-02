@@ -1,4 +1,6 @@
 import { formatMoney } from "../../../utils/price.util.js";
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
+import { sessionsLabel } from "../../../utils/plural.util.js";
 import { renderImage } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -99,7 +101,7 @@ export function preparePackageDetailsData(pkg) {
       {
         title: "Usluge u paketu",
         type: "table",
-        rows: pkg.stavke.map((s) => ({ label: `${s.usluga.naziv} - ${s.varijanta.naziv}`, value: `${s.brojSeansi} seansi` })),
+        rows: pkg.stavke.map((s) => ({ label: `${s.usluga.naziv} - ${s.varijanta.naziv}`, value: sessionsLabel(s.brojSeansi) })),
       },
       {
         title: "FAQ",
@@ -246,11 +248,20 @@ export function preparePackageFormData(pkg = null, { variantOptions = [], catego
     { name: "isActive", label: "Aktivan", type: "checkbox", width: 6, value: values.isActive }
   );
 
+  const stepped = applyFormSteps(fields, [
+    { title: "Osnovno" },
+    { title: "Stavke i cena", first: "items" },
+    { title: "Kategorije i oznake", first: "categories" },
+    { title: "Pitanja (FAQ)", first: "faq" },
+    { title: "Slika i status", first: "packageImage" },
+  ]);
+
   return {
     formAction: isEdit ? `/admin/paketi/${pkg.id}` : "/admin/paketi",
     formEnctype: "multipart/form-data",
     isEdit,
-    fields,
+    fields: stepped.fields,
+    stepped: stepped.stepped,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj paket",
     cancelUrl: "/admin/paketi",
     breadcrumbs: [

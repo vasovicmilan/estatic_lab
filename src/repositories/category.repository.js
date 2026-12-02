@@ -57,6 +57,8 @@ export async function findCategories({
   page = 1,
   filters = {},
   sort = { "meta.priority": -1, name: 1, _id: -1 },
+  // admin list shows the parent's NAME; without populate the column printed the raw ObjectId
+  populateParent = false,
   session,
 } = {}) {
   const filter = buildCategoryFilter({ search, ...filters });
@@ -64,7 +66,7 @@ export async function findCategories({
   const skip = resolveSkip(page, resolvedLimit);
 
   const [data, total] = await Promise.all([
-    Category.find(filter)
+    (populateParent ? Category.find(filter).populate({ path: "parent", select: "name slug" }) : Category.find(filter))
       .sort(sort)
       .skip(skip)
       .limit(resolvedLimit)

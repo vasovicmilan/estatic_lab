@@ -1,5 +1,7 @@
 import { AppError, AuthenticationError, isApiRequest } from "../utils/error.util.js";
 import auditLogService from "../services/audit-log.service.js";
+import employeeService from "../services/employee.service.js";
+import { logWarn } from "../utils/logger.util.js";
 
 export function employeeMiddleware(req, res, next) {
   // See admin.middleware.js's comment - req.user (not req.session) is the
@@ -31,5 +33,19 @@ export function employeeMiddleware(req, res, next) {
     return next(new AppError("Nemate pravo pristupa ovoj stranici", 403));
   }
 
+  next();
+}
+
+// The portal tabs (Provizija / Isplate) depend on the employee's payType. Each page controller used to
+// pass `isCommissionBased` itself, and the ones that forgot (Vizitka) made those tabs vanish on that page.
+// Resolved once here for every /moj-nalog page; the tabs partial reads it as the fallback.
+export async function loadEmployeePortalContext(req, res, next) {
+  try {
+    const employee = await employeeService.findEmployeeByUserId(req.user?.id || req.session?.user?.id);
+    res.locals.employeeIsCommissionBased = employee?.payType === "commission";
+  } catch (error) {
+    logWarn("[loadEmployeePortalContext] Nije moguće učitati zaposlenog", { error: error?.message });
+    res.locals.employeeIsCommissionBased = false;
+  }
   next();
 }

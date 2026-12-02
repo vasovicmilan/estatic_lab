@@ -54,6 +54,22 @@
       <div class="article-body">
         <%- include("../includes/components/content-blocks-render", { blocks: data.post.sadrzaj }) %>
 
+        <%
+          // Post-level gallery (the "Galerija" field in the admin). Images that
+          // already appear inside the article as image/gallery blocks, or as the
+          // cover, are skipped so nothing is shown twice.
+          var usedUrls = new Set();
+          if (data.post.slika && data.post.slika.url) usedUrls.add(data.post.slika.url);
+          (data.post.sadrzaj || []).forEach(function(b) {
+            if (b.slika && b.slika.url) usedUrls.add(b.slika.url);
+            (b.galerija || []).forEach(function(g) { if (g && g.url) usedUrls.add(g.url); });
+          });
+          var extraGallery = (data.post.galerija || []).filter(function(g) { return g && g.url && !usedUrls.has(g.url); });
+        %>
+        <% if (extraGallery.length > 0) { %>
+          <%- include("../includes/components/gallery-video", { galerija: extraGallery, videi: [] }) %>
+        <% } %>
+
         <% if (data.post.tagovi && data.post.tagovi.length > 0) { %>
           <div class="d-flex flex-wrap gap-2 mt-5">
             <% data.post.tagovi.forEach(function(tag) { %>

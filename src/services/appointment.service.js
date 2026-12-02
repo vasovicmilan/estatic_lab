@@ -6,6 +6,7 @@ import serviceService from "./service.service.js";
 import couponService from "./coupon.service.js";
 import availabilityService from "./availability.service.js";
 import externalBusyIntervalService from "./external-busy-interval.service.js";
+import employeeTimeOffService from "./employee-time-off.service.js";
 import employeeService from "./employee.service.js";
 import resourceService from "./resource.service.js";
 import packagePurchaseService from "./package-purchase.service.js";
@@ -212,6 +213,8 @@ export async function bookAppointment(input) {
     // and is validated against actorRole below, not against a redeemable code).
     priceOverride = null,
     actorRole = null,
+    // manual booking only: { actorId, notifyCustomer } - see createManualAppointment
+    manual = null,
   } = input;
 
   if (!serviceId) validationError("serviceId");
@@ -308,12 +311,33 @@ export async function bookAppointment(input) {
 
     const employeeDoc = await employeeService.getEmployeeByIdRaw(employeeId);
     if (!employeeDoc) notFound("Zaposleni");
+    // The automatic-assignment path only ever considers active employees who
+    // perform the service (findEmployeesByService); an explicitly chosen id
+    // used to skip both checks, so a deactivated therapist or one who does not
+    // offer this service could still be booked by posting their id directly.
+    if (employeeDoc.isActive === false) {
+      badRequest("Izabrani terapeut trenutno nije dostupan, izaberite drugog terapeuta");
+    }
+    const performsService = (employeeDoc.services || []).some((s) => String(s?._id || s) === String(serviceId));
+    if (!performsService) {
+      badRequest("Izabrani terapeut ne radi ovu uslugu, izaberite drugog terapeuta");
+    }
     if (!isEmployeeWorkingAt(employeeDoc, start, end)) {
       badRequest("Izabrani terapeut ne radi u ovom terminu, izaberite drugi termin ili terapeuta");
     }
 
     const overlapping = await appointmentRepo.findOverlappingAppointments(employeeId, start, end);
     if (overlapping.length > 0) badRequest("Izabrani termin više nije dostupan, izaberite drugi");
+
+    // SrediMe (external marketplace) blocks are not appointments of ours, so the
+    // overlap query above cannot see them - the automatic path checks them in
+    // availability.service.js's findAvailableEmployees, and so must a direct pick.
+    if (await externalBusyIntervalService.hasOverlappingExternalInterval(employeeId, start, end)) {
+      badRequest("Izabrani termin više nije dostupan, izaberite drugi");
+    }
+    if (await employeeTimeOffService.hasOverlappingTimeOff(employeeId, start, end)) {
+      badRequest("Izabrani terapeut nije dostupan u ovom terminu, izaberite drugi termin ili terapeuta");
+    }
 
     for (const { resourceId, capacity } of resolvedResources) {
       const resourceCount = await appointmentRepo.countOverlappingResourceAppointments(resourceId, start, end);
@@ -359,6 +383,14 @@ export async function bookAppointment(input) {
         accountJustCreated = true;
       }
 
+      // Serialize against every other transaction touching the same employee/resources FIRST
+      // (write-skew guard, see scheduling-lock.model.js) - without it, two bookings with
+      // different (overlapping) start times both pass the re-check below on their own snapshot.
+      await appointmentRepo.lockSchedules(
+        { employeeIds: [chosenEmployeeId], resourceIds: resolvedResources.map((r) => r.resourceId) },
+        { session }
+      );
+
       // race guard - re-check right before the write in case two people booked the
       // same slot within seconds of each other off the same availability list
       if (chosenEmployeeId) {
@@ -375,7 +407,13 @@ export async function bookAppointment(input) {
         // them free (someone else just took the other), this correctly collapses to
         // an auto-assign instead of silently staying unassigned with a stale reason.
         chosenEmployeeId = await resolveEmployeeAssignment(serviceId, start, end, resolvedResources, { session });
-        if (chosenEmployeeId) systemAssigned = true;
+        if (chosenEmployeeId) {
+          systemAssigned = true;
+          // the employee was only just picked, so lock now and re-verify against the fresh state
+          await appointmentRepo.lockSchedules({ employeeIds: [chosenEmployeeId] }, { session });
+          const overlap = await appointmentRepo.findOverlappingAppointments(chosenEmployeeId, start, end, null, { session });
+          if (overlap.length > 0) badRequest("Izabrani termin je upravo zauzet, pokušajte ponovo");
+        }
       }
 
       const discountApplied = couponResult?.discountAmount || 0;
@@ -458,11 +496,49 @@ export async function bookAppointment(input) {
 
   logInfo("Appointment booked", { appointmentId: created._id, serviceId, userId: String(buyerId), accountJustCreated, resourceIds });
 
+  // A manually created appointment with a therapist skips the "pending" step: admin already chose
+  // the therapist and time, so asking for a confirmation on top would only cost extra emails.
+  // Already over -> "completed" (a treatment entered after the fact; commission + package session
+  // follow from the normal transition), otherwise "confirmed". Without a therapist (2+ equally
+  // free ones, admin assigns later) it stays "pending" as before.
+  let manualOutcome = null;
+  if (manual && chosenEmployeeId) {
+    const statuses = end <= new Date() ? ["confirmed", "completed"] : ["confirmed"];
+    try {
+      for (const next of statuses) {
+        await transitionStatus(
+          created._id,
+          next,
+          manual.actorId,
+          actorRole,
+          next === "confirmed" ? { confirmedBy: actorRole === "admin" ? "admin" : "employee", confirmedAt: new Date() } : {},
+          { silent: true } // one dedicated "created" notification below instead of a mail per step
+        );
+      }
+      manualOutcome = statuses[statuses.length - 1];
+    } catch (error) {
+      logError("Manual appointment created but automatic status change failed - left as is", error, { appointmentId: created._id });
+    }
+  }
+
+  let notifyEmployee = true;
+  if (manual && chosenEmployeeId && actorRole === "employee") {
+    // an employee entering their own appointment doesn't need to be told about it
+    const chosen = await employeeService.getEmployeeByIdRaw(chosenEmployeeId);
+    notifyEmployee = String(chosen?.userId?._id ?? chosen?.userId) !== String(manual.actorId);
+  }
+
   eventEmitter.emit("appointment:created", {
     appointmentId: created._id,
     userId: buyerId,
     email: contact.email,
     firstName: contact.firstName,
+    ...(manual && {
+      manual: true,
+      historical: manualOutcome === "completed",
+      notifyCustomer: manual.notifyCustomer ?? manualOutcome !== "completed",
+      notifyEmployee: notifyEmployee && manualOutcome !== "completed",
+    }),
   });
 
   if (accountJustCreated) {
@@ -512,7 +588,7 @@ export async function createManualAppointment(input, { actorId = null, actorRole
     forbidden("Samo administrator ili zaposleni mogu ručno kreirati termin");
   }
 
-  const { existingUserId = null, contact = {}, packagePurchaseId = null, ...rest } = input;
+  const { existingUserId = null, contact = {}, packagePurchaseId = null, notifyCustomer, ...rest } = input;
 
   let isLoggedIn = false;
   let userId = null;
@@ -548,6 +624,8 @@ export async function createManualAppointment(input, { actorId = null, actorRole
     userId,
     contact: resolvedContact,
     actorRole,
+    // notifyCustomer undefined -> default (yes for upcoming, no for already-finished appointments)
+    manual: { actorId, notifyCustomer: notifyCustomer === undefined ? undefined : Boolean(notifyCustomer) },
     // a manually-created appointment is never paid via a customer's coupon - see
     // the function doc above for why that stays off-limits while packagePurchaseId
     // doesn't. Only forwarded when there's actually a logged-in existing user to
@@ -566,12 +644,30 @@ export async function createManualAppointment(input, { actorId = null, actorRole
  * AFTER the package-session reservation below had already been changed, leaving the
  * purchase and the appointment out of sync. Checked before anything is mutated.
  */
-async function assertReopenSlotStillFree(appointment) {
+// Runs `fn(session)` in a transaction that first takes the schedule locks (see
+// scheduling-lock.model.js); the driver retries the callback on a WriteConflict.
+async function runWithScheduleLock(lockTargets, fn) {
+  const session = await mongoose.startSession();
+  let result;
+  try {
+    await session.withTransaction(async () => {
+      await appointmentRepo.lockSchedules(lockTargets, { session });
+      result = await fn(session);
+    });
+  } finally {
+    await session.endSession();
+  }
+  return result;
+}
+
+async function assertReopenSlotStillFree(appointment, { session } = {}) {
   const { startTime, endTime, _id } = appointment;
   const employeeId = appointment.employee?._id ?? appointment.employee;
+  const resourceIds = (appointment.resources || []).map((e) => e.resource?._id ?? e.resource);
+  await appointmentRepo.lockSchedules({ employeeIds: [employeeId], resourceIds }, { session });
 
   if (employeeId) {
-    const overlapping = await appointmentRepo.findOverlappingAppointments(employeeId, startTime, endTime, _id);
+    const overlapping = await appointmentRepo.findOverlappingAppointments(employeeId, startTime, endTime, _id, { session });
     if (overlapping.length > 0) {
       badRequest("Termin se ne može ponovo otvoriti: terapeut je u međuvremenu zauzet u tom terminu");
     }
@@ -582,14 +678,14 @@ async function assertReopenSlotStillFree(appointment) {
     if (!resourceId) continue;
     const raw = await resourceService.getResourceByIdRaw(resourceId);
     const capacity = resourceService.getEffectiveCapacity(raw);
-    const used = await appointmentRepo.countOverlappingResourceAppointments(resourceId, startTime, endTime, _id);
+    const used = await appointmentRepo.countOverlappingResourceAppointments(resourceId, startTime, endTime, _id, { session });
     if (!capacity || used >= capacity) {
       badRequest("Termin se ne može ponovo otvoriti: resurs je u međuvremenu zauzet u tom terminu");
     }
   }
 }
 
-async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, extra = {}) {
+async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, extra = {}, { silent = false } = {}) {
   const appointment = await appointmentRepo.findAppointmentById(appointmentId);
   if (!appointment) notFound("Termin");
   if (!canAccessAppointment(appointment, actorId, actorRole)) forbidden("Nemate pristup ovom terminu");
@@ -599,9 +695,9 @@ async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, e
     badRequest(`Prelaz iz statusa "${appointment.status}" u "${nextStatus}" nije dozvoljen`);
   }
 
-  if (nextStatus === "pending" && appointment.status !== "pending") {
-    await assertReopenSlotStillFree(appointment);
-  }
+  // Reopening re-claims the slot, so it is checked INSIDE the transaction below (with the
+  // schedule lock) - checking before it left a window for a new booking to take the slot.
+  const reopensSlot = nextStatus === "pending" && appointment.status !== "pending";
 
   // Package-purchase session lifecycle: "completed" delivers the reserved session
   // (moves reserved -> used) - so does "no_show", per the business rule that an
@@ -653,11 +749,12 @@ async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, e
   // Status, package session and coupon are written in ONE transaction, so they can't disagree:
   // if any step fails, none of them happens.
   let consumed = null;
-  if (appointment.packagePurchase || releasesCoupon || reclaimsCoupon) {
+  if (appointment.packagePurchase || releasesCoupon || reclaimsCoupon || reopensSlot) {
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {
         consumed = null; // the driver may run this callback again after a write conflict
+        if (reopensSlot) await assertReopenSlotStillFree(appointment, { session });
         await writeStatus(session);
 
         if (appointment.packagePurchase) {
@@ -698,7 +795,8 @@ async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, e
   }
   logInfo("Appointment status changed", { appointmentId, from: appointment.status, to: nextStatus, actorId, actorRole });
 
-  eventEmitter.emit("appointment:status_changed", { appointmentId, status: nextStatus, previousStatus: appointment.status });
+  // `silent`: bookkeeping listeners (commission, analytics) still run; mail/telegram/calendar skip it
+  eventEmitter.emit("appointment:status_changed", { appointmentId, status: nextStatus, previousStatus: appointment.status, silent });
 
   const populated = await getPopulatedAppointment(appointmentId);
   return mapAppointment(populated, actorRole, "detail");
@@ -791,6 +889,7 @@ export async function reassignAppointment(appointmentId, newEmployeeId, actorId)
 
   const overlapping = await appointmentRepo.findOverlappingAppointments(newEmployeeId, appointment.startTime, appointment.endTime, appointmentId);
   if (overlapping.length > 0) badRequest("Izabrani terapeut nije dostupan u ovom terminu");
+  // (authoritative re-check happens again below, inside the transaction, under the schedule lock)
 
   // The dropdown the admin picks from (availability.service.js's
   // getEligibleEmployeeIdsForAppointment) already hides anyone with a SrediMe block at
@@ -806,7 +905,10 @@ export async function reassignAppointment(appointmentId, newEmployeeId, actorId)
   // above.
   const employeeName = await employeeService.getEmployeeNameById(newEmployeeId);
 
-  const updated = await appointmentRepo.updateAppointmentById(appointmentId, {
+  const updated = await runWithScheduleLock({ employeeIds: [newEmployeeId] }, async (session) => {
+    const stillFree = await appointmentRepo.findOverlappingAppointments(newEmployeeId, appointment.startTime, appointment.endTime, appointmentId, { session });
+    if (stillFree.length > 0) badRequest("Izabrani terapeut nije dostupan u ovom terminu");
+    return appointmentRepo.updateAppointmentById(appointmentId, {
     employee: newEmployeeId,
     employeeSnapshot: { name: employeeName },
     // `assignedTo` is what mapAppointment's "dodeljenTerapeut"/"dodelio"/"dodeljenU"
@@ -817,6 +919,7 @@ export async function reassignAppointment(appointmentId, newEmployeeId, actorId)
     assignedTo: newEmployeeId,
     assignedBy: "admin",
     assignedAt: new Date(),
+    }, { session });
   });
 
   logInfo("Appointment reassigned", { appointmentId, newEmployeeId, actorId });
@@ -922,6 +1025,9 @@ export async function rescheduleAppointment(appointmentId, newStartTime, actorId
     if (await externalBusyIntervalService.hasOverlappingExternalInterval(appointment.employee, newStart, newEnd)) {
       badRequest("Izabrano novo vreme je zauzeto u SrediMe kalendaru zaposlenog, izaberite drugo");
     }
+    if (await employeeTimeOffService.hasOverlappingTimeOff(appointment.employee, newStart, newEnd)) {
+      badRequest("Zaposleni je označen kao nedostupan u novom terminu, izaberite drugo vreme");
+    }
   }
 
   for (const { resource } of appointment.resources || []) {
@@ -934,7 +1040,24 @@ export async function rescheduleAppointment(appointmentId, newStartTime, actorId
 
   let updated;
   try {
-    updated = await appointmentRepo.updateAppointmentById(appointmentId, { startTime: newStart, endTime: newEnd });
+    // Authoritative re-check under the schedule lock: the checks above ran on a plain read and
+    // can be stale by now (another booking for the same employee/resource may have landed).
+    updated = await runWithScheduleLock(
+      { employeeIds: [appointment.employee], resourceIds: (appointment.resources || []).map((r) => r.resource) },
+      async (session) => {
+        if (appointment.employee) {
+          const clash = await appointmentRepo.findOverlappingAppointments(appointment.employee, newStart, newEnd, appointmentId, { session });
+          if (clash.length > 0) badRequest("Izabrano novo vreme više nije dostupno, izaberite drugo");
+        }
+        for (const { resource } of appointment.resources || []) {
+          const resourceDoc = await resourceService.getResourceByIdRaw(resource);
+          const capacity = resourceService.getEffectiveCapacity(resourceDoc);
+          const used = await appointmentRepo.countOverlappingResourceAppointments(resource, newStart, newEnd, appointmentId, { session });
+          if (!capacity || used >= capacity) badRequest("Izabrano novo vreme nije dostupno (resurs je zauzet), izaberite drugo");
+        }
+        return appointmentRepo.updateAppointmentById(appointmentId, { startTime: newStart, endTime: newEnd }, { session });
+      }
+    );
   } catch (error) {
     // same E11000 race-guard reasoning as bookAppointment - the unique
     // (employee, startTime) index is the final word if two changes collided

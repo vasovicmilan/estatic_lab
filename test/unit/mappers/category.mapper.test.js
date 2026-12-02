@@ -63,11 +63,11 @@ describe("category.mapper", () => {
       assert.equal(mapped.roditelj, "Kozmetika");
     });
 
-    it("falls back to the raw id string when the parent isn't populated (list view)", () => {
+    it("shows a dash instead of the raw id when the parent isn't populated (list view)", () => {
       const parentId = id();
       const category = buildCategory({ parent: parentId });
       const [mapped] = mapCategoriesForAdminList([category]);
-      assert.equal(mapped.roditelj, parentId.toString());
+      assert.equal(mapped.roditelj, "—");
     });
 
     it("is null when there's no parent at all", () => {

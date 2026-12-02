@@ -396,8 +396,12 @@ export async function decreaseVariationStock(productId, variantId, quantity, { s
     badRequest(`Nema dovoljno zaliha za "${product.name} - ${variation.label}" (dostupno: ${variation.stock})`);
   }
 
-  variation.stock -= quantity;
-  await product.save({ session });
+  // the checks above only produce friendly errors; the write itself is one conditional atomic update
+  const newStock = await productRepo.adjustVariationStock(productId, variantId, -quantity, { session });
+  if (newStock === null) {
+    badRequest(`Nema dovoljno zaliha za "${product.name} - ${variation.label}" (neko je upravo kupio poslednje komade)`);
+  }
+  variation.stock = newStock;
   logInfo("Product variation stock decreased", { productId, variantId, quantity, remaining: variation.stock });
 
   if (variation.stock <= 0) {
@@ -431,8 +435,8 @@ export async function restoreVariationStock(productId, variantId, quantity, { se
   const variation = product.variations.id(variantId);
   if (!variation) return product; // variation may have been removed since - nothing to release
 
-  variation.stock += quantity;
-  await product.save({ session });
+  const newStock = await productRepo.adjustVariationStock(productId, variantId, quantity, { session });
+  if (newStock !== null) variation.stock = newStock;
   logInfo("Product variation stock restored", { productId, variantId, quantity, remaining: variation.stock });
   return product;
 }

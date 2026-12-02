@@ -23,8 +23,15 @@
                  return ["bi-link-45deg", "Profil"];
                }; %>
             <div class="site-footer-social d-flex flex-wrap gap-2 mb-2">
-              <% business.sameAs.forEach(function(url) { const ic = socialIcon(url); %>
-                <a href="<%= url %>" class="text-white text-opacity-75" target="_blank" rel="noopener noreferrer me" aria-label="<%= ic[1] %>"><i class="bi <%= ic[0] %>" aria-hidden="true"></i></a>
+              <%
+                // two profiles on the same network (e.g. two Instagram accounts) would otherwise be two identical
+                // icons - then each one also shows its handle
+                const platformCount = {};
+                business.sameAs.forEach(function(u) { const k = socialIcon(u)[1]; platformCount[k] = (platformCount[k] || 0) + 1; });
+                const handleOf = function(u) { try { const seg = new URL(u).pathname.split('/').filter(Boolean)[0] || ''; return seg ? (seg.charAt(0) === '@' ? seg : '@' + seg) : ''; } catch (e) { return ''; } };
+              %>
+              <% business.sameAs.forEach(function(url) { const ic = socialIcon(url); const dup = platformCount[ic[1]] > 1; const handle = dup ? handleOf(url) : ''; %>
+                <a href="<%= url %>" class="text-white text-opacity-75 <%= handle ? 'social-with-handle text-decoration-none' : '' %>" target="_blank" rel="noopener noreferrer me" aria-label="<%= ic[1] %><%= handle ? ' ' + handle : '' %>" title="<%= ic[1] %><%= handle ? ' ' + handle : '' %>"><i class="bi <%= ic[0] %>" aria-hidden="true"></i><% if (handle) { %><span class="small"><%= handle %></span><% } %></a>
               <% }) %>
             </div>
           <% } %>

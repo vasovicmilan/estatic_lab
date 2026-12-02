@@ -138,15 +138,46 @@ export async function fillCheckoutContactAndAddressSlowly(page) {
  */
 export async function setEmployeeWorkingHoursViaUISlowly(page, day, slots) {
   const dayEl = page.locator(`[data-schedule-day="${day}"]`);
+  await revealFormStepOf(dayEl);
   while ((await dayEl.locator("[data-schedule-slot]").count()) > 0) {
     await dayEl.locator("[data-schedule-remove-slot]").first().click();
   }
   for (const slot of slots) {
     await dayEl.locator("[data-schedule-add-slot]").click();
     const newRow = dayEl.locator("[data-schedule-slot]").last();
-    await newRow.locator("[data-schedule-from]").fill(slot.from);
-    await newRow.locator("[data-schedule-to]").fill(slot.to);
+    // the time fields are 24-hour <select>s (time-select.js), no longer <input type="time">
+    await newRow.locator("[data-schedule-from]").selectOption(slot.from);
+    await newRow.locator("[data-schedule-to]").selectOption(slot.to);
   }
+}
+
+/**
+ * Long admin forms (blog post, package, employee) are split into steps (admin-form-steps.js): only the
+ * current step's fields are visible. Opens the step with this title (its tab in the step bar). No-op on a
+ * form that is not stepped (or whose JS has not turned it into steps), so it is safe to call everywhere.
+ */
+export async function goToFormStep(page, title) {
+  const tab = page.locator(".form-steps-tab", { hasText: title }).first();
+  if ((await tab.count()) === 0) return;
+  if (!(await tab.evaluate((el) => el.classList.contains("active")))) await tab.click();
+}
+
+/** Goes to the LAST step - the one that shows the save button on a new record. */
+export async function goToLastFormStep(page) {
+  const tabs = page.locator(".form-steps-tab");
+  const n = await tabs.count();
+  if (n === 0) return;
+  const last = tabs.nth(n - 1);
+  if (!(await last.evaluate((el) => el.classList.contains("active")))) await last.click();
+}
+
+/** Opens whichever step contains `locator` (when it sits in a hidden step panel). */
+export async function revealFormStepOf(locator) {
+  if (await locator.first().isVisible().catch(() => false)) return;
+  const idx = await locator.first().evaluate((el) => el.closest(".form-step")?.getAttribute("data-step-index") ?? null).catch(() => null);
+  if (idx === null) return;
+  const page = locator.page();
+  await page.locator(".form-steps-tab").nth(Number(idx)).click();
 }
 
 /**
@@ -240,8 +271,13 @@ export async function enterAdminPanel(adminPage, tut, video, { stepIdPrefix, mob
  * turned "a label doesn't match" into a multi-minute hang before this fix.
  */
 export async function navigateAdminViaMenu(adminPage, tut, video, { groupLabel, itemLabel, stepIdPrefix, mobile = false }) {
-  const groupToggle = adminPage.locator(".navbar-dark .dropdown-toggle", { hasText: groupLabel }).first();
-  const itemLink = adminPage.locator(".navbar-dark .dropdown-item", { hasText: itemLabel }).first();
+  const exactGroup = new RegExp(`^\\s*${groupLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`);
+  const groupToggle = adminPage.locator(".navbar-dark .dropdown-toggle", { hasText: exactGroup }).first();
+  // the item is looked up INSIDE this group's own menu and by its exact text: a bare substring
+  // match over the whole nav made "Blog" hit "Pregled bloga" and "Pregled" hit "Pregled kataloga"
+  // (other groups), so the click went to the wrong page
+  const exactText = new RegExp(`^\\s*${itemLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`);
+  const itemLink = groupToggle.locator("xpath=following-sibling::ul[1]").locator(".dropdown-item", { hasText: exactText }).first();
 
   await tut.step(`${stepIdPrefix}-otvara-meni`, async () => {
     if (mobile) {
@@ -305,7 +341,9 @@ export async function searchAndOpenAdminRecord(adminPage, tut, video, { searchVa
  */
 export async function clickAdminCreateButton(adminPage, tut, video, { createLabel, stepIdPrefix }) {
   await tut.step(`${stepIdPrefix}-klik-na-dodaj`, async () => {
-    await adminPage.locator("a.btn-primary", { hasText: createLabel }).click({ timeout: NAV_ACTION_TIMEOUT });
+    // .first(): an EMPTY list shows the same create button in the header and again in the empty-state
+    // block - both are the same link, either one is a real click
+    await adminPage.locator("a.btn-primary", { hasText: createLabel }).first().click({ timeout: NAV_ACTION_TIMEOUT });
   }, { page: adminPage, video });
 }
 

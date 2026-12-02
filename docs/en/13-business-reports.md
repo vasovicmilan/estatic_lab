@@ -4,7 +4,7 @@ The platform tracks two distinct kinds of reporting. `10-logs-and-audit-trail.md
 
 ## What a report contains
 
-Every business report has five sections:
+Every business report has six sections:
 
 - **Bookings** — total appointments, revenue, the no-show rate, a breakdown by appointment status, and revenue broken down by service and by employee.
 - **Shop** — total orders, revenue, average order value, and best-selling products.

@@ -33,7 +33,7 @@ export function mapTagForAdminDetail(tag) {
     id: tag._id.toString(),
     naziv: tag.name,
     slug: tag.slug,
-    domen: tag.domain,
+    domen: translateDomain(tag.domain),
     aktivan: tag.isActive,
     vreme: {
       kreiran: formatDateTime(tag.createdAt),

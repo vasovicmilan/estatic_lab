@@ -1,5 +1,5 @@
 import { formatDateTime } from "../utils/date.time.util.js";
-import { formatPrice, formatMoney } from "../utils/price.util.js";
+import { formatPrice, formatMoney, strikeOldPrice } from "../utils/price.util.js";
 import { formatEur, formatEurRange } from "../utils/eur-price.util.js";
 import { formatImage } from "../utils/image-format.util.js";
 
@@ -77,9 +77,9 @@ function mapPackages(packages = []) {
     brojSeansi: p.sessions,
     trajanje: `${p.duration} min`,
     cena: formatMoney(p.totalPrice),
-    staraCena: p.basePrice ? formatMoney(p.basePrice) : null,
+    staraCena: strikeOldPrice(p.basePrice, p.totalPrice) ? formatMoney(p.basePrice) : null,
     cenaEur: formatEur(p.totalPriceEur),
-    staraCenaEur: formatEur(p.basePriceEur),
+    staraCenaEur: strikeOldPrice(p.basePriceEur, p.totalPriceEur) ? formatEur(p.basePriceEur) : null,
     oznaka: p.badge || null,
     najbolji: Boolean(p.isBest),
     aktivan: Boolean(p.isActive),
@@ -149,9 +149,9 @@ export function mapServiceForAdminDetail(service) {
       brojSeansi: p.sessions,
       trajanje: p.duration,
       cena: p.totalPrice,
-      staraCena: p.basePrice || null,
+      staraCena: strikeOldPrice(p.basePrice, p.totalPrice) || null,
       cenaEur: formatEur(p.totalPriceEur),
-      staraCenaEur: formatEur(p.basePriceEur),
+      staraCenaEur: strikeOldPrice(p.basePriceEur, p.totalPriceEur) ? formatEur(p.basePriceEur) : null,
       oznaka: p.badge || null,
       najbolji: p.isBest,
       aktivan: p.isActive,

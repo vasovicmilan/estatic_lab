@@ -22,7 +22,7 @@ function ensureValidDomain(domain) {
 }
 
 export async function listCategories({ search = "", domain, parent, isActive, limit = 10, page = 1, sort = undefined } = {}) {
-  const result = await categoryRepo.findCategories({ search, limit, page, filters: { domain, parent, isActive }, ...(sort ? { sort } : {}) });
+  const result = await categoryRepo.findCategories({ search, limit, page, filters: { domain, parent, isActive }, populateParent: true, ...(sort ? { sort } : {}) });
   return { data: mapCategoriesForAdminList(result.data), total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages };
 }
 

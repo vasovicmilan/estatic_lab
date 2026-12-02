@@ -17,7 +17,7 @@ Written after the incident of 2026-11-25 (the site was unavailable for about 5 h
 
 ## Limiters: what is counted
 
-Real static files never reach the limiter, because `express.static` is mounted before it and answers by itself. So the limiter has **no exemptions by extension or prefix**: such exemptions used to let every non-existent "file" (e.g. `/blog/x.txt`), everything under `/api/` outside `/api/v1`, and `/api/v1/...x.json` reach routes, session and database with no limit at all (fixed 2026-11-26).
+Real static files never reach the limiter, because `express.static` is mounted before it and answers by itself. So the limiter has **no exemptions by extension or prefix**: such exemptions would let every non-existent "file" (e.g. `/blog/x.txt`), everything under `/api/` outside `/api/v1`, and `/api/v1/...x.json` reach routes, session and database with no limit at all.
 
 | Request | Limit (per minute, per IP address) |
 |---|---|

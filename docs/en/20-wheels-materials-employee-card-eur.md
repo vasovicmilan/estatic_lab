@@ -24,11 +24,12 @@ This document describes four independent areas: multiple prize wheels with leads
 - Every employee has at most one card (`EmployeeCard`), edited at `/moj-nalog/vizitka`.
 - The public address is `/vizitka/:slug`; the slug is 8 random characters (without easily confused ones). The contact is downloaded as vCard 3.0 (`/kontakt.vcf`) and the QR code is offered as SVG and PNG.
 - **Privacy**: nothing personal is public by default; every field is switched on separately (`show`). The card is public only once the employee turns on `isPublic`.
-- An employee who does not perform services (e.g. device marketing) can feature up to 6 active shop items (`pinnedProducts`, enabled with `show.products`). The card then has a products section with links to `/prodavnica/<slug>`; inactive items are skipped and the section is hidden when the shop module is off. The links currently carry no partner code (connecting them to the partner program is the planned next step).
+- An employee who does not perform services (e.g. device marketing) can feature up to 6 active shop items (`pinnedProducts`, enabled with `show.products`). The card then has a products section with links to `/prodavnica/<slug>`; inactive items are skipped and the section is hidden when the shop module is off. The links carry the employee code if there is one (see "Employee code on the card" below).
 - An employee can highlight up to 3 of their active services. The photo is copied once from the expert profile.
 - The booking button leads to booking with that employee preselected (`?employeeId=`).
 - **Admin**: `/admin/vizitke` lists all cards; an administrator can disable a card (`adminDisabled`), which overrides the employee's choice.
 - Views and downloads are counted.
+- **Employee code on the card**: a coupon can have an `employee` field (the admin picks it in the coupon form, "Employee code - business card"). If the employee has an active, valid and unused coupon (the newest is used), all links from the card - booking (`?employeeId=…&code=CODE`), service details, products and materials - carry `?code=CODE`, and opening the card itself (the QR) stores the code in a cookie for 30 days, so the discount also applies to links that do not carry it. The page says the discount is applied. This code creates no commission (unlike a partner coupon, `partner`); if the employee has no code, the links are plain. When an employee is deleted the coupons stay, but are no longer anyone's code.
 
 ## 4. Prices in euros
 

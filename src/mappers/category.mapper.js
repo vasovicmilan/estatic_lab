@@ -36,11 +36,8 @@ export function mapCategoriesForAdminList(categories = []) {
         slug: category.slug,
         domen: translateDomain(category.domain),
         domenRaw: category.domain,
-        roditelj: category.parent
-          ? category.parent.name
-            ? category.parent.name
-            : category.parent.toString()
-          : null,
+        // never print a raw ObjectId: populated -> the name; an unpopulated (or deleted) parent -> a dash
+        roditelj: category.parent?.name || (category.parent ? "—" : null),
         prioritet: category.meta?.priority ?? 0,
         aktivna: translateActive(category.meta?.isActive),
         kreirana: formatDateTime(category.createdAt),
@@ -56,7 +53,7 @@ export function mapCategoryForAdminDetail(category) {
     id: category._id.toString(),
     naziv: category.name,
     slug: category.slug,
-    domen: category.domain,
+    domen: translateDomain(category.domain),
     roditelj: category.parent
       ? category.parent.name
         ? { id: category.parent._id.toString(), naziv: category.parent.name, slug: category.parent.slug }

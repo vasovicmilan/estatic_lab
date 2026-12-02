@@ -33,6 +33,7 @@ function wire(t, { existingUser = null, coupon, serviceId, usageByUser = 0, pric
   t.mock.method(availabilityService, "findAvailableEmployees", async () => [free]);
   t.mock.method(employeeService, "getEmployeeNameById", async () => "Terapeut");
   t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => []);
+  t.mock.method(appointmentRepo, "lockSchedules", async () => {});
   t.mock.method(appointmentRepo, "findAppointmentById", async () => buildAppointment());
   t.mock.method(appointmentRepo, "createAppointment", async (data) => { calls.createdAppointment = data; return { ...data, _id: id() }; });
   t.mock.method(couponRepo, "findCouponByCode", async () => coupon);

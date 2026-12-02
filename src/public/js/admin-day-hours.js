@@ -44,9 +44,7 @@
     const fromLabel = document.createElement("label");
     fromLabel.className = "form-label small mb-1";
     fromLabel.textContent = "Od";
-    const fromInput = document.createElement("input");
-    fromInput.type = "time";
-    fromInput.className = "form-control form-control-sm";
+    const fromInput = window.buildTimeSelect(dayData?.from);
     fromInput.dataset.dayHoursFrom = "";
     // keeps whatever time was previously entered even when the day is
     // currently closed - re-opening a day shouldn't force re-typing a time
@@ -62,9 +60,7 @@
     const toLabel = document.createElement("label");
     toLabel.className = "form-label small mb-1";
     toLabel.textContent = "Do";
-    const toInput = document.createElement("input");
-    toInput.type = "time";
-    toInput.className = "form-control form-control-sm";
+    const toInput = window.buildTimeSelect(dayData?.to);
     toInput.dataset.dayHoursTo = "";
     toInput.value = dayData?.to || "20:00";
     toInput.disabled = !isOpen;

@@ -1,0 +1,150 @@
+{
+  "_comment": "Korice (poster) video uputstava. icon = ime Bootstrap ikonice (bez 'bi-'); shot = id koraka (scenario.spec.js) cija slika ide na korice - ako se izostavi, bira se najbolji kadar automatski (nije sivi/prazan). Sve se pravi iz slika koraka, pa na koricama nikad nema titla.",
+  "defaultIcon": "play-circle",
+  "scenarios": {
+    "pregled-sajta": {
+      "icon": "compass"
+    },
+    "zaboravljena-lozinka": {
+      "icon": "key"
+    },
+    "kupovina-bez-naloga": {
+      "icon": "bag-check"
+    },
+    "zakazivanje-termina": {
+      "icon": "calendar-check"
+    },
+    "kupovina-sa-nalogom": {
+      "icon": "cart-check"
+    },
+    "kupovina-proizvoda-sa-kuponom": {
+      "icon": "ticket-perforated"
+    },
+    "kupovina-paketa": {
+      "icon": "box-seam"
+    },
+    "cena-na-upit": {
+      "icon": "chat-left-dots"
+    },
+    "dostava-velikog-artikla": {
+      "icon": "truck"
+    },
+    "otkazivanje-porudzbine": {
+      "icon": "x-circle"
+    },
+    "otkazivanje-termina": {
+      "icon": "calendar-x"
+    },
+    "premestanje-termina": {
+      "icon": "calendar2-range"
+    },
+    "moj-nalog-pregled": {
+      "icon": "person-circle"
+    },
+    "partner-nalog-pregled": {
+      "icon": "people"
+    },
+    "provizija-partnera-za-rezervaciju": {
+      "icon": "percent"
+    },
+    "provizija-pri-zavrsetku-porudzbine": {
+      "icon": "percent"
+    },
+    "provizija-za-paket-sa-preporukom": {
+      "icon": "percent"
+    },
+    "isplata-partneru": {
+      "icon": "cash-coin"
+    },
+    "radno-vreme-zaposlenog": {
+      "icon": "clock"
+    },
+    "zaposleni-upravlja-terminima": {
+      "icon": "calendar-week"
+    },
+    "isplata-zaposlenom": {
+      "icon": "cash-coin"
+    },
+    "kreiranje-proizvoda": {
+      "icon": "box"
+    },
+    "kreiranje-paketa": {
+      "icon": "boxes"
+    },
+    "kreiranje-blog-posta": {
+      "icon": "journal-text"
+    },
+    "kreiranje-partnera-i-kupona": {
+      "icon": "ticket-perforated"
+    },
+    "kreiranje-resursa": {
+      "icon": "folder-plus"
+    },
+    "kreiranje-kategorije-i-taga": {
+      "icon": "tags"
+    },
+    "kontakt-poruka": {
+      "icon": "envelope"
+    },
+    "newsletter-pretplata": {
+      "icon": "envelope-paper"
+    },
+    "saradnici-dodavanje": {
+      "icon": "person-plus"
+    },
+    "podesavanja-sajta": {
+      "icon": "gear"
+    },
+    "izvestaji-i-logovi": {
+      "icon": "graph-up"
+    },
+    "testimonial-odobravanje": {
+      "icon": "chat-quote"
+    },
+    "tekstovi-sajta-izmena": {
+      "icon": "pencil-square"
+    },
+    "eksperti-dodavanje": {
+      "icon": "person-badge"
+    },
+    "korisnici-i-role": {
+      "icon": "shield-lock"
+    },
+    "preuzimanje-naloga": {
+      "icon": "person-check"
+    },
+    "zaposleni-dodavanje": {
+      "icon": "person-plus"
+    },
+    "kreiranje-usluge": {
+      "icon": "stars"
+    },
+    "kampanja-newsletter": {
+      "icon": "megaphone"
+    },
+    "termini-obrada": {
+      "icon": "calendar-check"
+    },
+    "porudzbine-obrada": {
+      "icon": "receipt"
+    },
+    "rucno-zakazivanje": {
+      "icon": "calendar-plus"
+    },
+    "pregled-admin-panela": {
+      "icon": "speedometer2"
+    },
+    "poslovni-izvestaji-detaljno": {
+      "icon": "bar-chart-line"
+    },
+    "logovi-i-audit": {
+      "icon": "journal-check"
+    },
+    "tocak-srece-posetilac": {
+      "icon": "gift"
+    },
+    "tocak-srece-admin": {
+      "icon": "gift"
+    }
+  }
+}

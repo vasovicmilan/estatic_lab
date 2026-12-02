@@ -1,0 +1,118 @@
+<%
+  const timeOptions = [];
+  for (let m = 0; m < 24 * 60; m += 15) timeOptions.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+  timeOptions.push("23:59"); // kraj dana
+  // Deljeno između /moj-nalog/nedostupnost (zaposleni, samo svoje) i /admin/nedostupnost
+  // (admin, bira zaposlenog). Očekuje: data.reasons, data.items, data.today, data.formAction,
+  // data.deleteBase i (samo admin) data.employees + data.showEmployeeColumn.
+  const showEmployee = Boolean(data.showEmployeeColumn);
+%>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-1">Dodaj nedostupnost</h2>
+        <p class="text-muted small mb-3">U ovom periodu niko ne može da zakaže termin kod izabranog zaposlenog. Već zakazani termini se ne menjaju — samo ćete dobiti upozorenje da ih pomerite.</p>
+
+        <form action="<%= data.formAction %>" method="POST" data-time-off-form>
+          <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
+
+          <% if (data.employees) { %>
+            <div class="mb-3">
+              <label class="form-label" for="to-employee">Zaposleni</label>
+              <select id="to-employee" name="employeeId" class="form-select" required>
+                <option value="">— izaberite —</option>
+                <% data.employees.forEach(function(e) { %>
+                  <option value="<%= e.id %>"><%= e.imePrezime %></option>
+                <% }) %>
+              </select>
+            </div>
+          <% } %>
+
+          <div class="mb-3">
+            <label class="form-label" for="to-reason">Razlog</label>
+            <select id="to-reason" name="reason" class="form-select">
+              <% data.reasons.forEach(function(r) { %>
+                <option value="<%= r.value %>"><%= r.label %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="to-from">Od datuma</label>
+              <input id="to-from" type="date" name="dateFrom" class="form-control" min="<%= data.today %>" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="to-to">Do datuma</label>
+              <input id="to-to" type="date" name="dateTo" class="form-control" min="<%= data.today %>">
+            </div>
+          </div>
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="to-allday" checked data-time-off-all-day>
+            <label class="form-check-label" for="to-allday">Ceo dan (ili više dana)</label>
+          </div>
+
+          <div class="row g-2 mb-3" data-time-off-hours hidden>
+            <div class="col-6">
+              <label class="form-label" for="to-tfrom">Od sata</label>
+              <select id="to-tfrom" name="timeFrom" class="form-select">
+                <option value="">--:--</option>
+                <% timeOptions.forEach(function(t) { %><option value="<%= t %>"><%= t %></option><% }) %>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="to-tto">Do sata</label>
+              <select id="to-tto" name="timeTo" class="form-select">
+                <option value="">--:--</option>
+                <% timeOptions.forEach(function(t) { %><option value="<%= t %>"><%= t %></option><% }) %>
+              </select>
+            </div>
+            <div class="form-text">Po satima važi samo za jedan dan.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="to-note">Napomena (nije obavezno)</label>
+            <input id="to-note" type="text" name="note" class="form-control" maxlength="300" placeholder="npr. sajam u Beogradu">
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-calendar-x"></i> Sačuvaj nedostupnost</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <h2 class="h5 mb-3">Predstojeća nedostupnost</h2>
+    <% if (!data.items.length) { %>
+      <div class="text-center text-muted border rounded py-5 px-3">
+        <i class="bi bi-calendar-check fs-1 d-block mb-2" aria-hidden="true"></i>
+        Nema unetih perioda. Dostupni ste po redovnom radnom vremenu.
+      </div>
+    <% } else { %>
+      <div class="list-group">
+        <% data.items.forEach(function(item) { %>
+          <div class="list-group-item d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <div class="fw-semibold">
+                <%= item.razlog %>
+                <% if (showEmployee && item.zaposleni) { %><span class="text-muted fw-normal"> · <%= item.zaposleni %></span><% } %>
+              </div>
+              <div class="small mono"><%= item.pocetak %> &rarr; <%= item.kraj %></div>
+              <div class="small text-muted">
+                <%= item.cioDan ? "Ceo dan" : "Po satima" %> · uneo/la: <%= item.uneo %>
+                <% if (item.napomena) { %> · <%= item.napomena %><% } %>
+              </div>
+            </div>
+            <form action="<%= data.deleteBase %>/<%= item.id %>/ukloni" method="POST" data-confirm="Ukloniti ovaj period nedostupnosti? Termini se ponovo otvaraju za zakazivanje.">
+              <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Ukloni nedostupnost"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+<script src="/js/time-off.js"></script>

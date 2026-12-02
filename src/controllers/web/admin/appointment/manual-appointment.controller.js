@@ -94,6 +94,7 @@ export async function createManualAppointment(req, res, next) {
       overridePrice,
       priceOverride,
       packagePurchaseId,
+      notifyCustomer,
     } = req.body;
 
     const hasOverride = parseCheckbox(overridePrice, false);
@@ -123,6 +124,7 @@ export async function createManualAppointment(req, res, next) {
         // would reject the combination outright anyway (see its own
         // priceOverride/packagePurchaseId mutual-exclusion check)
         packagePurchaseId: hasOverride ? null : packagePurchaseId || null,
+        notifyCustomer: parseCheckbox(notifyCustomer, false),
       },
       { actorId: req.session?.user?.id, actorRole: req.session?.user?.roleName === "admin" ? "admin" : "employee" }
     );

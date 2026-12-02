@@ -4,7 +4,7 @@ Platforma odvojeno prati dve vrste izveštaja. `10-logovi-i-revizija.md` pokriva
 
 ## Šta izveštaj sadrži
 
-Svaki poslovni izveštaj ima pet celina:
+Svaki poslovni izveštaj ima šest celina:
 
 - **Zakazivanja** — ukupan broj termina, prihod, stopa ne-pojavljivanja klijenata, raspodela po statusu termina, i razbijanje prihoda po usluzi i po terapeutu.
 - **Prodavnica** — ukupan broj porudžbina, prihod, prosečna vrednost porudžbine, i najprodavaniji proizvodi.

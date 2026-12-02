@@ -1,5 +1,5 @@
 import { formatDateTime } from "../utils/date.time.util.js";
-import { formatPrice, formatMoney } from "../utils/price.util.js";
+import { formatPrice, formatMoney, strikeOldPrice } from "../utils/price.util.js";
 import { formatEur, formatEurRange } from "../utils/eur-price.util.js";
 import { renderContentBlocks, contentBlocksToPlainText } from "../utils/content-blocks.util.js";
 import { formatImage } from "../utils/image-format.util.js";
@@ -79,9 +79,9 @@ function mapVariations(variations = []) {
     naziv: v.label,
     sku: v.sku || null,
     cena: v.price,
-    staraCena: v.compareAtPrice || null,
+    staraCena: strikeOldPrice(v.compareAtPrice, v.price) || null,
     cenaEur: formatEur(v.priceEur),
-    staraCenaEur: formatEur(v.compareAtPriceEur),
+    staraCenaEur: strikeOldPrice(v.compareAtPriceEur, v.priceEur) ? formatEur(v.compareAtPriceEur) : null,
     stanje: v.stock,
     pragNiskogStanja: v.lowStockThreshold,
     naStanju: v.stock > 0,

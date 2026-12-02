@@ -37,12 +37,13 @@ Proporcionalno vrednovanje je pravedno u proseku, ali ima manu na krajnjim vredn
 
 ### Gde se primenjuje, i gde namerno ne
 
-Minimalna provizija se primenjuje **isključivo** u dva slučaja:
+Minimalna provizija se primenjuje **isključivo** u tri slučaja:
 
 1. **Seansa pokrivena paketom** — svaka seansa gde je termin vezan za kupljeni paket (`appointment.packagePurchase` postavljen). Ako proporcionalno izračunata provizija ispadne ispod praga, zaposleni dobija prag umesto izračunate vrednosti.
-2. **Ručno kreiran termin sa ručno podešenom cenom** — termin kreiran kroz `/admin/termini/rucno-kreiranje` (pogledajte `02-usluge-zakazivanje-termini.md`) gde je administrator/zaposleni eksplicitno uneo cenu umesto kataloške (poklon, nagrada, dogovorena walk-in cena). Prepoznaje se po `appointment.manualBooking` oznaci, koja se postavlja **isključivo** kada je ručna cena zaista korišćena — ne za svaki ručno kreiran termin uopšte. Ručno kreiran termin BEZ ručne cene (npr. admin samo zakazuje walk-in po redovnoj kataloškoj ceni u ime klijenta, ili plaćen iz paketa korisnika bez ikakve ručne cene) nosi normalan rizik od niske provizije kao i svaki drugi normalno plaćen termin, pa se na njega ova zaštita ne primenjuje po ovoj tački — osim ako, naravno, ne spada pod tačku 1 jer je plaćen iz paketa.
+2. **Ručno kreiran termin sa ručno podešenom cenom** — termin kreiran kroz `/admin/termini/rucno-kreiranje` (pogledajte `02-usluge-zakazivanje-termini.md`) gde je administrator/zaposleni eksplicitno uneo cenu umesto kataloške (poklon, nagrada, dogovorena walk-in cena). Prepoznaje se po `appointment.manualBooking` oznaci, koja se postavlja **isključivo** kada je ručna cena zaista korišćena — ne za svaki ručno kreiran termin uopšte. Ručno kreiran termin BEZ ručne cene (npr. admin samo zakazuje walk-in po redovnoj kataloškoj ceni u ime klijenta, ili plaćen iz paketa korisnika bez ikakve ručne cene) nosi normalan rizik od niske provizije kao i svaki drugi normalno plaćen termin, pa se na njega ova zaštita ne primenjuje po ovoj tački — osim ako, naravno, ne spada pod tačku 1 jer je plaćen iz paketa ili pod tačku 3 jer nosi kupon.
+3. **Termin sa kuponom** — običan termin na kome je primenjen kupon (`appointment.coupon` postavljen). Popust nije umanjio posao koji je zaposleni obavio, pa ni njegova provizija ne sme pasti ispod praga.
 
-Minimalna provizija se **nikad** ne primenjuje na običan a-la-carte termin, čak ni uz kod za popust — bez obzira koliko mala ispadne izračunata provizija, ostaje tačno onolika kolika proporcija nalaže. Popust preko kupona je klijentov legitiman izbor, ne administrativna odluka o "poklanjanju" usluge, pa ne nosi istu zaštitu.
+Minimalna provizija se **ne primenjuje** na običan termin po punoj kataloškoj ceni, bez paketa, kupona i ručne cene: takav termin nema razlog da ostane blizu nule, pa provizija ostaje tačno onolika kolika proporcija nalaže. Prag štiti samo slučajeve kada je cena namerno snižena jednim od tri mehanizma gore.
 
 ### Primer
 

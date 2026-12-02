@@ -43,7 +43,7 @@
             data-tier-desc="<%= tier.kratakOpis %>"
             data-tier-savings="<%= tier.ustedaProcenat ? ('Ušteda ' + tier.ustedaProcenat + '%') : '' %>"
             data-tier-href="/paketi/<%= tier.slug %>"
-          ><%= tier.brojSeansi %> seansi</a>
+          ><%= sessionsLabel(tier.brojSeansi) %></a>
         <% }) %>
       </div>
     <% } %>

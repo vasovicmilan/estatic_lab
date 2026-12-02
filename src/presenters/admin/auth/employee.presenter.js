@@ -1,4 +1,5 @@
 import { formatPrice, formatMoney } from "../../../utils/price.util.js";
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   aktivan: "isActive",
@@ -221,10 +222,19 @@ export function prepareEmployeeFormData(employee = null, { userOptions = [], ser
     { name: "isActive", label: "Aktivan", type: "checkbox", width: 6, value: values.isActive }
   );
 
+  const stepped = applyFormSteps(fields, [
+    { title: "Osnovno" },
+    { title: "Usluge", first: "services" },
+    { title: "Radno vreme", first: "workingHours" },
+    { title: "Plaćanje", first: "payType" },
+    { title: "Integracije", first: "googleCalendarId" },
+  ]);
+
   return {
     formAction: isEdit ? `/admin/zaposleni/${employee.id}` : "/admin/zaposleni",
     isEdit,
-    fields,
+    fields: stepped.fields,
+    stepped: stepped.stepped,
     weekDays,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj profil zaposlenog",
     cancelUrl: "/admin/zaposleni",

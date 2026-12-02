@@ -135,10 +135,14 @@ describe("prepareContactPageData", () => {
     assert.ok(view.map.embedUrl);
   });
 
-  it("has a single-level breadcrumb trail", () => {
+  it("has a breadcrumb trail that links back to the home page", () => {
     const view = prepareContactPageData();
-    assert.equal(view.breadcrumbs.length, 1);
-    assert.equal(view.breadcrumbs[0].label, "Kontakt");
+    assert.deepEqual(view.breadcrumbs.map((b) => b.label), ["Početna", "Kontakt"]);
+    assert.equal(view.breadcrumbs[0].url, "/");
+  });
+
+  it("does not show the Google sign-in data notice (it stays on the home page)", () => {
+    assert.equal(prepareContactPageData().googleDataNotice, undefined);
   });
 });
 

@@ -109,13 +109,32 @@ async function notifyAssignedEmployee(appointment) {
 
 eventEmitter.on(
   "appointment:created",
-  safe("appointment:created", async ({ appointmentId, email, firstName }) => {
+  safe("appointment:created", async ({ appointmentId, email, firstName, manual = false, historical = false, notifyCustomer = true, notifyEmployee = true }) => {
     // event payload only carries the booker's contact info - admin role bypasses the
     // usual requester ownership check (see appointment.service.js's canAccessAppointment),
     // which is fine here since this is a trusted, system-triggered read, not a user request
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     // Each recipient is attempted independently - one failing (e.g. the customer's
     // mailbox rejecting) must not stop the admin or the employee from being told.
+    // Manual (admin-entered) appointment: already confirmed/completed on creation, the admin knows
+    // about it, so: no admin mail; customer and therapist get ONE mail each (customer's can be
+    // switched off, therapist is skipped for appointments that are already over).
+    if (manual) {
+      const tasks = [];
+      if (notifyCustomer && email) {
+        tasks.push(
+          historical
+            ? emailService.sendAppointmentStatusUpdateEmail({ email, firstName }, appointment, appointment.status)
+            : emailService.sendAppointmentConfirmedEmail({ email, firstName }, appointment)
+        );
+      }
+      if (notifyEmployee && !historical) tasks.push(notifyAssignedEmployee(appointment));
+      const manualResults = await Promise.allSettled(tasks);
+      manualResults.forEach((r, i) => {
+        if (r.status === "rejected") logError(`[email listener] manual appointment:created recipient #${i} failed`, r.reason, { appointmentId });
+      });
+      return;
+    }
     const results = await Promise.allSettled([
       emailService.sendAppointmentReceivedEmail({ email, firstName }, appointment),
       emailService.notifyAdminNewAppointment(appointment),
@@ -129,7 +148,8 @@ eventEmitter.on(
 
 eventEmitter.on(
   "appointment:status_changed",
-  safe("appointment:status_changed", async ({ appointmentId, status }) => {
+  safe("appointment:status_changed", async ({ appointmentId, status, silent = false }) => {
+    if (silent) return;
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     const email = appointment.korisnik?.email;
     const firstName = appointment.korisnik?.ime;

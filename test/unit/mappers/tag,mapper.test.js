@@ -24,9 +24,9 @@ describe("tag.mapper", () => {
       assert.equal(mapped.domenRaw, "product");
     });
 
-    it("the admin detail shape keeps the domain untranslated (raw) - only the list view translates it", () => {
+    it("the admin detail shape translates the domain too (no raw 'product' on screen)", () => {
       const mapped = mapTagForAdminDetail(buildTag({ domain: "product" }));
-      assert.equal(mapped.domen, "product");
+      assert.equal(mapped.domen, "Proizvod");
     });
   });
 

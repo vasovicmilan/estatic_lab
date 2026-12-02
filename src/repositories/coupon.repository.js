@@ -37,6 +37,29 @@ export async function findCouponByCode(code, { session } = {}) {
   return Coupon.findOne({ code: code.toUpperCase().trim() }).session(session || null).lean();
 }
 
+// The code printed on an employee's business card: their newest coupon that is active, inside its
+// validity window and not used up. Returns null when there is none (the card then simply has plain links).
+export async function findActiveCouponForEmployee(employeeId, { session } = {}) {
+  if (!employeeId) return null;
+  const now = new Date();
+  const candidates = await Coupon.find({
+    employee: employeeId,
+    isActive: true,
+    validFrom: { $lte: now },
+    $or: [{ validUntil: null }, { validUntil: { $gte: now } }],
+  })
+    .sort({ createdAt: -1 })
+    .session(session || null)
+    .lean();
+  return candidates.find((c) => !c.maxUses || (c.usedCount || 0) < c.maxUses) || null;
+}
+
+// Called when an Employee is deleted - the coupon itself stays (it may have usage history), it
+// just stops being anyone's card code.
+export async function unsetEmployeeFromAllCoupons(employeeId, { session } = {}) {
+  return Coupon.updateMany({ employee: employeeId }, { $set: { employee: null } }, { session });
+}
+
 // count how many times one specific user has already redeemed this coupon -
 // used to enforce maxUsesPerUser before opening the booking transaction (read-only check)
 export async function countCouponUsagesByUser(couponId, userId, { session } = {}) {
@@ -254,4 +277,6 @@ export default {
   pullProductFromAllCoupons,
   pullCategoryFromAllCoupons,
   unsetPartnerFromAllCoupons,
+  findActiveCouponForEmployee,
+  unsetEmployeeFromAllCoupons,
 };

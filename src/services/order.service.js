@@ -11,7 +11,7 @@ import { getAllowedStatuses, canUserCancelOrder, canEditContactInfo } from "../m
 import { buildPhoneRecord } from "../utils/phone.util.js";
 import { buildAddressRecord } from "../utils/address.util.js";
 import { resolveManualOrderPrices } from "../utils/manual-order-pricing.util.js";
-import { validationError, notFound, forbidden, badRequest } from "../utils/error.util.js";
+import { validationError, notFound, forbidden, badRequest, conflict } from "../utils/error.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
 
 function canAccessOrder(order, requesterId, requesterRole) {
@@ -376,6 +376,13 @@ async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra =
   let updated;
   try {
     await session.withTransaction(async () => {
+      // Claim the transition FIRST, conditionally on the status this decision was based on. Two
+      // simultaneous requests (double click, two admin tabs) used to both pass the check above and
+      // both run the side effects below - a double "cancel" restored the stock and released the
+      // coupon twice. Now only one can win; the other gets a conflict and its writes roll back.
+      updated = await orderRepo.updateOrderById(orderId, updateData, { session, expectedStatus: order.status });
+      if (!updated) conflict("Porudžbina je u međuvremenu izmenjena - osvežite stranicu i pokušajte ponovo");
+
       if (nextStatus === "cancelled" || nextStatus === "returned") {
         for (const item of order.items) {
           await productService.restoreVariationStock(item.product, item.variant, item.quantity, { session });
@@ -398,8 +405,6 @@ async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra =
           { session }
         );
       }
-
-      updated = await orderRepo.updateOrderById(orderId, updateData, { session });
     });
   } finally {
     await session.endSession();

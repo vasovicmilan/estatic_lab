@@ -1,5 +1,5 @@
 import { formatDateTime } from "../utils/date.time.util.js";
-import { formatMoney } from "../utils/price.util.js";
+import { formatMoney, strikeOldPrice } from "../utils/price.util.js";
 import { formatEur } from "../utils/eur-price.util.js";
 import { formatImage } from "../utils/image-format.util.js";
 
@@ -95,7 +95,7 @@ function buildGroupKey(pkg) {
 }
 
 function getSavingsPercent(pkg) {
-  if (!pkg.basePrice) return null;
+  if (!pkg.basePrice || !(pkg.basePrice > pkg.totalPrice)) return null;
   return Math.round((1 - pkg.totalPrice / pkg.basePrice) * 100);
 }
 
@@ -129,9 +129,9 @@ export function mapPackageForAdminDetail(pkg) {
     kratakOpis: pkg.shortDescription || "",
     stavke: mapItems(pkg.items),
     cena: pkg.totalPrice,
-    staraCena: pkg.basePrice || null,
+    staraCena: strikeOldPrice(pkg.basePrice, pkg.totalPrice) || null,
     cenaEur: formatEur(pkg.totalPriceEur),
-    staraCenaEur: formatEur(pkg.basePriceEur),
+    staraCenaEur: strikeOldPrice(pkg.basePriceEur, pkg.totalPriceEur) ? formatEur(pkg.basePriceEur) : null,
     ukupnoTrajanje: pkg.totalDuration ? `${pkg.totalDuration} min` : null,
     oznaka: pkg.badge || "",
     najbolji: pkg.isBest,
@@ -193,9 +193,9 @@ export function mapPackageForPublicCard(pkg) {
     kratakOpis: pkg.shortDescription || "",
     stavke: getItemsSummary(pkg.items),
     cena: formatMoney(pkg.totalPrice),
-    staraCena: pkg.basePrice ? formatMoney(pkg.basePrice) : null,
+    staraCena: strikeOldPrice(pkg.basePrice, pkg.totalPrice) ? formatMoney(pkg.basePrice) : null,
     cenaEur: formatEur(pkg.totalPriceEur),
-    staraCenaEur: formatEur(pkg.basePriceEur),
+    staraCenaEur: strikeOldPrice(pkg.basePriceEur, pkg.totalPriceEur) ? formatEur(pkg.basePriceEur) : null,
     ustedaProcenat: getSavingsPercent(pkg),
     oznaka: pkg.badge || null,
     najbolji: Boolean(pkg.isBest),
@@ -223,9 +223,9 @@ export function mapPackageForPublicDetail(pkg) {
     kratakOpis: pkg.shortDescription || "",
     stavke: mapItems(pkg.items),
     cena: pkg.totalPrice,
-    staraCena: pkg.basePrice || null,
+    staraCena: strikeOldPrice(pkg.basePrice, pkg.totalPrice) || null,
     cenaEur: formatEur(pkg.totalPriceEur),
-    staraCenaEur: formatEur(pkg.basePriceEur),
+    staraCenaEur: strikeOldPrice(pkg.basePriceEur, pkg.totalPriceEur) ? formatEur(pkg.basePriceEur) : null,
     ukupnoTrajanje: pkg.totalDuration ? `${pkg.totalDuration} min` : null,
     oznaka: pkg.badge || "",
     najbolji: pkg.isBest,

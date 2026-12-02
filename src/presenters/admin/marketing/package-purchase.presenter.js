@@ -15,6 +15,7 @@ export function preparePackagePurchaseListData(result, query = {}) {
     items: result.data,
     columns: markSortableColumns(
       [
+        { key: "korisnik", label: "Klijent" },
         { key: "paket", label: "Paket" },
         { key: "cena", label: "Cena" },
         { key: "status", label: "Status" },

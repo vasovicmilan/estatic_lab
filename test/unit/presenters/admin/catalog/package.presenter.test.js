@@ -54,12 +54,12 @@ describe("preparePackageDetailsData", () => {
     assert.equal((gallerySection.content.match(/<img/g) || []).length, 2);
   });
 
-  it("lists each package item as 'service - variant: N seansi'", () => {
+  it("lists each package item as 'service - variant: N seansa/seanse/seansi'", () => {
     const view = preparePackageDetailsData(buildMappedPackage());
     const itemsSection = view.sections.find((s) => s.title === "Usluge u paketu");
 
     assert.equal(itemsSection.rows[0].label, "Masaza - Standard");
-    assert.equal(itemsSection.rows[0].value, "3 seansi");
+    assert.equal(itemsSection.rows[0].value, "3 seanse");
   });
 
   it("shows a placeholder for a missing old price", () => {

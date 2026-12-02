@@ -15,5 +15,5 @@
     <button type="submit" class="btn btn-outline-danger btn-sm w-100">Odbij</button>
   </form>
 <% } else { %>
-  <p class="text-muted small mb-0">Ovaj testimonijal je već obrađen (<%= d.currentStatus %>).</p>
+  <p class="text-muted small mb-0">Ovaj testimonijal je već obrađen (<%= ({ approved: 'odobren', rejected: 'odbijen', pending: 'na čekanju' })[d.currentStatus] || d.currentStatus %>).</p>
 <% } %>

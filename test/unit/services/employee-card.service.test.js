@@ -4,6 +4,7 @@ import cardRepo from "../../../src/repositories/employee-card.repository.js";
 import employeeRepo from "../../../src/repositories/employee.repository.js";
 import materialRepo from "../../../src/repositories/material.repository.js";
 import productRepo from "../../../src/repositories/product.repository.js";
+import couponRepo from "../../../src/repositories/coupon.repository.js";
 import * as cardService from "../../../src/services/employee-card.service.js";
 import { id } from "../../helpers/factories.js";
 
@@ -46,6 +47,7 @@ beforeEach(() => {
   ];
   productRepo.findProducts = async () => ({ data: products.filter((p) => p.isActive) });
   productRepo.findProductsByIds = async (list) => products.filter((p) => list.map(String).includes(String(p._id)));
+  couponRepo.findActiveCouponForEmployee = async () => null;
   cardRepo.findCardByEmployee = async () => stored;
   cardRepo.findCardBySlug = async () => stored;
   cardRepo.slugExists = async () => false;
@@ -146,6 +148,28 @@ describe("employee-card.service getPublicCard", () => {
     assert.equal(view.groups.length, 1);
     assert.equal(view.groups[0].name, "Tretmani lica");
     assert.deepEqual(view.groups[0].services.map((s) => s.name), ["Lica", "Manikir"]);
+    assert.equal(view.pinned[0].url, `/zakazivanje/piling?employeeId=${ids.employee}`);
+  });
+
+  it("links carry the employee's coupon code (?code=) when they have one", async () => {
+    couponRepo.findActiveCouponForEmployee = async () => ({ code: "ANA10" });
+    stored = publicCard({
+      show: { ...publicCard().show, services: true, products: true },
+      categories: [ids.cat2],
+      pinnedServices: [ids.s3],
+      pinnedProducts: [ids.p1],
+    });
+    const view = await cardService.getPublicCard("abcd2345");
+    assert.equal(view.code, "ANA10");
+    assert.equal(view.pinned[0].url, `/zakazivanje/piling?employeeId=${ids.employee}&code=ANA10`);
+    assert.equal(view.pinned[0].detailsUrl, "/usluge/piling?code=ANA10");
+    assert.ok(view.groups[0].services.every((s) => s.url.endsWith("&code=ANA10")));
+  });
+
+  it("links stay plain when the employee has no active coupon", async () => {
+    stored = publicCard({ show: { ...publicCard().show, services: true }, categories: [ids.cat2], pinnedServices: [ids.s3] });
+    const view = await cardService.getPublicCard("abcd2345");
+    assert.equal(view.code, null);
     assert.equal(view.pinned[0].url, `/zakazivanje/piling?employeeId=${ids.employee}`);
   });
 

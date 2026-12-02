@@ -103,14 +103,30 @@ export async function getCatalogForUser(user) {
         variants: Object.fromEntries(
           DEVICES.filter((d) => item.variants?.[d]).map((d) => [
             d,
-            { durationSec: item.variants[d].durationSec || 0, langs: LANGS.filter((l) => item.variants[d].files?.[l]), hasPoster: Boolean(item.variants[d].poster) },
+            {
+              durationSec: item.variants[d].durationSec || 0,
+              langs: LANGS.filter((l) => item.variants[d].files?.[l]),
+              hasPoster: Boolean(item.variants[d].poster),
+              // changes whenever the cover image changes -> part of the poster URL, so a browser or
+              // Cloudflare never keeps serving the old image for the cache lifetime
+              posterVersion: item.variants[d].version || "",
+              posterLangs: LANGS.filter((l) => item.variants[d].posters?.[l]),
+            },
           ])
         ),
       }))
       .filter((item) => Object.keys(item.variants).length > 0);
     if (items.length > 0) sections.push({ audience, label: AUDIENCE_LABELS[audience], items });
   }
-  return { sections, total: sections.reduce((n, s) => n + s.items.length, 0) };
+  const all = sections.flatMap((sec) => sec.items);
+  // how many of the visible tutorials exist in each version - the page text must not promise both
+  // versions of every video when some exist only for the computer
+  const stats = {
+    both: all.filter((i) => i.variants.desktop && i.variants.mobile).length,
+    desktopOnly: all.filter((i) => i.variants.desktop && !i.variants.mobile).length,
+    mobileOnly: all.filter((i) => !i.variants.desktop && i.variants.mobile).length,
+  };
+  return { sections, total: all.length, stats };
 }
 
 /**
@@ -122,12 +138,14 @@ export async function getCatalogForUser(user) {
 export async function resolveFile({ id, device, lang, kind }) {
   if (!DEVICES.includes(device)) return null;
   if (kind === "video" && !LANGS.includes(lang)) return null;
+  // a poster may be asked per language (cover title); an unknown value just means the default cover
+  const posterLang = kind === "poster" && LANGS.includes(lang) ? lang : null;
   const manifest = await loadManifest();
   const item = manifest.items.find((i) => i.id === id);
   const variant = item?.variants?.[device];
   if (!variant) return null;
 
-  const relative = kind === "video" ? variant.files?.[lang] : variant.poster;
+  const relative = kind === "video" ? variant.files?.[lang] : (posterLang && variant.posters?.[posterLang]) || variant.poster;
   if (!relative || typeof relative !== "string") return null;
 
   const dir = getTutorialsDir();

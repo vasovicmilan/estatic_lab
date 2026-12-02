@@ -5,6 +5,7 @@ import * as packageService from "../../../../services/package.service.js";
 import * as productService from "../../../../services/product.service.js";
 import * as categoryService from "../../../../services/category.service.js";
 import partnerService from "../../../../services/partner.service.js";
+import employeeService from "../../../../services/employee.service.js";
 import { prepareCouponListData, prepareCouponDetailsData, prepareCouponFormData } from "../../../../presenters/admin/marketing/coupon.presenter.js";
 import { SORT_MAP } from "../../../../presenters/admin/marketing/coupon.presenter.js";
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
@@ -14,12 +15,13 @@ import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 
 async function loadFormOptions() {
-  const [services, packages, products, categories, partners] = await Promise.all([
+  const [services, packages, products, categories, partners, employees] = await Promise.all([
     serviceService.listServices({ limit: 200 }),
     packageService.listPackages({ limit: 200 }),
     productService.listProducts({ limit: 200 }),
     categoryService.getCategoriesForSelect("product"),
     partnerService.listPartners({ limit: 200, filters: { isActive: true } }),
+    employeeService.listEmployees({ limit: 200, filters: { isActive: true } }),
   ]);
 
   return {
@@ -28,6 +30,7 @@ async function loadFormOptions() {
     productOptions: products.data.map((p) => ({ value: p.id, label: p.naziv })),
     categoryOptions: categories.map((c) => ({ value: c.id, label: c.naziv })),
     partnerOptions: partners.data.map((p) => ({ value: p.id, label: p.imePrezime })),
+    employeeOptions: employees.data.map((e) => ({ value: e.id, label: e.imePrezime })),
   };
 }
 
@@ -41,6 +44,7 @@ function buildCouponPayload(req) {
   data.applicableServices = toIdArray(req.body.applicableServices);
   data.applicablePackages = toIdArray(req.body.applicablePackages);
   data.partner = req.body.partner || null;
+  data.employee = req.body.employee || null;
   data.discountValue = req.body.discountValue != null ? Number(req.body.discountValue) : undefined;
   data.maxDiscountAmount = req.body.maxDiscountAmount ? Number(req.body.maxDiscountAmount) : null;
   data.minValue = req.body.minValue ? Number(req.body.minValue) : 0;

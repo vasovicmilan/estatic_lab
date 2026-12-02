@@ -63,15 +63,15 @@ export function prepareShopDashboardData({ stats, canOrders, inactive, outOfStoc
   const attention = [{ label: "Bez zaliha (aktivni)", value: stats.outOfStock, url: "/admin/proizvodi?inStock=false", icon: "bi-exclamation-triangle" }];
   if (canOrders) attention.unshift({ label: "Porudžbine na čekanju", value: stats.pendingOrders, url: "/admin/porudzbine?status=pending", icon: "bi-box-seam" });
   const tabs = [
-    { id: "out-of-stock", label: "Bez zaliha", viewAllUrl: "/admin/proizvodi?inStock=false", emptyText: "Svi aktivni proizvodi imaju zalihe.",
+    { id: "out-of-stock", label: "Bez zaliha", total: stats.outOfStock, viewAllUrl: "/admin/proizvodi?inStock=false", emptyText: "Svi aktivni proizvodi imaju zalihe.",
       items: list(outOfStock, (p) => ({ title: p.naziv, subtitle: p.poNarudzbini ? "Po narudžbini" : "Nema na stanju", url: `/admin/proizvodi/detalji/${p.id}` })) },
-    { id: "inactive", label: "Neaktivni", viewAllUrl: "/admin/proizvodi?isActive=false", emptyText: "Nema neaktivnih proizvoda.",
+    { id: "inactive", label: "Neaktivni", total: stats.inactive, viewAllUrl: "/admin/proizvodi?isActive=false", emptyText: "Nema neaktivnih proizvoda.",
       items: list(inactive, (p) => ({ title: p.naziv, subtitle: `Kreiran ${p.kreiran}`, url: `/admin/proizvodi/detalji/${p.id}` })) },
     { id: "recent", label: "Nedavno dodati", viewAllUrl: "/admin/proizvodi", emptyText: "Nema proizvoda.",
       items: list(recent, (p) => ({ title: p.naziv, subtitle: `${p.cena} · stanje ${p.stanje}`, url: `/admin/proizvodi/detalji/${p.id}` })) },
   ];
   if (canOrders) {
-    tabs.push({ id: "orders", label: "Porudžbine na čekanju", viewAllUrl: "/admin/porudzbine?status=pending", emptyText: "Nema porudžbina na čekanju.",
+    tabs.push({ id: "orders", label: "Porudžbine na čekanju", total: stats.pendingOrders, viewAllUrl: "/admin/porudzbine?status=pending", emptyText: "Nema porudžbina na čekanju.",
       items: list(pendingOrders, (o) => ({ title: o.korisnik, subtitle: `${o.ukupnaCena} - ${o.datum}`, url: `/admin/porudzbine/detalji/${o.id}` })) });
   }
   return {

@@ -176,6 +176,17 @@ const CouponSchema = new Schema(
       index: true,
     },
 
+    // when set, this is an employee's personal code: their business card (vizitka) links carry
+    // it as ?code=, so a customer arriving from the card gets the discount applied automatically.
+    // Unlike `partner` it never creates a commission - the employee already earns from the work
+    // they perform (see commission.service.js).
+    employee: {
+      type: Schema.Types.ObjectId,
+      ref: "Employee",
+      default: null,
+      index: true,
+    },
+
     validFrom: {
       type: Date,
       default: Date.now,

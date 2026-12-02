@@ -161,6 +161,18 @@ describe("order.service", () => {
       assert.ok(updateData.processingAt instanceof Date);
     });
 
+    it("throws 409 and touches no stock/coupon when another request already changed the status (lost race)", async (t) => {
+      mockSession(t);
+      const order = buildOrder({ status: "pending", items: [buildOrderItem({ quantity: 2 })] });
+      t.mock.method(orderRepo, "findOrderById", async () => order);
+      const updateMock = t.mock.method(orderRepo, "updateOrderById", async () => null);
+      const restoreMock = t.mock.method(productService, "restoreVariationStock", async () => {});
+
+      await assert.rejects(() => orderService.cancelOrder(order._id.toString(), "test", id().toString(), "admin"), (err) => err.statusCode === 409);
+      assert.equal(updateMock.mock.calls[0].arguments[2].expectedStatus, "pending");
+      assert.equal(restoreMock.mock.calls.length, 0, "stock must not be restored twice");
+    });
+
     it("rejects an invalid transition (pending straight to shipped)", async (t) => {
       const order = buildOrder({ status: "pending" });
       t.mock.method(orderRepo, "findOrderById", async () => order);
@@ -340,10 +352,10 @@ describe("order.service", () => {
       });
 
       await assert.rejects(() => orderService.reopenOrder(order._id.toString(), id().toString()));
-      // the order's own status must never be updated if re-claiming stock failed -
-      // a "pending" order the business can't actually fulfill is exactly the
-      // broken state this fix exists to prevent
-      assert.equal(updateMock.mock.calls.length, 0);
+      // The status claim is the first write of the transaction, so a failed stock re-claim
+      // aborts it and the claim rolls back with it - the order never ends up "pending" without
+      // stock. (mockSession doesn't roll back, so here we only assert that it was conditional.)
+      assert.equal(updateMock.mock.calls[0].arguments[2].expectedStatus, "cancelled");
     });
 
     it("cannot reopen an order that was never cancelled", async (t) => {

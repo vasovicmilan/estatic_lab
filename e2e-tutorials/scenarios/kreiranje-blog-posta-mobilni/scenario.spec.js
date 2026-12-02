@@ -2,7 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { test, expect, typeSlowly } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton } from "../../scripts/slow-actions.js";
+import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton, goToFormStep, goToLastFormStep } from "../../scripts/slow-actions.js";
 import { expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import Post from "../../../src/models/post.model.js";
 
@@ -53,6 +53,7 @@ test.describe("Tutorial: kreiranje blog posta (telefon)", () => {
     });
 
     await tut.step("dodavanje-pasusa", async () => {
+      await goToFormStep(page, "Sadržaj");
       // blok editor: izaberi tip, klikni "Dodaj blok", novi blok se pojavi sa
       // sopstvenim poljima - "pasus" je prvi/podrazumevani tip
       const blocksWidget = page.locator('[data-content-blocks="content"]');
@@ -63,15 +64,18 @@ test.describe("Tutorial: kreiranje blog posta (telefon)", () => {
     });
 
     await tut.step("izbor-statusa", async () => {
+      await goToFormStep(page, "Objava");
       await page.locator('select[name="status"]').selectOption("published");
     });
 
     await tut.step("otpremanje-naslovne-slike", async () => {
+      await goToFormStep(page, "Slika i SEO");
       await page.locator('input[name="coverImage"]').setInputFiles(PLACEHOLDER_IMAGE);
       await typeSlowly(page.locator('input[name="coverImageDesc"]'), "Nega kože - naslovna fotografija");
     });
 
     await tut.step("cuvanje-posta", async () => {
+      await goToLastFormStep(page);
       await page.locator("[data-submit-btn]").click();
       await expectFlashSuccess(page);
     });

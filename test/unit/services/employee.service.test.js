@@ -4,6 +4,7 @@ import employeeRepo from "../../../src/repositories/employee.repository.js";
 import appointmentRepo from "../../../src/repositories/appointment.repository.js";
 import commissionEntryRepo from "../../../src/repositories/commission-entry.repository.js";
 import payoutRequestRepo from "../../../src/repositories/payout-request.repository.js";
+import couponRepo from "../../../src/repositories/coupon.repository.js";
 import userRepo from "../../../src/repositories/user.repository.js";
 import roleService from "../../../src/services/role.service.js";
 import * as employeeService from "../../../src/services/employee.service.js";
@@ -224,9 +225,11 @@ describe("employee.service", () => {
       t.mock.method(employeeRepo, "findEmployeeById", async () => buildEmployee());
       t.mock.method(employeeRepo, "deleteEmployeeById", async () => true);
       mockNoReferences(t);
+      const unsetMock = t.mock.method(couponRepo, "unsetEmployeeFromAllCoupons", async () => ({}));
 
       const result = await employeeService.deleteEmployeeById(id().toString());
       assert.equal(result.success, true);
+      assert.equal(unsetMock.mock.calls.length, 1, "the deleted employee's coupon codes must stop pointing at them");
     });
 
     it("refuses to delete an employee with a pending or confirmed appointment", async (t) => {

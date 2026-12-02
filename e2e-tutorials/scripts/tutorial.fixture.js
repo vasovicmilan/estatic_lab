@@ -334,13 +334,14 @@ export const test = base.extend({
 
         counter += 1;
         const filename = `${String(counter).padStart(2, "0")}-${id}.png`;
-        // A full-page capture makes Chromium temporarily re-layout the (emulated) phone page at
-        // its full height while the recorder is running - on a phone context that is the visible
-        // flicker / jump in the VIDEO at the end of every step. So on a phone the still image is
-        // the visible screen only (what the viewer sees in the video anyway); set
-        // E2E_TUTORIAL_FULLPAGE_MOBILE=1 to get full-page stills again and accept the flicker.
+        // A full-page capture makes Chromium temporarily re-layout the page at its full height while
+        // the recorder is running - the visible flicker / jump in the VIDEO at the end of every step,
+        // and, on desktop, the grey or half-rendered frames that ended up as video posters. So the
+        // still image is the visible screen only (exactly what the viewer sees in the video), on phone
+        // AND desktop. Set E2E_TUTORIAL_FULLPAGE=1 (E2E_TUTORIAL_FULLPAGE_MOBILE=1 for phone only) to get
+        // full-page stills again for the markdown docs, and accept the flicker in that recording.
         const phone = tutorialDevice === "mobile";
-        const fullPage = !phone || process.env.E2E_TUTORIAL_FULLPAGE_MOBILE === "1";
+        const fullPage = process.env.E2E_TUTORIAL_FULLPAGE === "1" || (phone && process.env.E2E_TUTORIAL_FULLPAGE_MOBILE === "1");
         await targetPage.screenshot({ path: path.join(screenshotDir, filename), fullPage, timeout: 30_000 });
 
         // deliberately after the screenshot, not before - the screenshot itself

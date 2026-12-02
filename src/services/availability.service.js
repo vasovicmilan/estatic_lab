@@ -1,6 +1,7 @@
 import employeeService from "./employee.service.js";
 import appointmentService from "./appointment.service.js";
 import externalBusyIntervalService from "./external-busy-interval.service.js";
+import employeeTimeOffService from "./employee-time-off.service.js";
 import serviceService from "./service.service.js";
 import resourceService from "./resource.service.js";
 import { validationError, badRequest } from "../utils/error.util.js";
@@ -121,9 +122,10 @@ async function getEmployeeFreeSlotsForDay(employee, date, durationMinutes) {
   if (!workingHoursEntry || !workingHoursEntry.slots?.length) return [];
 
   const { start: dayStart, end: dayEnd } = dayBounds(date);
-  const [busyRaw, externalBusyRaw] = await Promise.all([
+  const [busyRaw, externalBusyRaw, timeOffRaw] = await Promise.all([
     appointmentService.getBusyIntervals(employee._id, dayStart, dayEnd),
     externalBusyIntervalService.getExternalBusyIntervals(employee._id, dayStart, dayEnd),
+    employeeTimeOffService.getTimeOffIntervals(employee._id, dayStart, dayEnd),
   ]);
   // pad every existing appointment by the required buffer on both sides before
   // subtracting - this is what actually keeps a gap before/after each appointment,
@@ -139,6 +141,9 @@ async function getEmployeeFreeSlotsForDay(employee, date, durationMinutes) {
     start: new Date(new Date(a.startTime).getTime() - bufferMs()),
     end: new Date(new Date(a.endTime).getTime() + bufferMs()),
   }));
+  // Employee-entered time off (godisnji, bolovanje, sajam...) is a hard block, so
+  // it is subtracted as-is, with no booking buffer around it.
+  for (const t of timeOffRaw) busyIntervals.push({ start: new Date(t.startTime), end: new Date(t.endTime) });
 
   const allSlots = [];
   for (const workSlot of workingHoursEntry.slots) {
@@ -341,11 +346,12 @@ export async function findAvailableEmployees(serviceId, startTime, endTime, { se
 
   const checks = await Promise.all(
     onShift.map(async (employee) => {
-      const [hasOwnOverlap, hasExternalOverlap] = await Promise.all([
+      const [hasOwnOverlap, hasExternalOverlap, hasTimeOff] = await Promise.all([
         appointmentService.hasOverlappingAppointment(employee._id, startTime, endTime, { session }),
         externalBusyIntervalService.hasOverlappingExternalInterval(employee._id, startTime, endTime),
+        employeeTimeOffService.hasOverlappingTimeOff(employee._id, startTime, endTime),
       ]);
-      return { employee, isFree: !hasOwnOverlap && !hasExternalOverlap };
+      return { employee, isFree: !hasOwnOverlap && !hasExternalOverlap && !hasTimeOff };
     })
   );
   return checks.filter((c) => c.isFree).map((c) => c.employee);
@@ -372,11 +378,12 @@ export async function getEligibleEmployeeIdsForAppointment(serviceId, startTime,
 
   const checks = await Promise.all(
     onShift.map(async (employee) => {
-      const [hasOwnOverlap, hasExternalOverlap] = await Promise.all([
+      const [hasOwnOverlap, hasExternalOverlap, hasTimeOff] = await Promise.all([
         appointmentService.hasOverlappingAppointment(employee._id, startTime, endTime, { excludeId: excludeAppointmentId }),
         externalBusyIntervalService.hasOverlappingExternalInterval(employee._id, startTime, endTime),
+        employeeTimeOffService.hasOverlappingTimeOff(employee._id, startTime, endTime),
       ]);
-      return { id: employee._id.toString(), isFree: !hasOwnOverlap && !hasExternalOverlap };
+      return { id: employee._id.toString(), isFree: !hasOwnOverlap && !hasExternalOverlap && !hasTimeOff };
     })
   );
   return checks.filter((c) => c.isFree).map((c) => c.id);

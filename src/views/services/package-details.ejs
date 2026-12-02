@@ -78,7 +78,7 @@
                 <div>
                   <div class="fw-semibold mb-1"><%= s.usluga.naziv %></div>
                   <div class="text-muted small">
-                    <%= s.brojSeansi %> seansi<% if (s.varijanta && s.varijanta.naziv) { %> &middot; <%= s.varijanta.naziv %><% } %>
+                    <%= sessionsLabel(s.brojSeansi) %><% if (s.varijanta && s.varijanta.naziv) { %> &middot; <%= s.varijanta.naziv %><% } %>
                   </div>
                 </div>
                 <i class="bi bi-arrow-right text-primary flex-shrink-0"></i>
@@ -88,7 +88,7 @@
                 <div>
                   <div class="fw-semibold mb-1"><%= s.usluga.naziv %></div>
                   <div class="text-muted small">
-                    <%= s.brojSeansi %> seansi<% if (s.varijanta && s.varijanta.naziv) { %> &middot; <%= s.varijanta.naziv %><% } %>
+                    <%= sessionsLabel(s.brojSeansi) %><% if (s.varijanta && s.varijanta.naziv) { %> &middot; <%= s.varijanta.naziv %><% } %>
                   </div>
                 </div>
               </div>

@@ -42,7 +42,7 @@ Zakazani termin se naplaćuje na jedan od dva načina, i uvek samo jedan od njih
 
 Ova dva puta se međusobno isključuju po dizajnu: termin plaćen paketom ne može *takođe* nositi sopstveni odvojeni kod za popust, pošto nema nove naplate koju bi kupon uopšte mogao da umanji.
 
-Na koraku sa kontakt podacima, „Pregled termina" odmah prikazuje cenu, popust kupona i **ukupnu cenu** čim se kupon primeni ili ukloni (isto kao „Vaša porudžbina" u prodavnici). Server svakako računa konačnu cenu sam (`finalPrice`), pa prikaz služi samo kao pregled. Termin se u adminu i u nalogu klijenta prikazuje kao **naziv usluge** u jednom redu i **varijanta** u drugom (ranije se videla samo varijanta).
+Na koraku sa kontakt podacima, „Pregled termina" odmah prikazuje cenu, popust kupona i **ukupnu cenu** čim se kupon primeni ili ukloni (isto kao „Vaša porudžbina" u prodavnici). Server svakako računa konačnu cenu sam (`finalPrice`), pa prikaz služi samo kao pregled. Termin se u adminu i u nalogu klijenta prikazuje kao **naziv usluge** u jednom redu i **varijanta** u drugom.
 
 ## Životni ciklus termina
 
@@ -56,6 +56,8 @@ Termin prolazi kroz definisan skup faza:
 - **Nije se pojavio/la** — termin je bio potvrđen, ali klijent nikada nije došao.
 
 **Ponovno otvaranje** otkazanog, odbijenog ili „nije se pojavio" termina vraća ga u „Na čekanju", ali samo ako su terapeut i resursi u tom terminu u međuvremenu ostali slobodni — proverava se pre bilo kakve izmene (uključujući sesiju iz paketa). Inače se otvaranje odbija sa porukom, umesto da napravi dvostruko zakazivanje.
+
+**Istovremena zakazivanja**: zakazivanje, pomeranje, dodela drugom terapeutu i ponovno otvaranje završavaju proveru preklapanja unutar transakcije, pošto prvo upišu „katanac“ zaposlenog i resursa (`SchedulingLock`). Bez toga dva zahteva sa različitim, ali preklopljenim početkom (npr. 10:00 i 10:30) oba prolaze proveru na svojoj snimljenoj verziji podataka i oba upisuju termin; jedinstveni indeks hvata samo identičan početak. Sa katancem drugi zahtev dobija konflikt upisa, ponavlja se i vidi prvi termin, pa dobija poruku „termin je upravo zauzet“.
 
 Ko sme da pomeri termin iz jedne faze u drugu zavisi od njegove role — klijent može da otkaže sopstveni predstojeći termin, ali samo osoblje ili admin mogu da označe nešto kao završeno ili da klijent nije došao.
 
@@ -93,7 +95,6 @@ Pomeranje i preraspodela ne veruju padajućoj listi ni prikazu koji je korisnik 
 
 Ove provere važe za **sve aktere, uključujući administratora**: štite ispravnost podataka (dvostruko zauzet zaposleni ili aparat), a ne samo klijenta. Administrator zaobilazi samo vremenska pravila iz tabele iznad (prag od 24h/4h i minimum od 30 minuta unapred). Termin koji još nema dodeljenog zaposlenog preskače provere zaposlenog, ali neradni dan i resursi se proveravaju.
 
-> **Istorija:** do oktobra 2026. ni pomeranje ni preraspodela nisu na upisu proveravale SrediMe blokove (lista za izbor jeste), što je bio poznat propust. Zatvoreno je i pokriveno testovima (`appointment.service.test.js`).
 
 ## Ručno kreiranje termina od strane osoblja
 
@@ -104,7 +105,9 @@ Ovaj tok koristi potpuno istu mehaniku kao i javno zakazivanje (transakciona pro
 - **Ručno podešena cena** — dostupna samo administratoru i zaposlenom (nikad javnom zakazivanju), i namerno **isključuje** kupon i plaćanje paketom za taj termin — kombinovanje bi bilo i matematički pogrešno (kupon umanjuje cenu iz kataloga za procenat/fiksan iznos, a ne zamenjuje je potpuno) i bezbednosno rizično (kupon je kod koji bi teorijski mogao biti ponovo iskorišćen; ručna cena nikad ne napušta admin panel). Termin kreiran na ovaj način je označen (`manualBooking` u bazi, prikazano na stranici detalja termina) radi transparentnosti i izveštavanja — uključujući i to da li zaposleni na proviziji za taj termin dobija minimalnu garantovanu proviziju, pogledajte `07-naknade-zaposlenih.md`.
 - **Plaćanje iz postojećeg paketa korisnika** — kad se izabere postojeći registrovani korisnik i usluga/varijanta koju pokriva neki od njegovih kupljenih paketa, forma to automatski prepoznaje (ista provera kao i kod javnog zakazivanja, `findUsablePurchaseForService`) i nudi opciju da se termin plati iz tog paketa umesto zasebno — potpuno ista mehanika kao gore u "Šta zakazivanje košta" (rezervacija seanse pri kreiranju, stvarno trošenje tek pri završetku termina). Ovo je namerno dostupno samo kad **nije** korišćena ručna cena — te dve opcije su međusobno isključive, isto kao i kupon.
 - **Postojeći korisnik ili walk-in** — administrator može izabrati postojećeg registrovanog korisnika (kontakt podaci se automatski preuzimaju sa njegovog naloga, osim ako se izričito unesu drugačiji), ili uneti podatke novog klijenta koji nema nalog — u tom slučaju se kreira gostinski nalog, isto kao i kod javnog zakazivanja bez prijave.
-- Za razliku od javnog zakazivanja, ručno kreiranje termina **dozvoljava datum u prošlosti** — korisno za naknadno evidentiranje nečega što se već desilo (npr. walk-in koji je već obavljen).
+- Za razliku od javnog zakazivanja, ručno kreiranje termina **dozvoljava datum u prošlosti** (po katalogskoj ceni, iz paketa ili sa ručnom cenom) — korisno za naknadno evidentiranje nečega što se već desilo (npr. walk-in koji je već obavljen). Zabrana prošlosti i minimalna najava važe samo za samostalno zakazivanje korisnika.
+- **Status se postavlja odmah** (ako termin ima terapeuta): budući termin postaje „potvrđen“, a termin koji je već završen (kraj u prošlosti) „završen“ — sa uobičajenim posledicama „završenog“ termina (provizija zaposlenom, potrošena seansa iz paketa). Termin čiji je terapeut ostao nedodeljen ostaje „na čekanju“ kao i ranije.
+- **Obaveštenja**: umesto niza mejlova (primljen → potvrđen …) stiže po jedan. Klijent dobija mejl „potvrđen“ (opcija „Obavesti klijenta mejlom“ u formi; za prošle termine se automatski isključuje, jer poruka o tretmanu od pre dve nedelje samo zbunjuje); terapeut dobija obaveštenje o novom terminu, osim kad termin unosi sam za sebe ili je termin već prošao; administrator ne dobija ništa, jer je termin sam uneo. Telegram i Google kalendar se za ovakve termine ne šalju (kalendar se ne puni ni za prošle termine).
 - Polje za datum i vreme se uvek tumači kao lokalno (Beograd) zidno vreme koje je admin uneo/izabrao, bez obzira na to u kojoj vremenskoj zoni radi sam server — isto pravilo koje važi za zakazivanje objave na blogu (`zonedInputToUtcDate`, pogledajte `src/utils/date.time.util.js`).
 
 ## Podsetnici pre termina
@@ -114,8 +117,6 @@ Za svaki **potvrđen** termin, klijent automatski dobija email podsetnik **24 sa
 Podsetnik se šalje samo za termine sa statusom `confirmed` — termini koji čekaju potvrdu (`pending`) ne dobijaju podsetnik, pošto termin još uvek nije siguran. Email sadržaj uvek prikazuje tačan datum/vreme termina umesto relativne tvrdnje tipa "sutra"/"za par sati" — ovo je namerno, da bi email ostao tačan čak i ako se pošalje kasnije nego što je predviđeno (npr. nakon dužeg prekida rada servera).
 
 Ako se u budućnosti želi treći prozor (npr. 1 sat pre termina), dovoljno je dodati novi unos u `reminder.config.js` — i cron raspored (`scheduler.js`) i sama logika slanja (`appointment-reminder-jobs.js`) su vođeni tom konfiguracijom, bez potrebe za dodatnim izmenama koda.
-
-**Unazad.** Admin i zaposleni mogu ručno da kreiraju termin i u prošlosti (unos onoga što je već odrađeno van aplikacije) po katalogskoj ceni, iz paketa ili sa ručnom cenom; zabrana prošlosti i minimalna najava važe samo za samostalno zakazivanje korisnika.
 
 ## Istovremene izmene istog termina
 

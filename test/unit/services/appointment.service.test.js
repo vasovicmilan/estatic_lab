@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import eventEmitter from "../../../src/events/event.emitter.js";
@@ -8,6 +8,7 @@ import serviceService from "../../../src/services/service.service.js";
 import availabilityService from "../../../src/services/availability.service.js";
 import couponService from "../../../src/services/coupon.service.js";
 import employeeService from "../../../src/services/employee.service.js";
+import employeeTimeOffService from "../../../src/services/employee-time-off.service.js";
 import externalBusyIntervalService from "../../../src/services/external-busy-interval.service.js";
 import packagePurchaseService from "../../../src/services/package-purchase.service.js";
 import * as appointmentService from "../../../src/services/appointment.service.js";
@@ -36,6 +37,13 @@ function tomorrowAt10() {
   d.setHours(10, 0, 0, 0);
   return d;
 }
+
+// reassign / reschedule / reopen now run their final overlap check + write in a transaction under
+// a schedule lock (scheduling-lock.model.js) - fake the session and the lock write for all tests.
+beforeEach((t) => {
+  t.mock.method(mongoose, "startSession", async () => fakeSession());
+  t.mock.method(appointmentRepo, "lockSchedules", async () => {});
+});
 
 describe("appointment.service", () => {
   describe("getAppointmentById - access control", () => {
@@ -245,6 +253,27 @@ describe("appointment.service", () => {
       assert.equal(String(updatePayload.assignedTo), String(newEmployeeId));
       assert.equal(updatePayload.employeeSnapshot.name, "Nova Terapeutkinja");
     });
+
+    it("takes the schedule lock of the NEW employee and re-checks overlap inside the transaction (write-skew guard)", async (t) => {
+      const appointment = buildAppointment();
+      const newEmployeeId = id();
+      t.mock.method(appointmentRepo, "findAppointmentById", async () => appointment);
+      t.mock.method(employeeService, "getEmployeeByIdRaw", async () => buildEmployee({ _id: newEmployeeId, workingHours: alwaysWorking }));
+      // free on the first (plain) read, taken by the time the locked re-check runs
+      let reads = 0;
+      t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => (reads++ === 0 ? [] : [buildAppointment()]));
+      t.mock.method(externalBusyIntervalService, "hasOverlappingExternalInterval", async () => false);
+      t.mock.method(employeeService, "getEmployeeNameById", async () => "Nova");
+      const updateMock = t.mock.method(appointmentRepo, "updateAppointmentById", async () => ({}));
+      const lockMock = appointmentRepo.lockSchedules;
+
+      await assert.rejects(
+        () => appointmentService.reassignAppointment(appointment._id.toString(), newEmployeeId.toString(), id().toString()),
+        (err) => err.statusCode === 400
+      );
+      assert.deepEqual(lockMock.mock.calls[0].arguments[0].employeeIds.map(String), [String(newEmployeeId)]);
+      assert.equal(updateMock.mock.calls.length, 0);
+    });
   });
 
   describe("rescheduleAppointment", () => {
@@ -318,6 +347,7 @@ describe("appointment.service", () => {
         t.mock.method(employeeService, "getEmployeeByIdRaw", async () => buildEmployee({ _id: employeeId, workingHours: alwaysWorking }));
         t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => own);
         t.mock.method(externalBusyIntervalService, "hasOverlappingExternalInterval", async () => external);
+        t.mock.method(employeeTimeOffService, "hasOverlappingTimeOff", async () => false);
         return appointment;
       }
 
@@ -458,8 +488,12 @@ describe("closed-date enforcement (explicit-employeeId booking + reschedule)", (
       return { ...data, _id: id() };
     });
 
+    const serviceId = id();
+    chosen.services = [serviceId];
+    t.mock.method(externalBusyIntervalService, "hasOverlappingExternalInterval", async () => false);
+    t.mock.method(employeeTimeOffService, "hasOverlappingTimeOff", async () => false);
     await appointmentService.bookAppointment({
-      serviceId: id().toString(),
+      serviceId: serviceId.toString(),
       servicePackageId: id().toString(),
       employeeId: chosen._id.toString(),
       startTime: openStart,
@@ -663,8 +697,12 @@ describe("bookAppointment - employee assignment", () => {
       return { ...data, _id: id() };
     });
 
+    const serviceId = id();
+    chosen.services = [serviceId];
+    t.mock.method(externalBusyIntervalService, "hasOverlappingExternalInterval", async () => false);
+    t.mock.method(employeeTimeOffService, "hasOverlappingTimeOff", async () => false);
     await appointmentService.bookAppointment({
-      serviceId: id().toString(),
+      serviceId: serviceId.toString(),
       servicePackageId: id().toString(),
       employeeId: chosen._id.toString(),
       startTime: tomorrowAt10(),
@@ -941,8 +979,10 @@ describe("createManualAppointment - admin/employee wrapper", () => {
     t.mock.method(serviceService, "getActiveVariant", async () => ({ variant: buildServicePackageVariant({ totalPrice: 3000, duration: 40 }) }));
     t.mock.method(availabilityService, "findAvailableEmployees", async () => [soleFreeEmployee]);
     t.mock.method(employeeService, "getEmployeeNameById", async () => "Terapeutkinja");
+    t.mock.method(employeeService, "getEmployeeByIdRaw", async () => ({ userId: id() }));
     t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => []);
     t.mock.method(appointmentRepo, "findAppointmentById", async () => buildAppointment());
+    t.mock.method(appointmentRepo, "updateAppointmentById", async () => ({}));
     const couponMock = t.mock.method(couponService, "validateCouponForBooking", async () => {
       throw new Error("should never be called for a manual booking");
     });
@@ -974,6 +1014,66 @@ describe("createManualAppointment - admin/employee wrapper", () => {
     assert.equal(couponMock.mock.calls.length, 0);
     assert.equal(assertUsableMock.mock.calls.length, 0);
     assert.equal(createdPayload.packagePurchase, null);
+  });
+
+  describe("automatic status of manually created appointments", () => {
+    function wire(t, startTime) {
+      const emp = buildEmployee();
+      const statusLog = [];
+      let current = "pending";
+      t.mock.method(userService, "findUserByEmail", async () => null);
+      t.mock.method(userService, "createGuestUser", async () => buildUser());
+      t.mock.method(userService, "findUserById", async () => buildUser());
+      t.mock.method(serviceService, "getActiveVariant", async () => ({ variant: buildServicePackageVariant({ totalPrice: 3000, duration: 40 }) }));
+      t.mock.method(availabilityService, "findAvailableEmployees", async () => [emp]);
+      t.mock.method(employeeService, "getEmployeeNameById", async () => "Terapeutkinja");
+      t.mock.method(employeeService, "getEmployeeByIdRaw", async () => ({ userId: id() }));
+      t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => []);
+      t.mock.method(appointmentRepo, "findAppointmentById", async () => buildAppointment({ status: current, employee: emp._id }));
+      t.mock.method(appointmentRepo, "createAppointment", async (data) => ({ ...data, _id: id() }));
+      t.mock.method(appointmentRepo, "updateAppointmentById", async (_id, patch) => {
+        if (patch.status) { statusLog.push(patch.status); current = patch.status; }
+        return {};
+      });
+      const events = [];
+      t.mock.method(eventEmitter, "emit", (name, payload) => { events.push({ name, payload }); return true; });
+      const run = (extra = {}) =>
+        appointmentService.createManualAppointment(
+          { serviceId: id().toString(), servicePackageId: id().toString(), startTime, contact: { firstName: "Ana", email: "ana@example.com" }, ...extra },
+          { actorId: id().toString(), actorRole: "admin" }
+        );
+      return { run, statusLog, events };
+    }
+
+    it("future appointment: goes straight to confirmed, customer and therapist are notified once", async (t) => {
+      const { run, statusLog, events } = wire(t, tomorrowAt10());
+      await run();
+      assert.deepEqual(statusLog, ["confirmed"]);
+      const created = events.find((e) => e.name === "appointment:created").payload;
+      assert.equal(created.manual, true);
+      assert.equal(created.historical, false);
+      assert.equal(created.notifyCustomer, true);
+      assert.equal(created.notifyEmployee, true);
+      assert.ok(events.filter((e) => e.name === "appointment:status_changed").every((e) => e.payload.silent === true), "status steps must not send their own mails");
+    });
+
+    it("appointment that is already over: confirmed -> completed, customer mail off by default, therapist not notified", async (t) => {
+      const { run, statusLog, events } = wire(t, new Date(Date.now() - 3 * 24 * 60 * 60 * 1000));
+      await run();
+      assert.deepEqual(statusLog, ["confirmed", "completed"]);
+      const created = events.find((e) => e.name === "appointment:created").payload;
+      assert.equal(created.historical, true);
+      assert.equal(created.notifyCustomer, false);
+      assert.equal(created.notifyEmployee, false);
+      // commission listener still gets the completed transition
+      assert.ok(events.some((e) => e.name === "appointment:status_changed" && e.payload.status === "completed"));
+    });
+
+    it("admin can explicitly ask for the customer to be notified, or not, either way", async (t) => {
+      const a = wire(t, tomorrowAt10());
+      await a.run({ notifyCustomer: false });
+      assert.equal(a.events.find((e) => e.name === "appointment:created").payload.notifyCustomer, false);
+    });
   });
 
   it("forwards packagePurchaseId through to bookAppointment when an existing user is selected and no price override is used", async (t) => {
@@ -1670,5 +1770,57 @@ describe("transitionStatus - one transaction, conditional on the status it read"
       (err) => err.statusCode === 409
     );
     assert.equal(emitMock.mock.callCount(), 0);
+  });
+});
+
+describe("bookAppointment - explicitly chosen employee must pass the same checks as automatic assignment", () => {
+  const alwaysWorking = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((day) => ({
+    day,
+    slots: [{ from: "00:00", to: "23:59" }],
+  }));
+
+  function arrange(t, employeeOverrides = {}, { external = false, timeOff = false } = {}) {
+    const serviceId = id();
+    const chosen = buildEmployee({ services: [serviceId], workingHours: alwaysWorking, ...employeeOverrides });
+    t.mock.method(mongoose, "startSession", async () => fakeSession());
+    t.mock.method(userService, "findUserByEmail", async () => null);
+    t.mock.method(userService, "createGuestUser", async () => buildUser());
+    t.mock.method(userService, "findUserById", async () => buildUser());
+    t.mock.method(serviceService, "getActiveVariant", async () => ({ variant: buildServicePackageVariant({ totalPrice: 2800, duration: 40 }) }));
+    t.mock.method(employeeService, "getEmployeeByIdRaw", async () => chosen);
+    t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => []);
+    t.mock.method(externalBusyIntervalService, "hasOverlappingExternalInterval", async () => external);
+    t.mock.method(employeeTimeOffService, "hasOverlappingTimeOff", async () => timeOff);
+    t.mock.method(appointmentRepo, "createAppointment", async () => {
+      throw new Error("must not be created - a check should have rejected first");
+    });
+    return () =>
+      appointmentService.bookAppointment({
+        serviceId: serviceId.toString(),
+        servicePackageId: id().toString(),
+        employeeId: chosen._id.toString(),
+        startTime: tomorrowAt10(),
+        contact: { firstName: "Ana", email: "ana@example.com" },
+      });
+  }
+
+  it("rejects a deactivated employee", async (t) => {
+    const book = arrange(t, { isActive: false });
+    await assert.rejects(book, (err) => err.statusCode === 400 && /nije dostupan/.test(err.message));
+  });
+
+  it("rejects an employee who does not perform the service", async (t) => {
+    const book = arrange(t, { services: [id()] });
+    await assert.rejects(book, (err) => err.statusCode === 400 && /ne radi ovu uslugu/.test(err.message));
+  });
+
+  it("rejects a window blocked in the employee's SrediMe calendar", async (t) => {
+    const book = arrange(t, {}, { external: true });
+    await assert.rejects(book, (err) => err.statusCode === 400);
+  });
+
+  it("rejects a window the employee marked as unavailable (time off)", async (t) => {
+    const book = arrange(t, {}, { timeOff: true });
+    await assert.rejects(book, (err) => err.statusCode === 400 && /nije dostupan/.test(err.message));
   });
 });

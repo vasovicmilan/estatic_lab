@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import employeeRepo from "../../../src/repositories/employee.repository.js";
 import appointmentRepo from "../../../src/repositories/appointment.repository.js";
+import employeeTimeOffRepo from "../../../src/repositories/employee-time-off.repository.js";
 import externalBusyIntervalRepo from "../../../src/repositories/external-busy-interval.repository.js";
 import serviceService from "../../../src/services/service.service.js";
 import * as availabilityService from "../../../src/services/availability.service.js";
@@ -59,6 +60,7 @@ describe("availability.service", () => {
       const employee = buildEmployee({ workingHours: [{ day: dayName, slots: [{ from: "09:00", to: "12:00" }] }] });
       t.mock.method(employeeRepo, "findEmployeeById", async () => employee);
       t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => []);
       t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
 
       const slots = await availabilityService.getAvailableSlots({
@@ -82,6 +84,7 @@ describe("availability.service", () => {
       const employee = buildEmployee({ workingHours: [{ day: dayName, slots: [{ from: "09:00", to: "10:30" }] }] });
       t.mock.method(employeeRepo, "findEmployeeById", async () => employee);
       t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => []);
       t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
 
       const slots = await availabilityService.getAvailableSlots({
@@ -97,6 +100,49 @@ describe("availability.service", () => {
       assert.deepEqual(slotTimes, ["9:00", "9:30"]);
     });
 
+    it("removes employee time off exactly, with NO buffer around it", async (t) => {
+      const { date, dayName } = futureDateOnDay();
+      const variant = buildServicePackageVariant({ duration: 60 });
+      t.mock.method(serviceService, "getActiveVariant", async () => ({ variant, service: {} }));
+
+      const employee = buildEmployee({ workingHours: [{ day: dayName, slots: [{ from: "09:00", to: "13:00" }] }] });
+      t.mock.method(employeeRepo, "findEmployeeById", async () => employee);
+      t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
+      // out 10:00-11:00 -> unlike an appointment there is no 30-min buffer, so 09:00 (ends 10:00) and 11:00 stay bookable
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => [{ startTime: timeStringToDate(date, "10:00"), endTime: timeStringToDate(date, "11:00") }]);
+
+      const slots = await availabilityService.getAvailableSlots({
+        serviceId: id().toString(),
+        servicePackageId: id().toString(),
+        employeeId: employee._id.toString(),
+        date,
+      });
+
+      assert.deepEqual(slots.map((s) => belgradeTimeLabel(s.startTime)), ["9:00", "11:00", "11:30", "12:00"]);
+    });
+
+    it("offers no slots at all when the employee is out for the whole day", async (t) => {
+      const { date, dayName } = futureDateOnDay();
+      const variant = buildServicePackageVariant({ duration: 60 });
+      t.mock.method(serviceService, "getActiveVariant", async () => ({ variant, service: {} }));
+
+      const employee = buildEmployee({ workingHours: [{ day: dayName, slots: [{ from: "09:00", to: "17:00" }] }] });
+      t.mock.method(employeeRepo, "findEmployeeById", async () => employee);
+      t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => [{ startTime: timeStringToDate(date, "00:00"), endTime: new Date(timeStringToDate(date, "00:00").getTime() + 24 * 3600000) }]);
+
+      const slots = await availabilityService.getAvailableSlots({
+        serviceId: id().toString(),
+        servicePackageId: id().toString(),
+        employeeId: employee._id.toString(),
+        date,
+      });
+
+      assert.deepEqual(slots, []);
+    });
+
     it("removes the busy interval PLUS a 30-minute buffer on both sides", async (t) => {
       const { date, dayName } = futureDateOnDay();
       const variant = buildServicePackageVariant({ duration: 60 });
@@ -108,6 +154,7 @@ describe("availability.service", () => {
       const busyStart = timeStringToDate(date, "10:00");
       const busyEnd = timeStringToDate(date, "11:00");
       t.mock.method(appointmentRepo, "findBusyIntervals", async () => [{ startTime: busyStart, endTime: busyEnd }]);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => []);
       t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
 
       const slots = await availabilityService.getAvailableSlots({
@@ -133,6 +180,7 @@ describe("availability.service", () => {
       const employee = buildEmployee({ workingHours: [] }); // no working hours at all
       t.mock.method(employeeRepo, "findEmployeeById", async () => employee);
       t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => []);
 
       const slots = await availabilityService.getAvailableSlots({
         serviceId: id().toString(),
@@ -155,6 +203,7 @@ describe("availability.service", () => {
       const employeeB = buildEmployee({ workingHours: [{ day: dayName, slots: [{ from: "09:00", to: "10:00" }] }] });
       t.mock.method(employeeRepo, "findEmployeesByService", async () => [employeeA, employeeB]);
       t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => []);
       t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
 
       const slots = await availabilityService.getAvailableSlots({
@@ -194,6 +243,7 @@ describe("availability.service", () => {
         String(employeeId) === String(busyEmployee._id) ? [{ _id: id() }] : []
       );
       t.mock.method(externalBusyIntervalRepo, "existsOverlapping", async () => false);
+      t.mock.method(employeeTimeOffRepo, "existsOverlapping", async () => false);
 
       const result = await availabilityService.findAvailableEmployees(id().toString(), start, end);
 
@@ -230,6 +280,7 @@ describe("availability.service", () => {
       ]);
       t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => [{ _id: id() }]);
       t.mock.method(externalBusyIntervalRepo, "existsOverlapping", async () => false);
+      t.mock.method(employeeTimeOffRepo, "existsOverlapping", async () => false);
 
       const result = await availabilityService.findAvailableEmployees(id().toString(), start, end);
 
@@ -252,6 +303,7 @@ describe("availability.service", () => {
       const employee = buildEmployee({ workingHours: [{ day: dayName, slots: [{ from: "09:00", to: "17:00" }] }] });
       t.mock.method(employeeRepo, "findEmployeesByService", async () => [employee]);
       t.mock.method(appointmentRepo, "findBusyIntervals", async () => []);
+      t.mock.method(employeeTimeOffRepo, "findByEmployeeAndRange", async () => []);
       t.mock.method(externalBusyIntervalRepo, "findByEmployeeAndRange", async () => []);
 
       t.mock.method(siteSettingsRepo, "findOrCreateSiteSettings", async () => ({
@@ -281,6 +333,7 @@ describe("availability.service", () => {
       ]);
       t.mock.method(appointmentRepo, "findOverlappingAppointments", async () => []);
       t.mock.method(externalBusyIntervalRepo, "existsOverlapping", async () => false);
+      t.mock.method(employeeTimeOffRepo, "existsOverlapping", async () => false);
 
       t.mock.method(siteSettingsRepo, "findOrCreateSiteSettings", async () => ({
         bookingPolicy: {},

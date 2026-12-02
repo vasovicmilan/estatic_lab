@@ -187,4 +187,18 @@
     });
     if (existingUserToggle.checked) checkPackageAvailability();
   }
+
+  // A date that is already in the past means the treatment happened: the appointment is saved as
+  // "completed" and the customer normally should NOT get a mail about it - untick the box for them
+  // (until they touch it themselves).
+  const startInput = document.getElementById('startTime');
+  const notifyBox = document.getElementById('notifyCustomer');
+  if (startInput && notifyBox) {
+    let touched = false;
+    notifyBox.addEventListener('change', () => { touched = true; });
+    startInput.addEventListener('change', () => {
+      if (touched || !startInput.value) return;
+      notifyBox.checked = new Date(startInput.value) > new Date();
+    });
+  }
 })();

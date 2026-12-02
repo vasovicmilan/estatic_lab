@@ -2,8 +2,10 @@
   const employeeTabs = [
     { href: "/moj-nalog", label: "Pregled", icon: "bi-calendar3" },
     { href: "/moj-nalog/termini", label: "Termini", icon: "bi-list-check", matchPrefix: "/moj-nalog/termini" },
+    { href: "/moj-nalog/nedostupnost", label: "Nedostupnost", icon: "bi-calendar-x", matchPrefix: "/moj-nalog/nedostupnost" },
   ];
-  if (typeof data !== "undefined" && data.isCommissionBased) {
+  const commissionTabs = (typeof data !== "undefined" && data.isCommissionBased) || (typeof employeeIsCommissionBased !== "undefined" && employeeIsCommissionBased);
+  if (commissionTabs) {
     employeeTabs.push(
       { href: "/moj-nalog/provizije", label: "Provizija", icon: "bi-cash-stack", matchPrefix: "/moj-nalog/provizije" },
       { href: "/moj-nalog/isplate", label: "Isplate", icon: "bi-wallet2", matchPrefix: "/moj-nalog/isplate" }

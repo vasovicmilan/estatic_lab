@@ -6,7 +6,9 @@
   <%- include("../includes/flash-messages") %>
 
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="h3 mb-0"><%= pageTitle %></h1>
+    <h1 class="h3 mb-0"><%= pageTitle %>
+      <% if (data.pagination && data.pagination.total !== undefined) { %><span class="badge text-bg-light border fw-normal fs-6 align-middle ms-1"><%= data.pagination.total %></span><% } %>
+    </h1>
     <div class="d-flex gap-2">
       <% if (data.topbar && data.topbar.searchUrl) { %>
         <%- include("../includes/components/search", { search: data.topbar.search }) %>
@@ -58,7 +60,7 @@
   <div class="card">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
+        <thead class="table-light admin-sticky-head">
           <tr>
             <% data.columns.forEach(function(col) { %>
               <% if (col.sortable) {
@@ -74,7 +76,7 @@
                   </a>
                 </th>
               <% } else { %>
-                <th<%= col.type === 'image' ? ' style="width: 64px;"' : '' %>><%= col.label %></th>
+                <th<%- col.type === 'image' ? ' style="width: 64px;"' : '' %>><%= col.label %></th>
               <% } %>
             <% }) %>
             <% if (data.actions && data.actions.length > 0) { %><th class="text-end">Akcije</th><% } %>
@@ -82,7 +84,16 @@
         </thead>
         <tbody>
           <% if (data.items.length === 0) { %>
-            <tr><td colspan="<%= data.columns.length + 1 %>" class="text-center text-muted py-4">Nema podataka za prikaz</td></tr>
+            <tr><td colspan="<%= data.columns.length + 1 %>" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50" aria-hidden="true"></i>
+              <div class="mb-2">Nema podataka za prikaz</div>
+              <% if (data.topbar && data.topbar.filters && data.topbar.filters.length > 0) { %>
+                <a href="<%= data.pagination.basePath %>" class="btn btn-outline-secondary btn-sm">Ukloni filtere</a>
+              <% } %>
+              <% if (data.topbar && data.topbar.createUrl) { %>
+                <a href="<%= data.topbar.createUrl %>" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> <%= data.topbar.createLabel || "Dodaj" %></a>
+              <% } %>
+            </td></tr>
           <% } %>
           <% data.items.forEach(function(item) { %>
             <tr>
@@ -101,7 +112,12 @@
               <% } else {
                    const val = Array.isArray(item[col.key]) ? item[col.key].join(", ") : item[col.key];
               %>
-                <td><% if (val !== undefined && val !== null && val !== "") { %><%= val %><% } else { %><span class="text-muted">&mdash;</span><% } %></td>
+                <td>
+                  <% if (val !== undefined && val !== null && val !== "") {
+                       const tone = badgeColumnKeys.includes(col.key) ? badgeTone(val) : null; %>
+                    <% if (tone) { %><span class="badge text-bg-<%= tone %> fw-normal"><%= val %></span><% } else { %><%= val %><% } %>
+                  <% } else { %><span class="text-muted">&mdash;</span><% } %>
+                </td>
               <% } }) %>
               <% if (data.actions && data.actions.length > 0) { %>
                 <td class="text-end text-nowrap">

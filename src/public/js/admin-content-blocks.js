@@ -10,7 +10,11 @@
     paragraph: [{ name: "text", label: "Tekst", type: "textarea" }],
     heading: [
       { name: "text", label: "Naslov", type: "text" },
-      { name: "level", label: "Nivo (2-4)", type: "number", min: 2, max: 4, value: 2 },
+      { name: "level", label: "Nivo naslova", type: "select", numeric: true, value: 2, options: [
+        { value: "2", label: "Glavni podnaslov (H2)" },
+        { value: "3", label: "Manji podnaslov (H3)" },
+        { value: "4", label: "Najmanji podnaslov (H4)" },
+      ] },
     ],
     quote: [
       { name: "text", label: "Citat", type: "textarea" },
@@ -42,7 +46,13 @@
     callout: [
       { name: "title", label: "Naslov (opciono)", type: "text" },
       { name: "text", label: "Tekst", type: "textarea" },
-      { name: "variant", label: "Stil (info/success/warning/danger)", type: "text" },
+      { name: "variant", label: "Stil napomene", type: "select", options: [
+        { value: "", label: "Podrazumevano" },
+        { value: "info", label: "Informacija (plavo)" },
+        { value: "success", label: "Uspeh / preporuka (zeleno)" },
+        { value: "warning", label: "Upozorenje (žuto)" },
+        { value: "danger", label: "Važno / opasnost (crveno)" },
+      ] },
     ],
     cta: [
       { name: "title", label: "Naslov", type: "text" },
@@ -268,6 +278,24 @@
       input.className = "form-control form-control-sm";
       input.rows = 3;
       input.value = field.name === "items" && Array.isArray(value) ? value.join("\n") : value ?? "";
+    } else if (field.type === "select") {
+      input = document.createElement("select");
+      input.className = "form-select form-select-sm";
+      (field.options || []).forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt.value;
+        o.textContent = opt.label;
+        input.appendChild(o);
+      });
+      const current = value !== undefined && value !== null ? String(value) : field.value !== undefined ? String(field.value) : "";
+      // vrednost koja nije u ponuđenoj listi (stari sadržaj) se čuva, ne gubi se pri prvom čuvanju
+      if (current && !(field.options || []).some((opt) => opt.value === current)) {
+        const legacy = document.createElement("option");
+        legacy.value = current;
+        legacy.textContent = current;
+        input.appendChild(legacy);
+      }
+      input.value = current;
     } else if (field.type === "checkbox") {
       input = document.createElement("input");
       input.type = "checkbox";
@@ -696,9 +724,24 @@
 
     const header = document.createElement("div");
     header.className = "d-flex justify-content-between align-items-center mb-2";
+    // naslov bloka je dugme: klik sklapa/otvara telo bloka, uz kratak izvod teksta da se blok prepozna
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "btn btn-link p-0 text-start text-decoration-none d-flex align-items-baseline gap-2 flex-grow-1 min-w-0";
+    toggle.dataset.blockToggle = "";
+    toggle.setAttribute("aria-expanded", "true");
+    const chevron = document.createElement("i");
+    chevron.className = "bi bi-chevron-down small";
     const typeLabel = document.createElement("strong");
+    typeLabel.className = "text-body";
     typeLabel.textContent = BLOCK_TYPE_LABELS[type] || type;
-    header.appendChild(typeLabel);
+    const snippet = document.createElement("span");
+    snippet.className = "text-muted small text-truncate";
+    snippet.dataset.blockSnippet = "";
+    toggle.appendChild(chevron);
+    toggle.appendChild(typeLabel);
+    toggle.appendChild(snippet);
+    header.appendChild(toggle);
 
     const btnGroup = document.createElement("div");
     [
@@ -737,7 +780,36 @@
       block.appendChild(fieldsRow);
     }
 
+    // sve posle zaglavlja ide u telo koje se može sklopiti
+    const body = document.createElement("div");
+    body.dataset.blockBody = "";
+    Array.from(block.children).slice(1).forEach((child) => body.appendChild(child));
+    block.appendChild(body);
+    updateSnippet(block);
+
     return block;
+  }
+
+  function setBlockOpen(block, open) {
+    const body = block.querySelector("[data-block-body]");
+    const toggle = block.querySelector("[data-block-toggle]");
+    if (!body || !toggle) return;
+    body.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    const chevron = toggle.querySelector("i");
+    if (chevron) chevron.className = open ? "bi bi-chevron-down small" : "bi bi-chevron-right small";
+  }
+
+  // prvi neprazan tekst u bloku, skraćen - da sklopljen blok i dalje kaže o čemu je
+  function updateSnippet(block) {
+    const target = block.querySelector("[data-block-snippet]");
+    if (!target) return;
+    const fields = block.querySelectorAll("[data-block-body] input[type='text'], [data-block-body] textarea");
+    let text = "";
+    for (const el of fields) {
+      if (el.value && el.value.trim()) { text = el.value.trim(); break; }
+    }
+    target.textContent = text ? "— " + (text.length > 70 ? text.slice(0, 70) + "…" : text) : "";
   }
 
   function readBlock(block, index) {
@@ -772,7 +844,7 @@
         value = input.checked;
       } else if (field.name === "items") {
         value = input.value.split("\n").map((s) => s.trim()).filter(Boolean);
-      } else if (field.type === "number") {
+      } else if (field.type === "number" || (field.type === "select" && field.numeric)) {
         value = input.value === "" ? null : Number(input.value);
       } else {
         value = input.value;
@@ -814,6 +886,24 @@
       .sort((a, b) => (a.order || 0) - (b.order || 0))
       .forEach((blockData) => blocksContainer.appendChild(buildBlock(blockData.type, blockData, container)));
 
+    // dugačak sadržaj: postojeći blokovi startuju sklopljeni (samo zaglavlje + izvod), pa se strana ne proteže
+    // na desetine hiljada piksela. Novi blok se uvek otvara, a "Otvori sve / Sklopi sve" menja sve odjednom.
+    const existing = Array.from(blocksContainer.querySelectorAll("[data-content-block]"));
+    if (existing.length > 3) existing.forEach((b) => setBlockOpen(b, false));
+    if (existing.length > 1) {
+      const bar = document.createElement("div");
+      bar.className = "d-flex justify-content-end gap-2 mb-2 small";
+      bar.innerHTML =
+        '<button type="button" class="btn btn-sm btn-outline-secondary" data-blocks-expand>Otvori sve</button>' +
+        '<button type="button" class="btn btn-sm btn-outline-secondary" data-blocks-collapse>Sklopi sve</button>';
+      blocksContainer.parentNode.insertBefore(bar, blocksContainer);
+      bar.addEventListener("click", (e) => {
+        const open = e.target.closest("[data-blocks-expand]") ? true : e.target.closest("[data-blocks-collapse]") ? false : null;
+        if (open === null) return;
+        blocksContainer.querySelectorAll("[data-content-block]").forEach((b) => setBlockOpen(b, open));
+      });
+    }
+
     const typeSelect = container.querySelector("[data-block-type-select]");
     container.querySelector("[data-block-add]").addEventListener("click", () => {
       blocksContainer.appendChild(buildBlock(typeSelect.value, null, container));
@@ -823,7 +913,10 @@
     blocksContainer.addEventListener("click", (e) => {
       const block = e.target.closest("[data-content-block]");
       if (!block) return;
-      if (e.target.closest("[data-block-remove]")) {
+      if (e.target.closest("[data-block-toggle]")) {
+        const body = block.querySelector("[data-block-body]");
+        setBlockOpen(block, body ? body.hidden : true);
+      } else if (e.target.closest("[data-block-remove]")) {
         block.remove();
         sync(container);
       } else if (e.target.closest("[data-block-move-up]")) {
@@ -837,7 +930,11 @@
       }
     });
 
-    container.addEventListener("input", () => sync(container));
+    container.addEventListener("input", (e) => {
+      const block = e.target.closest && e.target.closest("[data-content-block]");
+      if (block) updateSnippet(block);
+      sync(container);
+    });
     container.addEventListener("change", () => sync(container));
     container.addEventListener("click", () => sync(container));
     const form = container.closest("form");

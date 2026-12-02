@@ -155,6 +155,8 @@ describe("payout-request.service", () => {
       t.mock.method(payoutRepo, "sumPaidAmount", async () => 0);
       t.mock.method(employeeService, "getEmployeeNameById", async () => "Marko Markovic");
       const createMock = t.mock.method(payoutRepo, "createPayoutRequest", async (data) => buildPayoutRequest(data));
+      t.mock.method(payoutRepo, "findPayoutRequestById", async () => buildPayoutRequest({ status: "paid" }));
+      const emitMock = t.mock.method(eventEmitter, "emit", () => {});
 
       await payoutService.recordPayoutByAdmin("employee", id().toString(), 2000, "Isplaćeno gotovinom");
 
@@ -163,6 +165,26 @@ describe("payout-request.service", () => {
       assert.ok(payload.approvedAt instanceof Date);
       assert.ok(payload.paidAt instanceof Date);
       assert.equal(payload.adminNote, "Isplaćeno gotovinom");
+      // the earner is told, same as when a requested payout is marked paid
+      assert.equal(emitMock.mock.calls[0].arguments[0], "payout:status_changed");
+      assert.equal(emitMock.mock.calls[0].arguments[1].status, "paid");
+    });
+
+    it("backs the entry out (rejected) and throws 409 when a concurrent record pushed the balance below zero", async (t) => {
+      t.mock.method(commissionService, "getEarnedTotal", async () => 1000);
+      t.mock.method(employeeService, "getEmployeeNameById", async () => "Marko Markovic");
+      // first balance read (before insert): nothing paid yet; second (after insert): a parallel call already paid 1000
+      let paidReads = 0;
+      t.mock.method(payoutRepo, "sumPendingRequestedAmount", async () => 0);
+      t.mock.method(payoutRepo, "sumPaidAmount", async () => (paidReads++ === 0 ? 0 : 2000));
+      t.mock.method(payoutRepo, "createPayoutRequest", async (data) => buildPayoutRequest(data));
+      const atomicMock = t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => ({}));
+      const emitMock = t.mock.method(eventEmitter, "emit", () => {});
+
+      await assert.rejects(() => payoutService.recordPayoutByAdmin("employee", id().toString(), 1000), (err) => err.statusCode === 409);
+      assert.equal(atomicMock.mock.calls[0].arguments[1], "paid");
+      assert.equal(atomicMock.mock.calls[0].arguments[2].status, "rejected");
+      assert.equal(emitMock.mock.calls.length, 0, "no 'paid' notification for an entry that was backed out");
     });
   });
 

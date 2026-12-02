@@ -49,7 +49,8 @@ async function ensureCalendarEvent(appointmentId, appointment, employee) {
 
 eventEmitter.on(
   "appointment:created",
-  safe("appointment:created", async ({ appointmentId }) => {
+  safe("appointment:created", async ({ appointmentId, historical = false }) => {
+    if (historical) return; // already finished - nothing to put on the calendar
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     if (!appointment.terapeutId) return; // no employee assigned yet - nothing to sync until reassignAppointment sets one
 
@@ -63,7 +64,8 @@ eventEmitter.on(
 
 eventEmitter.on(
   "appointment:status_changed",
-  safe("appointment:status_changed", async ({ appointmentId, status }) => {
+  safe("appointment:status_changed", async ({ appointmentId, status, silent = false }) => {
+    if (silent) return; // manual creation: the "created" handler already syncs the final state
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     if (!appointment.terapeutId) return;
 

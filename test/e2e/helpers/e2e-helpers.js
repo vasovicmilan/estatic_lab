@@ -501,14 +501,20 @@ export function tomorrowInBelgrade() {
  */
 export async function setEmployeeWorkingHoursViaUI(page, day, slots) {
   const dayEl = page.locator(`[data-schedule-day="${day}"]`);
+  // the employee form is split into steps (admin-form-steps.js): open the one that holds the schedule
+  if (!(await dayEl.first().isVisible().catch(() => false))) {
+    const idx = await dayEl.first().evaluate((el) => el.closest(".form-step")?.getAttribute("data-step-index") ?? null).catch(() => null);
+    if (idx !== null) await page.locator(".form-steps-tab").nth(Number(idx)).click();
+  }
   while ((await dayEl.locator("[data-schedule-slot]").count()) > 0) {
     await dayEl.locator("[data-schedule-remove-slot]").first().click();
   }
   for (const slot of slots) {
     await dayEl.locator("[data-schedule-add-slot]").click();
     const newRow = dayEl.locator("[data-schedule-slot]").last();
-    await newRow.locator("[data-schedule-from]").fill(slot.from);
-    await newRow.locator("[data-schedule-to]").fill(slot.to);
+    // 24-hour <select>s (time-select.js), not <input type="time">
+    await newRow.locator("[data-schedule-from]").selectOption(slot.from);
+    await newRow.locator("[data-schedule-to]").selectOption(slot.to);
   }
 }
 

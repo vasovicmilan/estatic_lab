@@ -91,7 +91,23 @@ export async function recordPayoutByAdmin(earnerType, earnerId, amount, adminNot
     adminNote,
   });
 
+  // Same concurrent-request guard as requestPayout: the balance check and the insert are separate
+  // steps, so a double click (or two admins) could record the same payout twice. Re-check now that
+  // this payout counts as paid; if the total went negative, back this one out and make the admin retry.
+  const after = await getBalance(earnerType, earnerId);
+  if (after.earned - after.paid - after.reserved < 0) {
+    await payoutRepo.updatePayoutRequestStatusAtomic(created._id, "paid", {
+      status: "rejected",
+      rejectedAt: new Date(),
+      adminNote: "Automatski odbijeno: istovremeni zapisi isplate premašili su raspoloživo stanje",
+    });
+    conflict("Istovremeni zapisi isplate premašuju raspoloživo stanje - proverite listu isplata pa pokušajte ponovo");
+  }
+
   logInfo("Payout recorded directly by admin", { earnerType, earnerId, amount });
+  // Tell the earner, the same way markPayoutRequestPaid does (the documented behavior).
+  const populated = await payoutRepo.findPayoutRequestById(created._id);
+  eventEmitter.emit("payout:status_changed", { payoutRequest: populated || created, status: "paid" });
   return created;
 }
 

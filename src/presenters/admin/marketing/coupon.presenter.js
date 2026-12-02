@@ -158,7 +158,7 @@ export function prepareCouponDetailsData(coupon, usageOverview = null) {
   };
 }
 
-export function prepareCouponFormData(coupon = null, { serviceOptions = [], packageOptions = [], productOptions = [], categoryOptions = [], partnerOptions = [] } = {}) {
+export function prepareCouponFormData(coupon = null, { serviceOptions = [], packageOptions = [], productOptions = [], categoryOptions = [], partnerOptions = [], employeeOptions = [] } = {}) {
   const isEdit = !!coupon;
   const values = isEdit
     ? coupon
@@ -291,6 +291,15 @@ export function prepareCouponFormData(coupon = null, { serviceOptions = [], pack
         value: values.partner ? (typeof values.partner === "object" ? values.partner.id : values.partner) : "",
         options: [{ value: "", label: "Nije partnerski kupon" }, ...partnerOptions],
         help: "Ako je izabran, korišćenje ovog kupona generiše proviziju za partnera - po odgovarajućoj stopi sa partnerovog profila (usluge/paketi ili artikli, zavisno gde je kupon iskorišćen).",
+      },
+      {
+        name: "employee",
+        label: "Kod zaposlenog - vizitka (opciono)",
+        type: "select",
+        width: 6,
+        value: values.employee ? (typeof values.employee === "object" ? values.employee.id : values.employee) : "",
+        options: [{ value: "", label: "Nije kod zaposlenog" }, ...employeeOptions],
+        help: "Ako je izabran, linkovi na vizitki tog zaposlenog (zakazivanje, usluge, artikli) nose ovaj kod, pa kupac koji dođe sa vizitke odmah dobija popust. Ne stvara proviziju. Ako zaposleni ima više aktivnih kodova, na vizitku ide najnoviji.",
       },
       {
         name: "validFrom",

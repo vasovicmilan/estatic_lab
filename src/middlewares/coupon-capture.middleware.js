@@ -30,18 +30,22 @@ function looksLikeReferralCode(code) {
  * specifically (see below) - those are the one place "?code=" reliably means
  * something else entirely, not a referral.
  */
+export function rememberReferralCode(res, rawCode) {
+  const code = typeof rawCode === "string" ? rawCode.trim() : "";
+  if (!code || !looksLikeReferralCode(code)) return false;
+  res.cookie(REFERRAL_COOKIE_NAME, code.toUpperCase(), {
+    maxAge: REFERRAL_COOKIE_MAX_AGE_MS,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  return true;
+}
+
 export function couponCaptureMiddleware(req, res, next) {
   if (req.path.startsWith("/prijava/google/callback")) return next();
 
-  const code = req.query?.code;
-  if (code && typeof code === "string" && code.trim() && looksLikeReferralCode(code.trim())) {
-    res.cookie(REFERRAL_COOKIE_NAME, code.trim().toUpperCase(), {
-      maxAge: REFERRAL_COOKIE_MAX_AGE_MS,
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-    });
-  }
+  rememberReferralCode(res, req.query?.code);
   next();
 }
 
@@ -49,4 +53,4 @@ export function getCapturedReferralCode(req) {
   return req.cookies?.[REFERRAL_COOKIE_NAME] || null;
 }
 
-export default { couponCaptureMiddleware, getCapturedReferralCode };
+export default { couponCaptureMiddleware, getCapturedReferralCode, rememberReferralCode };

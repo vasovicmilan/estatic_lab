@@ -3,9 +3,16 @@ import CommissionEntry from "../models/commission-entry.model.js";
 import { buildCommissionEntryFilter } from "./filters/commission-entry.filter.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 
+// Returns null (instead of throwing) when the unique (source, earner) index says this commission
+// already exists - a duplicate "completed" event must be a no-op, never a second payout.
 export async function createCommissionEntry(data, { session } = {}) {
-  const [entry] = await CommissionEntry.create([data], { session });
-  return entry;
+  try {
+    const [entry] = await CommissionEntry.create([data], { session });
+    return entry;
+  } catch (error) {
+    if (error?.code === 11000) return null;
+    throw error;
+  }
 }
 
 export async function findCommissionEntryById(id, { session } = {}) {

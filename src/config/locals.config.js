@@ -6,6 +6,9 @@ import { buildOrganizationJsonLd } from "../seo/organization.builder.js";
 import { getCurrency, getWorkingHours } from "./runtime-settings.cache.js";
 import { logError, logWarn } from "../utils/logger.util.js";
 import BUSINESS from "./business.config.js";
+import { sessionsLabel } from "../utils/plural.util.js";
+import { statusLabel } from "../utils/status-label.util.js";
+import { badgeTone, BADGE_COLUMN_KEYS } from "../utils/badge-tone.util.js";
 import { FEATURES } from "./features.config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -57,6 +60,11 @@ export async function localsMiddleware(req, res, next) {
   // formatMoney call) - e.g. "Iznos u <%= currencySymbol %>" instead of a
   // literal "Iznos u RSD".
   res.locals.currencySymbol = getCurrency().symbol;
+  // "1 seansa / 2 seanse / 5 seansi" - use instead of hand-writing "<%= n %> seansi" in templates
+  res.locals.sessionsLabel = sessionsLabel;
+  res.locals.statusLabel = statusLabel;
+  res.locals.badgeTone = badgeTone;
+  res.locals.badgeColumnKeys = BADGE_COLUMN_KEYS;
   // Salon-wide DISPLAY schedule (footer, kontakt) - synchronous cache read,
   // same reasoning as currencySymbol above. NEVER the booking-availability
   // source of truth (that stays Employee.workingHours) - this is only ever

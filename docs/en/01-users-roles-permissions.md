@@ -11,12 +11,21 @@ A single person can, in principle, be more than one of these at once (an employe
 
 ## Roles
 
-Every User has exactly one **Role**, and a Role is what actually determines what a person can see and do. Four roles exist:
+Every User has exactly one **Role**, and a Role is what actually determines what a person can see and do. The seed creates eight roles: four core ones and four auxiliary ones (below).
 
 - **Admin** — full operational control of the platform.
 - **Employee** — access to their own calendar, assigned appointments, and (if commission-based) their own earnings.
 - **Partner** — access to their own referral tools and earnings.
 - **User** — the default role for anyone who registers; can book appointments and manage their own orders.
+
+The auxiliary roles (priority 30 and 20) only get admin panel access plus one area:
+
+- **menadzer bloga** (blog manager) — blog, gallery, SEO, categories and tags.
+- **menadzer usluga** (services manager) — services, packages, categories and tags.
+- **menadzer prodavnice** (shop manager) — products and the shop. Orders are added to the role by hand when needed.
+- **claude asistent** — the account API tokens attach to (see `21-claude-assistant-access.md`); its permissions are only an upper bound that each token narrows further.
+
+Coupons, orders, users, marketing, legal pages, logs and reports stay with the admin. Re-running the seed resets these roles to their defined permissions.
 
 ## Permissions
 

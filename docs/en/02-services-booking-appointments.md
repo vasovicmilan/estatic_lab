@@ -42,7 +42,7 @@ A booked appointment is priced one of two ways, and only ever one of them for an
 
 These two paths are mutually exclusive by design: an appointment paid for with a package can't *also* carry its own separate discount code, since there's no new payment for a coupon to discount in the first place.
 
-On the contact-details step, the "Appointment summary" shows the price, the coupon discount and the **total** as soon as a coupon is applied or removed (the same as "Your order" in the shop). The server always computes the final price itself (`finalPrice`), so the display is a preview only. An appointment is shown in the admin and in the customer's account as the **service name** on one line and the **variant** on another (previously only the variant was visible).
+On the contact-details step, the "Appointment summary" shows the price, the coupon discount and the **total** as soon as a coupon is applied or removed (the same as "Your order" in the shop). The server always computes the final price itself (`finalPrice`), so the display is a preview only. An appointment is shown in the admin and in the customer's account as the **service name** on one line and the **variant** on another.
 
 ## The lifecycle of an appointment
 
@@ -56,6 +56,8 @@ An appointment moves through a defined set of stages:
 - **No-show** — the appointment was confirmed, but the customer never arrived.
 
 **Reopening** a cancelled, rejected or no-show appointment puts it back to "Pending", but only if the therapist and resources are still free at that time - checked before anything is changed (including the package session). Otherwise the reopen is refused with a message instead of creating a double booking.
+
+**Simultaneous bookings**: booking, rescheduling, reassigning to another therapist and reopening complete the overlap check inside a transaction, after first writing a "lock" for the employee and resources (`SchedulingLock`). Without it, two requests with different but overlapping start times (say 10:00 and 10:30) would both pass the check against their own snapshot of the data and both write an appointment; the unique index only catches an identical start. With the lock, the second request gets a write conflict, retries, sees the first appointment and gets the "slot was just taken" message.
 
 Who is allowed to move an appointment from one stage to another depends on their role — a customer can cancel their own upcoming appointment, but only staff or admin can mark something completed or a no-show.
 
@@ -93,7 +95,6 @@ Rescheduling and reassigning do not trust the dropdown or the view the user saw:
 
 These checks apply to **every actor, including the administrator**: they protect data integrity (a double-booked employee or device), not only the customer. The administrator bypasses only the time rules from the table above (the 24h/4h tiers and the 30-minute minimum lead). An appointment that has no assigned employee yet skips the employee checks, but the closed day and resources are still checked.
 
-> **History:** until October 2026 neither rescheduling nor reassigning checked SrediMe blocks at write time (the selection list did), which was a known gap. It is closed and covered by tests (`appointment.service.test.js`).
 
 ## Staff-created appointments
 
@@ -104,7 +105,9 @@ This flow reuses exactly the same mechanics as public booking (the transactional
 - **Manual price override** — available to admins and employees only (never to public booking), and deliberately **excludes** coupons and package payment for that appointment - combining them would be both mathematically wrong (a coupon discounts the catalog price by a percentage/fixed amount, it doesn't replace it outright) and a security concern (a coupon is a code that could theoretically be replayed; a manual price never leaves the admin panel). An appointment created this way is flagged (`manualBooking` in the database, shown on the appointment's detail page) for transparency and reporting - including whether the performing staff member's commission on it gets the minimum guaranteed floor, see `07-employee-compensation.md`.
 - **Paying from the customer's existing package** — when an existing registered customer is selected along with a service/variant that one of their purchased packages covers, the form automatically detects this (the same check public booking uses, `findUsablePurchaseForService`) and offers paying from that package instead of separately - exactly the same mechanism described above under "What booking costs" (the session is reserved at creation, actually consumed only once the appointment is completed). This is deliberately only offered when a manual price override is **not** used - the two are mutually exclusive, same as a coupon.
 - **Existing customer or walk-in** — an admin can pick an existing registered customer (their contact info is pulled from their account automatically, unless explicitly typed over), or enter a new customer's details who has no account - in that case a guest account is created, exactly like a public guest booking.
-- Unlike public booking, staff-created appointments **allow a past date** - useful for logging something that already happened after the fact (e.g. a walk-in that's already been completed).
+- Unlike public booking, staff-created appointments **allow a past date** (at the catalog price, from a package or with a manual price) - useful for logging something that already happened after the fact (e.g. a walk-in that's already been completed). The no-past rule and the minimum notice apply only to customers' self-service booking.
+- **Status is set immediately** (if the appointment has a therapist): a future appointment becomes "confirmed" and one that has already ended (end in the past) becomes "completed", with the usual consequences of "completed" (employee commission, package session consumed). An appointment whose therapist is still unassigned stays "pending".
+- **Notifications**: instead of a series of emails (received → confirmed …) there is one. The customer gets a "confirmed" email (the "Notify customer by email" option in the form, which is switched off automatically for past dates because a message about a treatment from two weeks ago only confuses). The therapist is notified about the new appointment, except when they entered it themselves or the appointment is already in the past. The admin gets nothing, since they entered it. Telegram and Google Calendar are not triggered for such appointments (the calendar is not filled for past ones either).
 - The date/time field is always interpreted as the local (Belgrade) wall-clock time the admin actually entered/picked, regardless of which timezone the server process itself runs in - the same rule scheduled blog posts follow (`zonedInputToUtcDate`, see `src/utils/date.time.util.js`).
 
 ## Pre-appointment reminders
@@ -114,8 +117,6 @@ For every **confirmed** appointment, the customer automatically gets a reminder 
 The reminder only goes out for `confirmed` appointments — appointments still awaiting confirmation (`pending`) don't get one, since the appointment isn't settled yet. The email always shows the appointment's actual date/time rather than a relative claim like "tomorrow"/"in a few hours" - deliberately, so it stays accurate even if it ends up going out later than intended (e.g. after extended downtime).
 
 If a third window is ever wanted (e.g. 1 hour before), adding an entry to `reminder.config.js` is enough - both the cron schedule (`scheduler.js`) and the sending logic itself (`appointment-reminder-jobs.js`) are driven by that config, with no further code changes needed.
-
-**Backdating.** Admin and employees can manually create an appointment in the past (logging what was already done outside the app) at the catalog price, from a package or with a manual price; the no-past rule and the minimum notice apply only to customers' self-service booking.
 
 ## Concurrent changes to the same appointment
 

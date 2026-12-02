@@ -1,4 +1,5 @@
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { renderImage } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -247,11 +248,20 @@ export function preparePostFormData(post = null, { categoryOptions = [], tagOpti
     }
   );
 
+  const stepped = applyFormSteps(fields, [
+    { title: "Osnovno" },
+    { title: "Sadržaj", first: "content" },
+    { title: "Kategorije i oznake", first: "categories" },
+    { title: "Objava", first: "author" },
+    { title: "Slika i SEO", first: "coverImage" },
+  ]);
+
   return {
     formAction: isEdit ? `/admin/blog/${post.id}` : "/admin/blog",
     formEnctype: "multipart/form-data",
     isEdit,
-    fields,
+    fields: stepped.fields,
+    stepped: stepped.stepped,
     relatedSummary,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj post",
     cancelUrl: "/admin/blog",

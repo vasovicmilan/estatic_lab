@@ -60,6 +60,7 @@ The order follows the natural flow of the business: first who's allowed to do wh
 - An appointment created this way is flagged (`manualBooking: true` in the database) for transparency and reporting, visible on the appointment's detail page.
 - An administrator can pick an existing registered customer (their contact info is pulled from their account automatically) or enter a new customer's details (a guest account is created, same as public booking without an account).
 - Unlike public booking, a past date is allowed here, for logging something that already happened after the fact.
+- The status is set immediately (if the appointment has a therapist): a future appointment is "confirmed", a past one "completed". Instead of a series of emails there is one: the customer gets "confirmed" (a form option, off for past dates), the therapist is notified about the new appointment unless they entered it themselves or it is already past, and the admin gets nothing. Telegram and Google Calendar are not triggered.
 - Currently admin-only in practice: employees don't have access to the `/admin` panel at all (they have their own separate portal), though the service layer is already built to support `actorRole: "employee"` too, if that's ever opened up.
 
 ---
@@ -128,7 +129,7 @@ The order follows the natural flow of the business: first who's allowed to do wh
 
 **How it was solved.** On every registration (password or Google), a customer automatically gets an email with the code **DOBRODOSLI10** (10% off services and packages, not items). The code is **shared** across every new customer: protection against the same customer redeeming it more than once relies on the coupon's existing `maxUsesPerUser` limit (default 1), rather than generating a separate unique code per customer (simpler, fewer database records, same protection). The coupon is created automatically and lazily on the very first registration ever, self-correcting if it's ever deleted by mistake.
 
-**A gap discovered and fixed during this work:** Google sign-in used to send **no email at all** (no confirmation, no coupon), since a Google email arrives already verified and the old logic read that as "nothing to send." Google customers now get a dedicated "welcome" email carrying the same coupon.
+Google sign-in sends a dedicated "welcome" email carrying the same coupon. The email goes out even though a Google address arrives already verified, because the customer would otherwise get no coupon.
 
 ---
 
@@ -177,17 +178,17 @@ A second question remains, though: when a commission-based employee later perfor
 
 **Why this approach.** The full a la carte price would pay the employee more than the business actually collected for that session (the customer got a discount, whether through the package itself, an additional referral code, or both). Zero would leave genuinely performed work uncompensated. The fair middle ground: the same percentage reduction the customer actually received, applied to that session's normal price.
 
-### The bug that was found and fixed: the wrong reference value for the discount
+### How the package discount rate is calculated
 
-The original implementation calculated the package's discount rate as `pricePaid / originalPrice`, where `pricePaid` is the amount actually collected, and `originalPrice` is a field that, unless the administrator enters a different value by hand, automatically gets set to the **package's own selling price** (`Package.totalPrice`), **not** the true a la carte value of everything included in the package (`Package.basePrice`, or more precisely, the sum of each individual line item's a la carte price).
+The discount rate is `pricePaid / (the sum of a la carte prices for every line item in the package)`. The sum comes from the snapshotted `unitPrice` values per item (see section 5, where those snapshots are taken at the moment of purchase).
 
-The problem: `Package.totalPrice` is **already** a discounted bundle price. For example, in the real catalog, the package "Tesla-Tone 24, 5 treatments" has `totalPrice: 15750` and `basePrice: 17500` (17500 is the true a la carte value, 15750 is the package's price with roughly a 10% discount already built in).
+The denominator is deliberately the true, undiscounted a la carte value, not `originalPrice` or `Package.totalPrice`: both are already the discounted selling price of the package. For example, the package "Tesla-Tone 24, 5 treatments" has `totalPrice: 15750` and `basePrice: 17500`. With no coupon, `pricePaid` and `totalPrice` are the same number, so the ratio would be 1.0, as if there were no discount, and the employee would earn commission on the full price of every session. That is why the denominator must be 17,500.
 
-When there's no coupon, `pricePaid` and `originalPrice` are the same number (both 15750), so the old formula produced a ratio of **1.0**, as if there had been no discount at all. A commission-based employee was, as a result, earning commission on the **full, undiscounted a la carte price** for every session from a package, completely ignoring the discount the package itself already carried. If a coupon had also been applied on top, the formula only caught that additional layer of discount, still ignoring the package's built-in one.
+This captures **both** layers of discount together: the package's built-in discount and any additional coupon discount, since both affect `pricePaid`.
 
-This meant a systematic overpayment to commission-based employees for every package-covered session, except in the rare case where a package carried no built-in discount at all relative to its a la carte value.
+### Minimum commission
 
-**The fix.** The discount rate is now calculated as `pricePaid / (the sum of a la carte prices for every line item in the package)`, where that sum is computed from the snapshotted `unitPrice` values per item (see section 5, where those `unitPrice` snapshots are taken at the moment of purchase). This corrected formula properly captures **both** layers of discount together: the package's own built-in discount, and any additional coupon discount, since both affect `pricePaid`, while the denominator remains, consistently, the true, undiscounted a la carte value.
+Besides the proportional calculation there is a minimum commission per session (`minimumSessionCommission`, default 500 RSD, changed by an admin in `/admin/sajt`). It applies only when the price was deliberately lowered: a package-covered session, an appointment with a coupon, and an appointment with a manually set price. An ordinary appointment at the full price has no floor. Details are in `docs/en/07-employee-compensation.md`.
 
 ### Worked examples with exact numbers
 
@@ -286,7 +287,7 @@ Periodic checking (instead of an instant notification from SrediMe) is a deliber
 
 **How it was solved.** An admin form (`/admin/sajt`) edits everything in one document, with no server restart:
 - **Hero image**: the homepage's headline image, with an upload flow using the same mechanism as the rest of the catalog. If it's never been set by hand, the code's default image is used instead.
-- **Booking policy**: the gap between appointments, the slot grid step, the self-cancellation cutoff, the reschedule thresholds (see section 2). Used to be hardcoded, now admin-editable.
+- **Booking policy**: the gap between appointments, the slot grid step, the self-cancellation cutoff, the reschedule thresholds (see section 2). Admins change them without a code change.
 - **Currency**: code, display symbol, and symbol position. Only controls how a price is displayed (e.g. "2500 RSD" vs. "€2500"); it doesn't change the underlying data or convert between currencies.
 - **Salon working hours and closed days**: a fixed weekly schedule (also published as opening hours in the structured data) and closed dates (holidays, vacations, optionally recurring yearly). A closed day blocks booking and rescheduling for everyone, administrators included.
 - **Commission policy**: the minimum commission per session (see section 9).

@@ -36,7 +36,7 @@ Kupon može opciono biti povezan sa konkretnim **Partnerom**. Baš ova razlika j
 
 Prilikom svake registracije — bilo lozinkom, bilo preko Google-a — korisnik automatski dobija email sa kodom **DOBRODOSLI10** (10% popusta), koji važi za usluge i pakete. Kod je zajednički za sve nove korisnike; zaštita od višestrukog korišćenja istog kupona od strane istog korisnika ide preko postojećeg `maxUsesPerUser` ograničenja na samom kuponu (podrazumevano 1), ne preko generisanja posebnog koda po korisniku.
 
-**Vraćanje kupona pri otkazivanju.** Kada se termin otkaže, odbije ili obriše, korišćenje kupona se vraća: `usedCount` se smanjuje, a zapis korisnika se uklanja iz `usageHistory`, pa korisnik (i kupon u celini) mogu ponovo da ga iskoriste. Isto važi za porudžbinu pri otkazivanju. Ponovno otvaranje otkazanog termina/porudžbine ponovo troši kupon; ako je u međuvremenu dostignut limit (`maxUses` ili `maxUsesPerUser`), vraćanje u status "na čekanju" završava greškom 400. Završeni termini, nedolasci i vraćene porudžbine zadržavaju iskorišćenje. Zapisi otkazani pre ove izmene nisu retroaktivno oslobođeni.
+**Vraćanje kupona pri otkazivanju.** Kada se termin otkaže, odbije ili obriše, korišćenje kupona se vraća: `usedCount` se smanjuje, a zapis korisnika se uklanja iz `usageHistory`, pa korisnik (i kupon u celini) mogu ponovo da ga iskoriste. Isto važi za porudžbinu pri otkazivanju. Ponovno otvaranje otkazanog termina/porudžbine ponovo troši kupon; ako je u međuvremenu dostignut limit (`maxUses` ili `maxUsesPerUser`), vraćanje u status "na čekanju" završava greškom 400. Završeni termini, nedolasci i vraćene porudžbine zadržavaju iskorišćenje.
 
 **Paketi.** Kupon kupljen uz paket se vraća automatski kada se paket otkaže ili obriše *a nijedna sesija nije iskorišćena ni rezervisana*. Čim je bar jedna sesija odrađena, popust je realizovan i iskorišćenje ostaje (admin ga i dalje može ručno osloboditi). Otkazivanje paketa je blokirano dok postoje termini na čekanju ili potvrđeni termini koji ga koriste.
 
@@ -45,3 +45,11 @@ Prilikom svake registracije — bilo lozinkom, bilo preko Google-a — korisnik 
 Kupon se kreira automatski, lenjo, pri prvoj registraciji ikada (`coupon.service.js`'s `ensureWelcomeCoupon`) — nije potrebno ručno ga praviti u admin panelu. Ako se greškom obriše, sledeća registracija će ga ponovo napraviti sa istim podrazumevanim podešavanjima (10%, bez `productDiscount` bloka, dakle ne važi za porudžbine artikala).
 
 Podrazumevana podešavanja (procenat, vrednost, kod) se mogu promeniti u svakom trenutku direktno iz admin panela (Marketing → Kuponi) — jednom kreiran, kupon se dalje ponaša kao bilo koji drugi i ne prepisuje se pri sledećim pozivima `ensureWelcomeCoupon`. Sam kod je definisan u `src/config/marketing.config.js` (`WELCOME_COUPON_CODE`, `WELCOME_COUPON_DISCOUNT_VALUE`) — ako se kod ikad promeni tamo, prethodno kreirani kupon sa starim kodom ostaje u bazi kao običan kupon i mora se ručno obrisati/deaktivirati.
+
+## Kupon za napuštenu korpu
+
+Drugi podsetnik za napuštenu korpu (vidi `10-logovi-i-revizija.md`) nosi kod **VRATISE10** (10% popusta). Kupon se pravi automatski, lenjo, pri prvom slanju (`ensureCartAbandonmentCoupon`). Zajednički je za sve korisnike, `maxUsesPerUser` je 1, a pošto ima i blok `productDiscount`, važi i za artikle iz prodavnice, ne samo za usluge i pakete. Kod i procenat su u `src/config/marketing.config.js`.
+
+## Kod zaposlenog na vizitki
+
+Kupon može biti vezan i za **zaposlenog** (polje `employee`, u formi „Kod zaposlenog - vizitka“). Ovo je drugačije od partnerskog koda: služi samo da link sa vizitke (`/vizitka/:slug`) primeni popust, i **ne stvara proviziju**. Link sa vizitke upisuje kod u kolačić na 30 dana, kao i svaki `?code=` link. Ako zaposleni ima više kupona, uzima se najnoviji aktivan, važeći i neiskorišćen. Brisanje zaposlenog skida vezu sa svih njegovih kupona (kuponi ostaju). Vidi `20-tocak-materijali-vizitka-eur.md`.

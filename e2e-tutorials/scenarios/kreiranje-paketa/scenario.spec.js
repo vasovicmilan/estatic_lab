@@ -2,7 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { test, expect, typeSlowly } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton } from "../../scripts/slow-actions.js";
+import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton, goToFormStep, goToLastFormStep } from "../../scripts/slow-actions.js";
 import { seedService, expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import Package from "../../../src/models/package.model.js";
 
@@ -53,6 +53,7 @@ test.describe("Tutorial: kreiranje paketa", () => {
     });
 
     await tut.step("dodavanje-usluge-u-paket", async () => {
+      await goToFormStep(page, "Stavke i cena");
       // "items" repeater - klik na "Dodaj" pravi nov red u DOM-u (JS ga sam
       // ubacuje, ne postoji unapred u markup-u), ostatak forme ostaje isti
       const itemsRepeater = page.locator('[data-repeater="items"]');
@@ -66,15 +67,18 @@ test.describe("Tutorial: kreiranje paketa", () => {
     });
 
     await tut.step("unos-cene", async () => {
+      await goToFormStep(page, "Stavke i cena");
       await typeSlowly(page.locator('input[name="totalPrice"]'), "15000");
     });
 
     await tut.step("otpremanje-slike", async () => {
+      await goToFormStep(page, "Slika i status");
       await page.locator('input[name="packageImage"]').setInputFiles(PLACEHOLDER_IMAGE);
       await typeSlowly(page.locator('input[name="imageDesc"]'), "Paket relaksacije - promo slika");
     });
 
     await tut.step("cuvanje-paketa", async () => {
+      await goToLastFormStep(page);
       await page.locator("[data-submit-btn]").click();
       await expectFlashSuccess(page);
     });

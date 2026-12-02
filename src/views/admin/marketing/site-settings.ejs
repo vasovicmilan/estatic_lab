@@ -252,7 +252,7 @@
                 <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-repeater-add>
                   <i class="bi bi-plus-lg"></i> <%= data.closedDatesField.addLabel || "Dodaj stavku" %>
                 </button>
-                <small class="text-muted d-block mt-2" data-repeater-empty <%= closedDatesValue.length ? 'style="display:none"' : '' %>>Nijedna stavka nije dodata.</small>
+                <small class="text-muted d-block mt-2" data-repeater-empty <%- closedDatesValue.length ? 'style="display:none"' : '' %>>Nijedna stavka nije dodata.</small>
               </div>
 
               <% if (data.closedDatesField.help) { %>
@@ -290,5 +290,6 @@
 </main>
 
 <script src="/js/admin-repeater.js"></script>
+<script src="/js/time-select.js"></script>
 <script src="/js/admin-day-hours.js"></script>
 <%- include("../../includes/footer") %>

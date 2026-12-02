@@ -9,6 +9,58 @@
     if (saved.lang === "en" || saved.lang === "sr") state.lang = saved.lang;
   } catch (e) {}
 
+  var dialog = document.getElementById("tutorialDialog");
+  function closeDialog() {
+    if (!dialog) return;
+    var v = dialog.querySelector("video");
+    if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    dialog.querySelector(".tutorial-dialog-body").innerHTML = "";
+  }
+  function openDialog(video, titleText) {
+    dialog.querySelector("#tutorialDialogTitle").textContent = titleText || "";
+    var body = dialog.querySelector(".tutorial-dialog-body");
+    body.innerHTML = "";
+    video.className = "tutorial-dialog-video";
+    body.appendChild(video);
+    dialog.showModal();
+  }
+  if (dialog) {
+    dialog.addEventListener("close", closeDialog);
+    dialog.addEventListener("click", function (e) {
+      // a click on the dark backdrop (the dialog element itself) or on the X closes it
+      if (e.target === dialog || e.target.closest("[data-dialog-close]")) dialog.close();
+    });
+  }
+
+  // search + collapsible groups (shown when there are many tutorials, e.g. an administrator's 45)
+  var searchInput = document.getElementById("tutorialSearch");
+  function normalize(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "dj");
+  }
+  function applySearch() {
+    if (!searchInput) return;
+    var q = normalize(searchInput.value.trim());
+    var anyShown = false;
+    document.querySelectorAll("[data-tutorial-group]").forEach(function (group) {
+      var shown = 0;
+      group.querySelectorAll(".tutorial-card").forEach(function (card) {
+        var text = normalize(card.textContent);
+        var match = !q || text.indexOf(q) !== -1;
+        card.parentElement.hidden = !match;
+        if (match) shown += 1;
+      });
+      group.hidden = shown === 0;
+      var count = group.querySelector("[data-group-count]");
+      if (count) count.textContent = String(shown);
+      // while searching, groups with hits are opened so the result is visible, not hidden in a closed group
+      if (q && shown > 0) group.open = true;
+      if (shown > 0) anyShown = true;
+    });
+    var none = document.getElementById("tutorialNoResults");
+    if (none) none.hidden = !q || anyShown;
+  }
+  if (searchInput) searchInput.addEventListener("input", applySearch);
+
   function cards() { return Array.prototype.slice.call(document.querySelectorAll(".tutorial-card")); }
 
   function save() { try { localStorage.setItem("tutorialsPrefs", JSON.stringify(state)); } catch (e) {} }
@@ -50,8 +102,9 @@
       intro.textContent = intro.getAttribute("data-intro-" + state.lang) || intro.getAttribute("data-intro-sr");
       // changing device/language drops a running player; the next press loads the right file
       box.innerHTML = "";
-      box.classList.toggle("ratio-16x9", device === "desktop");
-      box.classList.toggle("tutorial-phone", device === "mobile");
+      // every card keeps the same 16:9 frame (the covers are 16:9 for both versions); a phone video
+      // opens in the enlarged window instead of being squeezed into a narrow strip inside the card
+      box.classList.add("ratio-16x9");
       var note = card.querySelector(".tutorial-note");
       if (!note) {
         note = document.createElement("p");
@@ -78,7 +131,13 @@
           btn.style.backgroundPosition = "center";
           // the poster is fetched only when its card scrolls near the screen (24 cards must not
           // fire 24 image requests at once - that trips the Cloudflare rate-limit rule)
-          btn.setAttribute("data-poster-url", "/uputstva/poster/" + encodeURIComponent(id) + "/" + device + ".jpg");
+          var pLangs = (card.getAttribute("data-poster-langs-" + device) || "").split(",").filter(Boolean);
+          var pLang = pLangs.indexOf(state.lang) !== -1 ? state.lang : (pLangs[0] || "");
+          var pVer = card.getAttribute("data-poster-v-" + device) || "";
+          var q = [];
+          if (pLang) q.push("lang=" + pLang);
+          if (pVer) q.push("v=" + encodeURIComponent(pVer));
+          btn.setAttribute("data-poster-url", "/uputstva/poster/" + encodeURIComponent(id) + "/" + device + ".jpg" + (q.length ? "?" + q.join("&") : ""));
           watchPoster(btn);
         }
         btn.addEventListener("click", function () {
@@ -87,8 +146,12 @@
           v.autoplay = true;
           v.playsInline = true;
           v.preload = "metadata";
-          v.className = "w-100 h-100";
           v.src = "/uputstva/video/" + encodeURIComponent(id) + "/" + device + "/" + lang + ".mp4";
+          if (device === "mobile" && dialog && dialog.showModal) {
+            openDialog(v, title.textContent);
+            return;
+          }
+          v.className = "w-100 h-100";
           box.innerHTML = "";
           box.appendChild(v);
         });
@@ -100,9 +163,10 @@
   document.addEventListener("click", function (e) {
     var d = e.target.closest("[data-device-choice]");
     var l = e.target.closest("[data-lang-choice]");
-    if (d) { state.device = d.getAttribute("data-device-choice"); save(); render(); }
-    if (l) { state.lang = l.getAttribute("data-lang-choice"); save(); render(); }
+    if (d) { state.device = d.getAttribute("data-device-choice"); save(); render(); applySearch(); }
+    if (l) { state.lang = l.getAttribute("data-lang-choice"); save(); render(); applySearch(); }
   });
 
   render();
+  applySearch();
 })();

@@ -1,5 +1,6 @@
 import employeeRepo from "../repositories/employee.repository.js";
 import appointmentRepo from "../repositories/appointment.repository.js";
+import couponRepo from "../repositories/coupon.repository.js";
 import commissionEntryRepo from "../repositories/commission-entry.repository.js";
 import payoutRequestRepo from "../repositories/payout-request.repository.js";
 import userRepo from "../repositories/user.repository.js";
@@ -186,6 +187,7 @@ export async function deleteEmployeeById(employeeId) {
   }
 
   await employeeRepo.deleteEmployeeById(employeeId);
+  await couponRepo.unsetEmployeeFromAllCoupons(employeeId);
   logInfo("Employee deleted", { employeeId });
   return { success: true };
 }

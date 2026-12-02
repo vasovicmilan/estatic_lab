@@ -74,7 +74,8 @@ function toFlatAppointment(appointment) {
 
 eventEmitter.on(
   "appointment:created",
-  safe("appointment:created", async ({ appointmentId }) => {
+  safe("appointment:created", async ({ appointmentId, manual = false }) => {
+    if (manual) return; // the admin just entered it themselves
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     const text = buildNewAppointmentMessage(toFlatAppointment(appointment));
     await telegramService.sendTelegramMessage("APPOINTMENTS", text);
@@ -83,7 +84,8 @@ eventEmitter.on(
 
 eventEmitter.on(
   "appointment:status_changed",
-  safe("appointment:status_changed", async ({ appointmentId, status, previousStatus }) => {
+  safe("appointment:status_changed", async ({ appointmentId, status, previousStatus, silent = false }) => {
+    if (silent) return;
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     const flat = toFlatAppointment(appointment);
 

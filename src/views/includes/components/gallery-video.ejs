@@ -7,7 +7,7 @@
           <div class="gallery-thumb-wrap">
             <img src="<%= img.url %>" alt="<%= img.alt || '' %>" class="gallery-thumb img-clickable"
                  data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
-                 data-full-src="<%= img.url %>" data-full-alt="<%= img.alt || '' %>">
+                 data-full-src="<%= (img.variants && img.variants.original) || img.url %>" data-full-alt="<%= img.alt || '' %>">
           </div>
         </div>
       <% } %>

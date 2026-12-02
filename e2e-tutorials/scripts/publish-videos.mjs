@@ -4,7 +4,9 @@ import path from "path";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { fileURLToPath } from "url";
+import crypto from "crypto";
 import { loadNarration } from "./lib/narration.mjs";
+import { pickCoverShot, renderCover, withCoverBrowser } from "./lib/cover.mjs";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,9 +41,23 @@ async function durationSec(file) {
   return Number.isFinite(s) ? Math.round(s) : 0;
 }
 
-async function makePoster(videoFile, posterFile, atSec) {
+// Last-resort poster (the cover could not be rendered): a plain video frame, but never a flat grey one -
+// the best-scoring of a few frames instead of a fixed second.
+async function makePoster(videoFile, posterFile, durationSec) {
+  const { frameScore } = await import("./lib/cover.mjs");
   const tmp = `${posterFile}.tmp.jpg`;
-  await execFileAsync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(atSec), "-i", videoFile, "-frames:v", "1", "-vf", "scale='min(640,iw)':-2", "-q:v", "4", tmp]);
+  let best = { at: Math.min(2, Math.max(0, durationSec / 4)), score: -1 };
+  for (const f of [0.15, 0.3, 0.45, 0.6, 0.75]) {
+    const at = durationSec * f;
+    const probe = `${posterFile}.probe.jpg`;
+    try {
+      await execFileAsync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(at), "-i", videoFile, "-frames:v", "1", "-vf", "scale='min(640,iw)':-2", "-q:v", "4", probe]);
+      const score = await frameScore(probe);
+      if (score > best.score) best = { at, score };
+    } catch {}
+    await fs.remove(probe).catch(() => {});
+  }
+  await execFileAsync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(best.at), "-i", videoFile, "-frames:v", "1", "-vf", "scale='min(640,iw)':-2", "-q:v", "4", tmp]);
   await fs.move(tmp, posterFile, { overwrite: true });
 }
 
@@ -51,7 +67,7 @@ async function copyAtomic(src, dest) {
   await fs.move(tmp, dest, { overwrite: true });
 }
 
-async function publishVariant(baseId, scenarioId, device) {
+async function publishVariant(baseId, scenarioId, device, ctx) {
   const dir = path.join(VIDEOS_DIR, scenarioId);
   const files = {};
   let firstVideo = null;
@@ -66,15 +82,39 @@ async function publishVariant(baseId, scenarioId, device) {
   if (!firstVideo) return null;
 
   const dur = await durationSec(firstVideo);
-  const posterRel = `${baseId}/${device}.jpg`;
-  let poster = null;
+  // One cover per language (title in that language), built from the step screenshots - which never carry
+  // burned-in captions - not from a video frame picked by a fixed second.
+  const posters = {};
+  const cfg = ctx.covers.scenarios?.[baseId] || {};
   try {
-    await makePoster(firstVideo, path.join(OUT_DIR, posterRel), Math.min(2, Math.max(0, dur / 4)));
-    poster = posterRel;
+    const shot = await pickCoverShot({ scenarioId, preferredStep: cfg.shot, videoFile: firstVideo, durationSec: dur, workDir: ctx.workDir });
+    if (!shot) console.warn(`  [warn] ${scenarioId}: no usable screenshot/frame for the cover - title + icon only`);
+    for (const lang of LANGS) {
+      const rel = `${baseId}/${device}.${lang}.jpg`;
+      await renderCover({
+        browser: ctx.browser, workDir: ctx.workDir, outFile: path.join(OUT_DIR, rel), lang, device,
+        title: ctx.narration.title?.[lang] || ctx.narration.title?.sr || baseId,
+        icon: cfg.icon || ctx.covers.defaultIcon || "play-circle",
+        shotFile: shot,
+      });
+      posters[lang] = rel;
+    }
   } catch (e) {
-    console.warn(`  [warn] ${scenarioId}: poster not created (${e.message.split("\n")[0]})`);
+    console.warn(`  [warn] ${scenarioId}: cover not rendered (${e.message.split("\n")[0]}) - falling back to a video frame`);
+    try {
+      const rel = `${baseId}/${device}.jpg`;
+      await makePoster(firstVideo, path.join(OUT_DIR, rel), dur);
+      for (const lang of LANGS) posters[lang] = rel;
+    } catch (e2) {
+      console.warn(`  [warn] ${scenarioId}: poster not created (${e2.message.split("\n")[0]})`);
+    }
   }
-  return { durationSec: dur, files, poster };
+  const poster = posters.sr || posters.en || null;
+  // the version goes into the poster URL: the cover changes -> the address changes -> nobody keeps seeing
+  // the old (grey) image for the 24 h a browser/Cloudflare may cache it
+  let version = null;
+  if (poster) version = crypto.createHash("sha1").update(Object.values(posters).join("|")).update(await fs.readFile(path.join(OUT_DIR, poster))).digest("hex").slice(0, 10);
+  return { durationSec: dur, files, poster, posters: Object.keys(posters).length ? posters : undefined, version };
 }
 
 async function main() {
@@ -89,17 +129,31 @@ async function main() {
 
   await fs.ensureDir(OUT_DIR);
   const items = [];
+  // What is already published. A scenario whose finished video is missing on THIS machine (videos/ is
+  // git-ignored and may simply not be here) keeps its previous published entry and files - publishing
+  // must never delete tutorials just because they were not re-rendered in this run.
+  const previous = await fs.readJson(path.join(OUT_DIR, "manifest.json")).then((m) => m.items || []).catch(() => []);
+  const covers = await fs.readJson(path.join(ROOT, "covers.json")).catch(() => ({ scenarios: {} }));
+  await withCoverBrowser(async ({ browser, workDir }) => {
 
   for (const baseId of baseIds) {
     const variants = {};
-    const desktop = await publishVariant(baseId, baseId, "desktop");
+    const narration = await loadNarration(baseId).catch(() => ({}));
+    const ctx = { browser, workDir, covers, narration };
+    const desktop = await publishVariant(baseId, baseId, "desktop", ctx);
     if (desktop) variants.desktop = desktop;
     if (dirs.includes(`${baseId}-mobilni`)) {
-      const mobile = await publishVariant(baseId, `${baseId}-mobilni`, "mobile");
+      const mobile = await publishVariant(baseId, `${baseId}-mobilni`, "mobile", ctx);
       if (mobile) variants.mobile = mobile;
     }
     if (Object.keys(variants).length === 0) {
-      console.warn(`  [skip] ${baseId}: no merged.<lang>.burned.mp4 (run the burn step first)`);
+      const prev = previous.find((i) => i.id === baseId);
+      if (prev && (await fs.pathExists(path.join(OUT_DIR, baseId)))) {
+        items.push({ ...prev, order: items.length + 1 });
+        console.warn(`  [kept] ${baseId}: no new merged.<lang>.burned.mp4 here - the already published version stays`);
+      } else {
+        console.warn(`  [skip] ${baseId}: no merged.<lang>.burned.mp4 (run the burn step first)`);
+      }
       continue;
     }
 
@@ -108,7 +162,6 @@ async function main() {
       console.warn(`  [warn] ${baseId}: not listed in audience.json (or invalid) - published as "admin" (visible to administrators only)`);
       who = "admin";
     }
-    const narration = await loadNarration(baseId).catch(() => ({}));
     items.push({
       id: baseId,
       audience: who,
@@ -119,9 +172,19 @@ async function main() {
     });
     console.log(`  [ok] ${baseId} (${who}): ${Object.keys(variants).join(" + ")}`);
   }
+  });
+
+  // Nothing at all to publish (no finished videos here, nothing published before): stop BEFORE touching the
+  // output folder - the clean-up below and the manifest write would otherwise erase everything.
+  if (items.length === 0) {
+    console.error("Nothing to publish: no finished videos (e2e-tutorials/videos/*/merged.<lang>.burned.mp4) and nothing published before. Output folder left untouched.\nRun `npm run tutorials:all` (record + subtitles + burn + publish) first.");
+    process.exit(1);
+  }
 
   if (!KEEP_STALE) {
-    const keep = new Set(items.map((i) => i.id));
+    // "stale" = a folder of a scenario that no longer exists in scenarios/ - NOT one that merely was not
+    // rendered in this run
+    const keep = new Set(baseIds);
     for (const entry of await fs.readdir(OUT_DIR, { withFileTypes: true })) {
       if (entry.isDirectory() && !keep.has(entry.name)) {
         await fs.remove(path.join(OUT_DIR, entry.name));

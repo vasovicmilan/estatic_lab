@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import fs from "fs-extra";
 import cardRepo from "../repositories/employee-card.repository.js";
 import employeeRepo from "../repositories/employee.repository.js";
+import couponRepo from "../repositories/coupon.repository.js";
 import materialRepo from "../repositories/material.repository.js";
 import productRepo from "../repositories/product.repository.js";
 import { decryptPhone } from "../utils/phone.util.js";
@@ -260,7 +261,13 @@ export async function getPublicCard(slug, { countView = true } = {}) {
   const area = collectWorkArea(employee);
   const show = card.show || {};
   const employeeId = idOf(employee);
-  const bookUrl = (service) => `/zakazivanje/${service.slug}?employeeId=${employeeId}`;
+  // The employee's personal coupon code (Coupon.employee). When there is one, every link that leads
+  // into the shop/booking carries ?code= - couponCaptureMiddleware remembers it for 30 days and the
+  // discount is applied automatically, so a customer coming from the card never has to type anything.
+  const employeeCoupon = await couponRepo.findActiveCouponForEmployee(employeeId);
+  const code = employeeCoupon?.code || null;
+  const withCode = (url) => (code ? `${url}${url.includes("?") ? "&" : "?"}code=${encodeURIComponent(code)}` : url);
+  const bookUrl = (service) => withCode(`/zakazivanje/${service.slug}?employeeId=${employeeId}`);
 
   let pinned = [];
   let groups = [];
@@ -278,18 +285,18 @@ export async function getPublicCard(slug, { countView = true } = {}) {
       }))
       .filter((g) => g.services.length);
   }
-  const toView = (s) => ({ name: s.name, url: bookUrl(s), detailsUrl: `/usluge/${s.slug}` });
+  const toView = (s) => ({ name: s.name, url: bookUrl(s), detailsUrl: withCode(`/usluge/${s.slug}`) });
 
-  // artikli prodavnice: bez partnerskog koda (prvi korak), samo aktivni, redosledom koji je zaposleni izabrao
+  // artikli prodavnice: samo aktivni, redosledom koji je zaposleni izabrao; link nosi kod zaposlenog ako postoji
   let products = [];
   if (show.products && FEATURES.shop && (card.pinnedProducts || []).length) {
     const wanted = card.pinnedProducts.map(idOf);
     const found = await productRepo.findProductsByIds(wanted, { populateFields: [] });
     const byId = new Map((found || []).filter((p) => p && p.isActive !== false).map((p) => [idOf(p), p]));
-    products = wanted.map((pid) => byId.get(pid)).filter(Boolean).map((p) => ({ name: p.name, url: `/prodavnica/${p.slug}` }));
+    products = wanted.map((pid) => byId.get(pid)).filter(Boolean).map((p) => ({ name: p.name, url: withCode(`/prodavnica/${p.slug}`) }));
   }
 
-  const material = card.material && card.material.isActive ? { title: card.material.title, url: `/materijali/${card.material.slug}` } : null;
+  const material = card.material && card.material.isActive ? { title: card.material.title, url: withCode(`/materijali/${card.material.slug}`) } : null;
 
   if (countView) await cardRepo.incrementCounter(card._id, "viewCount");
 
@@ -311,6 +318,7 @@ export async function getPublicCard(slug, { countView = true } = {}) {
     products,
     hasProducts: products.length > 0,
     material,
+    code,
   };
 }
 

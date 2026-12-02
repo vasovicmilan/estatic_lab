@@ -24,11 +24,12 @@ Ovaj dokument opisuje četiri nezavisne celine: više točkova sreće sa leadovi
 - Svaki zaposleni ima najviše jednu vizitku (`EmployeeCard`), uređuje je na `/moj-nalog/vizitka`.
 - Javna adresa je `/vizitka/:slug`; slug je nasumičnih 8 znakova (bez lako pobrkanih). Kontakt se preuzima kao vCard 3.0 (`/kontakt.vcf`), a QR kod se nudi kao SVG i PNG.
 - **Privatnost**: ništa lično nije javno po podrazumevanoj vrednosti; svako polje se posebno uključuje (`show`). Vizitka je javna tek kad zaposleni uključi `isPublic`.
-- Zaposleni koji ne radi usluge (npr. marketing aparata) može da izdvoji do 6 aktivnih artikala iz prodavnice (`pinnedProducts`, uključuje se opcijom `show.products`). Na vizitki se prikazuje odeljak "Artikli" sa linkovima na `/prodavnica/<slug>`; neaktivni artikli se preskaču, a odeljak se ne prikazuje ako je modul prodavnice isključen. Linkovi su za sada bez partnerskog koda (povezivanje sa partnerskim programom je predviđeno kao sledeći korak).
+- Zaposleni koji ne radi usluge (npr. marketing aparata) može da izdvoji do 6 aktivnih artikala iz prodavnice (`pinnedProducts`, uključuje se opcijom `show.products`). Na vizitki se prikazuje odeljak "Artikli" sa linkovima na `/prodavnica/<slug>`; neaktivni artikli se preskaču, a odeljak se ne prikazuje ako je modul prodavnice isključen. Linkovi nose kod zaposlenog ako ga ima (vidi „Kod zaposlenog na vizitki“ ispod).
 - Zaposleni može da istakne do 3 svoje aktivne usluge. Fotografija se jednom kopira iz profila stručnjaka.
 - Dugme za zakazivanje vodi na zakazivanje sa unapred izabranim zaposlenim (`?employeeId=`).
 - **Admin**: `/admin/vizitke` pregled svih vizitki; administrator može da onemogući vizitku (`adminDisabled`), što ima prednost nad izborom zaposlenog.
 - Broje se pregledi i preuzimanja.
+- **Kod zaposlenog na vizitki**: kupon može da ima polje `employee` (admin ga bira u formi kupona, „Kod zaposlenog – vizitka"). Ako zaposleni ima aktivan, važeći i neiskorišćen kupon (uzima se najnoviji), svi linkovi sa vizitke — zakazivanje (`?employeeId=…&code=KOD`), detalji usluge, artikli i materijal — nose `?code=KOD`, a otvaranje same vizitke (QR) upisuje kod u kolačić na 30 dana, pa popust važi i za linkove koji ga ne nose. Na stranici piše da je popust primenjen. Ovaj kod ne stvara proviziju (za razliku od partnerskog kupona, `partner`); ako zaposleni nema kod, linkovi su obični. Brisanjem zaposlenog kuponi ostaju, ali više nisu nečiji kod.
 
 ## 4. Cene u evrima
 

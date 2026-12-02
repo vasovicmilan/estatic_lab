@@ -128,8 +128,9 @@ export function prepareContactPageData(content = DEFAULT_CONTACT_PAGE) {
     intro: { eyebrow: content.eyebrow, title: content.title, lead: content.lead },
     contact: legalContact(),
     map: buildMap(content),
-    googleDataNotice: buildGoogleNotice(content),
-    breadcrumbs: [{ label: "Kontakt", url: null }],
+    // the Google sign-in data notice lives on the home page (fine print) and in the privacy policy -
+    // it has nothing to do with contacting the salon, so the contact page no longer shows it
+    breadcrumbs: [{ label: "Početna", url: "/" }, { label: "Kontakt", url: null }],
   };
 }
 

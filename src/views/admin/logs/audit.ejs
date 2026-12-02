@@ -82,11 +82,11 @@
                   <td class="text-nowrap"><%= entry.vreme %></td>
                   <td class="text-break"><%= entry.korisnik %></td>
                   <td><%= entry.rola %></td>
-                  <td class="text-break"><%= entry.akcija %></td>
+                  <td class="text-break"><%= entry.akcija %><div class="text-muted small mono"><%= entry.akcijaKod %></div></td>
                   <td class="text-break"><%= entry.entitet %></td>
                   <td class="text-break" style="white-space: pre-line; min-width: 200px;"><%= entry.izmene || "-" %></td>
                   <td class="text-break"><%= entry.ip %></td>
-                  <td class="text-break" style="max-width: 220px;"><%= entry.userAgent %></td>
+                  <td class="text-break text-nowrap" title="<%= entry.userAgentFull %>"><%= entry.userAgent %></td>
                   <td>
                     <% if (entry.uspesno === "Da") { %>
                       <span class="badge bg-success">Da</span>

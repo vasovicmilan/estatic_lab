@@ -1,4 +1,5 @@
 import Appointment from "../models/appointment.model.js";
+import SchedulingLock from "../models/scheduling-lock.model.js";
 import { buildAppointmentFilter } from "./filters/appointment.filter.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 import { getBookingPolicy } from "../config/runtime-settings.cache.js";
@@ -17,6 +18,23 @@ function applyPopulate(query, populateFields = []) {
     query = query.populate(field);
   }
   return query;
+}
+
+/**
+ * Serializes concurrent bookings of the same employee/resource (see scheduling-lock.model.js).
+ * MUST be called inside a transaction (`session`), BEFORE the overlap checks: the write makes
+ * a competing transaction fail with a retryable WriteConflict instead of silently succeeding
+ * on a stale snapshot. Keys are sorted so two transactions never lock in opposite order.
+ */
+export async function lockSchedules({ employeeIds = [], resourceIds = [] } = {}, { session } = {}) {
+  if (!session) return; // outside a transaction a lock would protect nothing
+  const keys = [
+    ...employeeIds.filter(Boolean).map((id) => `employee:${id}`),
+    ...resourceIds.filter(Boolean).map((id) => `resource:${id}`),
+  ];
+  for (const key of [...new Set(keys)].sort()) {
+    await SchedulingLock.updateOne({ _id: key }, { $inc: { version: 1 } }, { upsert: true, session });
+  }
 }
 
 export async function createAppointment(data, { session } = {}) {
@@ -267,6 +285,7 @@ export async function markAppointmentsDigestSent(appointmentIds, sentAtField, { 
 
 export default {
   createAppointment,
+  lockSchedules,
   findAppointmentById,
   findAppointments,
   findBusyIntervals,

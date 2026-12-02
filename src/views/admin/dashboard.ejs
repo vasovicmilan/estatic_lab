@@ -24,15 +24,18 @@
   <% } %>
 
   <% data.sections.forEach(function(section) { %>
+    <% const isAttention = /pažnju/i.test(section.title); %>
     <h2 class="h6 text-muted text-uppercase mb-2"><%= section.title %></h2>
     <div class="row g-3 mb-4">
-      <% section.tiles.forEach(function(stat) { %>
+      <% section.tiles.forEach(function(stat) {
+           const needsAction = isAttention && Number(stat.value) > 0;
+           const isZero = isAttention && Number(stat.value) === 0; %>
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="<%= stat.url %>" class="text-decoration-none">
-            <div class="card h-100">
+          <a href="<%= stat.url %>" class="text-decoration-none dashboard-tile">
+            <div class="card h-100 <%= needsAction ? 'border-warning border-2' : '' %> <%= isZero ? 'opacity-75' : '' %>">
               <div class="card-body text-center">
-                <i class="bi <%= stat.icon %> fs-3 text-primary mb-2 d-block"></i>
-                <div class="fw-bold fs-4"><%= stat.value %></div>
+                <i class="bi <%= stat.icon %> fs-3 <%= needsAction ? 'text-warning' : (isZero ? 'text-success' : 'text-primary') %> mb-2 d-block"></i>
+                <div class="fw-bold fs-4 <%= isZero ? 'text-muted' : '' %>"><%= stat.value %></div>
                 <div class="text-muted small"><%= stat.label %></div>
               </div>
             </div>
@@ -59,7 +62,7 @@
               aria-selected="<%= index === 0 ? 'true' : 'false' %>"
             >
               <%= tab.label %>
-              <% if (tab.items.length > 0) { %><span class="badge text-bg-secondary ms-1"><%= tab.items.length %></span><% } %>
+              <% const tabCount = (tab.total !== undefined && tab.total !== null) ? tab.total : tab.items.length; %><% if (tabCount > 0) { %><span class="badge text-bg-secondary ms-1"><%= tabCount %></span><% } %>
             </button>
           </li>
         <% }) %>

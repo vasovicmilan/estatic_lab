@@ -67,8 +67,11 @@ export async function findOrdersByUser(userId, options = {}) {
   });
 }
 
-export async function updateOrderById(id, updateData, { session } = {}) {
-  return Order.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true, session }).lean();
+// `expectedStatus` makes the write conditional (same contract as appointment.repository.js):
+// nothing is written and null comes back if the order is no longer in the status the caller read.
+export async function updateOrderById(id, updateData, { session, expectedStatus } = {}) {
+  const filter = expectedStatus ? { _id: id, status: expectedStatus } : { _id: id };
+  return Order.findOneAndUpdate(filter, updateData, { returnDocument: "after", runValidators: true, session }).lean();
 }
 
 export async function countOrders(filters = {}, { session } = {}) {

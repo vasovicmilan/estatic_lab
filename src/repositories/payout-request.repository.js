@@ -76,7 +76,13 @@ export async function updatePayoutRequestById(id, updateData, { session } = {}) 
 // and gets `null` back. Callers must treat a null result as "someone else
 // already changed this" (409 Conflict), never as "nothing to do".
 export async function updatePayoutRequestStatusAtomic(id, statusFilter, updateData, { session } = {}) {
-  return PayoutRequest.findOneAndUpdate({ _id: id, status: statusFilter }, { $set: updateData }, { new: true, runValidators: true, session }).lean();
+  // Populated like findPayoutRequestById: the payout:status_changed listener (email) reads
+  // payoutRequest.employee/partner.userId.email. Without the populate it got bare ObjectIds, found
+  // no email address and silently sent nothing for approved/paid/rejected.
+  return PayoutRequest.findOneAndUpdate({ _id: id, status: statusFilter }, { $set: updateData }, { new: true, runValidators: true, session })
+    .populate({ path: "employee", populate: { path: "userId", select: "firstName lastName email" } })
+    .populate({ path: "partner", populate: { path: "userId", select: "firstName lastName email" } })
+    .lean();
 }
 
 // Used by employee.service.js's deleteEmployeeById - PayoutRequest.employee has no

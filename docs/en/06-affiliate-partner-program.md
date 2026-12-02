@@ -40,7 +40,7 @@ Alongside each of those two rates, a partner can optionally have an **upper cap 
 
 A partner can see, at any time, their running totals: how much they've earned in total, how much has already been paid out to them, how much is currently reserved (pending the order-return window above), and how much is genuinely available to request right now. They can request a payout for any amount up to what's currently available.
 
-An administrator reviews payout requests and can approve them, mark them paid, or decline them with an explanation — or record a payout directly without waiting for a request, for cases handled outside the normal request flow. Whichever path is used, the partner is notified by email the moment their payout's status changes, so they always know where things stand without needing to ask.
+An administrator reviews payout requests and can approve them, mark them paid, or decline them with an explanation — or record a payout directly without waiting for a request, for cases handled outside the normal request flow (after it is written, the balance is checked again against what is available, so a double click cannot pay out more than was earned). Whichever path is used, the partner is notified by email the moment their payout's status changes, so they always know where things stand without needing to ask.
 
 ## The partner's own dashboard
 
@@ -50,3 +50,7 @@ Every partner has a personal account area covering:
 - A full, searchable history of every commission they've earned, filterable by status and by what kind of purchase it came from.
 - A full history of every payout they've requested and its outcome.
 - A "catalog" page listing services, packages, and (when the code covers products) products from the site, each with their personal referral link already built in and ready to copy — so sharing a specific offer doesn't require constructing a link by hand. The product list is **filtered to actual eligibility** for the partner's code — it respects both the whitelist (`applicableProducts`, if set) and any excluded product categories (see `05-coupons-and-discounts.md`), so a partner never gets a link that looks like it works but silently doesn't discount at checkout. When a code excludes a category, the page names it explicitly rather than just having those items silently vanish with no explanation.
+
+## One commission per source
+
+For the same appointment, order or package purchase there can be at most one commission per kind of earner (employee, partner); a unique index in the database guarantees this, not only a check before writing. A repeated "completed" event or simultaneous requests therefore cannot book the same commission twice. Production note: the indexes are built on first start - if duplicates already exist in the database, clean them first.

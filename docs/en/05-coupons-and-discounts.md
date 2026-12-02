@@ -36,7 +36,7 @@ A Coupon can optionally be linked to a specific **Partner**. This single distinc
 
 Every registration — password-based or Google — automatically triggers a welcome email carrying the code **DOBRODOSLI10** (10% off), valid for services and packages. The code is shared across every new user; protection against the same user redeeming it more than once relies on the coupon's existing `maxUsesPerUser` limit (default 1), not on minting a separate code per user.
 
-**Coupon return on cancellation.** When an appointment is cancelled, rejected or deleted, the coupon use is given back: `usedCount` is decremented and the user's entry is removed from `usageHistory`, so the user (and the coupon overall) can use it again. The same applies to an order on cancellation. Reopening a cancelled appointment/order spends the coupon again; if a limit (`maxUses` or `maxUsesPerUser`) was reached in the meantime, moving it back to pending fails with a 400. Completed appointments, no-shows and returned orders keep the use. Records cancelled before this change are not retroactively released.
+**Coupon return on cancellation.** When an appointment is cancelled, rejected or deleted, the coupon use is given back: `usedCount` is decremented and the user's entry is removed from `usageHistory`, so the user (and the coupon overall) can use it again. The same applies to an order on cancellation. Reopening a cancelled appointment/order spends the coupon again; if a limit (`maxUses` or `maxUsesPerUser`) was reached in the meantime, moving it back to pending fails with a 400. Completed appointments, no-shows and returned orders keep the use.
 
 **Packages.** A coupon used to buy a package is returned automatically when the package is cancelled or deleted *and no session was used or reserved*. Once at least one session was delivered the discount is realised and the use stays spent (an admin can still release it by hand). Cancelling a package is blocked while pending or confirmed appointments still use it.
 
@@ -45,3 +45,11 @@ Every registration — password-based or Google — automatically triggers a wel
 The coupon is created lazily and idempotently on the very first registration ever (`coupon.service.js`'s `ensureWelcomeCoupon`) - there's no need to create it by hand in the admin panel. If it's ever deleted by mistake, the next registration recreates it with the same defaults (10%, no `productDiscount` block, so it never applies to shop orders).
 
 The default settings (percentage, value, code) can be changed at any time directly from the admin panel (Marketing > Coupons) - once created, the coupon behaves like any other and is never overwritten by later calls to `ensureWelcomeCoupon`. The code itself is defined in `src/config/marketing.config.js` (`WELCOME_COUPON_CODE`, `WELCOME_COUPON_DISCOUNT_VALUE`) - if that code is ever changed there, the previously-created coupon under the old code stays in the database as an ordinary coupon and has to be manually deleted/deactivated.
+
+## Cart-abandonment coupon
+
+The second abandoned-cart reminder (see `10-logs-and-audit-trail.md`) carries the code **VRATISE10** (10% off). The coupon is created automatically and lazily on first send (`ensureCartAbandonmentCoupon`). It is shared by all users, `maxUsesPerUser` is 1, and since it also has a `productDiscount` block it applies to shop products as well as services and packages. The code and percentage live in `src/config/marketing.config.js`.
+
+## Employee business-card code
+
+A coupon can also be tied to an **employee** (the `employee` field, shown as "Employee code - business card" in the form). This differs from a partner code: it only makes the business-card link (`/vizitka/:slug`) apply a discount, and it **creates no commission**. The card link stores the code in a 30-day cookie, like any `?code=` link. If an employee has several coupons, the newest active, valid and unused one is used. Deleting the employee clears the link from all of their coupons (the coupons stay). See `20-wheels-materials-employee-card-eur.md`.

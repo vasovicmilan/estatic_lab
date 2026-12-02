@@ -172,7 +172,7 @@ Ceo router iza `manage_orders`. `GET /orders`, `POST /orders/manual`, `GET /orde
 |---|---|---|
 | GET | `/dashboard` | samo `access_admin_panel` |
 | GET/POST/PUT | `/payout-requests` (+ `/direct`, `/:requestId/approve|pay|reject`) | `manage_payouts` |
-| GET | `/audit-log` | `view_logs` |
+| GET | `/audit-log`, `/user-activity`, `/users/:userId/history` | `view_logs` |
 | GET | `/logs`, `/logs/history`, `/logs/history/:date` | `view_logs` |
 | GET | `/business-reports`, `/business-reports/history/...` | `view_business_reports` |
 | GET/PUT | `/site-content`, `/site-content/{o-nama,faq,politika-privatnosti,uslovi-koriscenja,partnerski-program,pocetna-uvod,zasto-mi,pocetna-hero,usluge-uvod,paketi-uvod,prodavnica-uvod,blog-uvod,kontakt,seo-stranica,tim-uvod}` | `manage_site_content` (`GET` čita sve, svaki `PUT` menja jedan blok) |

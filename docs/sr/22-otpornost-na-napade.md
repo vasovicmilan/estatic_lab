@@ -17,7 +17,7 @@ Nastalo posle incidenta 25.11.2026 (sajt nedostupan oko 5 h, vidi izveštaj o in
 
 ## Limiteri: šta se broji
 
-Pravi statički fajlovi ne stižu do limitera, jer je `express.static` montiran pre njega i sam odgovara. Zato limiter **nema izuzetke po ekstenziji ni po prefiksu**: ranije su takvi izuzeci puštali svaki nepostojeći „fajl“ (npr. `/blog/x.txt`), sve pod `/api/` van `/api/v1` i `/api/v1/...x.json` do ruta, sesije i baze bez ikakvog limita (ispravljeno 26.11.2026).
+Pravi statički fajlovi ne stižu do limitera, jer je `express.static` montiran pre njega i sam odgovara. Zato limiter **nema izuzetke po ekstenziji ni po prefiksu**: takvi izuzeci bi puštali svaki nepostojeći „fajl“ (npr. `/blog/x.txt`), sve pod `/api/` van `/api/v1` i `/api/v1/...x.json` do ruta, sesije i baze bez ikakvog limita.
 
 | Zahtev | Limit (po minutu, po IP adresi) |
 |---|---|

@@ -151,6 +151,24 @@
     const rowsContainer = container.querySelector("[data-repeater-rows]");
     initialValue.forEach((rowData) => rowsContainer.appendChild(buildRow(schema, rowData)));
 
+    // dugačke liste (npr. 15+ FAQ pitanja): dugačka polja se skupe na jedan red i otvore tek na klik u njih,
+    // pa lista ne zauzima desetine hiljada piksela. "Skupi / Raširi" menja prikaz svih odjednom.
+    if (initialValue.length > 4 && schema.some((f) => f.type === "textarea")) {
+      rowsContainer.classList.add("repeater-compact");
+      const bar = document.createElement("div");
+      bar.className = "d-flex justify-content-end mb-2";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "btn btn-sm btn-outline-secondary";
+      toggle.textContent = "Raširi sva polja";
+      toggle.addEventListener("click", () => {
+        const compact = rowsContainer.classList.toggle("repeater-compact");
+        toggle.textContent = compact ? "Raširi sva polja" : "Skupi sva polja";
+      });
+      bar.appendChild(toggle);
+      rowsContainer.parentNode.insertBefore(bar, rowsContainer);
+    }
+
     container.querySelector("[data-repeater-add]").addEventListener("click", () => {
       rowsContainer.appendChild(buildRow(schema, null));
       sync(container);

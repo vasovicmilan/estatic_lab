@@ -34,7 +34,7 @@ export async function tutorialsPage(req, res, next) {
 function sendTutorialFile(kind) {
   return async (req, res, next) => {
     try {
-      const file = await tutorialService.resolveFile({ id: req.params.id, device: req.params.device, lang: req.params.lang, kind });
+      const file = await tutorialService.resolveFile({ id: req.params.id, device: req.params.device, lang: req.params.lang || req.query.lang, kind });
       // the same answer for "does not exist" and "not for you" would hide the existence of role-only
       // material, but a clear 403 is more useful to a logged-in person who followed a link - so:
       // unknown -> 404, known but not allowed -> 403 (guests get the login redirect on the page, not here)
@@ -46,7 +46,8 @@ function sendTutorialFile(kind) {
       res.set("Content-Type", file.contentType);
       // public material may be cached by anyone; role-only material only by the viewer's own browser
       // posters are small and rarely change: a longer cache means a repeat visit costs no requests at all
-      const maxAge = kind === "poster" ? 86400 : 3600;
+      // a versioned poster URL (?v=...) can be cached for good: a new cover gets a new address
+      const maxAge = kind === "poster" ? (req.query.v ? 31536000 : 86400) : 3600;
       res.set("Cache-Control", file.audience === "public" ? `public, max-age=${maxAge}` : `private, max-age=${maxAge}`);
       res.set("X-Content-Type-Options", "nosniff");
       // sendFile answers HTTP Range requests, which is what makes seeking in <video> work

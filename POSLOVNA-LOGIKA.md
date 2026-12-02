@@ -60,6 +60,7 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 - Termin kreiran ovako je označen (`manualBooking: true` u bazi) radi transparentnosti i izveštavanja, vidljivo na stranici detalja termina.
 - Administrator može izabrati postojećeg registrovanog korisnika (kontakt podaci se automatski preuzimaju sa naloga) ili uneti podatke novog klijenta (kreira se gostinski nalog, isto kao kod javnog zakazivanja bez prijave).
 - Za razliku od javnog zakazivanja, ovde je dozvoljen datum u prošlosti, za naknadno evidentiranje nečega što se već desilo.
+- Status se postavlja odmah (ako termin ima terapeuta): budući termin je „potvrđen“, prošli „završen“. Umesto niza mejlova stiže jedan: klijent dobija „potvrđen“ (opcija u formi, isključena za prošle termine), terapeut dobija obaveštenje o novom terminu osim kad ga je uneo sam ili je termin prošao, a administrator ne dobija ništa. Telegram i Google kalendar se ne pokreću.
 - Trenutno ograničeno na administratora u praksi: zaposleni nemaju pristup `/admin` panelu uopšte (imaju svoj odvojeni portal), iako je servisni sloj već spreman za `actorRole: "employee"` ako se ikad odluči da im se ovo otvori.
 
 ---
@@ -128,7 +129,7 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 
 **Kako je rešeno.** Pri svakoj registraciji (lozinkom ili Google-om), korisnik automatski dobija email sa kodom **DOBRODOSLI10** (10% popusta na usluge i pakete, ne i na artikle). Kod je **zajednički** za sve nove korisnike: zaštita od višestrukog korišćenja od strane istog klijenta ide preko već postojećeg `maxUsesPerUser` ograničenja na samom kuponu (podrazumevano 1), umesto generisanja posebnog jedinstvenog koda po korisniku (jednostavnije, manje zapisa u bazi, ista zaštita). Kupon se kreira automatski, lenjo, pri prvoj registraciji ikada, samoispravljajući se ako se greškom obriše.
 
-**Otkriven i ispravljen propust tokom rada:** Google prijava je ranije uopšte **ne slala nikakav email** (ni potvrdu, ni kupon), pošto Google email dolazi već verifikovan i stara logika je to tumačila kao "nema šta da se pošalje". Sada Google korisnici dobijaju posvećen "dobrodošli" email sa istim kuponom.
+Google prijava šalje poseban "dobrodošli" email sa istim kuponom. Email se šalje iako Google adresa dolazi već verifikovana, jer korisnik inače ne bi dobio ni kupon.
 
 ---
 
@@ -177,17 +178,17 @@ Ostaje, međutim, drugo pitanje: kad zaposleni na proviziji kasnije obavi seansu
 
 **Zašto ovaj pristup.** Puna a la carte cena bi platila zaposlenom više nego što je biznis zaista naplatio za tu seansu (klijent je dobio popust, bilo kroz sam paket, bilo dodatno kroz referalni kod). Nula bi ostavila stvarno obavljen posao nenaknađenim. Pravedno rešenje: ista procentualna redukcija koju je klijent zaista dobio, primenjena na normalnu cenu te seanse.
 
-### Bag koji je otkriven i ispravljen: pogrešna referentna vrednost za popust
+### Kako se računa stopa popusta paketa
 
-Prvobitna implementacija je računala stopu popusta paketa kao `pricePaid / originalPrice`, gde je `pricePaid` stvarno naplaćena cena, a `originalPrice` polje koje se, ako administrator ne unese drugačiju vrednost ručno, automatski postavlja na **prodajnu cenu paketa** (`Package.totalPrice`), **ne** na pravu a la carte vrednost svega uključenog u paket (`Package.basePrice`, ili preciznije, zbir a la carte cena svake pojedinačne stavke).
+Stopa popusta je `pricePaid / (zbir a la carte cena svih stavki u paketu)`. Zbir se računa iz snimljenih `unitPrice` vrednosti po stavci (videti sekciju 5, gde se ti snimci prave u trenutku kupovine).
 
-Problem: `Package.totalPrice` je **već** diskontovana bundle cena. Na primer, u pravom katalogu, paket "Tesla-Tone 24, 5 tretmana" ima `totalPrice: 15750` i `basePrice: 17500` (17500 je prava a la carte vrednost, 15750 je cena paketa sa već ugrađenim popustom od otprilike 10%).
+Imenilac je namerno prava, nediskontovana a la carte vrednost, a ne `originalPrice` ni `Package.totalPrice`: oba su već diskontovana prodajna cena paketa. Na primer, paket "Tesla-Tone 24, 5 tretmana" ima `totalPrice: 15750` i `basePrice: 17500`. Kad nema kupona, `pricePaid` i `totalPrice` su isti broj, pa bi odnos bio 1,0, kao da popusta nema, a zaposleni bi dobijao proviziju na punu cenu svake seanse. Zato imenilac mora biti 17.500.
 
-Kad nema kupona, `pricePaid` i `originalPrice` su isti broj (oba 15750), pa je stara formula davala odnos **1.0**, kao da nikakvog popusta uopšte nije bilo. Zaposleni na proviziji je time dobijao proviziju na **punu, nediskontovanu a la carte cenu** za svaku seansu iz paketa, potpuno zanemarujući popust koji je paket sam po sebi već nosio. Ako je kupon i bio primenjen povrh toga, formula je hvatala samo taj dodatni sloj popusta, i dalje ignorišući ugrađeni popust paketa.
+Ovako se oba sloja popusta hvataju zajedno: ugrađeni popust samog paketa i dodatni popust kupona, jer oba utiču na `pricePaid`.
 
-Ovo je značilo sistemsko preplaćivanje zaposlenih na proviziji za svaku seansu iz paketa, osim u retkom slučaju da paket nema nikakav ugrađen popust u odnosu na a la carte cenu.
+### Minimalna provizija
 
-**Ispravka.** Stopa popusta se sada računa kao `pricePaid / (zbir a la carte cena svih stavki u paketu)`, gde se taj zbir izračunava iz snimljenih `unitPrice` vrednosti po stavci (videti sekciju 5, gde se ti `unitPrice` snimci prave u trenutku kupovine). Ova ispravljena formula ispravno hvata **oba** sloja popusta zajedno: i ugrađeni popust samog paketa, i bilo kakav dodatni popust kupona, jer oba utiču na `pricePaid`, dok imenilac ostaje stalno prava, nediskontovana a la carte vrednost.
+Pored proporcionalnog obračuna postoji minimalna provizija po seansi (`minimumSessionCommission`, podrazumevano 500 RSD, admin je menja u `/admin/sajt`). Primenjuje se samo kad je cena namerno snižena: kod seanse iz paketa, termina sa kuponom i termina sa ručno postavljenom cenom. Običan termin po punoj ceni nema prag. Detalji su u `docs/sr/07-naknade-zaposlenih.md`.
 
 ### Radni primeri sa tačnim brojkama
 
@@ -286,7 +287,7 @@ Periodična provera (umesto trenutne notifikacije od SrediMe-a) je namerni kompr
 
 **Kako je rešeno.** Admin forma (`/admin/sajt`) menja sve u jednom dokumentu, bez restarta servera:
 - **Hero slika**: naslovna slika početne strane, sa upload-om koji koristi isti mehanizam kao ostatak kataloga. Ako nikad nije ručno postavljena, koristi se podrazumevana slika iz koda.
-- **Politika zakazivanja**: razmak između termina, korak ponuđenih termina, rok za samostalno otkazivanje, pragovi za pomeranje termina (videti sekciju 2). Ranije hardkodovano, sada admin-uređivo.
+- **Politika zakazivanja**: razmak između termina, korak ponuđenih termina, rok za samostalno otkazivanje, pragovi za pomeranje termina (videti sekciju 2). Admin ih menja bez izmene koda.
 - **Valuta**: kod, simbol za prikaz, i pozicija simbola. Menja samo kako se cena prikazuje (npr. "2500 RSD" naspram "€2500"); ne menja same podatke u bazi niti vrši konverziju valuta.
 - **Radno vreme salona i neradni dani**: stalni nedeljni raspored (objavljuje se i kao radno vreme u strukturiranim podacima) i neradni datumi (praznici, godišnji odmor, opciono svake godine). Neradni dan blokira zakazivanje i pomeranje za sve, uključujući administratore.
 - **Politika provizije**: minimalna provizija po seansi (vidi sekciju 9).

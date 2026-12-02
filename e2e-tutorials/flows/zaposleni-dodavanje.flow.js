@@ -1,8 +1,7 @@
 import { expect, newRecordedContext, typeSlowly } from "../scripts/tutorial.fixture.js";
 import {
   seedAdminUser, adminSignInViaNav, navigateAdminViaMenu, clickAdminCreateButton, searchAndOpenAdminRecord,
-  clickVisibly, scrollToSmoothly, scrollToTop, highlight, uploadFileVisibly, selectOptionVisibly,
-} from "../scripts/slow-actions.js";
+  clickVisibly, scrollToSmoothly, scrollToTop, highlight, uploadFileVisibly, selectOptionVisibly, goToFormStep, goToLastFormStep } from "../scripts/slow-actions.js";
 import { expectFlashSuccess } from "../../test/e2e/helpers/e2e-helpers.js";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -30,6 +29,7 @@ export async function run({ page, tut, mobile }) {
   });
 
   await tut.step("zaposleni-usluge", async () => {
+    await goToFormStep(page, "Usluge");
     const box = page.locator('[data-multiselect-name="services"]');
     await highlight(box);
     await box.locator("[data-multiselect-source]").selectOption({ value: service._id.toString() });
@@ -37,6 +37,7 @@ export async function run({ page, tut, mobile }) {
   });
 
   await tut.step("zaposleni-isplata", async () => {
+    await goToFormStep(page, "Plaćanje");
     await selectOptionVisibly(page.locator('select[name="payType"]'), "commission");
     const rate = page.locator('input[name="commissionRate"]');
     await highlight(rate);
@@ -44,10 +45,12 @@ export async function run({ page, tut, mobile }) {
   });
 
   await tut.step("zaposleni-sredime", async () => {
+    await goToFormStep(page, "Integracije");
     await highlight(page.locator('input[name="sredimeIcsUrl"]'));
   });
 
   await tut.step("zaposleni-cuvanje", async () => {
+    await goToLastFormStep(page);
     await clickVisibly(page.locator("[data-submit-btn]"), { mobile });
     await expectFlashSuccess(page);
   });

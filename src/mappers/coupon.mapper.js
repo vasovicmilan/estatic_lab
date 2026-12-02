@@ -144,6 +144,7 @@ export function mapCouponForEdit(coupon) {
     applicableProducts: (coupon.productDiscount?.applicableProducts || []).map((p) => p._id?.toString() || p.toString()),
     excludedCategories: (coupon.productDiscount?.excludedCategories || []).map((c) => c._id?.toString() || c.toString()),
     partner: coupon.partner ? resolveRefId(coupon.partner) : null,
+    employee: coupon.employee ? resolveRefId(coupon.employee) : null,
     validFrom: coupon.validFrom,
     validUntil: coupon.validUntil,
     isActive: coupon.isActive,

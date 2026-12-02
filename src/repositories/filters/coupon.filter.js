@@ -6,6 +6,7 @@ export function buildCouponFilter({
   isActive = null,
   service = null,
   partner = null,
+  employee = null,
   // "package" is a reserved word as a bare identifier in strict-mode JS (all ES
   // modules), so it's renamed to packageId on destructure - the property key
   // itself (what callers pass in) stays `package`.
@@ -29,6 +30,7 @@ export function buildCouponFilter({
   if (service) filter.applicableServices = service;
   if (packageId) filter.applicablePackages = packageId;
   if (partner) filter.partner = partner;
+  if (employee) filter.employee = employee;
   if (origin) filter.origin = origin;
   if (excludeOrigin) filter.origin = { $ne: excludeOrigin };
   if (wheelPrizeKey) filter.wheelPrizeKey = wheelPrizeKey;

@@ -34,7 +34,7 @@
 
       <div class="card mb-4">
         <div class="card-body">
-          <form method="POST" action="<%= data.formAction %>?_method=PUT" novalidate data-form>
+          <form method="POST" action="<%= data.formAction %>?_method=PUT" novalidate data-form data-html-toolbar-scope>
             <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
             <input type="hidden" name="_method" value="PUT">
 
@@ -109,4 +109,5 @@
 </main>
 
 <script src="/js/admin-site-content.js"></script>
+<script src="/js/html-toolbar.js"></script>
 <%- include("../../includes/footer") %>

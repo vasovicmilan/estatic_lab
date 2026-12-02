@@ -2,6 +2,7 @@ import employeeCardService from "../../../services/employee-card.service.js";
 import { buildPageSeo } from "../../../seo/index.js";
 import { BUSINESS } from "../../../config/business.config.js";
 import { logError } from "../../../utils/logger.util.js";
+import { rememberReferralCode } from "../../../middlewares/coupon-capture.middleware.js";
 
 const SLUG_PATTERN = /^[a-z0-9]{4,20}$/;
 
@@ -10,6 +11,8 @@ export async function cardPage(req, res, next) {
   try {
     if (!SLUG_PATTERN.test(req.params.slug)) return next();
     const card = await employeeCardService.getPublicCard(req.params.slug);
+    // opening the card (QR scan) already attributes the visit to this employee's code
+    if (card.code) rememberReferralCode(res, card.code);
     const title = card.title ? `${card.name} - ${card.title}` : card.name;
     return res.render("public/employee-card", {
       pageTitle: `${title} | ${BUSINESS.name}`,

@@ -88,4 +88,31 @@ describe("tutorial-video.service", () => {
     svc.resetTutorialCache();
     assert.equal((await svc.getCatalogForUser(admin)).total, 0);
   });
+
+  it("catalog counts how many tutorials exist in each version, so the page does not promise both", async () => {
+    const { stats, total } = await svc.getCatalogForUser(admin);
+    assert.equal(total, 5);
+    assert.deepEqual(stats, { both: 5, desktopOnly: 0, mobileOnly: 0 });
+    const m = await fs.readJson(path.join(dir, "manifest.json"));
+    delete m.items[0].variants.mobile;
+    await fs.writeJson(path.join(dir, "manifest.json"), m);
+    svc.resetTutorialCache();
+    assert.deepEqual((await svc.getCatalogForUser(admin)).stats, { both: 4, desktopOnly: 1, mobileOnly: 0 });
+  });
+
+  it("poster: per-language cover when present, default cover otherwise; version is exposed", async () => {
+    const m = await fs.readJson(path.join(dir, "manifest.json"));
+    m.items[0].variants.desktop.posters = { sr: "a-public/desktop.sr.jpg", en: "a-public/desktop.en.jpg" };
+    m.items[0].variants.desktop.version = "abc123";
+    await fs.writeJson(path.join(dir, "manifest.json"), m);
+    await fs.outputFile(path.join(dir, "a-public", "desktop.en.jpg"), "x");
+    svc.resetTutorialCache();
+    const en = await svc.resolveFile({ id: "a-public", device: "desktop", lang: "en", kind: "poster" });
+    assert.ok(en.absPath.endsWith("desktop.en.jpg"));
+    // an unknown language falls back to the default poster instead of failing
+    const other = await svc.resolveFile({ id: "a-public", device: "desktop", lang: "xx", kind: "poster" });
+    assert.ok(other.absPath.endsWith("desktop.jpg"));
+    const cat = await svc.getCatalogForUser(guest);
+    assert.equal(cat.sections[0].items[0].variants.desktop.posterVersion, "abc123");
+  });
 });

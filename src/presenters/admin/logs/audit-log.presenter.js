@@ -1,4 +1,5 @@
 import { formatDateTime } from "../../../utils/date.time.util.js";
+import { getAdminActionLabel, shortUserAgent } from "../../../utils/activity-labels.util.js";
 import { buildAdminPagination } from "../../../utils/admin-list.util.js";
 
 export function prepareAuditLogListData(result, query = {}, availableActions = []) {
@@ -44,11 +45,13 @@ function mapAuditLogRow(entry) {
     vreme: formatDateTime(entry.timestamp),
     korisnik: entry.actor?.email ? (entry.actor.via ? `${entry.actor.email} [${entry.actor.via}]` : entry.actor.email) : "Sistem",
     rola: entry.actor?.role || "-",
-    akcija: entry.action,
+    akcija: getAdminActionLabel(entry.action),
+    akcijaKod: entry.action,
     entitet: formatEntity(entry.entity),
     izmene: formatChanges(entry.changes),
     ip: entry.ip || "-",
-    userAgent: entry.userAgent || "-",
+    userAgent: shortUserAgent(entry.userAgent),
+    userAgentFull: entry.userAgent || "-",
     uspesno: entry.success ? "Da" : "Ne",
     greska: entry.errorMessage || null,
   };

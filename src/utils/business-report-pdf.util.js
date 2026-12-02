@@ -1,4 +1,5 @@
 import { FEATURES } from "../config/features.config.js";
+import { statusLabel } from "./status-label.util.js";
 import { BUSINESS } from "../config/business.config.js";
 import PDFDocument from "pdfkit";
 import { formatMoney } from "./price.util.js";
@@ -12,29 +13,12 @@ const COMPANY = {
   get email() { return BUSINESS.email; },
 };
 
-// Same labels as admin-business-report.ejs's statusLabels - kept as a separate
-// copy rather than a shared import since the email template's version lives
-// inline in an EJS scriptlet, not its own module; duplicating one small map
-// is simpler than extracting a shared one for a single other consumer.
-const STATUS_LABELS = {
-  pending: "Na čekanju",
-  confirmed: "Potvrđeno",
-  completed: "Završeno",
-  cancelled: "Otkazano",
-  rejected: "Odbijeno",
-  no_show: "Nije se pojavio/la",
-  processing: "U obradi",
-  shipped: "Poslato",
-  delivered: "Dostavljeno",
-  returned: "Vraćeno",
-  refunded: "Povraćaj novca",
-};
 
 const PAGE = { left: 50, right: 545, width: 495 };
 const MIN_BOTTOM_MARGIN = 90; // leave room before the page's bottom edge before starting a new block
 
 function statusSummary(byStatus) {
-  return (byStatus || []).map((s) => `${STATUS_LABELS[s.label] || s.label}: ${s.count}`).join(", ") || "Nema podataka";
+  return (byStatus || []).map((s) => `${statusLabel(s.label)}: ${s.count}`).join(", ") || "Nema podataka";
 }
 
 /**

@@ -29,4 +29,19 @@ export function formatMoney(value) {
   return symbolPosition === "before" ? `${symbol}${amount}` : `${amount} ${symbol}`;
 }
 
-export default { formatPrice, formatMoney };
+/**
+ * A "stara cena" (struck-through price) only makes sense when it is HIGHER than the
+ * current one. The admin forms happily accept an old price equal to (or below) the
+ * current price, which rendered as "2500 RSD ~~2500 RSD~~" - a fake discount that looks
+ * like a bug and undermines every real one. Returns the old value when it should be
+ * shown, otherwise null. Works for RSD and EUR pairs alike.
+ */
+export function strikeOldPrice(oldPrice, currentPrice) {
+  const old = Number(oldPrice);
+  const current = Number(currentPrice);
+  if (!Number.isFinite(old) || old <= 0) return null;
+  if (Number.isFinite(current) && current > 0 && old <= current) return null;
+  return oldPrice;
+}
+
+export default { formatPrice, formatMoney, strikeOldPrice };

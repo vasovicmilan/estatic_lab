@@ -157,7 +157,7 @@ export async function deleteAppointment(req, res, next) {
 }
 
 export async function createManualAppointment(req, res, next) {
-  const { serviceId, servicePackageId, employeeId, startTime, existingUserId, firstName, lastName, email, phone, note, priceOverride, packagePurchaseId } = req.body;
+  const { serviceId, servicePackageId, employeeId, startTime, existingUserId, firstName, lastName, email, phone, note, priceOverride, packagePurchaseId, notifyCustomer } = req.body;
 
   try {
     const { appointment } = await appointmentService.createManualAppointment(
@@ -175,6 +175,7 @@ export async function createManualAppointment(req, res, next) {
         note: note || "",
         priceOverride: priceOverride != null ? parseFloat(priceOverride) : null,
         packagePurchaseId: priceOverride != null ? null : packagePurchaseId || null,
+        notifyCustomer: notifyCustomer === undefined ? undefined : Boolean(notifyCustomer),
       },
       { actorId: req.user.id, actorRole: req.user.roleName === "admin" ? "admin" : "employee" }
     );

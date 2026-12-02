@@ -67,6 +67,7 @@ export function mapPackagePurchasesForAdminList(purchases = []) {
       if (!p) return null;
       return {
         id: p._id.toString(),
+        korisnik: getUserName(p) || "—",
         paket: p.package?.name || p.package?.toString(),
         stavke: mapItems(p.items),
         cena: formatMoney(p.pricePaid),

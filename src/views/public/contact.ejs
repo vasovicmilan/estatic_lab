@@ -10,7 +10,15 @@
 
       <p class="section-eyebrow"><%= data.intro.eyebrow %></p>
       <h1 class="h2 mb-4"><%= data.intro.title %></h1>
-      <p class="lead text-muted mb-5"><%= data.intro.lead %></p>
+      <p class="lead text-muted mb-4"><%= data.intro.lead %></p>
+
+      <div class="d-flex flex-wrap gap-2 mb-5 contact-actions">
+        <a href="tel:<%= data.contact.phoneHref %>" class="btn btn-primary rounded-pill px-4"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Pozovi</a>
+        <a href="/usluge" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Zakaži termin</a>
+        <% if (data.map && data.map.address) { %>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=<%= encodeURIComponent(data.map.address) %>" class="btn btn-outline-secondary rounded-pill px-4" target="_blank" rel="noopener noreferrer"><i class="bi bi-signpost-2 me-2" aria-hidden="true"></i>Navigacija</a>
+        <% } %>
+      </div>
 
       <% if (data.errors && data.errors.general) { %><div class="alert alert-danger"><%= data.errors.general %></div><% } %>
 
@@ -71,29 +79,29 @@
               <h2 class="h5 mb-3">Kontakt podaci</h2>
               <ul class="list-unstyled mb-0">
                 <li class="mb-3 d-flex align-items-start gap-2">
-                  <i class="bi bi-geo-alt text-primary-emphasis flex-shrink-0"></i>
-                  <span class="text-white-50"><%= data.contact.address %></span>
+                  <i class="bi bi-geo-alt contact-icon flex-shrink-0"></i>
+                  <span class="text-white text-opacity-75"><%= data.contact.address %></span>
                 </li>
                 <li class="mb-3 d-flex align-items-start gap-2">
-                  <i class="bi bi-envelope text-primary-emphasis flex-shrink-0"></i>
-                  <a href="mailto:<%= data.contact.email %>" class="text-decoration-none text-white-50"><%= data.contact.email %></a>
+                  <i class="bi bi-envelope contact-icon flex-shrink-0"></i>
+                  <a href="mailto:<%= data.contact.email %>" class="text-decoration-none text-white text-opacity-75"><%= data.contact.email %></a>
                 </li>
                 <li class="<%= (data.contact.taxId || data.contact.registrationNumber || data.contact.b2bPhone) ? 'mb-3' : '' %> d-flex align-items-start gap-2">
-                  <i class="bi bi-telephone text-primary-emphasis flex-shrink-0"></i>
-                  <a href="tel:<%= data.contact.phoneHref %>" class="text-decoration-none text-white-50"><%= data.contact.phone %></a>
-                  <% if (data.contact.b2bPhone) { %><span class="text-white-50 small">salon i usluge</span><% } %>
+                  <i class="bi bi-telephone contact-icon flex-shrink-0"></i>
+                  <a href="tel:<%= data.contact.phoneHref %>" class="text-decoration-none text-white text-opacity-75"><%= data.contact.phone %></a>
+                  <% if (data.contact.b2bPhone) { %><span class="text-white text-opacity-75 small">salon i usluge</span><% } %>
                 </li>
                 <% if (data.contact.b2bPhone) { %>
                 <li class="<%= (data.contact.taxId || data.contact.registrationNumber) ? 'mb-3' : '' %> d-flex align-items-start gap-2">
-                  <i class="bi bi-telephone-outbound text-primary-emphasis flex-shrink-0"></i>
-                  <a href="tel:<%= data.contact.b2bPhoneHref %>" class="text-decoration-none text-white-50"><%= data.contact.b2bPhone %></a>
-                  <span class="text-white-50 small">aparati i saradnja</span>
+                  <i class="bi bi-telephone-outbound contact-icon flex-shrink-0"></i>
+                  <a href="tel:<%= data.contact.b2bPhoneHref %>" class="text-decoration-none text-white text-opacity-75"><%= data.contact.b2bPhone %></a>
+                  <span class="text-white text-opacity-75 small">aparati i saradnja</span>
                 </li>
                 <% } %>
                 <% if (data.contact.taxId || data.contact.registrationNumber) { %>
                   <li class="d-flex align-items-start gap-2">
-                    <i class="bi bi-file-earmark-text text-primary-emphasis flex-shrink-0"></i>
-                    <span class="text-white-50">
+                    <i class="bi bi-file-earmark-text contact-icon flex-shrink-0"></i>
+                    <span class="text-white text-opacity-75">
                       <% if (data.contact.taxId) { %>PIB: <%= data.contact.taxId %><% } %>
                       <% if (data.contact.taxId && data.contact.registrationNumber) { %> · <% } %>
                       <% if (data.contact.registrationNumber) { %>MB: <%= data.contact.registrationNumber %><% } %>
@@ -104,31 +112,26 @@
             </div>
           </div>
 
-          <% if (data.map && data.map.embedUrl) { %>
-            <div class="card shadow-sm">
-              <div class="card-body p-4">
-                <p class="section-eyebrow mb-2">Gde se nalazimo</p>
-                <h3 class="h6 mb-3"><%= data.map.address %></h3>
-                <% if (data.googleDataNotice) { %>
-                  <p class="text-muted small mb-2"><%= data.googleDataNotice.text %></p>
-                  <a href="<%= data.googleDataNotice.privacyUrl %>" class="small fw-semibold">Pročitajte više u našoj Politici privatnosti</a>
-                <% } %>
-                <div class="rounded-4 overflow-hidden border contact-map-embed mt-3">
-                  <iframe
-                    src="<%= data.map.embedUrl %>"
-                    title="<%= data.map.address %>"
-                    width="100%"
-                    height="100%"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    allowfullscreen
-                  ></iframe>
-                </div>
-              </div>
-            </div>
-          <% } %>
         </div>
       </div>
+
+      <% if (data.map && data.map.embedUrl) { %>
+        <div class="mt-5">
+          <p class="section-eyebrow mb-2">Gde se nalazimo</p>
+          <h2 class="h5 mb-3"><%= data.map.address %></h2>
+          <div class="rounded-4 overflow-hidden border contact-map-wide">
+            <iframe
+              src="<%= data.map.embedUrl %>"
+              title="<%= data.map.address %>"
+              width="100%"
+              height="100%"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      <% } %>
     </div>
   </section>
 </main>

@@ -8,8 +8,24 @@ import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 
+// Grouped so ~23 checkboxes read as sections instead of one long list. A permission not listed here
+// (added later) lands in "Ostalo", so it can never silently disappear from the form.
+const PERMISSION_GROUPS = [
+  ["Pristup i pregled", ["access_admin_panel", "view_dashboard", "view_logs", "view_business_reports"]],
+  ["Ljudi", ["manage_users", "manage_roles", "manage_employees", "manage_partners"]],
+  ["Termini", ["manage_appointments_all", "manage_appointments_assigned", "manage_own_appointments", "view_own_commissions"]],
+  ["Ponuda", ["manage_services", "manage_packages", "manage_products", "manage_taxonomy", "manage_resources"]],
+  ["Prodaja i marketing", ["manage_orders", "manage_coupons", "manage_marketing", "manage_payouts"]],
+  ["Sadržaj", ["manage_blog", "manage_site_content"]],
+];
+
 function getAvailablePermissions() {
-  return PERMISSIONS.map((value) => ({ value, label: translatePermission(value) }));
+  const groupOf = new Map();
+  PERMISSION_GROUPS.forEach(([name, list]) => list.forEach((p) => groupOf.set(p, name)));
+  const order = [...PERMISSION_GROUPS.map(([name]) => name), "Ostalo"];
+  return PERMISSIONS.map((value) => ({ value, label: translatePermission(value), group: groupOf.get(value) || "Ostalo" })).sort(
+    (a, b) => order.indexOf(a.group) - order.indexOf(b.group) || PERMISSIONS.indexOf(a.value) - PERMISSIONS.indexOf(b.value)
+  );
 }
 
 export async function listRoles(req, res, next) {
