@@ -30,6 +30,16 @@ Tri vrste kupovina mogu generisati proviziju partneru, i svaka se obrađuje sa t
 
 Referirana kupovina paketa i provizija zaposlenog koja se kasnije zaradi kada neko zaista iskoristi seansu iz tog paketa su dve potpuno odvojene stvari. Partner zarađuje svoju proviziju jednom, kada je referal doveo do same prodaje. Odvojeno, ako zaposleni na proviziji obavi seansu iz tog paketa, njegova sopstvena provizija se računa na stvarnu vrednost usluge koju je obavio — pogledajte `07-naknade-zaposlenih.md` za tačno kako se to pravedno vrednuje iako klijent ne plaća ništa novo na tom konkretnom terminu.
 
+## Zaposleni koji je i partner (vizitka)
+
+Isto lice može imati profil zaposlenog i partnerski profil. To je predviđen način da zaposleni zarađuje i na dovedenim klijentima: njegova vizitka (`/vizitka/:slug`) nosi kupon vezan za njega (`Coupon.employee`), a taj kupon ima i polje `partner` sa njegovim partnerskim profilom. Vizitka je samo veza između ta dva sveta, sistem nema poseban mehanizam za to.
+
+Šta se upiše kad klijent dođe preko vizitke, zakaže kod tog zaposlenog i termin se završi:
+- **Partnerska provizija** (`earnerType: partner`): stopa partnera za usluge i pakete (ili za artikle) na iznos koji je klijent stvarno platio, nakon popusta kupona, uz eventualnu gornju granicu.
+- **Provizija za rad** (`earnerType: employee`), samo ako je zaposleni na proviziji: njegov procenat na isti iznos, uz minimum po seansi kad je cena snižena kuponom (vidi `07-naknade-zaposlenih.md`). Zaposleni na fiksnoj plati nema ovaj unos.
+
+Partnerska provizija se ne oduzima od osnovice zaposlenog: oba procenta se računaju od iste plaćene cene. Primer: usluga 5.000 RSD, kupon 5%, plaćeno 4.750 RSD. Partner sa 10% dobija 475 RSD, zaposleni na proviziji od 30% dobija 1.425 RSD. Dva unosa su različitog tipa, pa se ne sudaraju (jedinstveni indeks uključuje `earnerType`). Stanje i isplate su odvojeni: zaposleni vidi zaradu za rad u „Moj nalog“, a partnersku u „Partnerski nalog“. Pristup partnerskom nalogu zavisi od postojanja partnerskog profila, a ne od role.
+
 ## Odvojena stopa za usluge/pakete i za artikle
 
 Svaki partner ima **dve nezavisne stope provizije** — jednu za zakazivanja i kupovine paketa, drugu za porudžbine iz prodavnice — umesto jedne jedinstvene stope za sve. Razlog je katalog artikala: ide od sitnog potrošnog materijala do uređaja vrednih nekoliko hiljada evra, pa stopa koja ima smisla za termin retko ima smisla i za takvu prodaju.

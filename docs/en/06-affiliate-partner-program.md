@@ -30,6 +30,16 @@ Three kinds of purchases can generate partner commission, and each is handled wi
 
 A referred package purchase and the staff commission earned later when someone actually uses a session from that package are two entirely separate things. A partner earns their commission once, when the referral led to the sale itself. Separately, if a commission-based staff member performs a session from that package, their own commission is calculated on the real value of the service they performed — see `07-employee-compensation.md` for exactly how that's valued fairly even though the customer isn't paying anything new at that specific appointment.
 
+## An employee who is also a partner (business card)
+
+The same person can have both an employee profile and a partner profile. This is the intended way for an employee to earn from the customers they bring: their business card (`/vizitka/:slug`) carries a coupon tied to them (`Coupon.employee`), and that coupon also has the `partner` field pointing at their partner profile. The card is only the link between the two worlds; the system has no separate mechanism for this.
+
+What is recorded when a customer comes through the card, books with that employee, and the appointment is completed:
+- **Partner commission** (`earnerType: partner`): the partner's rate for services and packages (or for products) on the amount the customer actually paid, after the coupon discount, with the optional cap.
+- **Commission for the work** (`earnerType: employee`), only if the employee is on commission: their percentage on the same amount, with the per-session minimum when the price was lowered by a coupon (see `07-employee-compensation.md`). A salaried employee has no such entry.
+
+The partner commission is not deducted from the employee's base: both percentages are calculated from the same paid price. Example: a 5,000 RSD service, 5% coupon, 4,750 RSD paid. A partner at 10% gets 475 RSD, an employee on 30% commission gets 1,425 RSD. The two entries are of different types, so they do not collide (the unique index includes `earnerType`). Balances and payouts are separate: the employee sees the work earnings in "My account" and the partner earnings in "Partner account". Access to the partner account depends on having a partner profile, not on the role.
+
 ## Separate rates for services/packages and for products
 
 Every partner has **two independent commission rates** — one for bookings and package purchases, another for shop orders — rather than a single flat rate across the board. The reason is the product catalog: it ranges from small consumables to devices worth several thousand euros, so a rate that makes sense for an appointment rarely makes sense for that kind of sale too.

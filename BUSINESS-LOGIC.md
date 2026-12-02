@@ -155,6 +155,7 @@ Google sign-in sends a dedicated "welcome" email carrying the same coupon. The e
 
 **How it was solved, further details.**
 - An ordinary promotional code (with no partner tie) never generates a commission, no matter how it's used. Only a genuine referral code does.
+- An employee who is also a partner (the same person has both profiles) earns both ways: the partner commission for the customer they bring (e.g. through the code on their business card, `Coupon.employee` + `Coupon.partner`) and, if on commission, a percentage for the work itself. Both are calculated from the same paid price, the partner commission is not deducted from the employee's base, and balances and payouts are separate. Example: a 5,000 RSD service, 5% coupon (4,750 paid), partner 10% = 475 RSD, employee 30% = 1,425 RSD.
 - A partner has **two independent commission rates** (services/packages vs. items) plus an optional upper cap on commission per transaction, a last line of defense if a rate is mistakenly set too high for a particular case.
 - A partner's dashboard: current balance and a quick payout request, a searchable history of every earned commission (filterable by status and type), a history of payout requests, and a "catalog" page that automatically appends their personal referral link to every service, package, and product, ready to copy.
 

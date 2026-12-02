@@ -155,6 +155,7 @@ Google prijava šalje poseban "dobrodošli" email sa istim kuponom. Email se ša
 
 **Kako je rešeno, dalji detalji.**
 - Obični promotivni kod (bez veze sa partnerom) nikad ne generiše proviziju, bez obzira kako se koristi. Samo pravi referalni kod to čini.
+- Zaposleni koji je i partner (isto lice ima oba profila) zarađuje na oba načina: partnerska provizija za dovedenog klijenta (npr. preko koda na vizitki, `Coupon.employee` + `Coupon.partner`) i, ako je na proviziji, procenat za obavljen posao. Oba se računaju od iste plaćene cene, partnerska provizija se ne oduzima od osnovice zaposlenog, a stanja i isplate su odvojeni. Primer: usluga 5.000 RSD, kupon 5% (plaćeno 4.750), partner 10% = 475 RSD, zaposleni 30% = 1.425 RSD.
 - Partner ima **dve nezavisne stope provizije** (usluge/paketi vs. artikli) plus opcionu gornju granicu provizije po transakciji, poslednja linija odbrane ako je stopa greškom postavljena previsoko za konkretan slučaj.
 - Partnerov panel: trenutno stanje i brz zahtev za isplatu, pretraživa istorija svake zarađene provizije (filtriranje po statusu i vrsti), istorija zahteva za isplatu, i "katalog" stranica koja svakoj usluzi, paketu i proizvodu automatski dodaje njegov lični referalni link, spreman za kopiranje.
 

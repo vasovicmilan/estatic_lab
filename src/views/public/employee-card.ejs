@@ -50,7 +50,7 @@
               <h3 class="h6 text-muted">Izdvojeno</h3>
               <ul class="list-unstyled mb-3">
                 <% c.pinned.forEach(function(s) { %>
-                  <li class="d-flex justify-content-between align-items-center gap-2 py-1"><a href="<%= s.detailsUrl %>"><%= s.name %></a><a class="btn btn-sm btn-primary" href="<%= s.url %>">Zakaži</a></li>
+                  <li class="d-flex justify-content-between align-items-center gap-2 py-1"><a href="<%= s.url %>"><%= s.name %></a><a class="btn btn-sm btn-primary" href="<%= s.url %>">Zakaži</a></li>
                 <% }) %>
               </ul>
             <% } %>
@@ -58,7 +58,7 @@
               <h3 class="h6 text-muted"><%= g.name %></h3>
               <ul class="list-unstyled mb-3">
                 <% g.services.forEach(function(s) { %>
-                  <li class="d-flex justify-content-between align-items-center gap-2 py-1"><a href="<%= s.detailsUrl %>"><%= s.name %></a><a class="btn btn-sm btn-outline-primary" href="<%= s.url %>">Zakaži</a></li>
+                  <li class="d-flex justify-content-between align-items-center gap-2 py-1"><a href="<%= s.url %>"><%= s.name %></a><a class="btn btn-sm btn-outline-primary" href="<%= s.url %>">Zakaži</a></li>
                 <% }) %>
               </ul>
             <% }) %>

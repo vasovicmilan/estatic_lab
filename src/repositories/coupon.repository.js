@@ -45,8 +45,11 @@ export async function findActiveCouponForEmployee(employeeId, { session } = {}) 
   const candidates = await Coupon.find({
     employee: employeeId,
     isActive: true,
-    validFrom: { $lte: now },
-    $or: [{ validUntil: null }, { validUntil: { $gte: now } }],
+    // validFrom / validUntil can be null (older coupons, "no limit") - a plain $lte would skip those
+    $and: [
+      { $or: [{ validFrom: null }, { validFrom: { $lte: now } }] },
+      { $or: [{ validUntil: null }, { validUntil: { $gte: now } }] },
+    ],
   })
     .sort({ createdAt: -1 })
     .session(session || null)

@@ -178,8 +178,10 @@ const CouponSchema = new Schema(
 
     // when set, this is an employee's personal code: their business card (vizitka) links carry
     // it as ?code=, so a customer arriving from the card gets the discount applied automatically.
-    // Unlike `partner` it never creates a commission - the employee already earns from the work
-    // they perform (see commission.service.js).
+    // The employee field itself creates no commission. The referral cut for a customer brought through
+    // the card goes through the partner program: the coupon also carries `partner` (the employee's own
+    // partner profile), and commission.service.js pays that partner as for any referral coupon. The
+    // employee's commission for the work itself is a separate entry, so the two never collide.
     employee: {
       type: Schema.Types.ObjectId,
       ref: "Employee",
