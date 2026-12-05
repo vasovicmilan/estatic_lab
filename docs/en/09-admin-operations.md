@@ -32,6 +32,8 @@ Since package purchases are recorded by an administrator rather than self-served
 
 Discount codes, referral-linked coupons, and the payout side of the partner program are all managed from the admin panel, alongside general marketing content like the newsletter and testimonials.
 
+Vouchers (`/admin/vauceri`): issue paid gift vouchers with an email to the recipient, re-send and cancel; the details page shows the remaining amount and usage history (see `05-coupons-and-discounts.md`).
+
 ## Site content and settings
 
 The admin panel (Content & Marketing > Site Settings, `/admin/sajt`) edits everything in one singleton `SiteSettings` document, with no code change or redeploy needed:

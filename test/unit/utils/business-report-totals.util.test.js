@@ -9,7 +9,7 @@ describe("business-report-totals.util", () => {
     it("adds appointments + shop + packages into one total", () => {
       const totals = getReportTotals({ appointments: { revenue: 30000 }, orders: { revenue: 12000 }, packages: { revenue: 8000 } }, ALL);
 
-      assert.deepEqual(totals, { appointments: 30000, orders: 12000, packages: 8000, total: 50000 });
+      assert.deepEqual(totals, { appointments: 30000, orders: 12000, packages: 8000, vouchers: 0, total: 50000 });
     });
 
     it("leaves out the sources of a disabled module, same as the report sections", () => {
@@ -19,9 +19,36 @@ describe("business-report-totals.util", () => {
       assert.equal(getReportTotals(summary, { booking: true, shop: false }).total, 38000);
     });
 
+    it("adds the money taken in for vouchers to the total - once, not again when they are spent", () => {
+      const summary = { appointments: { revenue: 1000 }, orders: { revenue: 0 }, packages: { revenue: 3000 }, vouchers: { paid: 5000, redeemedValue: 1500 } };
+
+      const totals = getReportTotals(summary, { booking: true, shop: true, coupons: true });
+
+      assert.equal(totals.vouchers, 5000); // redeemedValue is information only, never part of the total
+      assert.equal(totals.total, 9000);
+    });
+
+    it("leaves vouchers out when the coupons module is off, counts them when the caller passes no flag", () => {
+      const summary = { appointments: { revenue: 1000 }, vouchers: { paid: 5000 } };
+
+      assert.equal(getReportTotals(summary, { booking: true, shop: true, coupons: false }).total, 1000);
+      assert.equal(getReportTotals(summary, { booking: true, shop: true }).total, 6000);
+    });
+
+    it("REGRESSION: a summary saved before vouchers existed has no `vouchers` block and still totals correctly", () => {
+      assert.equal(getReportTotals({ appointments: { revenue: 1000 } }, { booking: true, shop: true, coupons: true }).total, 1000);
+    });
+
     it("treats missing sections as 0 instead of producing NaN", () => {
       assert.equal(getReportTotals({}, ALL).total, 0);
       assert.equal(getReportTotals({ appointments: { revenue: undefined }, packages: {} }, ALL).total, 0);
+    });
+  });
+
+  describe("getPackageBreakdown - vouchers", () => {
+    it("exposes the part of the sold packages that was paid with a voucher, 0 for old summaries", () => {
+      assert.equal(getPackageBreakdown({ totalPurchased: 1, revenue: 3000, grossValue: 5000, discountTotal: 500, voucherCovered: 1500 }).voucherCovered, 1500);
+      assert.equal(getPackageBreakdown({ totalPurchased: 1, revenue: 3000, grossValue: 5000, discountTotal: 2000 }).voucherCovered, 0);
     });
   });
 

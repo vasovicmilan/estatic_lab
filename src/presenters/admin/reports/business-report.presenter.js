@@ -34,6 +34,8 @@ function formatPackagesForDisplay(packages) {
     revenue: formatMoney(p.revenue),
     grossValue: formatMoney(p.grossValue),
     discountTotal: formatMoney(p.discountTotal),
+    voucherCovered: p.voucherCovered,
+    voucherCoveredDisplay: formatMoney(p.voucherCovered),
     couponPurchases: p.couponPurchases,
     sessionsSold: p.sessionsSold,
     sessionsRedeemed: p.sessionsRedeemed,
@@ -53,6 +55,7 @@ function formatTotalsForDisplay(summary) {
     appointments: formatMoney(totals.appointments),
     orders: formatMoney(totals.orders),
     packages: formatMoney(totals.packages),
+    vouchers: formatMoney(totals.vouchers),
     total: formatMoney(totals.total),
   };
 }
@@ -89,6 +92,14 @@ function formatSummaryForDisplay(summary) {
       ...summary.coupons,
       totalDiscountGiven: formatMoney(summary.coupons.totalDiscountGiven),
       byCoupon: (summary.coupons.byCoupon || []).map((r) => ({ ...r, value: formatMoney(r.value) })),
+    },
+    // summaries saved before vouchers existed have no `vouchers` block - everything reads as 0
+    vouchers: {
+      issuedCount: Number(summary.vouchers?.issuedCount) || 0,
+      paidCount: Number(summary.vouchers?.paidCount) || 0,
+      paid: formatMoney(Number(summary.vouchers?.paid) || 0),
+      redeemedCount: Number(summary.vouchers?.redeemedCount) || 0,
+      redeemedValue: formatMoney(Number(summary.vouchers?.redeemedValue) || 0),
     },
   };
 }

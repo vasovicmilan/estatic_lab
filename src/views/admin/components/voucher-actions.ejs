@@ -1,0 +1,18 @@
+<% const d = data; const token = d.csrfToken || (typeof csrfToken !== 'undefined' ? csrfToken : ''); %>
+<div class="d-flex gap-2 flex-wrap">
+  <% if (d.state !== 'cancelled' && d.state !== 'used') { %>
+    <form action="/admin/vauceri/<%= d.id %>/posalji" method="POST" class="d-inline" data-confirm="Ponovo poslati vaučer na email primaoca?">
+      <input type="hidden" name="CSRFToken" value="<%= token %>">
+      <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope" aria-hidden="true"></i> Pošalji ponovo</button>
+    </form>
+  <% } %>
+  <% if (d.state !== 'cancelled') { %>
+    <form action="/admin/vauceri/<%= d.id %>/ponisti" method="POST" class="d-inline-flex gap-2 align-items-center" data-confirm="Poništiti vaučer? Primalac ga više neće moći da iskoristi.">
+      <input type="hidden" name="CSRFToken" value="<%= token %>">
+      <input type="text" name="note" class="form-control form-control-sm" maxlength="200" placeholder="Razlog (opciono)" aria-label="Razlog poništavanja">
+      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Poništi vaučer</button>
+    </form>
+  <% } else { %>
+    <span class="text-muted small">Vaučer je poništen.</span>
+  <% } %>
+</div>

@@ -83,14 +83,15 @@ const PERIOD_GETTERS = {
 };
 
 async function computeAggregates(periodStart, periodEnd) {
-  const [appointments, orders, packages, commissions, coupons] = await Promise.all([
+  const [appointments, orders, packages, commissions, coupons, vouchers] = await Promise.all([
     businessReportRepo.aggregateAppointments(periodStart, periodEnd),
     businessReportRepo.aggregateOrders(periodStart, periodEnd),
     businessReportRepo.aggregatePackages(periodStart, periodEnd),
     businessReportRepo.aggregateCommissions(periodStart, periodEnd),
     businessReportRepo.aggregateCoupons(periodStart, periodEnd),
+    businessReportRepo.aggregateVouchers(periodStart, periodEnd),
   ]);
-  return { appointments, orders, packages, commissions, coupons };
+  return { appointments, orders, packages, commissions, coupons, vouchers };
 }
 
 export async function generateSummary(periodType, now = new Date()) {

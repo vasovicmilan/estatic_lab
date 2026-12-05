@@ -383,6 +383,22 @@ export async function sendWheelPrizeEmail({ email, firstName, prizeLabel, coupon
   return emailProvider.sendEmail({ to: email, subject: `Vaša nagrada sa točka sreće - ${siteName()}`, html });
 }
 
+export async function sendVoucherEmail({ email, recipientName, buyerName, message, label, kind, code, validUntil, serviceSlug }) {
+  // the link opens the booking with the code already carried (?code= is captured site-wide and applied at checkout)
+  const bookUrl = serviceSlug ? buildLink("booking", { slug: serviceSlug }, { query: { code } }) : buildLink("services", {}, { query: { code } });
+  const html = await renderTemplate("voucher", {
+    recipientName,
+    buyerName,
+    message,
+    label,
+    kind,
+    couponCode: code,
+    validUntilLabel: formatDate(validUntil),
+    bookUrl,
+  });
+  return emailProvider.sendEmail({ to: email, subject: `Vaš vaučer - ${siteName()}`, html });
+}
+
 export async function sendNewsletterCampaign(subscribers, campaign) {
   const results = [];
   for (const subscriber of subscribers) {
@@ -475,6 +491,7 @@ export default {
   notifyAdminNewTestimonial,
   sendNewsletterWelcomeEmail,
   sendWheelPrizeEmail,
+  sendVoucherEmail,
   sendNewsletterCampaign,
   sendLogReportEmail,
   sendBusinessReportEmail,

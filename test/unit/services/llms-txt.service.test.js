@@ -4,13 +4,15 @@ import serviceService from "../../../src/services/service.service.js";
 import packageService from "../../../src/services/package.service.js";
 import postService from "../../../src/services/post.service.js";
 import categoryService from "../../../src/services/category.service.js";
+import siteContentService from "../../../src/services/site-content.service.js";
 import { generateLlmsTxt } from "../../../src/services/llms-txt.service.js";
 
-function mockAllSources(t, { services = [], packages = [], posts = [], categories = [] } = {}) {
+function mockAllSources(t, { services = [], packages = [], posts = [], categories = [], shopParagraphs = [] } = {}) {
   t.mock.method(serviceService, "findActiveServices", async () => ({ data: services }));
   t.mock.method(packageService, "findActivePackages", async () => ({ data: packages }));
   t.mock.method(postService, "findPublishedPosts", async () => ({ data: posts }));
   t.mock.method(categoryService, "getPublicCategories", async () => categories);
+  t.mock.method(siteContentService, "getShopIntro", async () => ({ paragraphs: shopParagraphs }));
 }
 
 describe("llms-txt.service", () => {
@@ -73,8 +75,18 @@ describe("llms-txt.service", () => {
     t.mock.method(postService, "findPublishedPosts", async () => ({ data: [] }));
     t.mock.method(categoryService, "getPublicCategories", async () => []);
 
+    t.mock.method(siteContentService, "getShopIntro", async () => {
+      throw new Error("DB unavailable");
+    });
+
     const output = await generateLlmsTxt("https://beautymedica.rs");
     assert.ok(output.startsWith("# Estetik Lab"));
     assert.ok(!output.includes("## Usluge"));
+  });
+
+  it("includes the shop intro paragraphs as plain text in the Prodavnica section", async (t) => {
+    mockAllSources(t, { shopParagraphs: ['Zvanični <strong>distributer</strong> za <a href="/x">Fotromed</a>.', ""] });
+    const output = await generateLlmsTxt("https://beautymedica.rs");
+    assert.ok(output.includes("## Prodavnica\n\nZvanični distributer za Fotromed.\n\nCeo katalog:"));
   });
 });

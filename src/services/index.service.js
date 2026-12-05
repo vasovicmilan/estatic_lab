@@ -1,4 +1,6 @@
 import serviceService from "./service.service.js";
+import serviceRepo from "../repositories/service.repository.js";
+import { composeContactMessage } from "../utils/voucher-request.util.js";
 import expertService from "./expert.service.js";
 import testimonialService from "./testimonial.service.js";
 import postService from "./post.service.js";
@@ -79,6 +81,12 @@ export async function getContactPageData() {
   return { seo: await siteContentService.getStaticPageSeo("contact") };
 }
 
+/** Names of the active services - offered in the "poklon vaučer" part of the contact form. */
+export async function getVoucherServiceOptions() {
+  const result = await serviceRepo.findServices({ filters: { isActive: true }, limit: 200, populateFields: [], sort: { name: 1 } });
+  return (result.data || []).map((service) => service.name).filter(Boolean);
+}
+
 // ==================== PUBLIC SUBMISSION ENDPOINTS ====================
 // Thin pass-throughs kept here (rather than requiring the contact/blog/marketing
 // controllers to import three separate services) since these are exactly the forms
@@ -86,10 +94,12 @@ export async function getContactPageData() {
 // "leave a review" widget) rather than one specific domain's own page.
 
 export async function submitContactForm(data, meta) {
-  if (!data?.firstName || !data?.email || !data?.message) {
+  // poklon vaučer requests carry extra fields that are folded into the message text
+  const message = composeContactMessage(data || {});
+  if (!data?.firstName || !data?.email || !message) {
     validationError("Sva obavezna polja moraju biti popunjena");
   }
-  return contactService.submitContact(data, meta);
+  return contactService.submitContact({ ...data, message }, meta);
 }
 
 export async function submitTestimonialForm(data) {
@@ -117,6 +127,7 @@ export default {
   getTermsAndConditionsPageData,
   getFaqPageData,
   getContactPageData,
+  getVoucherServiceOptions,
   submitContactForm,
   submitTestimonialForm,
   submitNewsletterForm,

@@ -85,6 +85,39 @@ describe("contact.validator", () => {
     });
   });
 
+  describe("validateContactCreate - poklon vaučer", () => {
+    const voucher = (o = {}) => validContact({ topic: "Poklon vaučer", message: "", voucherKind: "service", voucherService: "Relaks masaža", voucherRecipientEmail: "ana@example.com", voucherPayment: "salon", ...o });
+
+    it("accepts a voucher request without a free-text message", async () => {
+      const agent = buildValidatorHarness(validateContactCreate);
+      assert.equal((await agent.post("/test").send(voucher())).status, 200);
+      assert.equal((await agent.post("/test").send(voucher({ voucherKind: "amount", voucherAmount: "5000", voucherService: "", voucherPayment: "elektronski" }))).status, 200);
+    });
+
+    it("still requires the message for every other topic", async () => {
+      const agent = buildValidatorHarness(validateContactCreate);
+      const res = await agent.post("/test").send(validContact({ message: "" }));
+      assert.equal(res.status, 400);
+      assert.ok(res.body.errors.message);
+    });
+
+    it("requires kind, recipient email and payment; service or amount by kind", async () => {
+      const agent = buildValidatorHarness(validateContactCreate);
+      assert.ok((await agent.post("/test").send(voucher({ voucherKind: "" }))).body.errors.voucherKind);
+      assert.ok((await agent.post("/test").send(voucher({ voucherRecipientEmail: "" }))).body.errors.voucherRecipientEmail);
+      assert.ok((await agent.post("/test").send(voucher({ voucherRecipientEmail: "nije-mejl" }))).body.errors.voucherRecipientEmail);
+      assert.ok((await agent.post("/test").send(voucher({ voucherPayment: "" }))).body.errors.voucherPayment);
+      assert.ok((await agent.post("/test").send(voucher({ voucherService: "" }))).body.errors.voucherService);
+      assert.ok((await agent.post("/test").send(voucher({ voucherKind: "amount", voucherAmount: "100" }))).body.errors.voucherAmount);
+      assert.ok((await agent.post("/test").send(voucher({ voucherKind: "amount", voucherAmount: "9999999" }))).body.errors.voucherAmount);
+    });
+
+    it("ignores the voucher fields on a normal contact message", async () => {
+      const agent = buildValidatorHarness(validateContactCreate);
+      assert.equal((await agent.post("/test").send(validContact({ voucherKind: "bogus", voucherRecipientEmail: "x" }))).status, 200);
+    });
+  });
+
   describe("validateContactStatus", () => {
     it("rejects a status outside the allowed enum", async () => {
       const agent = buildValidatorHarness(validateContactStatus);

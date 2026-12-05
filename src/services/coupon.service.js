@@ -226,6 +226,17 @@ async function validateCoupon(code, { userId = null, kind, targetId, value } = {
   return validateServiceOrPackageDiscount(coupon, { kind, targetId, value });
 }
 
+/**
+ * What is left on a coupon with a balance (voucher): its value minus every discount still recorded
+ * in usageHistory. Released uses are removed from the history, so cancelling an appointment gives
+ * its money back without any extra bookkeeping. Coupons without a balance have no such figure.
+ */
+export function getRemainingBalance(coupon) {
+  if (!coupon?.hasBalance) return null;
+  const spent = (coupon.usageHistory || []).reduce((sum, u) => sum + (Number(u.discountAmount) || 0), 0);
+  return Math.max(0, (Number(coupon.discountValue) || 0) - spent);
+}
+
 function computeDiscount(discountType, discountValue, maxDiscountAmount, value) {
   const discountAmount = discountType === "percentage" ? Math.round((value * discountValue) / 100) : discountValue;
   const capped = maxDiscountAmount != null ? Math.min(discountAmount, maxDiscountAmount) : discountAmount;
@@ -242,9 +253,19 @@ function validateServiceOrPackageDiscount(coupon, { kind, targetId, value }) {
       badRequest("Kupon ne važi za izabranu uslugu");
     }
   } else if (kind === "packagePurchase") {
+    // an empty applicablePackages list means "every package" - fine for a normal coupon, but a voucher for
+    // a free treatment must never turn into a free package, so it is refused here outright
+    if (coupon.origin === "voucher" && !coupon.hasBalance) badRequest("Vaučer za uslugu ne važi za kupovinu paketa");
     if (coupon.applicablePackages?.length && !coupon.applicablePackages.some((p) => String(p) === String(targetId))) {
       badRequest("Kupon ne važi za izabrani paket");
     }
+  }
+
+  if (coupon.hasBalance) {
+    // a voucher with money on it: take what the price needs, never more than what is left
+    const remaining = getRemainingBalance(coupon);
+    if (remaining <= 0) badRequest("Na ovom vaučeru nema preostalog iznosa");
+    return { coupon, discountAmount: Math.min(remaining, Math.max(0, Number(value) || 0)) };
   }
 
   const discountAmount = computeDiscount(coupon.discountType, coupon.discountValue, coupon.maxDiscountAmount, value);
@@ -381,7 +402,7 @@ export async function redeemCoupon(
   // (booking, package purchase, order) must abort rather than proceed as if the
   // discount was actually applied.
   if (!updated) {
-    conflict("Kupon je upravo dostigao maksimalan broj upotreba - pokušajte ponovo bez kupona ili osvežite stranicu");
+    conflict("Kupon je upravo iskorišćen ili na njemu nema dovoljno preostalog iznosa - pokušajte ponovo bez kupona ili osvežite stranicu");
   }
 
   eventEmitter.emit("coupon:applied", {
@@ -489,6 +510,7 @@ export async function getCouponUsageOverview(couponId) {
     .sort((a, b) => b._ts - a._ts);
 
   const totalDiscount = usages.reduce((sum, u) => sum + u.iznosPopusta, 0);
+  const remainingBalance = getRemainingBalance(coupon);
   return {
     couponId: String(coupon._id),
     usages,
@@ -499,6 +521,10 @@ export async function getCouponUsageOverview(couponId) {
       preostalo: coupon.maxUses ? Math.max(0, coupon.maxUses - (coupon.usedCount || 0)) : null,
       ukupanPopust: formatMoney(totalDiscount),
       brojVracenih: releases.length,
+      // only for a coupon with a balance (voucher): value of the voucher and what is left on it
+      ...(remainingBalance !== null
+        ? { vrednostVaucera: formatMoney(coupon.discountValue), preostaliIznos: formatMoney(remainingBalance) }
+        : {}),
     },
   };
 }
@@ -555,7 +581,7 @@ export async function reclaimCoupon(couponId, { userId = null, appointmentId = n
       appointmentId ? String(u.appointment) === String(appointmentId) : String(u.order) === String(orderId)
     );
     if (recorded) return false;
-    badRequest("Kupon je u međuvremenu dostigao maksimalan broj upotreba - ne može se ponovo otvoriti sa istim popustom");
+    badRequest("Kupon je u međuvremenu iskorišćen ili na njemu nema dovoljno preostalog iznosa - ne može se ponovo otvoriti sa istim popustom");
   }
   return true;
 }
@@ -610,6 +636,7 @@ export async function listCouponsForPartner(partnerId) {
 }
 
 export default {
+  getRemainingBalance,
   getCouponUsageOverview,
   releaseCouponByAdmin,
   listCoupons,

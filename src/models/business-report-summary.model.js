@@ -60,7 +60,8 @@ const BusinessReportSummarySchema = new Schema(
       totalPurchased: { type: Number, default: 0 }, // non-cancelled purchases
       revenue: { type: Number, default: 0 }, // sum of pricePaid
       grossValue: { type: Number, default: 0 }, // sum of originalPrice (list value)
-      discountTotal: { type: Number, default: 0 }, // sum of discountApplied
+      discountTotal: { type: Number, default: 0 }, // sum of discountApplied, vouchers NOT included (they are paid for)
+      voucherCovered: { type: Number, default: 0 }, // part of the sold packages paid with a voucher (money counted under vouchers)
       couponPurchases: { type: Number, default: 0 }, // purchases that used a coupon
       sessionsSold: { type: Number, default: 0 }, // sessions contained in the sold packages
       sessionsRedeemed: { type: Number, default: 0 }, // completed appointments paid from a package in the period
@@ -74,6 +75,16 @@ const BusinessReportSummarySchema = new Schema(
       employeePaid: { type: Number, default: 0 },
       partnerEarned: { type: Number, default: 0 },
       partnerPaid: { type: Number, default: 0 },
+    },
+
+    // Vouchers ISSUED in the period (cash basis): `paid` is money taken in, counted in the report total.
+    // Summaries saved before vouchers existed have none of this; readers treat it as 0.
+    vouchers: {
+      issuedCount: { type: Number, default: 0 },
+      paidCount: { type: Number, default: 0 },
+      paid: { type: Number, default: 0 },
+      redeemedCount: { type: Number, default: 0 }, // uses of voucher value in the period (information only)
+      redeemedValue: { type: Number, default: 0 },
     },
 
     coupons: {

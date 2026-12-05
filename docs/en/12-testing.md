@@ -30,7 +30,7 @@ npx playwright test --list   # just lists which tests exist, doesn't run them
 ## What's covered
 
 ### Unit tests
-Unit tests: **3,016 tests in 941 suites** (2026-12-02, `test/unit`, 241 files). Integration tests (`test/integration`, 72 files) run against an in-memory database and come on top of that; `npm test` gives the exact total. On a fresh clone one test fails for an environment reason: `static-cross-origin` needs `src/public/favicon.ico`, which is in `.gitignore`. Unit tests live under `test/unit/`, organized by service/mapper/repository/validator. The most financially sensitive services — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — were at 100% line and function coverage at the last coverage measurement.
+Unit tests: **3,074 tests in 961 suites** (2026-12-04, `test/unit`, 246 files). Integration tests (`test/integration`, 72 files) run against an in-memory database and come on top of that; `npm test` gives the exact total. On a fresh clone one test fails for an environment reason: `static-cross-origin` needs `src/public/favicon.ico`, which is in `.gitignore`. Unit tests live under `test/unit/`, organized by service/mapper/repository/validator. The most financially sensitive services — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — were at 100% line and function coverage at the last coverage measurement.
 
 ### Free-slot check on change (SrediMe)
 `appointment.service.test.js` covers both rescheduling and reassigning: a SrediMe block, an overlap with the employee's own appointment, and a free slot that is written normally. See `02-services-booking-appointments.md`.

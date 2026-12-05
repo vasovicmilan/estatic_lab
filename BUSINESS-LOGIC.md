@@ -123,6 +123,14 @@ The order follows the natural flow of the business: first who's allowed to do wh
 - A coupon optionally carries restrictions: a validity period, a maximum number of total and/or per-customer uses (either of which can be left unlimited), and which specific services, packages, or products it covers.
 - A coupon can optionally be linked to a specific Partner. That link is what separates an ordinary promotional code from a genuine referral code that earns a commission (see section 8). The discount mechanics are identical either way.
 
+### Vouchers (paid gifts)
+
+**Business challenge.** A gift is paid for in the physical world (cash/invoice) but must be redeemed online without hand-managing codes.
+
+**Approach and why.** A voucher is a thin layer over a unique coupon, so the existing validation and redemption path is reused instead of building a new discount system. After payment the admin enters the recipient's email and the system immediately sends the code plus a booking link with the code applied. Kinds: free service (single use, 100%) and amount (a coupon with a balance, spendable over several bookings).
+
+**Rules.** The remaining amount is computed from usage history, so cancelling an appointment returns the money to the voucher; an atomic condition on redemption prevents overspending. In reports, voucher money is revenue when issued and is not counted as discount given.
+
 ### The Welcome Coupon
 
 **Business challenge.** New customers should get an incentive for their first purchase, automatically, with no manual admin work per registration.

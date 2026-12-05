@@ -15,6 +15,7 @@
       <div class="d-flex flex-wrap gap-2 mb-5 contact-actions">
         <a href="tel:<%= data.contact.phoneHref %>" class="btn btn-primary rounded-pill px-4"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Pozovi</a>
         <a href="/usluge" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Zakaži termin</a>
+        <a href="/kontakt?tema=<%= encodeURIComponent(data.voucherTopic || 'Poklon vaučer') %>" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-gift me-2" aria-hidden="true"></i>Poklon vaučer</a>
         <% if (data.map && data.map.address) { %>
           <a href="https://www.google.com/maps/dir/?api=1&destination=<%= encodeURIComponent(data.map.address) %>" class="btn btn-outline-secondary rounded-pill px-4" target="_blank" rel="noopener noreferrer"><i class="bi bi-signpost-2 me-2" aria-hidden="true"></i>Navigacija</a>
         <% } %>
@@ -53,13 +54,76 @@
                     <input type="text" id="contact-phone" name="phone" class="form-control" value="<%= data.formData.phone || '' %>">
                   </div>
                 </div>
+                <% const vTopic = String(data.voucherTopic || 'Poklon vaučer');
+                   const vOn = String(data.formData.topic || '').trim().toLowerCase() === vTopic.toLowerCase();
+                   const vErr = data.errors || {}; %>
                 <div class="mb-3">
                   <label class="form-label" for="contact-topic">Tema</label>
-                  <input type="text" id="contact-topic" name="topic" class="form-control" value="<%= data.formData.topic || '' %>">
+                  <input type="text" id="contact-topic" name="topic" class="form-control" value="<%= data.formData.topic || '' %>" data-voucher-topic="<%= vTopic %>">
                 </div>
+
+                <div id="voucher-fields" class="border rounded-4 p-3 p-md-4 mb-3 bg-light" <%= vOn ? '' : 'hidden' %>>
+                  <p class="section-eyebrow mb-2">Poklon vaučer</p>
+                  <p class="small text-muted mb-3">Popunite podatke o vaučeru i javićemo vam se sa potvrdom i podacima za uplatu. Vaučer izdajemo čim uplata stigne, a primalac ga dobija na email.</p>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="voucher-kind">Vrsta vaučera</label>
+                      <select id="voucher-kind" name="voucherKind" class="form-select">
+                        <option value="">Izaberite…</option>
+                        <option value="service" <%= data.formData.voucherKind === 'service' ? 'selected' : '' %>>Za određenu uslugu</option>
+                        <option value="amount" <%= data.formData.voucherKind === 'amount' ? 'selected' : '' %>>Na iznos</option>
+                      </select>
+                      <% if (vErr.voucherKind) { %><div class="text-danger small mt-1"><%= vErr.voucherKind %></div><% } %>
+                    </div>
+                    <div class="col-md-6" id="voucher-service-wrap" hidden>
+                      <label class="form-label" for="voucher-service">Usluga</label>
+                      <select id="voucher-service" name="voucherService" class="form-select">
+                        <option value="">Izaberite uslugu…</option>
+                        <% (data.voucherServices || []).forEach(function(name) { %><option value="<%= name %>" <%= data.formData.voucherService === name ? 'selected' : '' %>><%= name %></option><% }) %>
+                      </select>
+                      <% if (vErr.voucherService) { %><div class="text-danger small mt-1"><%= vErr.voucherService %></div><% } %>
+                    </div>
+                    <div class="col-md-6" id="voucher-amount-wrap" hidden>
+                      <label class="form-label" for="voucher-amount">Iznos (RSD)</label>
+                      <input type="number" id="voucher-amount" name="voucherAmount" class="form-control" min="500" max="200000" step="100" value="<%= data.formData.voucherAmount || '' %>">
+                      <% if (vErr.voucherAmount) { %><div class="text-danger small mt-1"><%= vErr.voucherAmount %></div><% } %>
+                    </div>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="voucher-recipient-email">Email primaoca</label>
+                      <input type="email" id="voucher-recipient-email" name="voucherRecipientEmail" class="form-control" value="<%= data.formData.voucherRecipientEmail || '' %>">
+                      <% if (vErr.voucherRecipientEmail) { %><div class="text-danger small mt-1"><%= vErr.voucherRecipientEmail %></div><% } %>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="voucher-recipient-name">Ime primaoca <span class="text-muted small">(nije obavezno)</span></label>
+                      <input type="text" id="voucher-recipient-name" name="voucherRecipientName" class="form-control" maxlength="100" value="<%= data.formData.voucherRecipientName || '' %>">
+                    </div>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="voucher-from">Od koga <span class="text-muted small">(potpis, nije obavezno)</span></label>
+                      <input type="text" id="voucher-from" name="voucherFrom" class="form-control" maxlength="100" value="<%= data.formData.voucherFrom || '' %>">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="voucher-payment">Način uplate</label>
+                      <select id="voucher-payment" name="voucherPayment" class="form-select">
+                        <option value="">Izaberite…</option>
+                        <option value="salon" <%= data.formData.voucherPayment === 'salon' ? 'selected' : '' %>>Uplata u salonu</option>
+                        <option value="elektronski" <%= data.formData.voucherPayment === 'elektronski' ? 'selected' : '' %>>Elektronski, po dogovoru</option>
+                      </select>
+                      <% if (vErr.voucherPayment) { %><div class="text-danger small mt-1"><%= vErr.voucherPayment %></div><% } %>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label" for="voucher-note">Poruka na vaučeru <span class="text-muted small">(nije obavezno)</span></label>
+                    <textarea id="voucher-note" name="voucherNote" class="form-control" rows="2" maxlength="300"><%= data.formData.voucherNote || '' %></textarea>
+                  </div>
+                </div>
+
                 <div class="mb-3">
-                  <label class="form-label" for="contact-message">Poruka</label>
-                  <textarea id="contact-message" name="message" class="form-control" rows="5" required><%= data.formData.message || '' %></textarea>
+                  <label class="form-label" for="contact-message">Poruka <span id="contact-message-optional" class="text-muted small" <%= vOn ? '' : 'hidden' %>>(nije obavezno)</span></label>
+                  <textarea id="contact-message" name="message" class="form-control" rows="5" <%= vOn ? '' : 'required' %>><%= data.formData.message || '' %></textarea>
                   <% if (data.errors && data.errors.message) { %><div class="text-danger small mt-1"><%= data.errors.message %></div><% } %>
                 </div>
                 <div class="form-check mb-3">
@@ -136,4 +200,5 @@
   </section>
 </main>
 
+<script src="/js/contact-voucher.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script>
 <%- include("../includes/footer") %>

@@ -31,6 +31,7 @@ export const LINK_ROUTES = Object.freeze({
   cart: { web: "/korpa", frontend: "/korpa" },
   home: { web: "/", frontend: "/" },
   services: { web: "/usluge", frontend: "/usluge" },
+  booking: { web: "/zakazivanje/:slug", frontend: "/zakazivanje/:slug" },
 
   // ---- Customer's own area ----
   accountAppointments: { web: "/nalog/termini", frontend: "/moj-nalog/zakazivanja" },

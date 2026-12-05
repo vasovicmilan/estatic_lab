@@ -53,3 +53,20 @@ Drugi podsetnik za napuštenu korpu (vidi `10-logovi-i-revizija.md`) nosi kod **
 ## Kod zaposlenog na vizitki
 
 Kupon može biti vezan i za **zaposlenog** (polje `employee`, u formi „Kod zaposlenog - vizitka“). Služi da link sa vizitke (`/vizitka/:slug`) primeni popust. Polje `employee` samo povezuje vizitku sa kuponom i ne stvara proviziju. Zarada od dovedenog klijenta ide kroz partnerski program: zaposleni dobije i partnerski profil (isti korisnik), a njegov kupon dobije i polje `partner` sa tim profilom. Tada se pri završenom terminu, porudžbini ili kupovini paketa upisuje partnerska provizija po stopama tog partnera (stranica „Partnerski nalog“, odvojeno stanje i isplate). Zaposleni na proviziji uz to dobija svoj procenat za obavljen posao; ta dva unosa su nezavisna (`earnerType` je različit), pa se ne sudaraju. Zaposleni na fiksnoj plati nema procenat za rad, ali partnerska zarada važi i za njega. Link sa vizitke upisuje kod u kolačić na 30 dana, kao i svaki `?code=` link. Ako zaposleni ima više kupona, uzima se najnoviji aktivan, važeći i neiskorišćen (prazan `validFrom` ili `validUntil` znači bez ograničenja; kupon sa dostignutim `maxUses` se preskače). Brisanje zaposlenog skida vezu sa svih njegovih kupona (kuponi ostaju). Vidi `20-tocak-materijali-vizitka-eur.md`.
+
+## Vaučeri i kuponi sa stanjem
+
+**Vaučer** je plaćen poklon: klijent (ili neko ko mu ga kupuje) uplati u salonu ili elektronski po dogovoru, a admin ga izda u **Marketing → Vaučeri** (`/admin/vauceri`, dozvola `MANAGE_COUPONS`). Vaučer nije nov sistem popusta, već tanak sloj preko jedinstvenog kupona (`origin: "voucher"`), pa se kod primenjuje na isti način kao svaki drugi kupon, uključujući automatsko primenjivanje iz linka `?code=`.
+
+Admin unosi uglavnom **email primaoca** i iznos koji je uplaćen (`amountPaid`; 0 = poklon salona). Čim se vaučer sačuva, primaocu odlazi email sa kodom (`VAUCER-XXXXXX`) i dugmetom koje vodi na zakazivanje sa već primenjenim kodom (`/zakazivanje/:slug?code=…`, ili na listu usluga kada vaučer pokriva više usluga). Isti email se može ponovo poslati iz detalja vaučera.
+
+Dva tipa:
+
+- **Usluga (besplatan tretman)** — kupon od 100% za izabrane usluge, jedno korišćenje. Ne važi za kupovinu paketa ni za proizvode iz prodavnice.
+- **Iznos** — kupon sa stanjem (`hasBalance: true`, fiksni popust u visini iznosa, bez ograničenja broja korišćenja). Može se potrošiti kroz više zakazivanja; ostatak ostaje na vaučeru. Preostali iznos se **računa** iz istorije korišćenja (iznos − zbir datih popusta), pa otkazivanje termina vraća novac na vaučer bez ikakvog posebnog koraka. Dupla potrošnja pri istovremenim zakazivanjima sprečava atomski uslov u `redeemCoupon`.
+
+Rok važenja je podrazumevano 90 dana (najviše 3 godine). Stanja: aktivan, delimično iskorišćen, iskorišćen, istekao, otkazan. Otkazivanje gasi kupon; vaučer za uslugu koji je već iskorišćen ne može se otkazati. Vaučeri i kuponi točka sreće se ne prikazuju u običnoj listi kupona (`excludeOrigin`). Uticaj na izveštaje: vidi `13-poslovni-izvestaji.md`.
+
+### Zahtev za vaučer preko kontakt forme
+
+Posetilac može da naruči vaučer sam: `/kontakt?tema=Poklon%20vaučer` (opciono `&vrsta=usluga` ili `&vrsta=iznos`) otvara kontakt formu sa dodatnim poljima: vrsta (usluga ili iznos), usluga ili iznos (500–200.000 RSD), email i ime primaoca, potpis, poruka za vaučer i **način uplate** (u salonu ili elektronski, po dogovoru). Slobodna poruka tada nije obavezna. Nema promena u šemi: podaci se upisuju kao blok "--- Zahtev za poklon vaučer ---" na kraj poruke (`src/utils/voucher-request.util.js`), pa admin vidi sve u detalju kontakta (`/admin/kontakti`), javlja se klijentu sa podacima za uplatu i tek po uplati izdaje vaučer u `/admin/vauceri`. Isto važi i za API (`POST /api/v1/public/contact`). Obaveštenje adminu na email sada escapuje tekst poruke i čuva prelome redova.

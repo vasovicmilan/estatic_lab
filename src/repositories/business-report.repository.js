@@ -5,6 +5,7 @@ import PackagePurchase from "../models/package-purchase.model.js";
 import CommissionEntry from "../models/commission-entry.model.js";
 import PayoutRequest from "../models/payout-request.model.js";
 import Coupon from "../models/coupon.model.js";
+import Voucher from "../models/voucher.model.js";
 
 const TOP_N = 10; // cap on byService/byEmployee/byProduct/byCoupon breakdown lists
 
@@ -103,8 +104,9 @@ export async function aggregateOrders(periodStart, periodEnd) {
  * add to appointments.revenue (no double counting). What the report shows:
  *
  *   grossValue (sum of originalPrice - the list price of what was sold)
- *   - discountTotal (sum of discountApplied - coupon / bundle discount given)
- *   = revenue (sum of pricePaid - what was actually collected)
+ *   - discountTotal (sum of discountApplied - coupon / bundle discount given; a voucher is NOT a discount)
+ *   - voucherCovered (the part paid with a voucher, already counted as money taken in under "vouchers")
+ *   = revenue (sum of pricePaid - what was actually collected for the package itself)
  *
  * Cancelled purchases are left out of all of the above (the sale was undone) and
  * reported on their own (cancelledCount / cancelledValue) so the reduction is
@@ -118,15 +120,20 @@ export async function aggregatePackages(periodStart, periodEnd) {
   const [totalsAgg, cancelledAgg, byPackage, redeemedAgg] = await Promise.all([
     PackagePurchase.aggregate([
       { $match: { ...soldInPeriod, status: { $ne: "cancelled" } } },
+      // A voucher was paid for separately (and is counted as money taken in under "vouchers"), so what it
+      // covered here is not a discount. It is kept apart as voucherCovered instead of being summed into discountTotal.
+      { $lookup: { from: "coupons", localField: "coupon", foreignField: "_id", as: "couponDoc" } },
+      { $addFields: { viaVoucher: { $eq: [{ $arrayElemAt: ["$couponDoc.origin", 0] }, "voucher"] } } },
       {
         $group: {
           _id: null,
           total: { $sum: 1 },
           revenue: { $sum: "$pricePaid" },
           grossValue: { $sum: "$originalPrice" },
-          discountTotal: { $sum: "$discountApplied" },
+          discountTotal: { $sum: { $cond: ["$viaVoucher", 0, "$discountApplied"] } },
+          voucherCovered: { $sum: { $cond: ["$viaVoucher", "$discountApplied", 0] } },
           // `$gt: [x, null]` is true only for a real value - it is false for both null and a missing field
-          couponPurchases: { $sum: { $cond: [{ $gt: ["$coupon", null] }, 1, 0] } },
+          couponPurchases: { $sum: { $cond: [{ $and: [{ $gt: ["$coupon", null] }, { $not: ["$viaVoucher"] }] }, 1, 0] } },
           sessionsSold: { $sum: { $sum: "$items.sessionsTotal" } },
         },
       },
@@ -156,6 +163,7 @@ export async function aggregatePackages(periodStart, periodEnd) {
     revenue: totals.revenue || 0,
     grossValue: totals.grossValue || 0,
     discountTotal: totals.discountTotal || 0,
+    voucherCovered: totals.voucherCovered || 0,
     couponPurchases: totals.couponPurchases || 0,
     sessionsSold: totals.sessionsSold || 0,
     sessionsRedeemed: redeemedAgg[0]?.count || 0,
@@ -196,6 +204,8 @@ export async function aggregateCommissions(periodStart, periodEnd) {
 
 export async function aggregateCoupons(periodStart, periodEnd) {
   const rows = await Coupon.aggregate([
+    // vouchers are paid for, not a discount given - they have their own block (aggregateVouchers)
+    { $match: { origin: { $ne: "voucher" } } },
     { $unwind: "$usageHistory" },
     { $match: { "usageHistory.usedAt": { $gte: periodStart, $lt: periodEnd } } },
     { $group: { _id: "$code", count: { $sum: 1 }, value: { $sum: "$usageHistory.discountAmount" } } },
@@ -209,6 +219,37 @@ export async function aggregateCoupons(periodStart, periodEnd) {
     totalRedemptions,
     totalDiscountGiven,
     byCoupon: rows.slice(0, TOP_N).map((r) => ({ label: r._id, count: r.count, value: r.value })),
+  };
+}
+
+/**
+ * Vouchers in a period. Money is recognized when the voucher is ISSUED (cash basis, like package
+ * sales): `paid` is what was actually taken in for vouchers issued in the period (cancelled ones left
+ * out - the sale was undone). The appointments later paid with a voucher only carry the part the
+ * client paid on top, so nothing is counted twice. `redeemed*` says how much voucher value was spent
+ * in the period - a different question from what was sold, shown for information only.
+ */
+export async function aggregateVouchers(periodStart, periodEnd) {
+  const [issuedRows, redeemedRows] = await Promise.all([
+    Voucher.aggregate([
+      { $match: { createdAt: { $gte: periodStart, $lt: periodEnd }, status: { $ne: "cancelled" } } },
+      { $group: { _id: null, count: { $sum: 1 }, paid: { $sum: "$amountPaid" }, paidCount: { $sum: { $cond: [{ $gt: ["$amountPaid", 0] }, 1, 0] } } } },
+    ]),
+    Coupon.aggregate([
+      { $match: { origin: "voucher" } },
+      { $unwind: "$usageHistory" },
+      { $match: { "usageHistory.usedAt": { $gte: periodStart, $lt: periodEnd } } },
+      { $group: { _id: null, count: { $sum: 1 }, value: { $sum: "$usageHistory.discountAmount" } } },
+    ]),
+  ]);
+  const issued = issuedRows[0] || {};
+  const redeemed = redeemedRows[0] || {};
+  return {
+    issuedCount: issued.count || 0,
+    paidCount: issued.paidCount || 0, // vouchers that were actually sold (the rest were gifts from the salon)
+    paid: issued.paid || 0,
+    redeemedCount: redeemed.count || 0,
+    redeemedValue: redeemed.value || 0,
   };
 }
 
@@ -248,6 +289,7 @@ export default {
   aggregatePackages,
   aggregateCommissions,
   aggregateCoupons,
+  aggregateVouchers,
   upsertSummary,
   findSummary,
   listSummaries,

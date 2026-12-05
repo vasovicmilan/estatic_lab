@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   imePrezime: "lastName",
@@ -64,7 +65,7 @@ export function prepareContactDetailsData(contact) {
       {
         title: "Poruka",
         type: "table",
-        rows: [{ label: "Sadržaj", value: contact.poruka }],
+        rows: [{ label: "Sadržaj", html: `<div class="text-pre-line">${escapeHtml(contact.poruka)}</div>` }],
       },
     ],
     sidebar: [

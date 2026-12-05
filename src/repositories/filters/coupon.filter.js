@@ -12,8 +12,8 @@ export function buildCouponFilter({
   // itself (what callers pass in) stays `package`.
   package: packageId = null,
   validNow = false,
-  // `origin: "wheel"` = only wheel coupons; `excludeOrigin: "wheel"` = everything else
-  // (also matches legacy documents that have no origin field)
+  // `origin: "wheel"` = only wheel coupons; `excludeOrigin: "wheel"` (or a list, e.g. ["wheel", "voucher"])
+  // = everything else (also matches legacy documents that have no origin field)
   origin = null,
   excludeOrigin = null,
   wheelPrizeKey = null,
@@ -32,7 +32,7 @@ export function buildCouponFilter({
   if (partner) filter.partner = partner;
   if (employee) filter.employee = employee;
   if (origin) filter.origin = origin;
-  if (excludeOrigin) filter.origin = { $ne: excludeOrigin };
+  if (excludeOrigin) filter.origin = Array.isArray(excludeOrigin) ? { $nin: excludeOrigin } : { $ne: excludeOrigin };
   if (wheelPrizeKey) filter.wheelPrizeKey = wheelPrizeKey;
   if (state) {
     const now = new Date();

@@ -123,6 +123,14 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 - Kupon opciono nosi ograničenja: vremenski period važenja, maksimalan broj ukupnih upotreba i/ili po klijentu (bilo koje od njih može ostati neograničeno), i koje konkretne usluge, pakete ili proizvode pokriva.
 - Kupon može opciono biti povezan sa konkretnim Partnerom. Ta veza je ono što razdvaja običan promotivni kod od pravog referalnog koda koji zarađuje proviziju (videti sekciju 8). Mehanika popusta je identična u oba slučaja.
 
+### Vaučeri (plaćeni pokloni)
+
+**Poslovni izazov.** Poklon se plaća u fizičkom svetu (gotovina/račun), a klijent treba da ga iskoristi online, bez ručnog baratanja kodovima.
+
+**Pristup i zašto.** Vaučer je tanak sloj preko jedinstvenog kupona, pa se koristi postojeći mehanizam validacije i primene koda; nije pravljen novi sistem popusta. Admin posle uplate unosi email primaoca, a sistem odmah šalje kod i link na zakazivanje sa primenjenim kodom. Tipovi: besplatna usluga (jedno korišćenje, 100%) i iznos (kupon sa stanjem koji se troši kroz više zakazivanja).
+
+**Pravila.** Preostali iznos se računa iz istorije korišćenja, pa otkazivanje termina vraća novac na vaučer; atomski uslov pri korišćenju sprečava prekoračenje iznosa. U izveštajima je novac od vaučera prihod u trenutku izdavanja i ne računa se kao dat popust.
+
 ### Kupon dobrodošlice
 
 **Poslovni izazov.** Novi korisnici treba da dobiju podsticaj za prvu kupovinu, automatski, bez ručnog rada administratora po svakoj registraciji.

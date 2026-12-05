@@ -60,6 +60,8 @@ describe("wheel coupons - separate admin view", () => {
 describe("coupon.filter - origin / state", () => {
   it("excludeOrigin keeps wheel coupons out of the main list (and matches legacy docs without the field)", () => {
     assert.deepEqual(buildCouponFilter({ excludeOrigin: "wheel" }).origin, { $ne: "wheel" });
+    // the main coupon list leaves out both wheel and voucher coupons
+    assert.deepEqual(buildCouponFilter({ excludeOrigin: ["wheel", "voucher"] }).origin, { $nin: ["wheel", "voucher"] });
   });
   it("origin + prize + state build the wheel view filter", () => {
     const f = buildCouponFilter({ origin: "wheel", wheelPrizeKey: "popust-15", state: "used" });

@@ -21,11 +21,11 @@ import { recordActivity } from "../../../services/user-activity-log.service.js";
 
 export async function submitContact(req, res, next) {
   try {
-    const { firstName, lastName, email, phone, topic, message } = req.body;
+    const { firstName, lastName, email, phone, topic, message, voucherKind, voucherService, voucherAmount, voucherRecipientEmail, voucherRecipientName, voucherFrom, voucherNote, voucherPayment } = req.body;
     const referralCode = req.body.arrivedWithTema === "1" ? getCapturedReferralCode(req) : null;
 
     await indexService.submitContactForm(
-      { firstName, lastName, email, phone, topic, message },
+      { firstName, lastName, email, phone, topic, message, voucherKind, voucherService, voucherAmount, voucherRecipientEmail, voucherRecipientName, voucherFrom, voucherNote, voucherPayment },
       { ip: req.ip, userAgent: req.headers["user-agent"], referralCode }
     );
 

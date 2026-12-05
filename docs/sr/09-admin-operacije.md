@@ -32,6 +32,8 @@ Pošto se kupovine paketa evidentiraju od strane administratora umesto da ih kli
 
 Kodovi za popust, kuponi povezani sa referalima, i strana isplata partnerskog programa se svi upravljaju iz admin panela, pored opšteg marketinškog sadržaja poput newsletter-a i preporuka klijenata.
 
+Vaučeri (`/admin/vauceri`): izdavanje plaćenih poklon vaučera sa slanjem emaila, ponovno slanje i otkazivanje; detalji prikazuju preostali iznos i istoriju korišćenja (vidi `05-kuponi-i-popusti.md`).
+
 ## Sadržaj sajta i podešavanja
 
 Iz admin panela (Sadržaj i marketing → Podešavanja sajta, `/admin/sajt`) se menja sve u jednom (singleton) `SiteSettings` dokumentu, bez potrebe za izmenom koda ili redeploy-om:

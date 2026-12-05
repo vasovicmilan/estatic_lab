@@ -213,7 +213,7 @@ const CouponSchema = new Schema(
     // this field existed have no `origin` at all and count as "manual".
     origin: {
       type: String,
-      enum: ["manual", "wheel"],
+      enum: ["manual", "wheel", "voucher"],
       default: "manual",
       index: true,
     },
@@ -221,6 +221,17 @@ const CouponSchema = new Schema(
       type: String,
       default: null,
       index: true,
+    },
+
+    // "voucher" coupons (see voucher.model.js) are paid for up front, so the whole value is a balance:
+    // hasBalance = the coupon is a pot of money (discountValue, fixed) that can be spent over SEVERAL
+    // bookings. Each use takes min(remaining, price); what is left stays for the next one. The
+    // remaining amount is never stored - it is discountValue minus the sum of usageHistory
+    // discountAmounts, so releasing a use (cancelled appointment) gives the money back by itself.
+    // Such a coupon has maxUses / maxUsesPerUser = null; only the balance and the expiry limit it.
+    hasBalance: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

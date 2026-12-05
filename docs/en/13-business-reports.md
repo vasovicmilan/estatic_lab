@@ -50,3 +50,11 @@ Every PDF report on the platform (business reports and order confirmations alike
 ## Where this all shows up in admin
 
 The business reports landing page (`/admin/poslovni-izvestaji`) shows all five period types live, clearly labeled as such. Each period type has its own history (`/admin/poslovni-izvestaji/istorija/:type`), and every saved period has its own detail page with the full category breakdown and a PDF download button. In the history tables you can sort by clicking a column header (period, count and revenue of appointments, orders and packages); the "Total revenue" column is computed, so it is not sortable. The same applies to the log history.
+
+## Vouchers in the report
+
+A voucher is a paid item, not a discount. Therefore:
+
+- Voucher money is counted **when it is issued** (`amountPaid`, cancelled ones excluded) and enters total revenue as its own "Vouchers" line. An appointment paid with a voucher only carries the client's top-up, so nothing is counted twice.
+- Voucher redemptions are **not** part of the coupons' "discount given" nor of package discounts; packages paid with a voucher get a separate "covered by voucher" amount (`voucherCovered`).
+- The "Vouchers" block shows issued, paid and redeemed value; it appears on the overview, in the email and in the PDF. If the coupons module is off, vouchers are not counted in the total.

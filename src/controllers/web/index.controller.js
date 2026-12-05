@@ -9,6 +9,7 @@ import {
   prepareContactPageData,
   prepareFaqPageData,
 } from "../../presenters/public/index.presenter.js";
+import { VOUCHER_TOPIC } from "../../utils/voucher-request.util.js";
 import { buildWebsiteJsonLd, buildFaqPageJsonLd } from "../../seo/utils.seo.js";
 import { buildPageSeo } from "../../seo/index.js";
 import { BUSINESS } from "../../config/business.config.js";
@@ -135,14 +136,16 @@ export async function faqPage(req, res, next) {
 
 export async function contactPage(req, res, next) {
   try {
-    const [serviceData, contactContent] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage()]);
+    const [serviceData, contactContent, voucherServices] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage(), indexService.getVoucherServiceOptions()]);
     return res.render("public/contact", {
       pageTitle: serviceData.seo.pageTitle,
       pageDescription: serviceData.seo.pageDescription,
       seo: serviceData.seo,
       data: {
         ...prepareContactPageData(contactContent),
-        formData: { topic: req.query.tema || "", arrivedWithTema: req.query.tema ? "1" : "" },
+        formData: { topic: req.query.tema || "", arrivedWithTema: req.query.tema ? "1" : "", voucherKind: req.query.vrsta === "iznos" ? "amount" : req.query.vrsta === "usluga" ? "service" : "" },
+        voucherServices,
+        voucherTopic: VOUCHER_TOPIC,
         errors: {},
         csrfToken: res.locals.csrfToken,
       },
@@ -157,7 +160,7 @@ export async function submitContact(req, res, next) {
   try {
     if (req.validationErrors) {
       logWarn("[submitContact] Validacione greške u kontakt formi", { validationErrors: req.validationErrors, email: req.body.email });
-      const [serviceData, contactContent] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage()]);
+      const [serviceData, contactContent, voucherServices] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage(), indexService.getVoucherServiceOptions()]);
       return res.status(400).render("public/contact", {
         pageTitle: serviceData.seo.pageTitle,
         pageDescription: serviceData.seo.pageDescription,
@@ -165,6 +168,8 @@ export async function submitContact(req, res, next) {
         data: {
           ...prepareContactPageData(contactContent),
           formData: req.body,
+          voucherServices,
+          voucherTopic: VOUCHER_TOPIC,
           errors: req.validationErrors,
           csrfToken: res.locals.csrfToken,
         },
@@ -188,7 +193,7 @@ export async function submitContact(req, res, next) {
     logError("[submitContact] Greška pri slanju kontakt poruke", error, { body: req.body });
 
     if (error.statusCode === 400) {
-      const [serviceData, contactContent] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage()]);
+      const [serviceData, contactContent, voucherServices] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage(), indexService.getVoucherServiceOptions()]);
       return res.status(400).render("public/contact", {
         pageTitle: serviceData.seo.pageTitle,
         pageDescription: serviceData.seo.pageDescription,
@@ -196,6 +201,8 @@ export async function submitContact(req, res, next) {
         data: {
           ...prepareContactPageData(contactContent),
           formData: req.body,
+          voucherServices,
+          voucherTopic: VOUCHER_TOPIC,
           errors: { general: error.message },
           csrfToken: res.locals.csrfToken,
         },

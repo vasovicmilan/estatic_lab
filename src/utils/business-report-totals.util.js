@@ -8,9 +8,12 @@
  *     stored with finalPrice 0 - see business-report.repository.js)
  *   - shop:         totalPrice of COMPLETED orders
  *   - packages:     pricePaid of packages SOLD in the period (non-cancelled)
+ *   - vouchers:     money taken in for vouchers ISSUED in the period (non-cancelled, 0 for gifts).
+ *                   An appointment paid with a voucher only carries what the client added on top
+ *                   (its finalPrice), so the voucher money is never counted twice.
  *
- * Because package sessions carry no price when they are redeemed, the three
- * sources are disjoint and can simply be added up. Sources of a disabled module
+ * Because package sessions and voucher-covered amounts carry no price when they are redeemed,
+ * the sources are disjoint and can simply be added up. Sources of a disabled module
  * (see features.config.js) are left out, exactly as the report sections are.
  *
  * Summaries stored before the package breakdown existed have no
@@ -23,12 +26,15 @@ export function getReportTotals(summary, features = { booking: true, shop: true 
   const appointments = features.booking ? num(summary?.appointments?.revenue) : 0;
   const orders = features.shop ? num(summary?.orders?.revenue) : 0;
   const packages = features.booking ? num(summary?.packages?.revenue) : 0;
+  // vouchers belong to the coupons module; callers that do not pass the flag still get them counted
+  const vouchers = features.coupons === false ? 0 : num(summary?.vouchers?.paid);
 
   return {
     appointments,
     orders,
     packages,
-    total: appointments + orders + packages,
+    vouchers,
+    total: appointments + orders + packages + vouchers,
   };
 }
 
@@ -47,6 +53,7 @@ export function getPackageBreakdown(packages = {}) {
     // Old summaries never stored the gross value; the best honest answer is "same as collected, no known discount".
     grossValue: hasBreakdown ? num(packages.grossValue) : revenue,
     discountTotal: hasBreakdown ? num(packages.discountTotal) : 0,
+    voucherCovered: num(packages.voucherCovered),
     couponPurchases: num(packages.couponPurchases),
     sessionsSold: num(packages.sessionsSold),
     sessionsRedeemed: num(packages.sessionsRedeemed),

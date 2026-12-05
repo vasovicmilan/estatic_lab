@@ -23,7 +23,7 @@ export async function findCouponById(id, { session } = {}) {
 // the appointment/order/package each use belongs to (lean, read-only; kept apart from findCouponById
 // so the populated user objects never leak into the validation/redeem code that reads usageHistory)
 export async function findCouponUsageDetails(id) {
-  return Coupon.findById(id, { code: 1, usedCount: 1, maxUses: 1, usageHistory: 1, releaseHistory: 1 })
+  return Coupon.findById(id, { code: 1, usedCount: 1, maxUses: 1, hasBalance: 1, discountValue: 1, usageHistory: 1, releaseHistory: 1 })
     .populate("usageHistory.user", "firstName lastName email")
     .populate("usageHistory.appointment", "status")
     .populate("usageHistory.order", "status")
@@ -166,7 +166,18 @@ export async function redeemCoupon(
   return Coupon.findOneAndUpdate(
     {
       _id: couponId,
-      $or: [{ maxUses: null }, { $expr: { $lt: ["$usedCount", "$maxUses"] } }],
+      $and: [
+        { $or: [{ maxUses: null }, { $expr: { $lt: ["$usedCount", "$maxUses"] } }] },
+        // a coupon with a balance (voucher): this use must still fit into what is left. The check
+        // lives in the same atomic update as the push, so two bookings that both saw enough
+        // balance cannot both spend it - the second one matches nothing and gets null back.
+        {
+          $or: [
+            { hasBalance: { $ne: true } },
+            { $expr: { $lte: [{ $add: [{ $sum: "$usageHistory.discountAmount" }, Number(discountAmount) || 0] }, "$discountValue"] } },
+          ],
+        },
+      ],
       // used when re-claiming a coupon for a reopened appointment/order: never add a second
       // usage entry for the same appointment/order (e.g. one cancelled before coupons were released)
       ...(onlyIfNotRecorded ? { usageHistory: { $not: { $elemMatch: usageRef({ appointmentId, packagePurchaseId, orderId }) } } } : {}),

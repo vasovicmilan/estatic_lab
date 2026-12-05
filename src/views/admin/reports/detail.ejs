@@ -51,8 +51,16 @@
         </div></div>
       </div>
       <% } %>
+      <% if (features.coupons) { %>
+      <div class="col-md-3">
+        <div class="card h-100"><div class="card-body">
+          <p class="text-muted small mb-1">Prodati vaučeri</p>
+          <p class="h5 mb-0"><%= data.summary.totals.vouchers %></p>
+        </div></div>
+      </div>
+      <% } %>
     </div>
-    <p class="text-muted small mb-4">Zbir prihoda od završenih termina, završenih porudžbina i paketa prodatih u ovom periodu. Termini plaćeni iz paketa ne dodaju prihod (novac je knjižen pri prodaji paketa), pa se ništa ne računa dvaput.</p>
+    <p class="text-muted small mb-4">Zbir prihoda od završenih termina, završenih porudžbina, paketa prodatih u ovom periodu i vaučera izdatih u ovom periodu. Termini plaćeni iz paketa ili vaučera ne dodaju prihod za taj deo (novac je knjižen pri prodaji paketa, odnosno izdavanju vaučera), pa se ništa ne računa dvaput.</p>
 
     <% if (features.booking) { %>
     <h2 class="h6 text-uppercase text-muted mb-3">Zakazivanja</h2>
@@ -212,6 +220,9 @@
               <tbody>
                 <tr><td>Vrednost po cenovniku (bruto)</td><td class="text-end"><%= data.summary.packages.grossValue %></td></tr>
                 <tr><td>Popusti (kuponi / paket-popust)</td><td class="text-end">&minus; <%= data.summary.packages.discountTotal %></td></tr>
+                <% if (data.summary.packages.voucherCovered > 0) { %>
+                <tr><td>Plaćeno vaučerom (prihod je knjižen kod vaučera)</td><td class="text-end">&minus; <%= data.summary.packages.voucherCoveredDisplay %></td></tr>
+                <% } %>
                 <tr class="fw-bold"><td>Naplaćeno (prihod)</td><td class="text-end"><%= data.summary.packages.revenue %></td></tr>
                 <tr class="text-muted"><td>Paketa kupljeno uz kupon</td><td class="text-end"><%= data.summary.packages.couponPurchases %></td></tr>
                 <tr class="text-muted"><td>Otkazano u periodu (nije uračunato)</td><td class="text-end"><%= data.summary.packages.cancelledCount %> (<%= data.summary.packages.cancelledValue %>)</td></tr>
@@ -296,6 +307,7 @@
         </div></div>
       </div>
     </div>
+    <p class="text-muted small mb-4">Vaučeri nisu uračunati u kupone: njihova vrednost je plaćena unapred i vodi se u posebnom delu ispod.</p>
     <div class="card mb-4">
       <div class="card-header">Po kuponu</div>
       <div class="card-body p-0">
@@ -314,6 +326,27 @@
         </div>
       </div>
     </div>
+
+    <h2 class="h6 text-uppercase text-muted mb-3">Vaučeri</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="card h-100"><div class="card-body">
+        <p class="text-muted small mb-1">Izdato u periodu</p>
+        <p class="h5 mb-0"><%= data.summary.vouchers.issuedCount %></p>
+      </div></div></div>
+      <div class="col-md-3"><div class="card h-100"><div class="card-body">
+        <p class="text-muted small mb-1">Od toga prodato (uplaćeno)</p>
+        <p class="h5 mb-0"><%= data.summary.vouchers.paidCount %></p>
+      </div></div></div>
+      <div class="col-md-3"><div class="card h-100"><div class="card-body">
+        <p class="text-muted small mb-1">Naplaćeno za vaučere (prihod)</p>
+        <p class="h5 mb-0"><%= data.summary.vouchers.paid %></p>
+      </div></div></div>
+      <div class="col-md-3"><div class="card h-100"><div class="card-body">
+        <p class="text-muted small mb-1">Potrošeno sa vaučera u periodu</p>
+        <p class="h5 mb-0"><%= data.summary.vouchers.redeemedValue %> <small class="text-muted">(<%= data.summary.vouchers.redeemedCount %>x)</small></p>
+      </div></div></div>
+    </div>
+    <p class="text-muted small mb-4">Prihod se knjiži kad je vaučer izdat, ne kad se potroši. Potrošena vrednost je samo informacija o tome koliko je vaučera iskorišćeno.</p>
 
     <% } %>
   <% } %>

@@ -28,6 +28,7 @@ import postRoutes from "./admin/post.routes.js";
 import contactRoutes from "./admin/contact.routes.js";
 import couponRoutes from "./admin/coupon.routes.js";
 import wheelRoutes from "./admin/wheel.routes.js";
+import voucherRoutes from "./admin/voucher.routes.js";
 import newsletterRoutes from "./admin/news-letter.routes.js";
 import campaignRoutes from "./admin/campaign.routes.js";
 import materialRoutes from "./admin/material.routes.js";
@@ -75,6 +76,8 @@ router.use("/termini", requirePermission(PERMISSION.MANAGE_APPOINTMENTS_ALL), ap
 router.use("/blog", requirePermission(PERMISSION.MANAGE_BLOG), postRoutes);
 router.use("/kontakt", requirePermission(PERMISSION.MANAGE_MARKETING), contactRoutes);
 router.use("/kuponi", requirePermission(PERMISSION.MANAGE_COUPONS), couponRoutes);
+// vouchers are paid-for money (coupon + what was collected), so they follow the coupon permission
+router.use("/vauceri", requirePermission(PERMISSION.MANAGE_COUPONS), voucherRoutes);
 router.use("/tocak", requirePermission(PERMISSION.MANAGE_MARKETING), wheelRoutes);
 router.use("/newsletter", requirePermission(PERMISSION.MANAGE_MARKETING), newsletterRoutes);
 // campaign.routes.js existed and was fully wired (controller/validator/views all

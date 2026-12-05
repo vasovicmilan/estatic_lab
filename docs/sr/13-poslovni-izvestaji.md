@@ -50,3 +50,11 @@ Svi PDF izveštaji na platformi (poslovni izveštaj i potvrda porudžbine) koris
 ## Gde se sve ovo vidi u administraciji
 
 Početna stranica poslovnih izveštaja (`/admin/poslovni-izvestaji`) prikazuje svih pet tipova perioda uživo, jasno obeleženih kao takvi. Svaki tip ima svoju istoriju (`/admin/poslovni-izvestaji/istorija/:tip`), a svaki sačuvan period svoju stranicu detalja sa punom raspodelom po kategorijama i dugmetom za PDF. U istoriji se tabela može sortirati klikom na zaglavlje kolone (period, broj i prihod termina, porudžbina i paketa); kolona „Ukupan prihod“ je izračunata pa nije sortabilna. Isto važi i za istoriju logova.
+
+## Vaučeri u izveštaju
+
+Vaučer je plaćena stvar, ne popust. Zato:
+
+- Novac od vaučera se računa **u trenutku izdavanja** (polje `amountPaid`, otkazani se ne računaju) i ulazi u ukupan prihod kao poseban red „Vaučeri“. Termin plaćen vaučerom nosi samo doplatu klijenta, pa nema duplog brojanja.
+- Iskorišćenja vaučera **ne ulaze** u „dati popust“ kuponima niti u popuste paketa; paketi plaćeni vaučerom imaju zaseban iznos „pokriveno vaučerom“ (`voucherCovered`).
+- Blok „Vaučeri“ prikazuje izdate, uplaćeno i iskorišćenu vrednost; vidi se u pregledu, emailu i PDF-u. Ako je modul kupona isključen, vaučeri se ne računaju u ukupno.

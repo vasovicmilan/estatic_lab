@@ -2,6 +2,7 @@ import serviceService from "./service.service.js";
 import packageService from "./package.service.js";
 import postService from "./post.service.js";
 import categoryService from "./category.service.js";
+import siteContentService from "./site-content.service.js";
 import BUSINESS from "../config/business.config.js";
 import { logError } from "../utils/logger.util.js";
 import { FEATURES } from "../config/features.config.js";
@@ -42,6 +43,12 @@ function categoryLine(base, path, category) {
   return `- [${category.naziv}](${base}${path}/${category.slug})`;
 }
 
+// Uvodni pasusi prodavnice (admin -> Tekstovi sajta -> Uvod prodavnice), bez HTML-a: ono što vlasnik
+// tamo piše (npr. status distributera, garancija, servis) vide i LLM crawleri.
+function plainText(html) {
+  return String(html || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+}
+
 // Opis firme prati uključene module (shop/blog-only instanca ne sme da tvrdi "online zakazivanje").
 function describeBusiness() {
   const offers = [];
@@ -58,11 +65,12 @@ export async function generateLlmsTxt(base) {
   // see below) its whole section is skipped, not just left empty - a
   // section header with no items and a dead link to a 404-ing /prodavnica
   // would be worse than no section at all.
-  const [servicesResult, packagesResult, postsResult, productCategories] = await Promise.all([
+  const [servicesResult, packagesResult, postsResult, productCategories, shopIntro] = await Promise.all([
     FEATURES.booking ? safeList(() => serviceService.findActiveServices({ page: 1, limit: 100 }), "usluge") : Promise.resolve({ data: [] }),
     FEATURES.booking ? safeList(() => packageService.findActivePackages({ page: 1, limit: 50 }), "paketi") : Promise.resolve({ data: [] }),
     FEATURES.blog ? safeList(() => postService.findPublishedPosts({ page: 1, limit: 10 }), "blog") : Promise.resolve({ data: [] }),
     FEATURES.shop ? safeList(() => categoryService.getPublicCategories("product"), "kategorije prodavnice") : Promise.resolve([]),
+    FEATURES.shop ? safeList(() => siteContentService.getShopIntro(), "uvod prodavnice") : Promise.resolve(null),
   ]);
 
   const services = servicesResult.data || [];
@@ -75,6 +83,7 @@ export async function generateLlmsTxt(base) {
     `> ${describeBusiness()}`,
     "",
     `Kontakt: ${[BUSINESS.email, BUSINESS.phone, BUSINESS.address.full].filter(Boolean).join(" | ")}`,
+    ...(BUSINESS.b2bPhone ? [`Aparati i saradnja (B2B): ${BUSINESS.b2bPhone}`] : []),
     "",
   ];
 
@@ -92,12 +101,16 @@ export async function generateLlmsTxt(base) {
 
   if (FEATURES.shop) {
     lines.push("## Prodavnica", "");
+    // safeList vraća [] kad učitavanje ne uspe, pa paragraphs tada ne postoji.
+    (shopIntro?.paragraphs || []).map(plainText).filter(Boolean).forEach((paragraph) => lines.push(paragraph, ""));
     if (productCategories.length > 0) {
       productCategories.forEach((category) => lines.push(categoryLine(base, "/prodavnica/kategorija", category)));
       lines.push("");
     }
     lines.push(`Ceo katalog: ${base}/prodavnica`, "");
-  }  if (posts.length > 0) {
+  }
+
+  if (posts.length > 0) {
     lines.push("## Blog", "");
     posts.forEach((post) => lines.push(postLine(base, post)));
     lines.push("", `Svi članci: ${base}/blog`, "");

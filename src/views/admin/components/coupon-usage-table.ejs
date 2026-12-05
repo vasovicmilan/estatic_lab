@@ -1,5 +1,11 @@
 <% const d = data; const token = typeof csrfToken !== 'undefined' ? csrfToken : ''; %>
 <% if (d.summary) { %>
+  <% if (d.summary.preostaliIznos) { %>
+  <div class="row g-2 mb-2 small">
+    <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="text-muted">Vrednost vaučera</div><strong><%= d.summary.vrednostVaucera %></strong></div></div>
+    <div class="col-6 col-md-3"><div class="border rounded p-2 border-success"><div class="text-muted">Preostalo na vaučeru</div><strong><%= d.summary.preostaliIznos %></strong></div></div>
+  </div>
+  <% } %>
   <div class="row g-2 mb-3 small">
     <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="text-muted">Iskorišćeno</div><strong><%= d.summary.iskorisceno %><%= d.summary.maxUpotreba ? ' / ' + d.summary.maxUpotreba : '' %></strong></div></div>
     <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="text-muted">Preostalo</div><strong><%= d.summary.preostalo === null ? 'Neograničeno' : d.summary.preostalo %></strong></div></div>

@@ -53,3 +53,20 @@ The second abandoned-cart reminder (see `10-logs-and-audit-trail.md`) carries th
 ## Employee business-card code
 
 A coupon can also be tied to an **employee** (the `employee` field, shown as "Employee code - business card" in the form). It makes the business-card link (`/vizitka/:slug`) apply a discount. The `employee` field only links the card to the coupon and creates no commission. What the employee earns for bringing the customer goes through the partner program: the employee also gets a partner profile (same user), and their coupon also gets the `partner` field pointing at it. When an appointment is completed, or an order or package purchase happens, a partner commission is then recorded at that partner's rates (the "Partner account" page, separate balance and payouts). An employee on commission also gets their own percentage for the work done; the two entries are independent (a different `earnerType`), so they do not collide. A salaried employee has no percentage for work, but the partner earnings apply to them too. The card link stores the code in a 30-day cookie, like any `?code=` link. If an employee has several coupons, the newest active, valid and unused one is used (an empty `validFrom` or `validUntil` means no limit; a coupon that reached `maxUses` is skipped). Deleting the employee clears the link from all of their coupons (the coupons stay). See `20-wheels-materials-employee-card-eur.md`.
+
+## Vouchers and coupons with a balance
+
+A **voucher** is a paid gift: the client (or someone buying it for them) pays at the salon or electronically by agreement and an admin issues it under **Marketing → Vouchers** (`/admin/vauceri`, permission `MANAGE_COUPONS`). It is not a new discount system but a thin layer over a unique coupon (`origin: "voucher"`), so the code is applied like any other coupon, including auto-apply from a `?code=` link.
+
+The admin mainly enters the **recipient's email** and the amount that was paid (`amountPaid`; 0 = a gift from the salon). As soon as it is saved, the recipient gets an email with the code (`VAUCER-XXXXXX`) and a button to the booking page with the code already applied (`/zakazivanje/:slug?code=…`, or the services list when the voucher covers several services). The same email can be re-sent from the voucher details.
+
+Two kinds:
+
+- **Service (free treatment)** — a 100% coupon on the chosen services, single use. It does not apply to package purchases or shop products.
+- **Amount** — a coupon with a balance (`hasBalance: true`, fixed discount equal to the amount, no use limits). It can be spent over several bookings; the leftover stays on the voucher. The remaining amount is **computed** from the usage history (amount − sum of discounts given), so cancelling an appointment returns the money with no extra step. Double-spending on simultaneous bookings is prevented by an atomic condition in `redeemCoupon`.
+
+Validity defaults to 90 days (max 3 years). States: active, partly used, used, expired, cancelled. Cancelling switches the coupon off; an already-used service voucher cannot be cancelled. Vouchers and wheel coupons are hidden from the regular coupon list (`excludeOrigin`). Effect on reports: see `13-business-reports.md`.
+
+### Voucher request through the contact form
+
+A visitor can order a voucher on their own: `/kontakt?tema=Poklon%20vaučer` (optionally `&vrsta=usluga` or `&vrsta=iznos`) opens the contact form with extra fields: kind (service or amount), service or amount (500–200,000 RSD), recipient email and name, signature, voucher message and **payment method** (at the salon or electronically, by agreement). The free-text message is then optional. There is no schema change: the details are appended to the message as a "--- Zahtev za poklon vaučer ---" block (`src/utils/voucher-request.util.js`), so the admin sees everything in the contact details (`/admin/kontakti`), replies with payment details and issues the voucher in `/admin/vauceri` once the payment arrives. The API (`POST /api/v1/public/contact`) behaves the same. The admin notification email now escapes the message text and keeps line breaks.

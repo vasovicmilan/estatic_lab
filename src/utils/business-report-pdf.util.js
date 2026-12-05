@@ -116,6 +116,7 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     if (FEATURES.booking) statLine("Termini", formatMoney(totals.appointments));
     if (FEATURES.shop) statLine("Prodavnica", formatMoney(totals.orders));
     if (FEATURES.booking) statLine("Prodati paketi", formatMoney(totals.packages));
+    if (FEATURES.coupons) statLine("Prodati vaučeri", formatMoney(totals.vouchers));
 
     if (FEATURES.booking) {
     // ---- Zakazivanja ----
@@ -151,6 +152,7 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     if (pkg.hasBreakdown) {
       statLine("Vrednost po cenovniku (bruto)", formatMoney(pkg.grossValue));
       statLine("Popusti", `- ${formatMoney(pkg.discountTotal)}`);
+      if (pkg.voucherCovered > 0) statLine("Plaćeno vaučerom (prihod je kod vaučera)", `- ${formatMoney(pkg.voucherCovered)}`);
     }
     statLine("Prihod od paketa (naplaćeno)", formatMoney(pkg.revenue));
     if (pkg.hasBreakdown) {
@@ -181,6 +183,13 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     statLine("Ukupno iskorišćeno", coupons.totalRedemptions);
     statLine("Ukupan dat popust", formatMoney(coupons.totalDiscountGiven));
     breakdownTable(coupons.byCoupon, "Nijedan kupon nije iskorišćen u ovom periodu.", true);
+
+    // ---- Vaučeri ---- (summaries saved before vouchers existed have no such block)
+    const vouchers = summary.vouchers || {};
+    sectionHeading("Vaučeri");
+    statLine("Izdato / od toga prodato", `${vouchers.issuedCount || 0} / ${vouchers.paidCount || 0}`);
+    statLine("Naplaćeno za vaučere (prihod)", formatMoney(totals.vouchers));
+    statLine("Potrošeno sa vaučera u periodu", formatMoney(vouchers.redeemedValue || 0));
     }
 
     doc.moveDown(1.5);

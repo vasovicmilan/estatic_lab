@@ -1,0 +1,149 @@
+<%
+  // Standalone (does not use _layout): a warmer, gift-card style email with a banner image.
+  // The banner is decoration only - every piece of text is real HTML, so nothing is lost when images are blocked.
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const isAmount = kind === "amount";
+  const greeting = recipientName ? `Zdravo, ${recipientName}!` : "Zdravo!"; // escaped once where it is printed
+  const intro = buyerName
+    ? `<strong style="color:#2d2a26;">${esc(buyerName)}</strong> vam poklanja trenutak samo za vas.`
+    : `Pripremili smo za vas mali poklon - trenutak samo za vas.`;
+  const usage = isAmount
+    ? "Iznos možete potrošiti na više termina. Ako usluga košta manje, ostatak ostaje na vaučeru za sledeći put, a ako košta više, razliku doplaćujete."
+    : "Vaučer važi za jedan termin i pokriva celu uslugu.";
+  const bannerUrl = `${BASE_URL}/email/voucher-banner.png`;
+  const FONT_SERIF = "Georgia, 'Times New Roman', serif";
+  const FONT_MONO = "'Courier New', Courier, monospace";
+%>
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Vaš vaučer</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f3ece0; font-family:Arial, Helvetica, sans-serif;">
+<span style="display:none; max-height:0; overflow:hidden; opacity:0;"><%= label %> - kod: <%= couponCode %></span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f3ece0; padding:32px 12px;">
+<tr><td align="center">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #e6dcc8;">
+
+  <!-- banner -->
+  <tr>
+    <td bgcolor="#6e3a29" style="background-color:#6e3a29; line-height:0; font-size:0;">
+      <img src="<%= bannerUrl %>" width="600" alt="" style="display:block; width:100%; max-width:600px; height:auto; border:0;">
+    </td>
+  </tr>
+
+  <!-- greeting -->
+  <tr>
+    <td style="padding:34px 40px 8px; text-align:center;">
+      <p style="margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#a85a41;">Poklon vaučer</p>
+      <h1 style="margin:0 0 14px; font-family:<%= FONT_SERIF %>; font-size:30px; line-height:1.2; font-weight:700; color:#232c20;"><%= greeting %></h1>
+      <p style="margin:0; font-size:16px; line-height:1.65; color:#5b564f;"><%- intro %></p>
+    </td>
+  </tr>
+
+  <% if (message) { %>
+  <!-- personal message -->
+  <tr>
+    <td style="padding:18px 40px 4px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td width="4" bgcolor="#d6b068" style="background-color:#d6b068; border-radius:4px;"></td>
+          <td style="padding:6px 0 6px 18px; font-family:<%= FONT_SERIF %>; font-style:italic; font-size:17px; line-height:1.6; color:#3a3527;">„<%= message %>“</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <% } %>
+
+  <!-- voucher card -->
+  <tr>
+    <td style="padding:26px 40px 8px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#232c20; border-radius:14px; border:2px solid #d6b068;">
+        <tr>
+          <td style="padding:28px 24px 8px; text-align:center;">
+            <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#d6b068;">Vaučer<%= isAmount ? " u vrednosti" : " za uslugu" %></p>
+            <p style="margin:0; font-family:<%= FONT_SERIF %>; font-size:24px; line-height:1.3; font-weight:700; color:#faf7f0;"><%= label %></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 24px 6px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+              <td style="border-top:1px dashed #6b7a5c; font-size:0; line-height:0;">&nbsp;</td>
+            </tr></table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:6px 24px 8px; text-align:center;">
+            <p style="margin:0 0 8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#b9c2ab;">Vaš kod</p>
+            <p style="margin:0; display:inline-block; background-color:#faf7f0; color:#232c20; font-family:<%= FONT_MONO %>; font-size:24px; font-weight:700; letter-spacing:.12em; padding:10px 20px; border-radius:8px;"><%= couponCode %></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:12px 24px 26px; text-align:center;">
+            <p style="margin:0; font-size:13px; color:#d9d3c2;">Važi do <strong style="color:#faf7f0;"><%= validUntilLabel %></strong></p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- button -->
+  <tr>
+    <td style="padding:22px 40px 6px; text-align:center;">
+      <a href="<%= bookUrl %>" style="background-color:#a85a41; color:#ffffff; padding:16px 40px; border-radius:10px; text-decoration:none; font-size:16px; font-weight:700; display:inline-block;">Zakažite svoj termin</a>
+      <p style="margin:12px 0 0; font-size:13px; color:#8a837b;">Kod se primenjuje automatski kada kliknete na dugme.</p>
+    </td>
+  </tr>
+
+  <!-- how it works -->
+  <tr>
+    <td style="padding:26px 40px 6px;">
+      <p style="margin:0 0 14px; text-align:center; font-family:<%= FONT_SERIF %>; font-size:18px; font-weight:700; color:#232c20;">Kako do tretmana</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <% [["1", "Kliknite na dugme", "otvara se zakazivanje sa već unetim kodom."], ["2", "Izaberite termin", "dan i vreme koji vam odgovaraju."], ["3", "Uživajte", "vaučer se obračunava pri potvrdi termina."]].forEach(([n, t, s]) => { %>
+        <tr>
+          <td width="40" valign="top" style="padding:0 0 12px;">
+            <table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="30" height="30" align="center" valign="middle" bgcolor="#f5e5dc" style="background-color:#f5e5dc; border-radius:15px; font-family:<%= FONT_SERIF %>; font-size:15px; font-weight:700; color:#6e3a29;"><%= n %></td></tr></table>
+          </td>
+          <td valign="middle" style="padding:0 0 12px; font-size:14px; line-height:1.5; color:#5b564f;"><strong style="color:#2d2a26;"><%= t %></strong> - <%= s %></td>
+        </tr>
+        <% }) %>
+      </table>
+    </td>
+  </tr>
+
+  <!-- usage note -->
+  <tr>
+    <td style="padding:6px 40px 8px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf5ee; border-radius:10px;">
+        <tr><td style="padding:14px 18px; font-size:13px; line-height:1.6; color:#5b564f;"><%= usage %></td></tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- fallback link -->
+  <tr>
+    <td style="padding:12px 40px 34px; text-align:center;">
+      <p style="margin:0; font-size:12px; line-height:1.6; color:#aca59d;">Dugme ne radi? Kopirajte link u pregledač:<br>
+        <a href="<%= bookUrl %>" style="color:#a85a41; word-break:break-all;"><%= bookUrl %></a></p>
+    </td>
+  </tr>
+
+  <!-- footer -->
+  <tr>
+    <td style="padding:22px 40px; background-color:#f7f4f1; border-top:1px solid #ece7e2; text-align:center;">
+      <p style="margin:0 0 6px; font-family:<%= FONT_SERIF %>; font-size:15px; font-weight:700; color:#6e3a29;"><%= SITE_NAME %></p>
+      <p style="margin:0; font-size:12px; color:#9b9490; line-height:1.6;">Pitanja? Pišite nam na <a href="mailto:<%= SUPPORT_EMAIL %>" style="color:#a85a41; text-decoration:none;"><%= SUPPORT_EMAIL %></a></p>
+      <p style="margin:8px 0 0; font-size:12px; color:#b7b0a9;">&copy; <%= currentYear %> <%= SITE_NAME %>. Sva prava zadržana.</p>
+    </td>
+  </tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

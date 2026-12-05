@@ -5,6 +5,7 @@ import * as employeeService from "../../services/employee.service.js";
 import * as packagePurchaseService from "../../services/package-purchase.service.js";
 import * as orderService from "../../services/order.service.js";
 import couponService from "../../services/coupon.service.js";
+import voucherService from "../../services/voucher.service.js";
 import { translateStatus as translatePayoutStatus } from "../../mappers/payout-request.mapper.js";
 import { logError } from "../../utils/logger.util.js";
 
@@ -291,6 +292,14 @@ eventEmitter.on(
   "wheel:won",
   safe("wheel:won", async (payload) => {
     await emailService.sendWheelPrizeEmail(payload);
+  })
+);
+
+eventEmitter.on(
+  "voucher:issued",
+  safe("voucher:issued", async (payload) => {
+    await emailService.sendVoucherEmail(payload);
+    await voucherService.markVoucherSent(payload.voucherId);
   })
 );
 

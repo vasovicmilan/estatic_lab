@@ -1,6 +1,10 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
 import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { isVoucherTopic, parseVoucherAmount, VOUCHER_KINDS, VOUCHER_PAYMENTS } from "../../utils/voucher-request.util.js";
+
+// the extra poklon-vaučer fields only matter when the contact topic is "Poklon vaučer"
+const whenVoucher = (value, { req }) => isVoucherTopic(req.body?.topic);
 
 export const validateContactCreate = [
   body("firstName")
@@ -29,10 +33,37 @@ export const validateContactCreate = [
     .trim()
     .isLength({ max: 150 }).withMessage("Tema može imati najviše 150 karaktera"),
 
+  // for a voucher request the details below replace the free-text message, so it is optional there
   body("message")
+    .if((value, { req }) => !isVoucherTopic(req.body?.topic))
     .trim()
     .notEmpty().withMessage("Poruka je obavezna")
     .isLength({ min: 10, max: 5000 }).withMessage("Poruka mora imati između 10 i 5000 karaktera"),
+  body("message")
+    .if(whenVoucher)
+    .optional({ values: "falsy" })
+    .trim()
+    .isLength({ max: 5000 }).withMessage("Poruka može imati najviše 5000 karaktera"),
+
+  body("voucherKind").if(whenVoucher).isIn(VOUCHER_KINDS).withMessage("Izaberite vrstu vaučera"),
+  body("voucherService")
+    .if(whenVoucher)
+    .if((value, { req }) => req.body?.voucherKind === "service")
+    .trim().notEmpty().withMessage("Izaberite uslugu").isLength({ max: 150 }).withMessage("Naziv usluge je predugačak"),
+  body("voucherAmount")
+    .if(whenVoucher)
+    .if((value, { req }) => req.body?.voucherKind === "amount")
+    .custom((value) => {
+      const n = parseVoucherAmount(value);
+      return n !== null && n >= 500 && n <= 200000;
+    }).withMessage("Iznos mora biti između 500 i 200.000 RSD"),
+  body("voucherRecipientEmail")
+    .if(whenVoucher)
+    .trim().notEmpty().withMessage("Email primaoca je obavezan").isEmail().withMessage("Neispravan email primaoca"),
+  body("voucherRecipientName").if(whenVoucher).optional({ values: "falsy" }).trim().isLength({ max: 100 }).withMessage("Ime primaoca je predugačko"),
+  body("voucherFrom").if(whenVoucher).optional({ values: "falsy" }).trim().isLength({ max: 100 }).withMessage("Potpis je predugačak"),
+  body("voucherNote").if(whenVoucher).optional({ values: "falsy" }).trim().isLength({ max: 300 }).withMessage("Poruka na vaučeru može imati najviše 300 karaktera"),
+  body("voucherPayment").if(whenVoucher).isIn(VOUCHER_PAYMENTS).withMessage("Izaberite način uplate"),
 
   body("consent")
     .custom((value) => value === true || value === "true" || value === "on")

@@ -29,7 +29,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 24px;">
       <tr>
         ${statBlock("Ukupan prihod", formatMoney(totals.total))}
-        ${statBlock("Termini / Prodavnica / Paketi", [features.booking ? formatMoney(totals.appointments) : null, features.shop ? formatMoney(totals.orders) : null, features.booking ? formatMoney(totals.packages) : null].filter(Boolean).join(" / "))}
+        ${statBlock("Termini / Prodavnica / Paketi" + (features.coupons ? " / Vaučeri" : ""), [features.booking ? formatMoney(totals.appointments) : null, features.shop ? formatMoney(totals.orders) : null, features.booking ? formatMoney(totals.packages) : null, features.coupons ? formatMoney(totals.vouchers) : null].filter(Boolean).join(" / "))}
       </tr>
     </table>
 
@@ -79,6 +79,10 @@
         ${statBlock("Vrednost po cenovniku (bruto)", formatMoney(packageBreakdown.grossValue))}
         ${statBlock("Popusti", "- " + formatMoney(packageBreakdown.discountTotal))}
       </tr>
+      ${packageBreakdown.voucherCovered > 0 ? `<tr>
+        ${statBlock("Plaćeno vaučerom (prihod je kod vaučera)", "- " + formatMoney(packageBreakdown.voucherCovered))}
+        <td></td>
+      </tr>` : ""}
       <tr>
         ${statBlock("Seanse prodate / iskorišćene", packageBreakdown.sessionsSold + " / " + packageBreakdown.sessionsRedeemed)}
         ${statBlock("Otkazano (nije uračunato)", packageBreakdown.cancelledCount + " (" + formatMoney(packageBreakdown.cancelledValue) + ")")}
@@ -114,6 +118,18 @@
     </table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px; border:1px solid #ece7e2; border-radius:8px; overflow:hidden;">
       ${breakdownRows(coupons.byCoupon, "Nijedan kupon nije iskorišćen u ovom periodu.", true)}
+    </table>
+
+    <h2 style="font-size:14px; color:#2d2a26; margin:16px 0 10px; font-weight:700;">Vaučeri</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 12px;">
+      <tr>
+        ${statBlock("Izdato / od toga prodato", ((typeof vouchers !== "undefined" && vouchers && vouchers.issuedCount) || 0) + " / " + ((typeof vouchers !== "undefined" && vouchers && vouchers.paidCount) || 0))}
+        ${statBlock("Naplaćeno za vaučere (prihod)", formatMoney(totals.vouchers))}
+      </tr>
+      <tr>
+        ${statBlock("Potrošeno sa vaučera u periodu", formatMoney((typeof vouchers !== "undefined" && vouchers && vouchers.redeemedValue) || 0))}
+        <td></td>
+      </tr>
     </table>
     ` : ""}
   `
