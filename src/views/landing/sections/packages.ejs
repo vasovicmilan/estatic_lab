@@ -1,0 +1,22 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- Best packages -->
+<% if (data.bestPackages && data.bestPackages.length > 0) { %>
+  <section class="section-dark py-5">
+    <div class="container">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+          <p class="section-eyebrow section-eyebrow-light mb-2">Naši paketi</p>
+          <h2 class="h3 mb-0 text-white">Uštedite uz pakete od više tretmana</h2>
+        </div>
+        <a href="/paketi" class="fw-semibold text-decoration-none section-eyebrow-light">Svi paketi &rarr;</a>
+      </div>
+      <div class="row g-4">
+        <% data.bestPackages.forEach(function(pkg) { %>
+          <div class="col-md-4">
+            <%- include("../../includes/components/card-package", { pkg: pkg }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+<% } %>

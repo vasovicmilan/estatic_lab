@@ -100,7 +100,7 @@ MongoDB transakciji (`session.withTransaction`), pa ako bilo koji korak
 | **Tag** | `Package.tags[]`, `Post.tags[]`, `Product.tags[]`, `Service.tags[]` |
 | **Service** (posle Nivo-1 provera) | `Employee.services[]`, `Coupon.applicableServices[]`, `Product.relatedServices[]` |
 | **Package** (posle Nivo-1 provera) | `Coupon.applicablePackages[]` |
-| **Product** (posle Nivo-1 provera) | `Coupon.applicableProducts[]`, tuđi `relatedProducts[]`, `Service.relatedProducts[]` |
+| **Product** (posle Nivo-1 provera) | `Coupon.applicableProducts[]`, tuđi `relatedProducts[]` i `crossSellProducts[]`, `Service.relatedProducts[]` |
 | **Partner** (posle Nivo-1 provera) | `Coupon.partner` (unset) |
 
 Bitna razlika prema **Tag**-u: Category ima strukturu (Nivo 0 iznad) pa i dalje

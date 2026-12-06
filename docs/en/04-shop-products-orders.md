@@ -4,6 +4,28 @@
 
 Alongside services, the platform sells physical **Products** (retail items, take-home care products, and similar). Each product can have multiple **variations** — different sizes, formulations, or configurations — each with its own price and stock level tracked independently.
 
+## Product kinds and data entry
+
+The **product kind** (`productKind`) only decides which fields the admin form offers. All kinds store the same variation data, so the kind can be changed without losing anything.
+
+| Kind | Entered per variation |
+|---|---|
+| Clothing | size, colour, material, measurements |
+| Footwear | shoe size (36–46), colour, material |
+| Bags and accessories | colour, material |
+| Single item | price and stock only |
+| Variants by name | name (pack, volume, model) |
+| Device or equipment | name, plus delivery and availability fields |
+
+The kind is chosen in the first step; the default is `DEFAULT_PRODUCT_KIND`. For clothing, footwear and accessories, variations are generated at once from the chosen colours and sizes. Delivery and availability fields (shipping class, price on request, made to order) are folded behind an "advanced" button for kinds that rarely need them. Products saved without a kind get one inferred from their variations.
+
+## Recommendations
+
+- **Goes with this** (`crossSellProducts`) — add-ons picked by the admin. Shown on the product page, in the cart and in abandoned-cart emails. The cart and emails show only in-stock products, never what is already in the cart.
+- **Similar products** (`relatedProducts`) — manual choice; when empty, the site shows the newest in-stock products from the same categories.
+
+Each block shows at most 4 products.
+
 ## Cart and checkout
 
 Customers build a cart (whether they're logged in or browsing as a guest) and check out through a standard flow: contact and delivery details, an optional discount code, and order confirmation. Guests confirm their order via a secure link sent to their email, so they don't need to create an account to complete a purchase.

@@ -1,8 +1,9 @@
 import { formatDateTime } from "../../utils/date.time.util.js";
 
-export function prepareCartData(cart) {
+export function prepareCartData(cart, { crossSell = [] } = {}) {
   return {
     cart,
+    crossSell,
     isEmpty: !cart.stavke.length,
     checkoutUrl: "/korpa/naplata",
     continueShoppingUrl: "/prodavnica",

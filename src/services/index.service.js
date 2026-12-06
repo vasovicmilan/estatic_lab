@@ -29,7 +29,7 @@ export async function getLandingPageData({
   // see docs/*/16-module-feature-flags.md.
   const [highlightedServices, allExperts, testimonials, latestPosts, packagesResult, heroContent, featuredProductsResult] = await Promise.all([
     FEATURES.booking ? serviceService.findHighlightedServices({ limit: highlightedServiceLimit }) : Promise.resolve([]),
-    expertService.getActiveExperts(),
+    FEATURES.team ? expertService.getActiveExperts() : Promise.resolve([]),
     testimonialService.getApprovedTestimonials({ limit: testimonialLimit, featuredOnly: true, random: true }),
     FEATURES.blog ? postService.findPublishedPosts({ limit: latestPostLimit }) : Promise.resolve({ data: [] }),
     // Packages relate exclusively to services (see docs/*/16) - same "booking" gate.
@@ -43,6 +43,16 @@ export async function getLandingPageData({
     FEATURES.shop ? productService.listPublicProducts({ filters: { badge: "featured" }, limit: featuredProductLimit }) : Promise.resolve({ data: [] }),
   ]);
 
+  // Nothing marked "Istaknuto" yet: show the newest in-stock products instead of an empty home page
+  // section, so an active shop always shows up there.
+  let featuredProducts = featuredProductsResult.data || [];
+  let featuredProductsAreFallback = false;
+  if (FEATURES.shop && !featuredProducts.length) {
+    const latest = await productService.listPublicProducts({ filters: { inStock: true }, limit: featuredProductLimit });
+    featuredProducts = latest.data || [];
+    featuredProductsAreFallback = featuredProducts.length > 0;
+  }
+
   const seo = await siteContentService.getStaticPageSeo("home");
 
   return {
@@ -51,7 +61,8 @@ export async function getLandingPageData({
     testimonials,
     latestPosts: latestPosts.data || [],
     bestPackages: packagesResult.data || [],
-    featuredProducts: featuredProductsResult.data || [],
+    featuredProducts,
+    featuredProductsAreFallback,
     heroContent,
     seo,
   };
@@ -83,6 +94,7 @@ export async function getContactPageData() {
 
 /** Names of the active services - offered in the "poklon vaučer" part of the contact form. */
 export async function getVoucherServiceOptions() {
+  if (!FEATURES.vouchers) return [];
   const result = await serviceRepo.findServices({ filters: { isActive: true }, limit: 200, populateFields: [], sort: { name: 1 } });
   return (result.data || []).map((service) => service.name).filter(Boolean);
 }

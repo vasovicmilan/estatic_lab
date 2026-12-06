@@ -34,6 +34,36 @@ try {
   });
 }
 
+// Everything the shared includes (head, navigation, footer) need, with no database or network call.
+// The error handler uses it too: a request can fail before localsMiddleware has run (bad request
+// body, session store or database down), and the error page must still render.
+export function setBaseLocals(req, res) {
+  const defaults = {
+    currentPath: req.path,
+    isLoggedIn: false,
+    user: null,
+    assetVersion: ASSET_VERSION,
+    iconsInlineCss: ICONS_INLINE_CSS,
+    business: BUSINESS,
+    features: FEATURES,
+    currencySymbol: getCurrency().symbol,
+    sessionsLabel,
+    statusLabel,
+    badgeTone,
+    badgeColumnKeys: BADGE_COLUMN_KEYS,
+    salonWorkingHours: getWorkingHours(),
+    success: [],
+    error: [],
+    info: [],
+    warning: [],
+    cartCount: 0,
+    csrfToken: "",
+  };
+  for (const [key, value] of Object.entries(defaults)) {
+    if (res.locals[key] === undefined) res.locals[key] = value;
+  }
+}
+
 export async function localsMiddleware(req, res, next) {
   res.locals.currentPath = req.path;
   res.locals.isLoggedIn = !!req.session?.isLoggedIn;

@@ -59,6 +59,10 @@ export const validateProductSeoPublishStep = [
     .optional()
     .custom(isArrayOrString).withMessage("Neispravni povezani proizvodi"),
 
+  body("crossSellProducts")
+    .optional()
+    .custom(isArrayOrString).withMessage("Neispravna lista „Uz ovo ide“"),
+
   body("relatedServices")
     .optional()
     .custom(isArrayOrString).withMessage("Neispravne povezane usluge"),
@@ -105,6 +109,10 @@ export const validateProductUpdate = [
   body("relatedProducts")
     .optional()
     .custom(isArrayOrString).withMessage("Neispravni povezani proizvodi"),
+
+  body("crossSellProducts")
+    .optional()
+    .custom(isArrayOrString).withMessage("Neispravna lista „Uz ovo ide“"),
 
   body("relatedServices")
     .optional()

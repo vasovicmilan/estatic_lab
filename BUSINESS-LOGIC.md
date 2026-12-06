@@ -103,6 +103,8 @@ The order follows the natural flow of the business: first who's allowed to do wh
 **Why this approach for shipping.** Automatically calculating freight shipping cost isn't possible without an actual arrangement with a courier, since the cost depends on the specific delivery. Rather than finalizing an order with an incorrect (or no) shipping cost, an order with at least one freight item goes to **awaiting a quote**: the administrator manually enters the real cost, and only then can the customer confirm the order via a link sent to their email.
 
 **How it was solved.**
+- The admin picks a product kind (clothing, footwear, accessories, single item, variants by name, equipment) and the form asks only for the fields that kind needs.
+- Selling more with an item: hand-picked "Goes with this" add-ons (product page, cart, cart reminder) and "Similar products", taken from the same category when none are picked.
 - Guests (not logged in) can complete a purchase and confirm the order via a secure email link, no account required.
 - Lifecycle: Pending → Processing → Shipped → Delivered → **Completed** (final, no path back to cancellation, return, or refund from there). This finality directly determines the timing of partner commission (see section 8).
 - Possible branches along the way: Cancelled (before shipping), Returned (after receipt), Refunded.
@@ -135,7 +137,7 @@ The order follows the natural flow of the business: first who's allowed to do wh
 
 **Business challenge.** New customers should get an incentive for their first purchase, automatically, with no manual admin work per registration.
 
-**How it was solved.** On every registration (password or Google), a customer automatically gets an email with the code **DOBRODOSLI10** (10% off services and packages, not items). The code is **shared** across every new customer: protection against the same customer redeeming it more than once relies on the coupon's existing `maxUsesPerUser` limit (default 1), rather than generating a separate unique code per customer (simpler, fewer database records, same protection). The coupon is created automatically and lazily on the very first registration ever, self-correcting if it's ever deleted by mistake.
+**How it was solved.** On every registration (password or Google), a customer automatically gets an email with the code **DOBRODOSLI10** (10% off services and packages, and items too when the shop is on). The code is **shared** across every new customer: protection against the same customer redeeming it more than once relies on the coupon's existing `maxUsesPerUser` limit (default 1), rather than generating a separate unique code per customer (simpler, fewer database records, same protection). The coupon is created automatically and lazily on the very first registration ever, self-correcting if it's ever deleted by mistake.
 
 Google sign-in sends a dedicated "welcome" email carrying the same coupon. The email goes out even though a Google address arrives already verified, because the customer would otherwise get no coupon.
 

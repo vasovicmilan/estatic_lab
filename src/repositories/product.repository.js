@@ -67,6 +67,12 @@ export async function findProductsByIds(ids, { populateFields = DEFAULT_POPULATE
   return query.lean();
 }
 
+// id + name of every product, for admin pickers - deliberately not paginated, a picker that stops
+// at the page limit silently hides products
+export async function findAllForSelect() {
+  return Product.find({}, { name: 1 }).sort({ name: 1 }).collation({ locale: "sr_Latn" }).lean();
+}
+
 export async function findProducts({
   search = "",
   limit = 20,
@@ -126,7 +132,11 @@ export async function pullTagFromAllProducts(tagId, { session } = {}) {
 // merchandising config on OTHER products, not a promise to anyone, safe to
 // auto-clean.
 export async function pullFromAllRelatedProducts(productId, { session } = {}) {
-  return Product.updateMany({ relatedProducts: productId }, { $pull: { relatedProducts: productId } }, { session });
+  return Product.updateMany(
+    { $or: [{ relatedProducts: productId }, { crossSellProducts: productId }] },
+    { $pull: { relatedProducts: productId, crossSellProducts: productId } },
+    { session }
+  );
 }
 
 // Called when a Service is deleted - Product.relatedServices[] is current
@@ -148,6 +158,7 @@ export default {
   findProductBySlug,
   findProductBySku,
   findProductsByIds,
+  findAllForSelect,
   findProducts,
   updateProductById,
   deleteProductById,

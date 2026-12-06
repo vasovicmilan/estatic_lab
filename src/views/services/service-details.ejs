@@ -17,35 +17,14 @@
 <main>
   <%- include("../includes/flash-messages") %>
 
-  <section class="bg-white py-5">
+  <section class="bg-white py-4">
     <div class="container">
       <%- include("../includes/breadcrumbs") %>
 
-      <div class="row g-5 align-items-center">
-        <div class="col-lg-5">
-          <% if (data.service.slika && data.service.slika.url) {
-               const v = data.service.slika.variants || {};
-               const srcsetParts = [];
-               if (v.medium) srcsetParts.push(`${v.medium} 800w`);
-               if (v.original) srcsetParts.push(`${v.original} 1600w`);
-               const fullSrc = v.original || data.service.slika.url;
-          %>
-            <div class="position-relative">
-              <div class="ratio ratio-4x3 rounded-4 overflow-hidden bg-light">
-                <img src="<%= data.service.slika.url %>"
-                     <% if (srcsetParts.length > 1) { %>srcset="<%= srcsetParts.join(', ') %>" sizes="(min-width: 992px) 470px, 100vw"<% } %>
-                     alt="<%= data.service.slika.alt || data.service.naziv %>" class="w-100 h-100 object-fit-contain p-3 img-clickable"
-                     data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
-                     data-full-src="<%= fullSrc %>" data-full-alt="<%= data.service.naziv %>">
-              </div>
-              <% if (isEsma) { %>
-                <span class="position-absolute top-0 end-0 m-3 badge text-bg-dark bg-opacity-75">ESMA</span>
-              <% } %>
-            </div>
-          <% } %>
-        </div>
+      <div class="detail-layout">
+        <%- include("../includes/components/media-viewer", { slika: data.service.slika, galerija: data.service.galerija, videi: data.service.videi, naziv: data.service.naziv, oznaka: isEsma ? 'ESMA' : '', oznakaKlasa: 'text-bg-dark bg-opacity-75' }) %>
 
-        <div class="col-lg-7">
+        <div class="detail-info">
           <% if (data.service.kategorije && data.service.kategorije.length > 0) { %>
             <p class="section-eyebrow"><%= data.service.kategorije[0] %></p>
           <% } %>
@@ -159,10 +138,6 @@
       </div>
     </section>
   <% } %>
-
-  <div class="container">
-    <%- include("../includes/components/gallery-video", { galerija: data.service.galerija, videi: data.service.videi }) %>
-  </div>
 
   <% if (data.service.tabelaPoredjenja && data.service.tabelaPoredjenja.redovi && data.service.tabelaPoredjenja.redovi.length > 0) { %>
     <section class="container py-5">

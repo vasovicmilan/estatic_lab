@@ -7,6 +7,6 @@
     <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 8px;">
       Vaš nalog je uspešno kreiran i spreman je za korišćenje.
     </p>
-    ${typeof couponCode !== 'undefined' && couponCode ? couponBlock(couponCode, `Iskoristite ${couponDiscount}% popusta na vašu prvu uslugu ili paket.`) : ''}
+    ${typeof couponCode !== 'undefined' && couponCode ? couponBlock(couponCode, `Iskoristite ${couponDiscount}% popusta na vašu prvu ${couponScope}.`) : ''}
   `
 }) %>

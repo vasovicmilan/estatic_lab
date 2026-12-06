@@ -51,8 +51,26 @@ describe("index.service", () => {
 
       await indexService.getLandingPageData({ featuredProductLimit: 4 });
 
-      assert.equal(listMock.mock.calls.length, 1);
+      // the badge request comes first (an empty result then triggers the "newest products" fallback)
       assert.deepEqual(listMock.mock.calls[0].arguments[0], { filters: { badge: "featured" }, limit: 4 });
+    });
+
+    it("falls back to the newest in-stock products when nothing is marked 'featured', and says so", async (t) => {
+      t.mock.method(siteContentRepo, "findOrCreateSiteContent", async () => ({}));
+      t.mock.method(serviceService, "findHighlightedServices", async () => []);
+      t.mock.method(expertService, "getActiveExperts", async () => []);
+      t.mock.method(testimonialService, "getApprovedTestimonials", async () => []);
+      t.mock.method(postService, "findPublishedPosts", async () => ({ data: [] }));
+      t.mock.method(packageService, "findActivePackages", async () => ({ data: [] }));
+      t.mock.method(siteSettingsService, "getHeroContent", async () => ({}));
+      const listMock = t.mock.method(productService, "listPublicProducts", async ({ filters }) => (filters.badge ? { data: [] } : { data: [{ id: "new1" }] }));
+
+      const result = await indexService.getLandingPageData({ featuredProductLimit: 4 });
+
+      assert.equal(listMock.mock.calls.length, 2);
+      assert.deepEqual(listMock.mock.calls[1].arguments[0], { filters: { inStock: true }, limit: 4 });
+      assert.deepEqual(result.featuredProducts, [{ id: "new1" }]);
+      assert.equal(result.featuredProductsAreFallback, true);
     });
   });
 

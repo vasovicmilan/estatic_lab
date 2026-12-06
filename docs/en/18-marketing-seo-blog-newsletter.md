@@ -109,9 +109,9 @@ An admin builds a campaign in the same block editor: heading, paragraph, image, 
 
 | Email | When | What it offers |
 |---|---|---|
-| Welcome to a user | At registration | Coupon `DOBRODOSLI10`: 10% on services and packages, once per user (created automatically) |
-| Cart reminder, step 1 | Cart unchanged for 24h | A reminder only, no discount |
-| Cart reminder, step 2 | Cart unchanged for 72h | Coupon `VRATISE10` (10%) |
+| Welcome to a user | At registration | Coupon `DOBRODOSLI10`: 10% on services, packages and products, once per user (created automatically) |
+| Cart reminder, step 1 | Cart unchanged for 24h | A reminder only, no discount, with "Goes with this" suggestions |
+| Cart reminder, step 2 | Cart unchanged for 72h | Coupon `VRATISE10` (10%), with "Goes with this" suggestions |
 
 Cart reminders run only with the shop module, every morning at 7:30 and 7:40 (in the salon's time zone, not the server's), so an email does not arrive at 3am just because the cart happened to cross the threshold then. The next discount for the same person is possible only after 90 days, so a discount does not become a habit. Every cart change resets the counter, so abandoning it again counts as a new episode. The source of all constants is `marketing.config.js` and `cart-reminder.config.js`.
 

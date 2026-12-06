@@ -1,6 +1,6 @@
 # Kreiranje proizvoda
 
-Dodavanje proizvoda ide kroz tri odvojene faze - osnovni podaci, pa varijante i slike, pa dostava i objava. Svaka faza je svoja stranica i svoje čuvanje, ne jedna duga forma.
+Dodavanje proizvoda ide kroz tri odvojene faze - osnovni podaci i vrsta artikla, pa varijante i slike, pa preporuke, dostava i objava. Svaka faza je svoja stranica i svoje čuvanje, ne jedna duga forma.
 
 <video src="../../videos/kreiranje-proizvoda/merged.sr.burned.mp4" controls width="720"></video>
 
@@ -48,44 +48,56 @@ Prva faza traži samo ono minimalno da bi proizvod uopšte postojao - naziv i je
 
 ![faza1-naziv-i-sku](../../screenshots/kreiranje-proizvoda/07-faza1-naziv-i-sku.png)
 
-## 8. Prelazak u fazu 2
+## 8. Vrsta artikla
+
+Administrator bira vrstu artikla - ona određuje koja polja dobija u sledećem koraku. Za serum je to „Varijante po nazivu”, na primer po zapremini.
+
+![faza1-vrsta-artikla](../../screenshots/kreiranje-proizvoda/08-faza1-vrsta-artikla.png)
+
+## 9. Prelazak u fazu 2
 
 Administrator čuva i nastavlja - proizvod je kreiran kao nacrt, sada slede varijante i slika.
 
-![faza1-nastavak](../../screenshots/kreiranje-proizvoda/08-faza1-nastavak.png)
+![faza1-nastavak](../../screenshots/kreiranje-proizvoda/09-faza1-nastavak.png)
 
-## 9. Faza 2: kratak opis
+## 10. Faza 2: kratak opis
 
 Administrator unosi kratak opis koji se prikazuje na kartici proizvoda.
 
-![faza2-kratak-opis](../../screenshots/kreiranje-proizvoda/09-faza2-kratak-opis.png)
+![faza2-kratak-opis](../../screenshots/kreiranje-proizvoda/10-faza2-kratak-opis.png)
 
-## 10. Dodavanje varijante
+## 11. Dodavanje varijante
 
-Proizvod mora imati bar jednu varijantu da bi mogao biti objavljen - administrator unosi naziv, cenu i zalihe.
+Proizvod mora imati bar jednu varijantu da bi mogao biti objavljen. Dugme „Dodaj varijantu” otvara red u koji se unose naziv, cena i zalihe. Kod odeće i obuće varijante se prave odjednom, izborom boja i veličina.
 
-![faza2-dodavanje-varijante](../../screenshots/kreiranje-proizvoda/10-faza2-dodavanje-varijante.png)
+![faza2-dodavanje-varijante](../../screenshots/kreiranje-proizvoda/11-faza2-dodavanje-varijante.png)
 
-## 11. Otpremanje glavne slike
+## 12. Otpremanje glavne slike
 
 Slika je obavezna da bi proizvod mogao biti objavljen u trećoj fazi.
 
-![faza2-otpremanje-slike](../../screenshots/kreiranje-proizvoda/11-faza2-otpremanje-slike.png)
+![faza2-otpremanje-slike](../../screenshots/kreiranje-proizvoda/12-faza2-otpremanje-slike.png)
 
-## 12. Prelazak u fazu 3
+## 13. Prelazak u fazu 3
 
 Administrator čuva i nastavlja na poslednju fazu.
 
-![faza2-nastavak](../../screenshots/kreiranje-proizvoda/12-faza2-nastavak.png)
+![faza2-nastavak](../../screenshots/kreiranje-proizvoda/13-faza2-nastavak.png)
 
-## 13. Faza 3: način dostave
+## 14. Faza 3: „Uz ovo ide”
 
-Administrator bira način dostave - „redovna pošta” za većinu artikala, ili opcija za velike/teške uređaje kod kojih se cena dostave procenjuje ručno.
+Po želji, administrator bira dodatke koji se nude uz proizvod - vide se na njegovoj stranici, u korpi i u podsetniku za korpu.
 
-![faza3-nacin-dostave](../../screenshots/kreiranje-proizvoda/13-faza3-nacin-dostave.png)
+![faza3-uz-ovo-ide](../../screenshots/kreiranje-proizvoda/14-faza3-uz-ovo-ide.png)
 
-## 14. Objavljivanje
+## 15. Faza 3: način dostave
+
+Administrator bira način dostave - „redovna pošta” za većinu artikala, ili opciju za velike i teške uređaje kod kojih se cena dostave procenjuje ručno. Kod vrsta kojima ova polja obično ne trebaju, sakrivena su iza dugmeta „Dostava i dostupnost (napredno)”.
+
+![faza3-nacin-dostave](../../screenshots/kreiranje-proizvoda/15-faza3-nacin-dostave.png)
+
+## 16. Objavljivanje
 
 Administrator čuva poslednju fazu - proizvod je odmah objavljen i vidljiv u prodavnici.
 
-![faza3-objavljivanje](../../screenshots/kreiranje-proizvoda/14-faza3-objavljivanje.png)
+![faza3-objavljivanje](../../screenshots/kreiranje-proizvoda/16-faza3-objavljivanje.png)

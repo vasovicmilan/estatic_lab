@@ -1,0 +1,11 @@
+<% if (typeof preporuke !== 'undefined' && preporuke && preporuke.length) { %>
+  <p style="font-size:13px; font-weight:700; margin:24px 0 8px;">Uz ovo ide</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <% preporuke.forEach(function(p) { %>
+      <tr>
+        <td style="padding:6px 0; font-size:14px;"><a href="<%= p.url %>"><%= p.naziv %></a></td>
+        <td style="padding:6px 0; font-size:14px; text-align:right; white-space:nowrap;"><%= p.cena %></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>

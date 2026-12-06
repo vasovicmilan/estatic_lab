@@ -17,6 +17,7 @@ import { SORT_MAP } from "../../../../presenters/admin/catalog/product.presenter
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
 import { prepareMediaFormData } from "../../../../presenters/admin/media-form.presenter.js";
 import { buildGalleryPayload, buildVideosPayload } from "../../../../utils/media-form.util.js";
+import { PRODUCT_KIND_VALUES } from "../../../../utils/variation.util.js";
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
@@ -35,6 +36,10 @@ function parseJsonField(value, fallback = []) {
   } catch {
     return fallback;
   }
+}
+
+function parseProductKind(value, fallback = null) {
+  return PRODUCT_KIND_VALUES.includes(value) ? value : fallback;
 }
 
 async function loadFormOptions() {
@@ -65,6 +70,7 @@ function buildPhase2Payload(req, existing = {}) {
     : existing.image || null;
 
   return {
+    productKind: parseProductKind(req.body.productKind, existing.productKind ?? null),
     categories: toIdArray(req.body.categories),
     tags: toIdArray(req.body.tags),
     shortDescription: req.body.shortDescription || "",
@@ -102,6 +108,7 @@ function buildPhase3Payload(req) {
   return {
     seoKeywords,
     relatedProducts: toIdArray(req.body.relatedProducts),
+    crossSellProducts: toIdArray(req.body.crossSellProducts),
     relatedServices: toIdArray(req.body.relatedServices),
     relatedPosts: toIdArray(req.body.relatedPosts),
     faq: parseJsonField(req.body.faq),
@@ -124,6 +131,8 @@ function buildProductPayload(req, existing = {}) {
   data.categories = toIdArray(req.body.categories);
   data.tags = toIdArray(req.body.tags);
   data.relatedProducts = toIdArray(req.body.relatedProducts);
+  data.crossSellProducts = toIdArray(req.body.crossSellProducts);
+  data.productKind = parseProductKind(req.body.productKind, existing.productKind ?? null);
   data.relatedServices = toIdArray(req.body.relatedServices);
   data.relatedPosts = toIdArray(req.body.relatedPosts);
   data.longDescription = parseJsonField(req.body.longDescription, existing.longDescription || []);
@@ -233,7 +242,7 @@ export async function createProductDraft(req, res, next) {
       });
     }
 
-    const product = await productService.createDraftProduct({ name: req.body.name, sku: req.body.sku, slug: req.body.slug });
+    const product = await productService.createDraftProduct({ name: req.body.name, sku: req.body.sku, slug: req.body.slug, productKind: parseProductKind(req.body.productKind) });
     logInfo(`[createProductDraft] Nacrt proizvoda kreiran: "${product.name}"`, { productId: product.id, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,

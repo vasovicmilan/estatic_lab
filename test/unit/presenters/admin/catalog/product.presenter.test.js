@@ -100,7 +100,7 @@ describe("prepareProductDetailsData", () => {
 
   it("includes a related-products section, listing each one by name, when any are set", () => {
     const view = prepareProductDetailsData(buildMappedProduct({ povezaniProizvodi: [{ id: "p2", naziv: "Krema za lice" }] }));
-    const relatedSection = view.sections.find((s) => s.title === "Povezani proizvodi");
+    const relatedSection = view.sections.find((s) => s.title === "Slični proizvodi");
 
     assert.ok(relatedSection);
     assert.deepEqual(relatedSection.items, ["Krema za lice"]);
@@ -137,11 +137,11 @@ describe("prepareProductDetailsData", () => {
 });
 
 describe("prepareProductCreateStep1Data", () => {
-  it("only asks for name and SKU - description/image/categories are deferred to phase 2", () => {
+  it("only asks for name, SKU and product kind - description/image/categories are deferred to phase 2", () => {
     const view = prepareProductCreateStep1Data();
     const fieldNames = view.fields.map((f) => f.name);
 
-    assert.deepEqual(fieldNames, ["name", "sku"]);
+    assert.deepEqual(fieldNames, ["name", "sku", "productKind"]);
     assert.equal(view.phaseInfo.current, 1);
     assert.equal(view.phaseInfo.total, 3);
   });
@@ -300,5 +300,26 @@ describe("prepareProductSeoFormData", () => {
 
     assert.equal(view.fields.length, 1);
     assert.equal(view.fields[0].value, "masaza, opustanje");
+  });
+});
+describe("product form by kind", () => {
+  const field = (view, name) => view.fields.find((f) => f.name === name);
+
+  it("passes the stored kind to the variation editor", () => {
+    const view = prepareProductFormData(buildMappedProduct({ productKind: "footwear" }));
+    assert.equal(field(view, "variations").type, "variations");
+    assert.equal(field(view, "variations").kind, "footwear");
+  });
+
+  it("folds delivery options away for clothing, but not for equipment or when they are set", () => {
+    const folded = (overrides) => !!field(prepareProductFormData(buildMappedProduct(overrides)), "shippingClass").folded;
+    assert.equal(folded({ productKind: "apparel", shippingClass: "standard" }), true);
+    assert.equal(folded({ productKind: "equipment", shippingClass: "standard" }), false);
+    assert.equal(folded({ productKind: "apparel", shippingClass: "freight" }), false);
+  });
+
+  it("offers a separate add-on picker next to similar products", () => {
+    const view = prepareProductFormData(buildMappedProduct({ crossSellProducts: ["p2"] }));
+    assert.deepEqual(field(view, "crossSellProducts").value, ["p2"]);
   });
 });

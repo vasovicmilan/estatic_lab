@@ -34,7 +34,7 @@ Kupon može opciono biti povezan sa konkretnim **Partnerom**. Baš ova razlika j
 
 ## Kupon dobrodošlice
 
-Prilikom svake registracije — bilo lozinkom, bilo preko Google-a — korisnik automatski dobija email sa kodom **DOBRODOSLI10** (10% popusta), koji važi za usluge i pakete. Kod je zajednički za sve nove korisnike; zaštita od višestrukog korišćenja istog kupona od strane istog korisnika ide preko postojećeg `maxUsesPerUser` ograničenja na samom kuponu (podrazumevano 1), ne preko generisanja posebnog koda po korisniku.
+Prilikom svake registracije — bilo lozinkom, bilo preko Google-a — korisnik automatski dobija email sa kodom **DOBRODOSLI10** (10% popusta), koji važi za usluge i pakete, a uz uključen modul prodavnice i za porudžbine artikala. Kod je zajednički za sve nove korisnike; zaštita od višestrukog korišćenja istog kupona od strane istog korisnika ide preko postojećeg `maxUsesPerUser` ograničenja na samom kuponu (podrazumevano 1), ne preko generisanja posebnog koda po korisniku.
 
 **Vraćanje kupona pri otkazivanju.** Kada se termin otkaže, odbije ili obriše, korišćenje kupona se vraća: `usedCount` se smanjuje, a zapis korisnika se uklanja iz `usageHistory`, pa korisnik (i kupon u celini) mogu ponovo da ga iskoriste. Isto važi za porudžbinu pri otkazivanju. Ponovno otvaranje otkazanog termina/porudžbine ponovo troši kupon; ako je u međuvremenu dostignut limit (`maxUses` ili `maxUsesPerUser`), vraćanje u status "na čekanju" završava greškom 400. Završeni termini, nedolasci i vraćene porudžbine zadržavaju iskorišćenje.
 
@@ -42,7 +42,7 @@ Prilikom svake registracije — bilo lozinkom, bilo preko Google-a — korisnik 
 
 **Admin pregled na stranici kupona** (`/admin/kuponi/detalji/:id`): zbirni pregled (iskorišćeno/preostalo, ukupan dat popust, broj vraćenih), tabela aktivnih iskorišćenja (datum, korisnik, termin/porudžbina/paket sa linkom i trenutnim statusom, popust) i **istorija vraćanja** (kada, koga, automatski ili ručno, ko je oslobodio, napomena). Dugme **Oslobodi** pored svakog iskorišćenja vraća kupon ručno (opcioni razlog; beleži se u audit log kao `COUPON_USE_RELEASED`). Oslobođeno iskorišćenje nestaje iz aktivnih i ostaje samo u istoriji vraćanja.
 
-Kupon se kreira automatski, lenjo, pri prvoj registraciji ikada (`coupon.service.js`'s `ensureWelcomeCoupon`) — nije potrebno ručno ga praviti u admin panelu. Ako se greškom obriše, sledeća registracija će ga ponovo napraviti sa istim podrazumevanim podešavanjima (10%, bez `productDiscount` bloka, dakle ne važi za porudžbine artikala).
+Kupon se kreira automatski, lenjo, pri prvoj registraciji ikada (`coupon.service.js`'s `ensureWelcomeCoupon`) — nije potrebno ručno ga praviti u admin panelu. Ako se greškom obriše, sledeća registracija će ga ponovo napraviti sa istim podrazumevanim podešavanjima (10%; `productDiscount` blok dobija samo kad je prodavnica uključena). To su samo početne vrednosti: već postojeći kupon se ne menja automatski, pa popust na artikle za ranije napravljen kod uključuje admin.
 
 Podrazumevana podešavanja (procenat, vrednost, kod) se mogu promeniti u svakom trenutku direktno iz admin panela (Marketing → Kuponi) — jednom kreiran, kupon se dalje ponaša kao bilo koji drugi i ne prepisuje se pri sledećim pozivima `ensureWelcomeCoupon`. Sam kod je definisan u `src/config/marketing.config.js` (`WELCOME_COUPON_CODE`, `WELCOME_COUPON_DISCOUNT_VALUE`) — ako se kod ikad promeni tamo, prethodno kreirani kupon sa starim kodom ostaje u bazi kao običan kupon i mora se ručno obrisati/deaktivirati.
 

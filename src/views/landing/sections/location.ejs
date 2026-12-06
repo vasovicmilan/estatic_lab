@@ -1,0 +1,27 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- Location -->
+<% if (data.map && data.map.embedUrl) { %>
+  <section class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <p class="section-eyebrow">Gde se nalazimo</p>
+        <h2 class="h3 mb-3"><%= data.map.address %></h2>
+      </div>
+      <div class="col-lg-7">
+        <div class="ratio ratio-4x3 rounded-4 overflow-hidden border">
+          <iframe
+            src="<%= data.map.embedUrl %>"
+            title="<%= data.map.address %>"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <% if (data.googleDataNotice) { %>
+          <%# kept for Google OAuth verification (data use disclosure on the home page), but as fine print %>
+          <p class="home-fineprint mt-3 mb-0"><%= data.googleDataNotice.text %> <a href="<%= data.googleDataNotice.privacyUrl %>">Politika privatnosti</a></p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+<% } %>

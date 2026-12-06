@@ -6,27 +6,14 @@
 <main>
   <%- include("../includes/flash-messages") %>
 
-  <section class="bg-white py-5">
+  <section class="bg-white py-4">
     <div class="container">
       <%- include("../includes/breadcrumbs") %>
 
-      <div class="row g-5 align-items-center">
-        <div class="col-lg-5">
-          <% if (data.package.slika && data.package.slika.url) { %>
-            <div class="position-relative">
-              <div class="ratio ratio-4x3 rounded-4 overflow-hidden bg-light">
-                <img src="<%= data.package.slika.url %>" alt="<%= data.package.slika.alt || data.package.naziv %>" class="w-100 h-100 object-fit-contain p-3 img-clickable"
-                     data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
-                     data-full-src="<%= data.package.slika.url %>" data-full-alt="<%= data.package.naziv %>">
-              </div>
-              <% if (data.package.oznaka || data.package.najbolji) { %>
-                <span class="position-absolute top-0 start-0 m-3 badge <%= data.package.najbolji ? 'text-bg-warning' : 'text-bg-secondary' %>"><%= data.package.oznaka || "Najbolja vrednost" %></span>
-              <% } %>
-            </div>
-          <% } %>
-        </div>
+      <div class="detail-layout">
+        <%- include("../includes/components/media-viewer", { slika: data.package.slika, galerija: data.package.galerija, videi: data.package.videi, naziv: data.package.naziv, oznaka: data.package.oznaka || (data.package.najbolji ? "Najbolja vrednost" : ""), oznakaKlasa: data.package.najbolji ? "text-bg-warning" : "text-bg-secondary" }) %>
 
-        <div class="col-lg-7">
+        <div class="detail-info">
           <p class="section-eyebrow">Paketi</p>
           <h1 class="h2 mb-3"><%= data.package.naziv %></h1>
           <p class="lead text-muted"><%= data.package.kratakOpis %></p>
@@ -98,10 +85,6 @@
       </div>
     </section>
   <% } %>
-
-  <div class="container">
-    <%- include("../includes/components/gallery-video", { galerija: data.package.galerija, videi: data.package.videi }) %>
-  </div>
 
   <% if (data.package.faq && data.package.faq.length > 0) { %>
     <section class="bg-light border-top py-5">

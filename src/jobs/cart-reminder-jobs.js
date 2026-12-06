@@ -1,6 +1,7 @@
 import userService from "../services/user.service.js";
 import couponService from "../services/coupon.service.js";
 import emailService from "../services/email.service.js";
+import productService from "../services/product.service.js";
 import { CART_REMINDER_STAGE1_HOURS, CART_REMINDER_STAGE2_HOURS, CART_DISCOUNT_COOLDOWN_DAYS } from "../config/cart-reminder.config.js";
 import { logInfo, logError } from "../utils/logger.util.js";
 import { alertError } from "../utils/telegram-alert.util.js";
@@ -36,6 +37,16 @@ async function resolveCartForEmail(userId) {
   return userService.getCart(userId);
 }
 
+// recommendations are an extra - a failure here must not cost the customer the reminder itself
+async function resolveRecommendations(cart) {
+  try {
+    return await productService.getCrossSellForProducts(cart.stavke.map((item) => item.productId));
+  } catch (error) {
+    logError("[cron] cart-reminder: recommendations unavailable", error);
+    return [];
+  }
+}
+
 /**
  * Plain "you left items in your cart" nudge, no discount - see
  * cart-reminder.config.js for the wait window. Only ever sent once per
@@ -53,7 +64,7 @@ export async function runCartReminderStage1() {
       try {
         const cart = await resolveCartForEmail(user._id);
         if (cart.stavke.length === 0) continue; // every line dropped out (deleted/inactive products) - nothing to remind about
-        await emailService.sendCartReminderEmail({ email: user.email, firstName: user.firstName }, cart);
+        await emailService.sendCartReminderEmail({ email: user.email, firstName: user.firstName }, cart, await resolveRecommendations(cart));
         await userService.markCartReminderSent(user._id, 1);
         sent += 1;
       } catch (error) {
@@ -88,7 +99,7 @@ export async function runCartReminderStage2() {
       try {
         const cart = await resolveCartForEmail(user._id);
         if (cart.stavke.length === 0) continue;
-        await emailService.sendCartDiscountEmail({ email: user.email, firstName: user.firstName }, cart);
+        await emailService.sendCartDiscountEmail({ email: user.email, firstName: user.firstName }, cart, await resolveRecommendations(cart));
         await userService.markCartReminderSent(user._id, 2);
         sent += 1;
       } catch (error) {

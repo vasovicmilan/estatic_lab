@@ -1,15 +1,14 @@
+<%# Blog posts: even grid of photos (full photo opens on click). Product, service and package pages use media-viewer.ejs. %>
 <% if (galerija && galerija.length > 0) { %>
   <h2 class="h4 mb-3">Galerija</h2>
-  <div class="row g-3 mb-5">
+  <div class="media-grid mb-5">
     <% galerija.forEach(function(img) { %>
       <% if (img && img.url) { %>
-        <div class="col-md-4 col-6">
-          <div class="gallery-thumb-wrap">
-            <img src="<%= img.url %>" alt="<%= img.alt || '' %>" class="gallery-thumb img-clickable"
-                 data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
-                 data-full-src="<%= (img.variants && img.variants.original) || img.url %>" data-full-alt="<%= img.alt || '' %>">
-          </div>
-        </div>
+        <button type="button" class="media-photo img-clickable" aria-label="Uvećaj sliku<%= img.alt ? ': ' + img.alt : '' %>"
+                data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
+                data-full-src="<%= (img.variants && img.variants.original) || img.url %>" data-full-alt="<%= img.alt || '' %>">
+          <img src="<%= img.url %>" alt="<%= img.alt || '' %>" loading="lazy" decoding="async">
+        </button>
       <% } %>
     <% }) %>
   </div>
@@ -17,22 +16,22 @@
 
 <% if (videi && videi.length > 0) { %>
   <h2 class="h4 mb-3">Video</h2>
-  <div class="row g-3 mb-5">
+  <div class="media-row media-row-video mb-5">
     <% videi.forEach(function(v) { %>
       <% if (v && v.url) { %>
-        <div class="col-md-6">
+        <figure class="media-item <%= v.isExternal ? 'media-item-embed' : '' %>">
           <% if (v.isExternal) { %>
-            <div class="ratio ratio-16x9 rounded overflow-hidden">
+            <div class="ratio ratio-16x9 rounded-4 overflow-hidden">
               <iframe src="<%= v.url %>" title="<%= v.title || 'Video' %>" allowfullscreen loading="lazy"></iframe>
             </div>
           <% } else { %>
-            <video controls class="w-100 rounded" <% if (v.thumbnail) { %>poster="<%= v.thumbnail %>"<% } %>>
+            <video controls playsinline preload="metadata" class="media-video" <% if (v.thumbnail) { %>poster="<%= v.thumbnail %>"<% } %>>
               <source src="<%= v.url %>">
               Vaš browser ne podržava prikaz videa.
             </video>
           <% } %>
-          <% if (v.title) { %><p class="small text-muted mt-1 mb-0"><%= v.title %></p><% } %>
-        </div>
+          <% if (v.title) { %><figcaption class="small text-muted mt-2"><%= v.title %></figcaption><% } %>
+        </figure>
       <% } %>
     <% }) %>
   </div>

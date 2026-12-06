@@ -19,23 +19,18 @@
          loading="lazy" decoding="async">
 
   <% } else if (block.tip === "gallery" && block.galerija && block.galerija.length > 0) { %>
-    <div class="row g-2 mb-4">
+    <div class="media-grid mb-4">
       <% block.galerija.forEach(function(img) { %>
-        <div class="col-4">
-          <div class="gallery-thumb-wrap">
-            <img src="<%= img.url %>" alt="<%= img.alt || "" %>" class="gallery-thumb img-clickable"
-                 data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
-                 data-full-src="<%= (img.variants && img.variants.original) || img.url %>" data-full-alt="<%= img.alt || "" %>"
-                 loading="lazy" decoding="async">
-          </div>
-        </div>
+        <button type="button" class="media-photo img-clickable" aria-label="Uvećaj sliku<%= img.alt ? ': ' + img.alt : '' %>"
+                data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
+                data-full-src="<%= (img.variants && img.variants.original) || img.url %>" data-full-alt="<%= img.alt || "" %>">
+          <img src="<%= img.url %>" alt="<%= img.alt || "" %>" loading="lazy" decoding="async">
+        </button>
       <% }) %>
     </div>
 
   <% } else if (block.tip === "video" && block.video && block.video.url) { %>
-    <div class="ratio ratio-16x9 rounded-4 overflow-hidden mb-4">
-      <video controls src="<%= block.video.url %>"></video>
-    </div>
+    <video controls playsinline preload="metadata" class="media-video mx-auto mb-4" src="<%= block.video.url %>"></video>
 
   <% } else if (block.tip === "quote") { %>
     <figure class="pull-quote">

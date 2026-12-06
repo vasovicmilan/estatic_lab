@@ -1,0 +1,6 @@
+<%# Variation editor (public/js/admin-variations.js). The hidden input carries the rows as JSON. %>
+<div data-variation-editor data-config="<%= JSON.stringify(config) %>">
+  <%- include("product-kind", { kinds: config.kinds, selected: selected }) %>
+  <input type="hidden" name="<%= name %>" value="<%= JSON.stringify(value) %>" data-variations-input>
+  <div class="mt-3" data-ve-body></div>
+</div>

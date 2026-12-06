@@ -106,10 +106,11 @@ export function prepareProductTagData(tag, result, query = {}, { categories = []
   };
 }
 
-export function prepareProductDetailData(product, { relatedProducts = [], relatedServices = [], testimonials = [] } = {}) {
+export function prepareProductDetailData(product, { relatedProducts = [], crossSellProducts = [], relatedServices = [], testimonials = [] } = {}) {
   return {
     product,
     relatedProducts,
+    crossSellProducts,
     relatedServices,
     testimonials,
     breadcrumbs: [

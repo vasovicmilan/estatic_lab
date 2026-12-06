@@ -1,0 +1,14 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- Closing CTA -->
+<section class="cta-section py-5 text-white text-center">
+  <div class="container">
+    <% if (features.booking) { %>
+      <h2 class="h3 fw-bold mb-3">Spremni za trenutak opuštanja?</h2>
+      <p class="mb-4">Zakažite svoj termin danas i prepustite se nezi koju zaslužujete.</p>
+    <% } else { %>
+      <h2 class="h3 fw-bold mb-3">Imate pitanje ili želite da naručite?</h2>
+      <p class="mb-4">Pogledajte našu ponudu ili nam se javite - rado ćemo vam pomoći.</p>
+    <% } %>
+    <a href="<%= data.hero.ctaUrl %>" class="btn btn-light btn-lg rounded-pill px-4"><%= data.hero.ctaLabel %></a>
+  </div>
+</section>

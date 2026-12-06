@@ -1,0 +1,30 @@
+<%
+  // one row per size that has measurements entered
+  const rows = [];
+  const seen = {};
+  (data.product.varijante || []).forEach(function(v) {
+    if (!v.mere || !v.mere.length) return;
+    const key = v.velicina || v.naziv;
+    if (seen[key]) return;
+    seen[key] = true;
+    rows.push({ key: key, mere: v.mere });
+  });
+  const columns = [];
+  rows.forEach(function(r) { r.mere.forEach(function(m) { if (columns.indexOf(m.naziv) === -1) columns.push(m.naziv); }); });
+%>
+<% if (rows.length) { %>
+  <p class="small text-muted mb-2">Mere su u centimetrima.</p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th scope="col">Veličina</th><% columns.forEach(function(c) { %><th scope="col"><%= c %></th><% }) %></tr></thead>
+      <tbody>
+        <% rows.forEach(function(r) { %>
+          <tr>
+            <th scope="row"><%= r.key %></th>
+            <% columns.forEach(function(c) { const m = r.mere.find(function(x) { return x.naziv === c; }); %><td><%= m ? m.vrednost : "-" %></td><% }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

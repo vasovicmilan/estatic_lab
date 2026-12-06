@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import { PRODUCT_KIND_VALUES } from "../utils/variation.util.js";
 import ImageSchema from "./schemas/image.schema.js";
 import VideoSchema from "./schemas/video.schema.js";
 import FAQSchema from "./schemas/faq.schema.js";
@@ -70,6 +71,11 @@ const ProductSchema = new Schema(
     // vs accessory" split) to start - can be split apart later if one relationship
     // needs more structure than the others.
     relatedProducts: [{ type: Schema.Types.ObjectId, ref: "Product" }],
+    // hand-picked add-ons ("Uz ovo ide"): shown on the product page, in the cart and in the cart
+    // reminder email. relatedProducts above is the "similar products" list.
+    crossSellProducts: [{ type: Schema.Types.ObjectId, ref: "Product" }],
+    // which fields the admin form offers (utils/variation.util.js); null = inferred from the data
+    productKind: { type: String, enum: [...PRODUCT_KIND_VALUES, null], default: null },
 
     // services this product is used in / recommended alongside - e.g. a serum used
     // during a facial treatment, or an aftercare cream suggested post-treatment.

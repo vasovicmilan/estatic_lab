@@ -9,6 +9,6 @@
     </p>
     ${ctaButton(confirmationUrl, "Potvrdi nalog")}
     ${linkFallback(confirmationUrl)}
-    ${typeof couponCode !== 'undefined' && couponCode ? couponBlock(couponCode, `Iskoristite ${couponDiscount}% popusta na vašu prvu uslugu ili paket.`) : ''}
+    ${typeof couponCode !== 'undefined' && couponCode ? couponBlock(couponCode, `Iskoristite ${couponDiscount}% popusta na vašu prvu ${couponScope}.`) : ''}
   `
 }) %>

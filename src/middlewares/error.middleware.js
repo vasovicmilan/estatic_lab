@@ -2,6 +2,7 @@ import { AppError, wrapError, buildWebErrorContext, buildApiErrorPayload, isApiR
 import { logError, logWarn, maskSensitive } from "../utils/logger.util.js";
 import { alertError } from "../utils/telegram-alert.util.js";
 import { generateErrorId } from "../services/crypto.service.js";
+import { setBaseLocals } from "../config/locals.config.js";
 
 export function notFoundHandler(req, res, next) {
   next(new AppError(`Stranica "${req.originalUrl}" nije pronađena`, 404, { name: "NotFoundError" }));
@@ -65,5 +66,11 @@ export function globalErrorHandler(err, req, res, next) {
   }
 
   const context = buildWebErrorContext(error, req, { errorId });
-  return res.status(context.statusCode).render("error/error", context);
+  setBaseLocals(req, res);
+  return res.status(context.statusCode).render("error/error", context, (renderError, html) => {
+    if (!renderError) return res.send(html);
+    // never let a broken error page hide the original problem (already logged above)
+    logError(`Error page failed to render [${errorId}]`, renderError, { errorId });
+    return res.type("text/plain; charset=utf-8").send(`Došlo je do greške. Kod greške: ${errorId}`);
+  });
 }

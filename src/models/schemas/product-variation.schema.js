@@ -1,20 +1,14 @@
 import { Schema } from "mongoose";
 import ImageSchema from "./image.schema.js";
+import { HEX_COLOR, composeVariationLabel } from "../../utils/variation.util.js";
 
 /**
- * A purchasable variant of a Product - e.g. "50ml" vs "100ml" for a consumable,
- * "Type A replacement head" vs "Type B" for a spare part, or just "Standard" for a
- * product that doesn't really vary. Deliberately freeform (`label`, not `size`/`color`)
- * since the catalog is cosmetic equipment/devices/parts/consumables, not apparel -
- * unlike a clothing shop, there's no single axis every product varies along.
- *
- * For now, input on the admin side can be constrained with a per-category enum/select
- * (e.g. a dropdown of common volumes) without that constraint living in the schema -
- * keeps the data model flexible while the UI keeps entry consistent.
- *
- * This is what gets snapshotted onto Order/OrderItem at purchase time, same role
- * ServicePackageSchema plays for Appointment.variant.
+ * A purchasable variant of a Product - one size/color combination of a garment. All apparel fields
+ * are optional (bags, universal items...). `label` is what gets snapshotted onto Order items; it is
+ * composed from size and color (see utils/variation.util.js), so it never has to be typed by hand.
  */
+const measurement = () => ({ type: Number, min: 0, default: null, set: (v) => (v === "" ? null : v) });
+
 const ProductVariationSchema = new Schema(
   {
     label: {
@@ -22,6 +16,24 @@ const ProductVariationSchema = new Schema(
       required: true,
       trim: true,
     },
+    size: { type: String, trim: true, default: "" },
+    color: { type: String, trim: true, default: "" },
+    // swatch shown on the product page; null = only the color name is shown
+    colorHex: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      set: (v) => (v === "" ? null : v),
+      match: [HEX_COLOR, "Nijansa boje mora biti u obliku #rrggbb"],
+    },
+    material: { type: String, trim: true, default: "" },
+    // measurements in cm
+    bust: measurement(),
+    waist: measurement(),
+    hips: measurement(),
+    length: measurement(),
+    inseam: measurement(),
 
     // optional - only needed when a specific variation has its own distinct part/
     // consumable code worth tracking separately from the product's own `sku`
@@ -101,5 +113,9 @@ const ProductVariationSchema = new Schema(
   },
   { _id: true }
 );
+
+ProductVariationSchema.pre("validate", function composeLabel() {
+  this.label = composeVariationLabel(this);
+});
 
 export default ProductVariationSchema;

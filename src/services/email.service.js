@@ -14,7 +14,7 @@ import { getCurrency } from "../config/runtime-settings.cache.js";
 import { formatMoney } from "../utils/price.util.js";
 import { WELCOME_COUPON_CODE, WELCOME_COUPON_DISCOUNT_VALUE, CART_ABANDONMENT_COUPON_CODE, CART_ABANDONMENT_COUPON_DISCOUNT_VALUE } from "../config/marketing.config.js";
 import { BUSINESS } from "../config/business.config.js";
-import { buildLink } from "../utils/link.builder.js";
+import { buildSiteUrl, buildLink } from "../utils/link.builder.js";
 import { personalizeText } from "../utils/email-personalization.util.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -80,6 +80,11 @@ function adminSubject(tag, summary) {
 
 // ==================== ACCOUNT ====================
 
+// what a general coupon can be spent on, as far as this installation is concerned
+function couponScopeText({ shop, booking }) {
+  return [FEATURES.shop && shop, FEATURES.booking && booking].filter(Boolean).join(" ili ");
+}
+
 export async function sendAccountConfirmationEmail({ email, firstName }, confirmToken) {
   const html = await renderTemplate("account-confirmation", {
     firstName,
@@ -95,6 +100,7 @@ export async function sendAccountConfirmationEmail({ email, firstName }, confirm
     confirmationUrl: buildLink("verifyAccount", { token: confirmToken }),
     couponCode: WELCOME_COUPON_CODE,
     couponDiscount: WELCOME_COUPON_DISCOUNT_VALUE,
+    couponScope: couponScopeText({ shop: "porudžbinu", booking: "uslugu ili paket" }),
   });
   return emailProvider.sendEmail({ to: email, subject: `Dobrodošli u ${siteName()} - potvrdite vaš nalog`, html });
 }
@@ -109,6 +115,7 @@ export async function sendWelcomeEmail({ email, firstName }) {
     firstName,
     couponCode: WELCOME_COUPON_CODE,
     couponDiscount: WELCOME_COUPON_DISCOUNT_VALUE,
+    couponScope: couponScopeText({ shop: "porudžbinu", booking: "uslugu ili paket" }),
   });
   return emailProvider.sendEmail({ to: email, subject: `Dobrodošli u ${siteName()}!`, html });
 }
@@ -351,18 +358,25 @@ export async function notifyAdminNewTestimonial(testimonial) {
   return emailProvider.sendEmail({ to: adminEmail(), subject: adminSubject("TESTIMONIJAL", summary), html });
 }
 
-export async function sendCartReminderEmail({ email, firstName }, cart) {
-  const html = await renderTemplate("cart-reminder", { firstName, stavke: cart.stavke, cartUrl: buildLink("cart") });
+// "Uz ovo ide" lines for the cart reminder emails, with absolute links
+function emailRecommendations(products = []) {
+  return products.map((p) => ({ naziv: p.naziv, cena: p.cena || "", url: buildSiteUrl(`/prodavnica/${p.slug}`) }));
+}
+
+export async function sendCartReminderEmail({ email, firstName }, cart, recommendations = []) {
+  const html = await renderTemplate("cart-reminder", { firstName, stavke: cart.stavke, cartUrl: buildLink("cart"), preporuke: emailRecommendations(recommendations) });
   return emailProvider.sendEmail({ to: email, subject: `Zaboravili ste nešto u korpi - ${siteName()}`, html });
 }
 
-export async function sendCartDiscountEmail({ email, firstName }, cart) {
+export async function sendCartDiscountEmail({ email, firstName }, cart, recommendations = []) {
   const html = await renderTemplate("cart-discount-offer", {
     firstName,
     stavke: cart.stavke,
     cartUrl: buildLink("cart"),
     couponCode: CART_ABANDONMENT_COUPON_CODE,
     couponDiscount: CART_ABANDONMENT_COUPON_DISCOUNT_VALUE,
+    couponScope: couponScopeText({ shop: "porudžbinu iz prodavnice", booking: "uslugu ili paket" }),
+    preporuke: emailRecommendations(recommendations),
   });
   return emailProvider.sendEmail({ to: email, subject: `Poklon kod za vašu korpu - ${siteName()}`, html });
 }
@@ -378,7 +392,7 @@ export async function sendWheelPrizeEmail({ email, firstName, prizeLabel, coupon
     prizeLabel,
     couponCode,
     validUntilLabel: formatDate(validUntil),
-    servicesUrl: buildLink("services"),
+    servicesUrl: FEATURES.booking ? buildLink("services") : `${buildLink("services").replace(/\/usluge$/, "")}/prodavnica`,
   });
   return emailProvider.sendEmail({ to: email, subject: `Vaša nagrada sa točka sreće - ${siteName()}`, html });
 }

@@ -1,3 +1,4 @@
+import * as productService from "../../../services/product.service.js";
 import * as shopService from "../../../services/shop.service.js";
 import * as userService from "../../../services/user.service.js";
 import {
@@ -36,7 +37,12 @@ export async function cartPage(req, res, next) {
   try {
     const { isLoggedIn, userId } = getAuth(req);
     const cart = await shopService.getCart({ isLoggedIn, userId, guestCart: getGuestCart(req) });
-    const viewData = prepareCartData(cart);
+    // a failed recommendation must never take the cart page down with it
+    const crossSell = await productService.getCrossSellForProducts(cart.stavke.map((item) => item.productId)).catch((error) => {
+      logError("[cartPage] Preporuke nisu učitane", error);
+      return [];
+    });
+    const viewData = prepareCartData(cart, { crossSell });
 
     const seo = await shopSeo(req, { title: "Korpa", description: "Pregled vaše korpe" });
     return res.render("shop/cart", {

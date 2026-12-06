@@ -1,3 +1,4 @@
+import { composeVariationLabel, HEX_COLOR } from "../utils/variation.util.js";
 import mongoose from "mongoose";
 import eventEmitter from "../events/event.emitter.js";
 import productRepo from "../repositories/product.repository.js";
@@ -14,6 +15,7 @@ import {
   mapProductsForPublic,
   mapProductForPublicDetail,
   mapProductsForSelect,
+  mapProductForPublicCard,
 } from "../mappers/product.mapper.js";
 import { validateEurPair } from "../utils/eur-price.util.js";
 import { validationError, notFound, conflict, badRequest } from "../utils/error.util.js";
@@ -45,18 +47,35 @@ const adminPopulate = [
   { path: "categories", select: "name slug" },
   { path: "tags", select: "name slug" },
   { path: "relatedProducts", select: "name slug image isActive" },
+  { path: "crossSellProducts", select: "name slug image isActive" },
   { path: "relatedServices", select: "name slug image isActive" },
   { path: "relatedPosts", select: "title slug coverImage status publishedAt" },
 ];
 
 function validateVariations(variations = []) {
+  const combinations = new Set();
   for (const v of variations) {
-    if (!v.label) badRequest("Svaka varijanta mora imati naziv");
+    // composed here too: findByIdAndUpdate does not run subdocument hooks
+    v.label = composeVariationLabel(v);
+    if (v.size || v.color) {
+      const key = [v.size, v.color, v.material].map((x) => String(x || "").trim().toLowerCase()).join("|");
+      if (combinations.has(key)) badRequest(`Varijanta "${v.label}" je uneta dva puta`);
+      combinations.add(key);
+    }
+    if (v.colorHex && !HEX_COLOR.test(v.colorHex)) badRequest(`Varijanta "${v.label}": nijansa boje mora biti u obliku #rrggbb`);
     if (v.price == null || v.price < 0) badRequest(`Varijanta "${v.label}" mora imati validnu cenu`);
     if (v.stock == null || v.stock < 0) badRequest(`Varijanta "${v.label}" mora imati validno stanje zaliha`);
     const eurError = validateEurPair({ price: v.priceEur, oldPrice: v.compareAtPriceEur }, `Varijanta "${v.label}"`);
     if (eurError) badRequest(eurError);
   }
+}
+
+// The admin form has no field for a variation's own image, so a submitted row never carries one.
+// Without this, every save would wipe images set by an import or through the API.
+// An explicit `image: null` still removes it.
+function keepVariationImages(previous = [], next = []) {
+  const images = new Map(previous.filter((v) => v.image?.img).map((v) => [String(v._id), v.image]));
+  return next.map((v) => (v.image === undefined && v._id && images.has(String(v._id)) ? { ...v, image: images.get(String(v._id)) } : v));
 }
 
 function findVariation(product, variantId) {
@@ -100,6 +119,7 @@ export async function createDraftProduct(data) {
     name: data.name,
     sku: data.sku.toLowerCase().trim(),
     slug: data.slug || null,
+    productKind: data.productKind || null,
     isActive: false,
     variations: [],
   };
@@ -125,7 +145,7 @@ export async function addDetailsAndMedia(productId, data) {
   const existing = await productRepo.findProductById(productId);
   if (!existing) notFound("Proizvod");
 
-  const variations = data.variations ?? existing.variations ?? [];
+  const variations = data.variations ? keepVariationImages(existing.variations, data.variations) : existing.variations ?? [];
   validateVariations(variations);
 
   const nextImage = data.image ?? existing.image ?? null;
@@ -135,6 +155,7 @@ export async function addDetailsAndMedia(productId, data) {
 
   const updated = await productRepo.updateProductById(productId, {
     variations,
+    productKind: data.productKind ?? existing.productKind ?? null,
     categories: data.categories ?? existing.categories ?? [],
     tags: data.tags ?? existing.tags ?? [],
     shortDescription: data.shortDescription ?? existing.shortDescription ?? "",
@@ -157,6 +178,7 @@ export async function addSeoAndPublish(productId, data) {
   const merged = {
     seoKeywords: data.seoKeywords ?? existing.seoKeywords ?? [],
     relatedProducts: data.relatedProducts ?? existing.relatedProducts ?? [],
+    crossSellProducts: data.crossSellProducts ?? existing.crossSellProducts ?? [],
     relatedServices: data.relatedServices ?? existing.relatedServices ?? [],
     relatedPosts: data.relatedPosts ?? existing.relatedPosts ?? [],
     faq: data.faq ?? existing.faq ?? [],
@@ -209,7 +231,10 @@ export async function updateProductById(productId, data) {
   const existing = await productRepo.findProductById(productId);
   if (!existing) notFound("Proizvod");
 
-  if (data.variations?.length) validateVariations(data.variations);
+  if (data.variations?.length) {
+    data = { ...data, variations: keepVariationImages(existing.variations, data.variations) };
+    validateVariations(data.variations);
+  }
 
   if (data.sku && data.sku.toLowerCase().trim() !== existing.sku) {
     const conflicting = await productRepo.findProductBySku(data.sku);
@@ -355,7 +380,7 @@ export async function attachProductCountsToCategories(categories = []) {
 // multiselect. Used by product.controller.js (relatedProducts field) and
 // service.controller.js (relatedProducts field on the service form).
 export async function getProductsForSelect(excludeId = null) {
-  const { data } = await productRepo.findProducts({ limit: 100, sort: { name: 1 }, populateFields: [] });
+  const data = await productRepo.findAllForSelect();
   const products = excludeId ? data.filter((p) => p._id.toString() !== excludeId.toString()) : data;
   return mapProductsForSelect(products);
 }
@@ -365,6 +390,53 @@ export async function getPublicProductBySlug(slug) {
   const product = await productRepo.findProductBySlug(slug, { populateFields: adminPopulate });
   if (!product || !product.isActive) notFound("Proizvod");
   return mapProductForPublicDetail(product);
+}
+
+// ==================== RECOMMENDATIONS ====================
+const RECOMMENDATION_LIMIT = 4;
+
+const toIds = (list = []) => list.map((p) => String(p?._id || p));
+
+// active products for a hand-picked id list, in the admin's order
+async function activeCards(ids, { exclude = new Set(), inStockOnly = false, limit = RECOMMENDATION_LIMIT } = {}) {
+  const wanted = [...new Set(ids)].filter((id) => !exclude.has(id));
+  if (!wanted.length) return [];
+  const found = await productRepo.findProductsByIds(wanted);
+  const byId = new Map(found.map((p) => [String(p._id), p]));
+  const cards = wanted.map((id) => byId.get(id)).filter((p) => p?.isActive).map((p) => mapProductForPublicCard(p));
+  return cards.filter((card) => !inStockOnly || card.naStanju).slice(0, limit);
+}
+
+/**
+ * Product page blocks. `crossSell` is the hand-picked "Uz ovo ide" list. `similar` is the hand-picked
+ * list, or - when that is empty - the newest in-stock products from the same categories.
+ */
+export async function getProductRecommendations(productId) {
+  const product = await productRepo.findProductById(productId, { populateFields: [] });
+  if (!product) return { crossSell: [], similar: [] };
+  const self = new Set([String(product._id)]);
+
+  const crossSell = await activeCards(toIds(product.crossSellProducts), { exclude: self });
+  const shown = new Set([...self, ...crossSell.map((c) => c.id)]);
+  let similar = await activeCards(toIds(product.relatedProducts), { exclude: shown });
+
+  if (!product.relatedProducts?.length && product.categories?.length) {
+    const { data } = await productRepo.findProducts({
+      filters: { category: product.categories, isActive: true, inStock: true },
+      limit: RECOMMENDATION_LIMIT + shown.size,
+    });
+    similar = data.filter((p) => !shown.has(String(p._id))).slice(0, RECOMMENDATION_LIMIT).map((p) => mapProductForPublicCard(p));
+  }
+
+  return { crossSell, similar };
+}
+
+/** "Uz ovo ide" for a set of products already in a cart: only in-stock ones, never what is in it. */
+export async function getCrossSellForProducts(productIds = []) {
+  const inCart = new Set(productIds.map(String));
+  if (!inCart.size) return [];
+  const products = await productRepo.findProductsByIds([...inCart], { populateFields: [] });
+  return activeCards(products.flatMap((p) => toIds(p.crossSellProducts)), { exclude: inCart, inStockOnly: true });
 }
 
 // ==================== STOCK ====================
@@ -451,6 +523,8 @@ export async function countProductsReferencingPost(postId) {
 }
 
 export default {
+  getProductRecommendations,
+  getCrossSellForProducts,
   listProducts,
   getProductById,
   getProductForEdit,

@@ -155,8 +155,11 @@ export async function productDetails(req, res, next) {
     const testimonials = await testimonialService.getApprovedTestimonials({ product: product.id, limit: 10 });
     const ratingSummary = await testimonialService.getRatingSummary({ product: product.id });
 
+    const recommendations = await productService.getProductRecommendations(product.id);
+
     const viewData = prepareProductDetailData(product, {
-      relatedProducts: product.povezaniProizvodi || [],
+      relatedProducts: recommendations.similar,
+      crossSellProducts: recommendations.crossSell,
       relatedServices: product.povezaneUsluge || [],
       testimonials,
     });

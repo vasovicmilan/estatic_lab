@@ -3,6 +3,7 @@ import { formatPrice, formatMoney, strikeOldPrice } from "../utils/price.util.js
 import { formatEur, formatEurRange } from "../utils/eur-price.util.js";
 import { renderContentBlocks, contentBlocksToPlainText } from "../utils/content-blocks.util.js";
 import { formatImage } from "../utils/image-format.util.js";
+import { MEASUREMENTS, sizeRank, inferProductKind } from "../utils/variation.util.js";
 
 const BADGE_LABELS = {
   none: null,
@@ -72,11 +73,17 @@ function mapVariations(variations = []) {
   const sorted = [...variations].sort((a, b) => {
     if (a.isBest !== b.isBest) return a.isBest ? -1 : 1;
     if ((a.order || 0) !== (b.order || 0)) return (a.order || 0) - (b.order || 0);
+    if (sizeRank(a.size) !== sizeRank(b.size)) return sizeRank(a.size) - sizeRank(b.size);
     return String(a._id).localeCompare(String(b._id));
   });
   return sorted.map((v) => ({
     id: v._id?.toString(),
     naziv: v.label,
+    velicina: v.size || null,
+    boja: v.color || null,
+    bojaHex: v.colorHex || null,
+    materijal: v.material || null,
+    mere: MEASUREMENTS.filter((m) => v[m.name] != null).map((m) => ({ naziv: m.label, vrednost: v[m.name] })),
     sku: v.sku || null,
     cena: v.price,
     staraCena: strikeOldPrice(v.compareAtPrice, v.price) || null,
@@ -136,6 +143,9 @@ export function mapProductForAdminDetail(product) {
     povezaniProizvodi: (product.relatedProducts || [])
       .filter((p) => p && typeof p === "object" && p.name)
       .map((p) => ({ id: p._id?.toString(), naziv: p.name, slug: p.slug, slika: formatImage(p.image) })),
+    uzOvoIde: (product.crossSellProducts || [])
+      .filter((p) => p && typeof p === "object" && p.name)
+      .map((p) => ({ id: p._id?.toString(), naziv: p.name, slug: p.slug, slika: formatImage(p.image) })),
     povezaneUsluge: (product.relatedServices || [])
       .filter((s) => s && typeof s === "object" && s.name)
       .map((s) => ({ id: s._id?.toString(), naziv: s.name, slug: s.slug, slika: formatImage(s.image) })),
@@ -178,6 +188,8 @@ export function mapProductForEdit(product) {
     seoKeywords: product.seoKeywords || [],
     variations: product.variations || [],
     relatedProducts: (product.relatedProducts || []).map((p) => p._id?.toString() || p.toString()),
+    crossSellProducts: (product.crossSellProducts || []).map((p) => p._id?.toString() || p.toString()),
+    productKind: product.productKind || inferProductKind(product),
     relatedServices: (product.relatedServices || []).map((s) => s._id?.toString() || s.toString()),
     relatedPosts: (product.relatedPosts || []).map((p) => p._id?.toString() || p.toString()),
     faq: product.faq || [],

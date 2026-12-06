@@ -1,0 +1,18 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- Our team -->
+<% if (data.featuredExperts && data.featuredExperts.length > 0) { %>
+  <section class="bg-light py-5">
+    <div class="container">
+      <p class="section-eyebrow justify-content-center d-flex">Naš tim</p>
+      <h2 class="h3 mb-4 text-center">Upoznajte naš tim</h2>
+      <div class="row g-4">
+        <% data.featuredExperts.forEach(function(expert) { %>
+          <div class="col-md-3">
+            <%- include("../../includes/components/card-expert", { expert: expert }) %>
+          </div>
+        <% }) %>
+      </div>
+      <div class="text-center mt-4"><a href="/nas-tim" class="btn btn-outline-primary rounded-pill px-4">Upoznajte ceo tim</a></div>
+    </div>
+  </section>
+<% } %>

@@ -1,0 +1,22 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- Blog -->
+<% if (data.latestPosts && data.latestPosts.length > 0) { %>
+  <section class="bg-white border-top py-5">
+    <div class="container">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+          <p class="section-eyebrow mb-2">Sa bloga</p>
+          <h2 class="h3 mb-0">Saveti i objašnjenja iz struke</h2>
+        </div>
+        <a href="/blog" class="fw-semibold text-decoration-none text-primary-emphasis">Svi tekstovi &rarr;</a>
+      </div>
+      <div class="row g-4">
+        <% data.latestPosts.forEach(function(post) { %>
+          <div class="col-md-4">
+            <%- include("../../includes/components/card-post", { post: post }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+<% } %>

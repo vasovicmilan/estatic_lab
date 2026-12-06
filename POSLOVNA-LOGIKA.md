@@ -103,6 +103,8 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 **Zašto ovaj pristup za dostavu.** Automatski obračun cene dostave za teretne artikle nije moguć bez stvarnog dogovora sa kurirskom službom, jer cena zavisi od konkretne isporuke. Umesto da se porudžbina finalizuje sa netačnom (ili nikakvom) cenom dostave, porudžbina sa bar jednim teretnim artiklom ide na **čekanje procene**: administrator ručno unosi stvarnu cenu, i tek tada klijent može da potvrdi porudžbinu putem linka poslatog na email.
 
 **Kako je rešeno.**
+- Admin pri unosu bira vrstu artikla (odeća, obuća, dodaci, jedan artikal, varijante po nazivu, uređaj), pa forma traži samo polja koja toj vrsti trebaju.
+- Prodaja uz artikal: ručno izabrani dodaci "Uz ovo ide" (stranica artikla, korpa, podsetnik korpe) i "Slični proizvodi", automatski iz iste kategorije kad nisu izabrani.
 - Gosti (neprijavljeni) mogu kompletirati kupovinu i potvrđuju porudžbinu putem sigurnog linka na email, nije potreban nalog.
 - Životni ciklus: Na čekanju → U obradi → Poslato → Dostavljeno → **Završeno** (konačno, nema puta nazad ka otkazivanju, vraćanju ili povraćaju novca odatle). Ova konačnost direktno određuje tajming partnerske provizije (videti sekciju 8).
 - Usput moguće grane: Otkazana (pre slanja), Vraćena (nakon prijema), Povraćaj novca.
@@ -135,7 +137,7 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 
 **Poslovni izazov.** Novi korisnici treba da dobiju podsticaj za prvu kupovinu, automatski, bez ručnog rada administratora po svakoj registraciji.
 
-**Kako je rešeno.** Pri svakoj registraciji (lozinkom ili Google-om), korisnik automatski dobija email sa kodom **DOBRODOSLI10** (10% popusta na usluge i pakete, ne i na artikle). Kod je **zajednički** za sve nove korisnike: zaštita od višestrukog korišćenja od strane istog klijenta ide preko već postojećeg `maxUsesPerUser` ograničenja na samom kuponu (podrazumevano 1), umesto generisanja posebnog jedinstvenog koda po korisniku (jednostavnije, manje zapisa u bazi, ista zaštita). Kupon se kreira automatski, lenjo, pri prvoj registraciji ikada, samoispravljajući se ako se greškom obriše.
+**Kako je rešeno.** Pri svakoj registraciji (lozinkom ili Google-om), korisnik automatski dobija email sa kodom **DOBRODOSLI10** (10% popusta na usluge i pakete, a uz uključenu prodavnicu i na artikle). Kod je **zajednički** za sve nove korisnike: zaštita od višestrukog korišćenja od strane istog klijenta ide preko već postojećeg `maxUsesPerUser` ograničenja na samom kuponu (podrazumevano 1), umesto generisanja posebnog jedinstvenog koda po korisniku (jednostavnije, manje zapisa u bazi, ista zaštita). Kupon se kreira automatski, lenjo, pri prvoj registraciji ikada, samoispravljajući se ako se greškom obriše.
 
 Google prijava šalje poseban "dobrodošli" email sa istim kuponom. Email se šalje iako Google adresa dolazi već verifikovana, jer korisnik inače ne bi dobio ni kupon.
 

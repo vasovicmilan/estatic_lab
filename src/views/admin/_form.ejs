@@ -61,14 +61,14 @@
                   <h6 class="text-uppercase text-muted small fw-bold mb-2"><%= field.sectionTitle %></h6>
                 </div>
               <% } %>
-              <div class="col-md-<%= field.width || 12 %> mb-3" data-field-wrapper="<%= field.name %>">
+              <div class="col-md-<%= field.width || 12 %> mb-3" data-field-wrapper="<%= field.name %>"<% if (field.folded) { %> data-folded-field<% } %>>
 
-                <% if (field.type !== 'checkbox' && field.type !== 'hidden' && field.type !== 'checkbox-group' && field.type !== 'content-blocks' && field.type !== 'schedule' && field.type !== 'multiselect' && field.type !== 'repeater' && field.type !== 'comparison-table') { %>
+                <% if (field.type !== 'checkbox' && field.type !== 'hidden' && field.type !== 'checkbox-group' && field.type !== 'content-blocks' && field.type !== 'schedule' && field.type !== 'multiselect' && field.type !== 'repeater' && field.type !== 'comparison-table' && field.type !== 'variations' && field.type !== 'product-kind') { %>
                   <label for="<%= field.name %>" class="form-label">
                     <%= field.label %>
                     <% if (field.required) { %><span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden">(obavezno)</span><% } %>
                   </label>
-                <% } else if (field.type === 'content-blocks' || field.type === 'schedule' || field.type === 'multiselect' || field.type === 'repeater' || field.type === 'comparison-table') { %>
+                <% } else if (field.type === 'content-blocks' || field.type === 'schedule' || field.type === 'multiselect' || field.type === 'repeater' || field.type === 'comparison-table' || field.type === 'variations') { %>
                   <div class="form-label" id="<%= field.name %>_label">
                     <%= field.label %>
                     <% if (field.required) { %><span class="text-danger" aria-hidden="true">*</span><span class="visually-hidden">(obavezno)</span><% } %>
@@ -139,6 +139,20 @@
                     <span class="text-muted">Izaberite paket da vidite šta sadrži.</span>
                   </div>
 
+                <% } else if (field.type === 'product-kind') { %>
+                  <%- include("components/product-kind", { kinds: field.kinds, selected: (typeof data.formData !== 'undefined' && data.formData[field.name]) || field.value }) %>
+
+                <% } else if (field.type === 'variations') { %>
+                  <%
+                    let variationValue = typeof data.formData !== 'undefined' && data.formData[field.name] !== undefined ? data.formData[field.name] : field.value;
+                    if (typeof variationValue === 'string') {
+                      try { variationValue = JSON.parse(variationValue); } catch (e) { variationValue = []; }
+                    }
+                    if (!Array.isArray(variationValue)) variationValue = [];
+                    const selectedKind = (typeof data.formData !== 'undefined' && data.formData.productKind) || field.kind;
+                  %>
+                  <%- include("components/variation-editor", { name: field.name, value: variationValue, config: field.config, selected: selectedKind }) %>
+
                 <% } else if (field.type === 'multiselect') { %>
                   <%
                     let selectedValues = typeof data.formData !== 'undefined' && data.formData[field.name] !== undefined ? data.formData[field.name] : field.value;
@@ -169,7 +183,7 @@
                         </span>
                       <% }) %>
                     </div>
-                    <small class="text-muted d-block mt-1" data-multiselect-empty <%- selectedValues.length ? 'style="display:none"' : '' %>>Ništa nije izabrano.</small>
+                    <div class="small text-muted mt-1" data-multiselect-empty <%- selectedValues.length ? 'style="display:none"' : '' %>>Ništa nije izabrano.</div>
                   </div>
 
                 <% } else if (field.type === 'repeater') { %>
@@ -189,7 +203,7 @@
                     <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-repeater-add>
                       <i class="bi bi-plus-lg"></i> <%= field.addLabel || "Dodaj stavku" %>
                     </button>
-                    <small class="text-muted d-block mt-2" data-repeater-empty <%- repeaterValue.length ? 'style="display:none"' : '' %>>Nijedna stavka nije dodata.</small>
+                    <div class="small text-muted mt-2" data-repeater-empty <%- repeaterValue.length ? 'style="display:none"' : '' %>>Nijedna stavka nije dodata.</div>
                   </div>
 
                 <% } else if (field.type === 'comparison-table') { %>
@@ -368,6 +382,7 @@
 
 <script src="/js/admin-form-steps.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-multiselect.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<script src="/js/admin-variations.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-repeater.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-comparison-table.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-content-blocks.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>

@@ -1,0 +1,36 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- About -->
+<% if (data.intro && (data.intro.lead || data.intro.who || data.intro.closing)) { %>
+  <section class="bg-white border-top border-bottom py-5">
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-7">
+          <p class="section-eyebrow">O nama</p>
+          <h2 class="h3 mb-4"><%= data.intro.title %></h2>
+          <% if (data.intro.lead) { %><p class="text-muted"><%= data.intro.lead %></p><% } %>
+          <% if (data.intro.who) { %><p class="text-muted"><%= data.intro.who %></p><% } %>
+          <% if (data.intro.closing) { %><p class="text-muted mb-0"><%= data.intro.closing %></p><% } %>
+        </div>
+        <% if (features.booking && data.intro.massages && data.intro.massages.length > 0) { %>
+        <div class="col-lg-5">
+          <div class="bg-light border rounded-4 p-4">
+            <h3 class="h6 text-primary-emphasis mb-3">Naše masaže</h3>
+            <div class="d-flex flex-column">
+              <% data.intro.massages.forEach(function(m, i) { %>
+                <a href="<%= m.href %>" class="d-flex align-items-baseline gap-3 py-3 px-2 border-bottom massage-list-item text-decoration-none text-reset">
+                  <span class="massage-index small">0<%= i + 1 %></span>
+                  <div>
+                    <div class="fw-semibold small"><%= m.title %></div>
+                    <div class="text-muted small"><%= m.text %></div>
+                  </div>
+                </a>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+        <% } %>
+      </div>
+      <% if (features.booking && data.intro.packages) { %><p class="text-muted mt-4 mb-0"><%= data.intro.packages %></p><% } %>
+    </div>
+  </section>
+<% } %>

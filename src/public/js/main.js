@@ -378,6 +378,18 @@ document.addEventListener("DOMContentLoaded", () => {
       prevBtn.addEventListener("click", () => showImageAt(currentIndex - 1));
       nextBtn.addEventListener("click", () => showImageAt(currentIndex + 1));
 
+      // swipe left/right on touch screens
+      let touchX = null;
+      lightboxEl.addEventListener("touchstart", (event) => {
+        touchX = event.touches.length === 1 ? event.touches[0].clientX : null;
+      }, { passive: true });
+      lightboxEl.addEventListener("touchend", (event) => {
+        if (touchX === null || galleryItems.length < 2) return;
+        const delta = event.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(delta) > 50) showImageAt(currentIndex + (delta < 0 ? 1 : -1));
+      }, { passive: true });
+
       // only listens while the lightbox is actually open, so the arrow keys
       // don't hijack normal page scrolling/navigation the rest of the time
       lightboxEl.addEventListener("keydown", (event) => {

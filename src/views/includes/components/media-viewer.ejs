@@ -1,0 +1,66 @@
+<%
+  // Main picture, gallery and videos of a product / service / package in one place.
+  // Swipe works without JavaScript; /js/media-viewer.js adds thumbnails, arrows and fits the frame to the first photo.
+  const items = [];
+  const addImage = function(img, alt) {
+    if (!img || !img.url) return;
+    if (items.some(function(i) { return i.url === img.url; })) return;
+    const v = img.variants || {};
+    items.push({ type: 'image', url: img.url, alt: img.alt || alt || '', full: v.original || img.url, thumb: v.thumb || img.url });
+  };
+  addImage(slika, naziv);
+  (galerija || []).forEach(function(img) { addImage(img, naziv); });
+  (videi || []).forEach(function(v) {
+    if (v && v.url) items.push({ type: v.isExternal ? 'embed' : 'video', url: v.url, title: v.title || 'Video', thumb: v.thumbnail || '' });
+  });
+%>
+<% if (items.length) { %>
+<div class="media-viewer <%= items.length > 1 ? 'has-thumbs' : '' %>" data-media-viewer>
+  <div class="mv-stage">
+    <div class="mv-track" data-mv-track>
+      <% items.forEach(function(item, i) { %>
+        <div class="mv-slide" data-mv-slide>
+          <% if (item.type === 'image') { %>
+            <button type="button" class="mv-zoom img-clickable" aria-label="Uvećaj sliku<%= item.alt ? ': ' + item.alt : '' %>"
+                    data-bs-toggle="modal" data-bs-target="#imageLightboxModal"
+                    data-full-src="<%= item.full %>" data-full-alt="<%= item.alt %>">
+              <img src="<%= item.url %>" alt="<%= item.alt %>" <%- i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+            </button>
+          <% } else if (item.type === 'video') { %>
+            <%# #t=0.1 shows the clip's own first frame, in its real proportions %>
+            <video controls playsinline preload="metadata" src="<%= item.url %>#t=0.1" aria-label="<%= item.title %>">Vaš browser ne podržava prikaz videa.</video>
+          <% } else { %>
+            <div class="ratio ratio-16x9"><iframe src="<%= item.url %>" title="<%= item.title %>" allowfullscreen loading="lazy"></iframe></div>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+    <% if (typeof oznaka !== 'undefined' && oznaka) { %>
+      <span class="mv-badge badge <%= oznakaKlasa %>"><%= oznaka %></span>
+    <% } %>
+    <% if (items.length > 1) { %>
+      <button type="button" class="mv-arrow mv-prev" data-mv-prev aria-label="Prethodno" hidden><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+      <button type="button" class="mv-arrow mv-next" data-mv-next aria-label="Sledeće" hidden><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <span class="mv-count" data-mv-count>1 / <%= items.length %></span>
+    <% } %>
+  </div>
+  <% if (items.length > 1) { %>
+    <div class="mv-thumbs" data-mv-thumbs>
+      <% items.forEach(function(item, i) { %>
+        <button type="button" class="mv-thumb" data-mv-thumb aria-current="<%= i === 0 %>"
+                aria-label="<%= item.type === 'image' ? 'Slika ' + (i + 1) : item.title %>">
+          <% if (item.type === 'image') { %>
+            <img src="<%= item.thumb %>" alt="" loading="lazy" decoding="async">
+          <% } else { %>
+            <% if (item.type === 'video') { %><video muted playsinline preload="metadata" src="<%= item.url %>#t=0.1" tabindex="-1"></video><% } %>
+            <span class="mv-play" aria-hidden="true"></span>
+          <% } %>
+        </button>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<script src="/js/media-viewer.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script>
+<% } else { %>
+  <img src="/images/site/product-placeholder.svg" width="800" height="800" class="img-fluid rounded-4" alt="Fotografija uskoro">
+<% } %>

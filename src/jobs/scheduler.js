@@ -31,7 +31,9 @@ const TIMEZONE = process.env.CRON_TIMEZONE || "Europe/Belgrade";
 // otherwise every worker would independently fire the same jobs and you'd get N
 // copies of every report email.
 const INSTANCE_ID = process.env.NODE_APP_INSTANCE;
-const IS_SCHEDULER_INSTANCE = INSTANCE_ID === undefined || INSTANCE_ID === "0";
+// An empty value counts as unset: dotenv turns a bare "NODE_APP_INSTANCE=" line in .env into "",
+// which would otherwise silently switch every scheduled job off.
+const IS_SCHEDULER_INSTANCE = !INSTANCE_ID || INSTANCE_ID === "0";
 
 export function startScheduler() {
   if (!IS_SCHEDULER_INSTANCE) {

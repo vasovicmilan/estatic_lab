@@ -105,7 +105,7 @@ committed** - not even the delete itself.
 | **Tag** | `Package.tags[]`, `Post.tags[]`, `Product.tags[]`, `Service.tags[]` |
 | **Service** (after Tier-1 checks) | `Employee.services[]`, `Coupon.applicableServices[]`, `Product.relatedServices[]` |
 | **Package** (after Tier-1 checks) | `Coupon.applicablePackages[]` |
-| **Product** (after Tier-1 checks) | `Coupon.applicableProducts[]`, other products' `relatedProducts[]`, `Service.relatedProducts[]` |
+| **Product** (after Tier-1 checks) | `Coupon.applicableProducts[]`, other products' `relatedProducts[]` and `crossSellProducts[]`, `Service.relatedProducts[]` |
 | **Partner** (after Tier-1 checks) | `Coupon.partner` (unset) |
 
 An important distinction from **Tag**: Category has structure (Tier 0 above)

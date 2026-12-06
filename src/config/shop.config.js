@@ -1,5 +1,8 @@
 export const DEFAULT_SHIPPING_PRICE = Number(process.env.DEFAULT_SHIPPING_PRICE || 350);
 
+// preselected kind for a new product (see utils/variation.util.js)
+export const DEFAULT_PRODUCT_KIND = process.env.DEFAULT_PRODUCT_KIND || "single";
+
 // How long a customer has to confirm their order via the emailed token. Once this
 // passes, the customer can no longer self-confirm (see order.service.js's
 // confirmOrder) - but the record itself isn't deleted yet, see below.
@@ -20,4 +23,4 @@ export const TEMP_ORDER_RETENTION_HOURS = Number(process.env.TEMP_ORDER_RETENTIO
 // return the order and the commission would need to be reversed
 export const ORDER_COMMISSION_GRACE_PERIOD_DAYS = Number(process.env.ORDER_COMMISSION_GRACE_PERIOD_DAYS || 14);
 
-export default { DEFAULT_SHIPPING_PRICE, TEMP_ORDER_TOKEN_TTL_MINUTES, TEMP_ORDER_RETENTION_HOURS, ORDER_COMMISSION_GRACE_PERIOD_DAYS };
+export default { DEFAULT_PRODUCT_KIND, DEFAULT_SHIPPING_PRICE, TEMP_ORDER_TOKEN_TTL_MINUTES, TEMP_ORDER_RETENTION_HOURS, ORDER_COMMISSION_GRACE_PERIOD_DAYS };

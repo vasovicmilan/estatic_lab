@@ -2,7 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { test, expect, typeSlowly } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton } from "../../scripts/slow-actions.js";
+import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton, clickVisibly, revealFormStepOf } from "../../scripts/slow-actions.js";
 import { expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import Product from "../../../src/models/product.model.js";
 
@@ -16,11 +16,11 @@ const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../../fixtures/placeholder.jp
  * prepareProductDetailsMediaStepData / prepareProductSeoPublishStepData), each
  * phase its own full page load and POST - not a single long form. Combines
  * everything the other admin-creation tutorials introduced separately: a
- * repeater (kreiranje-paketa), a required image upload (kreiranje-paketa,
+ * product-kind chooser with its variation editor, a required image upload (kreiranje-paketa,
  * kreiranje-blog-posta), and the block-based content editor
  * (kreiranje-blog-posta) - all on ONE entity, across 3 separate page loads.
  * Only the fields that actually matter for a working, published product are
- * filled - many optional fields (gallery, video, related products, FAQ,
+ * filled - many optional fields (gallery, video, similar products, FAQ,
  * long description) are left alone, same "don't exhaustively fill every field"
  * choice every other admin-creation tutorial in this set makes.
  */
@@ -43,6 +43,17 @@ test.describe("Tutorial: kreiranje proizvoda", () => {
     const productName = `Serum za lice sa vitaminom C ${suffix}`;
     const productSku = `SRM-VITC-${suffix}`;
 
+    // jedan već postojeći dodatak, da bi u fazi 3 imalo šta da se izabere kao "Uz ovo ide"
+    const addon = await Product.create({
+      name: `Četkica za nanošenje seruma ${suffix}`,
+      slug: `cetkica-za-serum-${suffix}`,
+      sku: `CTK-${suffix}`,
+      shortDescription: "Mekana četkica za ravnomerno nanošenje.",
+      isActive: true,
+      image: { img: "/images/site/default-og.webp", imgDesc: "Četkica za nanošenje seruma" },
+      variations: [{ label: "Standard", price: 600, stock: 20, isActive: true }],
+    });
+
     await tut.step("admin-prijava", async () => {
       await loginViaUISlowly(page, { email: adminEmail });
     });
@@ -55,6 +66,13 @@ test.describe("Tutorial: kreiranje proizvoda", () => {
     await tut.step("faza1-naziv-i-sku", async () => {
       await typeSlowly(page.locator('input[name="name"]'), productName);
       await typeSlowly(page.locator('input[name="sku"]'), productSku);
+    });
+
+    // vrsta artikla određuje koja polja nudi uređivač varijanti u sledećoj fazi
+    await tut.step("faza1-vrsta-artikla", async () => {
+      const kind = page.locator("label.ve-kind", { hasText: "Varijante po nazivu" });
+      await clickVisibly(kind, { mobile: false });
+      await expect(kind.locator('input[name="productKind"]')).toBeChecked();
     });
 
     await tut.step("faza1-nastavak", async () => {
@@ -70,14 +88,14 @@ test.describe("Tutorial: kreiranje proizvoda", () => {
     });
 
     await tut.step("faza2-dodavanje-varijante", async () => {
-      // isti "repeater" widget kao kod paketa - klik dodaje nov red u DOM,
-      // sadrzaj se sinhronizuje u skriveno JSON polje
-      const variationsRepeater = page.locator('[data-repeater="variations"]');
-      await variationsRepeater.locator("[data-repeater-add]").click();
-      const newRow = variationsRepeater.locator("[data-repeater-row]").last();
-      await typeSlowly(newRow.locator('[data-repeater-field="label"]'), "30ml");
-      await typeSlowly(newRow.locator('[data-repeater-field="price"]'), "2900");
-      await typeSlowly(newRow.locator('[data-repeater-field="stock"]'), "25");
+      const editor = page.locator("[data-variation-editor]");
+      await editor.locator("[data-ve-add]").click();
+      const row = editor.locator("[data-ve-row]").last();
+      await typeSlowly(row.locator('input[placeholder="npr. 250 ml"]'), "30 ml");
+      await typeSlowly(row.locator("[data-ve-price]"), "2900");
+      // novi red već ima 0 u polju za zalihe - prvo ga praznimo
+      await row.locator("[data-ve-stock]").fill("");
+      await typeSlowly(row.locator("[data-ve-stock]"), "25");
     });
 
     await tut.step("faza2-otpremanje-slike", async () => {
@@ -90,18 +108,30 @@ test.describe("Tutorial: kreiranje proizvoda", () => {
       await expect(page.getByText("Faza 3 od 3")).toBeVisible();
     });
 
-    // --- faza 3: dostava, objava ---
+    // --- faza 3: preporuke, dostava, objava ---
+    await tut.step("faza3-uz-ovo-ide", async () => {
+      const picker = page.locator('[data-multiselect-name="crossSellProducts"]');
+      await revealFormStepOf(picker);
+      await picker.locator("[data-multiselect-source]").selectOption(addon._id.toString());
+      await picker.locator("[data-multiselect-add]").click();
+      await expect(picker.locator("[data-multiselect-chip]")).toHaveCount(1);
+    });
+
     await tut.step("faza3-nacin-dostave", async () => {
       // eksplicitno biramo "standard" (isto što i podrazumevano) samo da bi se
       // ovo polje uopšte prikazalo u tutorijalu - stvarno bitno postaje tek za
       // velike/teške artikle (videti scenario "dostava-velikog-artikla")
-      await page.locator('select[name="shippingClass"]').selectOption("standard");
+      const shipping = page.locator('select[name="shippingClass"]');
+      await revealFormStepOf(shipping);
+      await shipping.selectOption("standard");
     });
 
     await tut.step("faza3-objavljivanje", async () => {
       // "Objavi proizvod odmah" je već čekirano po podrazumevanoj vrednosti -
       // ne dira se, samo se čuva
-      await page.locator("[data-submit-btn]").click();
+      const submit = page.locator("[data-submit-btn]");
+      await revealFormStepOf(submit);
+      await submit.click();
       await expectFlashSuccess(page);
     });
 
@@ -110,7 +140,9 @@ test.describe("Tutorial: kreiranje proizvoda", () => {
     expect(product.name).toBe(productName);
     expect(product.isActive).toBe(true);
     expect(product.variations).toHaveLength(1);
-    expect(product.variations[0].label).toBe("30ml");
+    expect(product.variations[0].label).toBe("30 ml");
+    expect(product.productKind).toBe("named");
+    expect(product.crossSellProducts.map(String)).toEqual([addon._id.toString()]);
     expect(product.variations[0].price).toBe(2900);
     expect(product.variations[0].stock).toBe(25);
     expect(product.image?.img).toBeTruthy();

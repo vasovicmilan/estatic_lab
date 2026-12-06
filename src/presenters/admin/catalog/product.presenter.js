@@ -1,3 +1,6 @@
+import { FEATURES } from "../../../config/features.config.js";
+import { SIZES, MEASUREMENTS, PRODUCT_KINDS, inferProductKind } from "../../../utils/variation.util.js";
+import { DEFAULT_PRODUCT_KIND } from "../../../config/shop.config.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
 import { renderImage } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
@@ -8,6 +11,31 @@ export const SORT_MAP = {
   kreiran: "createdAt",
 };
 
+
+// ---- variation editor (views/admin/components/variation-editor.ejs) ----
+const resolveKind = (product = {}) => product.productKind || inferProductKind(product) || DEFAULT_PRODUCT_KIND;
+
+function variationsField(product, help) {
+  return {
+    name: "variations",
+    label: "Varijante",
+    type: "variations",
+    width: 12,
+    value: product.variations || [],
+    kind: resolveKind(product),
+    config: { kinds: PRODUCT_KINDS, measurements: MEASUREMENTS, sizeOrder: SIZES, defaultKind: DEFAULT_PRODUCT_KIND },
+    help,
+  };
+}
+
+// delivery/availability options are folded away unless the product's kind needs them or they are set
+function foldDelivery(fields, product = {}) {
+  const kind = PRODUCT_KINDS.find((k) => k.value === resolveKind(product));
+  const inUse = (product.shippingClass && product.shippingClass !== "standard") || product.priceOnRequest || product.madeToOrder;
+  if (kind?.delivery || kind?.name || inUse) return fields;
+  const names = new Set(["shippingClass", "priceOnRequest", "madeToOrder"]);
+  return fields.map((f) => (names.has(f.name) ? { ...f, folded: true } : f));
+}
 
 export function prepareProductListData(result, query = {}) {
   return {
@@ -116,11 +144,14 @@ export function prepareProductDetailsData(product) {
       ...(product.povezaniProizvodi?.length
         ? [
             {
-              title: "Povezani proizvodi",
+              title: "Slični proizvodi",
               type: "list",
               items: product.povezaniProizvodi.map((p) => p.naziv),
             },
           ]
+        : []),
+      ...(product.uzOvoIde?.length
+        ? [{ title: "Uz ovo ide", type: "list", items: product.uzOvoIde.map((p) => p.naziv) }]
         : []),
       ...(product.povezaneUsluge?.length
         ? [
@@ -179,6 +210,7 @@ export function prepareProductCreateStep1Data() {
     fields: [
       { name: "name", label: "Naziv", type: "text", required: true, width: 6, value: "" },
       { name: "sku", label: "SKU (šifra proizvoda)", type: "text", required: true, width: 6, value: "", help: "Jedinstvena šifra - model/kataloški broj." },
+      { name: "productKind", label: "Vrsta artikla", type: "product-kind", width: 12, value: DEFAULT_PRODUCT_KIND, kinds: PRODUCT_KINDS, help: "Određuje koja polja dobijate u sledećem koraku. Kasnije se može promeniti." },
     ],
     phaseInfo: { label: "Novi proizvod", current: 1, total: 3 },
     submitLabel: "Sačuvaj i nastavi",
@@ -220,29 +252,7 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
       value: (values.tags || []).map((t) => (typeof t === "object" ? t.id ?? t._id?.toString() : t)),
       options: tagOptions.map((t) => ({ value: t.id, label: t.naziv })),
     },
-    {
-      name: "variations",
-      label: "Varijante",
-      type: "repeater",
-      width: 12,
-      value: values.variations || [],
-      addLabel: "Dodaj varijantu",
-      help: "Proizvod mora imati bar jednu varijantu da bi ostao objavljen.",
-      itemFields: [
-        { name: "_id", type: "hidden" },
-        { name: "label", label: "Naziv varijante", type: "text", required: true },
-        { name: "sku", label: "SKU varijante (opciono)", type: "text" },
-        { name: "price", label: "Cena", type: "number", min: 0, step: "0.01", required: true },
-        { name: "compareAtPrice", label: "Stara cena (opciono - za precrtanu cenu)", type: "number", min: 0, step: "0.01" },
-        { name: "priceEur", label: "Cena u evrima (opciono - samo prikaz uz cenu)", type: "number", min: 0, step: "0.01" },
-        { name: "compareAtPriceEur", label: "Stara cena u evrima (opciono)", type: "number", min: 0, step: "0.01" },
-        { name: "stock", label: "Zalihe", type: "number", min: 0, required: true },
-        { name: "lowStockThreshold", label: "Prag niskog stanja", type: "number", min: 0 },
-        { name: "order", label: "Redosled prikaza (manji broj = prikazuje se pre)", type: "number", min: 0, value: 0 },
-        { name: "isBest", label: "Najbolja opcija (prikazuje se prva)", type: "select", value: "false", options: [{ value: "true", label: "Da" }, { value: "false", label: "Ne" }] },
-        { name: "isActive", label: "Aktivna", type: "select", value: "true", options: [{ value: "true", label: "Aktivna" }, { value: "false", label: "Neaktivna" }] },
-      ],
-    },
+    variationsField(values, "Bar jedna varijanta je potrebna da bi artikal bio objavljen."),
     {
       name: "faq",
       label: "Česta pitanja",
@@ -257,13 +267,23 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
     },
     {
       name: "relatedProducts",
-      label: "Povezani proizvodi",
+      label: "Slični proizvodi",
       type: "multiselect",
       width: 6,
       value: (values.relatedProducts || []).map((p) => (typeof p === "object" ? p.id ?? p._id?.toString() : p)),
       options: productOptions.map((p) => ({ value: p.id, label: p.naziv })),
+      help: "Ako ostane prazno, sajt sam prikazuje artikle iz iste kategorije.",
     },
     {
+      name: "crossSellProducts",
+      label: "Uz ovo ide",
+      type: "multiselect",
+      width: 6,
+      value: (values.crossSellProducts || []).map((p) => (typeof p === "object" ? p.id ?? p._id?.toString() : p)),
+      options: productOptions.map((p) => ({ value: p.id, label: p.naziv })),
+      help: "Dodaci koji se nude uz ovaj artikal: na njegovoj stranici, u korpi i u podsetniku korpe.",
+    },
+    ...(FEATURES.booking ? [{
       name: "relatedServices",
       label: "Koristi se u terapijama",
       type: "multiselect",
@@ -271,7 +291,7 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
       value: (values.relatedServices || []).map((s) => (typeof s === "object" ? s.id ?? s._id?.toString() : s)),
       options: serviceOptions.map((s) => ({ value: s.id, label: s.naziv })),
       help: "Terapije u kojima se ovaj proizvod koristi ili preporučuje - prikazuje se na stranici proizvoda i na stranici svake izabrane terapije.",
-    },
+    }] : []),
     {
       name: "relatedPosts",
       label: "Povezani blog postovi",
@@ -351,7 +371,7 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
     formAction: `/admin/proizvodi/${product.id}`,
     formEnctype: "multipart/form-data",
     isEdit: true,
-    fields,
+    fields: foldDelivery(fields, values),
     relatedSummary,
     submitLabel: "Sačuvaj izmene",
     cancelUrl: "/admin/proizvodi",
@@ -388,29 +408,7 @@ export function prepareProductDetailsMediaStepData(product, { categoryOptions = 
     },
     { name: "shortDescription", label: "Kratak opis", type: "textarea", rows: 2, width: 12, value: product.shortDescription || "", help: "Najviše 300 karaktera." },
     { name: "longDescription", label: "Dugi opis", type: "content-blocks", width: 12, value: product.longDescription || [], blockTypes: BLOG_BLOCK_TYPES },
-    {
-      name: "variations",
-      label: "Varijante",
-      type: "repeater",
-      width: 12,
-      value: product.variations || [],
-      addLabel: "Dodaj varijantu",
-      help: "Dodajte bar jednu varijantu - bez ovoga proizvod ne može biti objavljen. Naziv je slobodan tekst (npr. „50ml”, „Glava tip A”).",
-      itemFields: [
-        { name: "_id", type: "hidden" },
-        { name: "label", label: "Naziv varijante", type: "text", required: true },
-        { name: "sku", label: "SKU varijante (opciono)", type: "text" },
-        { name: "price", label: "Cena", type: "number", min: 0, step: "0.01", required: true },
-        { name: "compareAtPrice", label: "Stara cena (opciono - za precrtanu cenu)", type: "number", min: 0, step: "0.01" },
-        { name: "priceEur", label: "Cena u evrima (opciono - samo prikaz uz cenu)", type: "number", min: 0, step: "0.01" },
-        { name: "compareAtPriceEur", label: "Stara cena u evrima (opciono)", type: "number", min: 0, step: "0.01" },
-        { name: "stock", label: "Zalihe", type: "number", min: 0, required: true },
-        { name: "lowStockThreshold", label: "Prag niskog stanja", type: "number", min: 0 },
-        { name: "order", label: "Redosled prikaza (manji broj = prikazuje se pre)", type: "number", min: 0, value: 0 },
-        { name: "isBest", label: "Najbolja opcija (prikazuje se prva)", type: "select", value: "false", options: [{ value: "true", label: "Da" }, { value: "false", label: "Ne" }] },
-        { name: "isActive", label: "Aktivna", type: "select", value: "true", options: [{ value: "true", label: "Aktivna" }, { value: "false", label: "Neaktivna" }] },
-      ],
-    },
+    variationsField(product, "Bar jedna varijanta je potrebna da bi artikal bio objavljen."),
     {
       name: "productImage",
       label: "Glavna slika",
@@ -455,13 +453,23 @@ export function prepareProductSeoPublishStepData(product, { productOptions = [],
     },
     {
       name: "relatedProducts",
-      label: "Povezani proizvodi",
+      label: "Slični proizvodi",
       type: "multiselect",
       width: 6,
       value: (product.relatedProducts || []).map((p) => (typeof p === "object" ? p.id ?? p._id?.toString() : p)),
       options: productOptions.map((p) => ({ value: p.id, label: p.naziv })),
+      help: "Ako ostane prazno, sajt sam prikazuje artikle iz iste kategorije.",
     },
     {
+      name: "crossSellProducts",
+      label: "Uz ovo ide",
+      type: "multiselect",
+      width: 6,
+      value: (product.crossSellProducts || []).map((p) => (typeof p === "object" ? p.id ?? p._id?.toString() : p)),
+      options: productOptions.map((p) => ({ value: p.id, label: p.naziv })),
+      help: "Dodaci koji se nude uz ovaj artikal: na njegovoj stranici, u korpi i u podsetniku korpe.",
+    },
+    ...(FEATURES.booking ? [{
       name: "relatedServices",
       label: "Koristi se u terapijama",
       type: "multiselect",
@@ -469,7 +477,7 @@ export function prepareProductSeoPublishStepData(product, { productOptions = [],
       value: (product.relatedServices || []).map((s) => (typeof s === "object" ? s.id ?? s._id?.toString() : s)),
       options: serviceOptions.map((s) => ({ value: s.id, label: s.naziv })),
       help: "Terapije u kojima se ovaj proizvod koristi ili preporučuje - prikazuje se na stranici proizvoda i na stranici svake izabrane terapije.",
-    },
+    }] : []),
     {
       name: "relatedPosts",
       label: "Povezani blog postovi",
@@ -547,7 +555,7 @@ export function prepareProductSeoPublishStepData(product, { productOptions = [],
     formEnctype: "application/x-www-form-urlencoded",
     formMethod: "POST",
     isEdit: false,
-    fields,
+    fields: foldDelivery(fields, product),
     phaseInfo: { label: `Novi proizvod - ${product.name}`, current: 3, total: 3 },
     submitLabel: "Sačuvaj",
     cancelUrl: `/admin/proizvodi/detalji/${product.id}`,

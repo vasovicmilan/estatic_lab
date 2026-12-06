@@ -1,4 +1,5 @@
 import BUSINESS from "../../config/business.config.js";
+import { getHomeSections } from "../../config/home-layout.config.js";
 import { getResponsiveImageUrls } from "../../utils/image-format.util.js";
 import {
   DEFAULT_ABOUT,
@@ -89,6 +90,8 @@ export function prepareHomeData({
   testimonials = [],
   latestPosts = [],
   bestPackages = [],
+  featuredProducts = [],
+  featuredProductsAreFallback = false,
   heroContent = null,
   homeIntro = DEFAULT_HOME_INTRO,
   whyUs = DEFAULT_WHY_US,
@@ -115,8 +118,12 @@ export function prepareHomeData({
     featuredExperts,
     testimonials,
     bestPackages,
+    featuredProducts,
+    featuredProductsAreFallback,
     latestPosts,
     testimonialFormAction: "/testimonials/posalji",
+    // which sections the home page shows and in what order - see config/home-layout.config.js
+    sections: getHomeSections(),
 
     map: buildMap(contactPage),
     googleDataNotice: buildGoogleNotice(contactPage),

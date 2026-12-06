@@ -82,6 +82,14 @@ describe("prepareHomeData", () => {
     assert.equal(view.bestPackages, bestPackages);
   });
 
+  it("passes featured products through to the home page", () => {
+    const featuredProducts = [{ id: "pr1" }];
+    const view = prepareHomeData({ featuredProducts, featuredProductsAreFallback: true });
+    assert.equal(view.featuredProducts, featuredProducts);
+    assert.equal(view.featuredProductsAreFallback, true);
+    assert.deepEqual(prepareHomeData().featuredProducts, []);
+  });
+
   it("defaults every collection to an empty array when nothing is passed", () => {
     const view = prepareHomeData();
     assert.deepEqual(view.highlightedServices, []);

@@ -1,0 +1,22 @@
+<%# data / features come from the including page (landing/home.ejs) %>
+<!-- Featured services -->
+<% if (data.highlightedServices && data.highlightedServices.length > 0) { %>
+  <section class="container py-5">
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4">
+      <div>
+        <p class="section-eyebrow mb-2">Naše usluge</p>
+        <h2 class="h3 mb-0">Masaže, ESMA tretmani i nega lica i tela</h2>
+      </div>
+      <a href="/usluge" class="fw-semibold text-decoration-none text-primary-emphasis">Sve usluge &rarr;</a>
+    </div>
+    <div class="row g-4">
+      <% data.highlightedServices.forEach(function(service) { %>
+        <div class="col-md-4">
+          <%- include("../../includes/components/card-service", { service: service }) %>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
+
+<%- include("../../includes/components/ritual-divider") %>

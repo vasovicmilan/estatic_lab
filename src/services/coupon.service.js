@@ -1,3 +1,4 @@
+import { FEATURES } from "../config/features.config.js";
 import couponRepo from "../repositories/coupon.repository.js";
 import eventEmitter from "../events/event.emitter.js";
 import productService from "./product.service.js";
@@ -91,24 +92,10 @@ export async function deleteCouponById(couponId) {
 }
 
 /**
- * Idempotently makes sure the shared "welcome" coupon (WELCOME_COUPON_CODE)
- * exists, creating it with sane defaults on first call and doing nothing on
- * every call after that. Called from email.listener.js right before a
- * registration welcome email goes out - lazily-on-first-use rather than a
- * seed script, so it self-heals if the coupon is ever deleted by mistake.
- *
- * One shared code for every new user, not a unique code minted per user: the
- * existing maxUsesPerUser (default 1, see coupon.model.js) already enforces
- * "once per person" at redemption time via usageHistory, which makes a
- * per-user code unnecessary - it would just be the same protection with more
- * documents to manage. Deliberately created with productDiscount left null
- * and applicableServices/applicablePackages left empty, so it applies to
- * every service/package but, per coupon.model.js's restrictive-by-default
- * rule, never to product orders - matching the "usluge i paketi" scope this
- * coupon is meant for. If that scope is ever wrong for an already-created
- * coupon, edit it directly in the admin panel (Marketing > Kuponi) - this
- * function only ever sets the initial defaults, it never overwrites an
- * existing coupon on later calls.
+ * Idempotently makes sure the shared "welcome" coupon (WELCOME_COUPON_CODE) exists - one code for
+ * everyone, limited to one use per user. It applies to services/packages and, when the shop module is
+ * on, to product orders too. These are only initial values: an existing coupon is never overwritten,
+ * so it can be changed in the admin panel (Marketing > Kuponi).
  */
 export async function ensureWelcomeCoupon() {
   const existing = await couponRepo.findCouponByCode(WELCOME_COUPON_CODE);
@@ -124,7 +111,17 @@ export async function ensureWelcomeCoupon() {
     maxUsesPerUser: 1,
     applicableServices: [],
     applicablePackages: [],
-    productDiscount: null,
+    // without this block a coupon can't be used on a shop order at all
+    productDiscount: FEATURES.shop
+      ? {
+          discountType: "percentage",
+          discountValue: WELCOME_COUPON_DISCOUNT_VALUE,
+          maxDiscountAmount: null,
+          minOrderValue: 0,
+          applicableProducts: [],
+          excludedCategories: [],
+        }
+      : null,
     isActive: true,
   });
   logInfo("Welcome coupon auto-created on first use", { couponId: created._id, code: created.code });

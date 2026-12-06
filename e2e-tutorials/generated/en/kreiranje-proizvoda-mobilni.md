@@ -1,6 +1,6 @@
 # Creating a product (phone)
 
-Adding a product goes through three separate phases - basic details, then variations and images, then shipping and publishing. Each phase is its own page and its own save, not one long form.
+Adding a product goes through three separate phases - basic details and the product kind, then variations and images, then recommendations, shipping and publishing. Each phase is its own page and its own save, not one long form.
 
 <video src="../../videos/kreiranje-proizvoda-mobilni/merged.en.burned.mp4" controls width="720"></video>
 
@@ -48,44 +48,56 @@ The first phase asks for only the bare minimum for the product to exist at all -
 
 ![faza1-naziv-i-sku](../../screenshots/kreiranje-proizvoda-mobilni/07-faza1-naziv-i-sku.png)
 
-## 8. Move to phase 2
+## 8. Product kind
+
+The admin picks the product kind - it decides which fields appear in the next step. For a serum that is "Variants by name", for example by volume.
+
+![faza1-vrsta-artikla](../../screenshots/kreiranje-proizvoda-mobilni/08-faza1-vrsta-artikla.png)
+
+## 9. Move to phase 2
 
 The admin saves and continues - the product is created as a draft, next come variations and an image.
 
-![faza1-nastavak](../../screenshots/kreiranje-proizvoda-mobilni/08-faza1-nastavak.png)
+![faza1-nastavak](../../screenshots/kreiranje-proizvoda-mobilni/09-faza1-nastavak.png)
 
-## 9. Phase 2: short description
+## 10. Phase 2: short description
 
 The admin enters a short description shown on the product card.
 
-![faza2-kratak-opis](../../screenshots/kreiranje-proizvoda-mobilni/09-faza2-kratak-opis.png)
+![faza2-kratak-opis](../../screenshots/kreiranje-proizvoda-mobilni/10-faza2-kratak-opis.png)
 
-## 10. Add a variation
+## 11. Add a variation
 
-A product needs at least one variation to be publishable - the admin enters a name, price, and stock.
+A product needs at least one variation to be publishable. The "Add variation" button opens a row for the name, price and stock. For clothing and footwear, variations are generated at once from the chosen colours and sizes.
 
-![faza2-dodavanje-varijante](../../screenshots/kreiranje-proizvoda-mobilni/10-faza2-dodavanje-varijante.png)
+![faza2-dodavanje-varijante](../../screenshots/kreiranje-proizvoda-mobilni/11-faza2-dodavanje-varijante.png)
 
-## 11. Upload the main image
+## 12. Upload the main image
 
 An image is required for the product to be publishable in the third phase.
 
-![faza2-otpremanje-slike](../../screenshots/kreiranje-proizvoda-mobilni/11-faza2-otpremanje-slike.png)
+![faza2-otpremanje-slike](../../screenshots/kreiranje-proizvoda-mobilni/12-faza2-otpremanje-slike.png)
 
-## 12. Move to phase 3
+## 13. Move to phase 3
 
 The admin saves and continues to the final phase.
 
-![faza2-nastavak](../../screenshots/kreiranje-proizvoda-mobilni/12-faza2-nastavak.png)
+![faza2-nastavak](../../screenshots/kreiranje-proizvoda-mobilni/13-faza2-nastavak.png)
 
-## 13. Phase 3: shipping method
+## 14. Phase 3: "Goes with this"
 
-The admin picks a shipping method - "regular post" for most items, or the option for large/heavy devices where shipping is priced manually.
+Optionally, the admin picks add-ons offered with the product - they show on its page, in the cart and in the cart reminder.
 
-![faza3-nacin-dostave](../../screenshots/kreiranje-proizvoda-mobilni/13-faza3-nacin-dostave.png)
+![faza3-uz-ovo-ide](../../screenshots/kreiranje-proizvoda-mobilni/14-faza3-uz-ovo-ide.png)
 
-## 14. Publish
+## 15. Phase 3: shipping method
+
+The admin picks a shipping method - "regular post" for most items, or the option for large and heavy devices where shipping is priced manually. For kinds that rarely need these fields, they are tucked behind the "Shipping and availability (advanced)" button.
+
+![faza3-nacin-dostave](../../screenshots/kreiranje-proizvoda-mobilni/15-faza3-nacin-dostave.png)
+
+## 16. Publish
 
 The admin saves the final phase - the product is immediately published and visible in the store.
 
-![faza3-objavljivanje](../../screenshots/kreiranje-proizvoda-mobilni/14-faza3-objavljivanje.png)
+![faza3-objavljivanje](../../screenshots/kreiranje-proizvoda-mobilni/16-faza3-objavljivanje.png)

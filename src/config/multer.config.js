@@ -164,7 +164,7 @@ async function processVideo(buffer, baseFilename) {
 
   await new Promise((resolve, reject) => {
     ffmpeg(videoPath)
-      .screenshots({ count: 1, folder: thumbDir, filename: thumbFilename, size: "320x180", quality: 80 })
+      .screenshots({ count: 1, folder: thumbDir, filename: thumbFilename, size: "640x?", quality: 80 })
       .on("end", resolve)
       .on("error", reject);
   });

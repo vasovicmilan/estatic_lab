@@ -4,6 +4,28 @@
 
 Pored usluga, platforma prodaje fizičke **Proizvode** (maloprodajne artikle, proizvode za negu kod kuće, i slično). Svaki proizvod može imati više **varijacija** — različite veličine, formulacije, ili konfiguracije — svaka sa sopstvenom cenom i nivoom zaliha koji se prati nezavisno.
 
+## Vrste artikala i unos
+
+**Vrsta artikla** (`productKind`) određuje samo koja polja nudi forma u adminu. Sve vrste čuvaju iste podatke o varijanti, pa se vrsta može menjati bez gubitka unetog.
+
+| Vrsta | Šta se unosi po varijanti |
+|---|---|
+| Odeća | veličina, boja, materijal, mere |
+| Obuća | broj (36–46), boja, materijal |
+| Torbe i dodaci | boja, materijal |
+| Jedan artikal | samo cena i zalihe |
+| Varijante po nazivu | naziv (pakovanje, zapremina, model) |
+| Uređaj ili oprema | naziv, uz polja za dostavu i dostupnost |
+
+Vrsta se bira u prvom koraku unosa; podrazumevana je `DEFAULT_PRODUCT_KIND`. Kod odeće, obuće i dodataka varijante se prave odjednom iz izabranih boja i veličina. Polja za dostavu i dostupnost (način dostave, cena na upit, po narudžbini) sakrivena su iza dugmeta "Dostava i dostupnost (napredno)" kod vrsta kojima obično ne trebaju. Artikli bez upisane vrste dobijaju je procenom iz postojećih varijanti.
+
+## Preporuke uz artikal
+
+- **Uz ovo ide** (`crossSellProducts`) — admin ručno bira dodatke. Prikazuju se na stranici artikla, u korpi i u mejlovima za napuštenu korpu. U korpi i mejlu samo artikli na stanju, i nikad ono što je već u korpi.
+- **Slični proizvodi** (`relatedProducts`) — ručni izbor; ako je prazan, sajt prikazuje najnovije artikle na stanju iz istih kategorija.
+
+Svaki blok prikazuje najviše 4 artikla.
+
 ## Korpa i plaćanje
 
 Klijenti kreiraju korpu (bilo da su prijavljeni ili razgledaju kao gosti) i prolaze kroz standardan proces plaćanja: kontakt i podaci za dostavu, opcioni kod za popust, i potvrda porudžbine. Gosti potvrđuju porudžbinu putem sigurnog linka poslatog na email, tako da ne moraju da kreiraju nalog da bi završili kupovinu.

@@ -1,0 +1,12 @@
+<%# Product kind chooser: plain radios, so the value submits without any script. %>
+<fieldset class="mb-0">
+  <legend class="form-label fs-6">Vrsta artikla</legend>
+  <div class="ve-kinds">
+    <% kinds.forEach(function(k) { %>
+      <label class="ve-kind">
+        <input type="radio" name="productKind" value="<%= k.value %>" <%= k.value === selected ? 'checked' : '' %>>
+        <span><strong><%= k.label %></strong><small><%= k.hint %></small></span>
+      </label>
+    <% }) %>
+  </div>
+</fieldset>

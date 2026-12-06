@@ -1,0 +1,66 @@
+<%
+  // Size/color picker. Without JavaScript the <select> below is a complete, working form;
+  // /js/variant-picker.js replaces it with swatches and size buttons.
+  const variants = data.product.varijante;
+  const madeToOrder = !!data.product.poNarudzbini;
+  const initial = variants.find(function(v) { return v.naStanju; }) || variants[0];
+  const inquiryUrl = function(v) { return '/kontakt?tema=' + encodeURIComponent('Upit: ' + data.product.naziv + ' - ' + v.naziv); };
+%>
+<div class="card shadow-sm variant-picker" data-variant-picker>
+  <div class="card-body p-4">
+    <form action="/korpa/dodaj" method="POST">
+      <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
+      <input type="hidden" name="productId" value="<%= data.product.id %>">
+
+      <div class="d-none" data-picker-controls>
+        <div class="mb-3" data-picker-group="color">
+          <div class="form-label">Boja: <strong data-picker-current="color"></strong></div>
+          <div class="d-flex flex-wrap gap-2" role="group" aria-label="Boja" data-picker-options="color"></div>
+        </div>
+        <div class="mb-3" data-picker-group="size">
+          <div class="form-label">Veličina: <strong data-picker-current="size"></strong></div>
+          <div class="d-flex flex-wrap gap-2" role="group" aria-label="Veličina" data-picker-options="size"></div>
+        </div>
+      </div>
+
+      <div class="mb-3" data-picker-fallback>
+        <label class="form-label" for="variantId">Boja i veličina</label>
+        <select class="form-select" id="variantId" name="variantId" required>
+          <% variants.forEach(function(v) { %>
+            <option value="<%= v.id %>"
+              data-size="<%= v.velicina || '' %>" data-color="<%= v.boja || '' %>" data-hex="<%= v.bojaHex || '' %>"
+              data-material="<%= v.materijal || '' %>" data-stock="<%= v.stanje %>"
+              data-price="<%= v.cena %> <%= currencySymbol %>"
+              data-old-price="<%= v.staraCena ? v.staraCena + ' ' + currencySymbol : '' %>"
+              data-eur="<%= v.cenaEur || '' %>"
+              data-inquiry="<%= inquiryUrl(v) %>"
+              <%= v.id === initial.id ? 'selected' : '' %>
+              <%= !v.naStanju && !madeToOrder ? 'disabled' : '' %>>
+              <%= v.naziv %> - <%= v.cena %> <%= currencySymbol %><%= v.naStanju ? '' : (madeToOrder ? ' (po narudžbini)' : ' (nema na stanju)') %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="d-flex align-items-baseline flex-wrap gap-2 mb-1">
+        <strong class="fs-3 price-mono" data-picker-price><%= initial.cena %> <%= currencySymbol %></strong>
+        <span class="text-muted text-decoration-line-through price-mono" data-picker-old-price><%= initial.staraCena ? initial.staraCena + ' ' + currencySymbol : '' %></span>
+        <span class="text-muted small price-mono" data-picker-eur><%= initial.cenaEur || '' %></span>
+      </div>
+      <p class="text-muted small mb-3" data-picker-material><%= initial.materijal ? 'Materijal: ' + initial.materijal : '' %></p>
+
+      <div class="d-flex flex-wrap gap-2 <%= initial.naStanju ? '' : 'd-none' %>" data-picker-buy>
+        <input type="number" name="quantity" value="1" min="1" max="<%= initial.stanje || 1 %>" class="form-control quantity-input" aria-label="Količina" data-picker-quantity>
+        <button type="submit" class="btn btn-primary rounded-pill px-4">Dodaj u korpu</button>
+      </div>
+      <div class="<%= !initial.naStanju && madeToOrder ? '' : 'd-none' %>" data-picker-inquiry-box>
+        <div class="small text-muted mb-2">Dostupno po narudžbini</div>
+        <a href="<%= inquiryUrl(initial) %>" class="btn btn-primary rounded-pill px-4" data-picker-inquiry>Pošalji upit</a>
+      </div>
+      <div class="<%= !initial.naStanju && !madeToOrder ? '' : 'd-none' %>" data-picker-sold-out>
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" disabled>Nema na stanju</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/js/variant-picker.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script>

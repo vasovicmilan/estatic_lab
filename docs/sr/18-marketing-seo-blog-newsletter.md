@@ -109,9 +109,9 @@ Admin pravi kampanju u istom blokovskom uređivaču: naslov, pasus, slika, dugme
 
 | Mejl | Kada | Šta nudi |
 |---|---|---|
-| Dobrodošlica korisniku | Pri registraciji | Kupon `DOBRODOSLI10`: 10% na usluge i pakete, jednom po korisniku (kreira se sam) |
-| Podsetnik korpe, korak 1 | Korpa nepromenjena 24h | Samo podsetnik, bez popusta |
-| Podsetnik korpe, korak 2 | Korpa nepromenjena 72h | Kupon `VRATISE10` (10%) |
+| Dobrodošlica korisniku | Pri registraciji | Kupon `DOBRODOSLI10`: 10% na usluge, pakete i artikle, jednom po korisniku (kreira se sam) |
+| Podsetnik korpe, korak 1 | Korpa nepromenjena 24h | Podsetnik bez popusta, uz predloge "Uz ovo ide" |
+| Podsetnik korpe, korak 2 | Korpa nepromenjena 72h | Kupon `VRATISE10` (10%), uz predloge "Uz ovo ide" |
 
 Podsetnici korpe rade samo uz modul prodavnice, svako jutro u 7:30 i 7:40 (po vremenskoj zoni salona, ne servera), da mejl ne stigne u 3h ujutru samo zato što je baš tada korpa prešla prag. Sledeći popust za istu osobu moguć je tek posle 90 dana, da popust ne postane navika. Svaka promena korpe vraća brojač na početak, pa se ponovno napuštanje računa kao nova epizoda. Izvor svih konstanti je `marketing.config.js` i `cart-reminder.config.js`.
 

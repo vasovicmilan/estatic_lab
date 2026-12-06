@@ -1,0 +1,18 @@
+<%
+  // a titled row of product cards (recommendations); renders nothing for an empty list
+  const rowProducts = typeof products !== 'undefined' && products ? products : [];
+%>
+<% if (rowProducts.length) { %>
+  <section class="<%= typeof sectionClass !== 'undefined' ? sectionClass : 'bg-light border-top border-bottom py-5' %>">
+    <div class="<%= typeof containerClass !== 'undefined' ? containerClass : 'container' %>">
+      <h2 class="h3 mb-4"><%= title %></h2>
+      <div class="row g-3 g-md-4">
+        <% rowProducts.forEach(function(p) { %>
+          <div class="col-6 col-lg-3">
+            <%- include("card-product", { product: p }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+<% } %>

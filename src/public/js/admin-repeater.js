@@ -1,7 +1,8 @@
 (function () {
   function buildRowInput(subfield, value) {
     const wrapper = document.createElement("div");
-    wrapper.className = "col";
+    // a field may set its own grid width (long forms like product variations need to wrap)
+    wrapper.className = subfield.col || "col";
 
     let input;
     if (subfield.type === "hidden") {
