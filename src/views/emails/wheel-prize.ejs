@@ -7,8 +7,8 @@
     <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">
       Na točku sreće ste osvojili: <strong>${prizeLabel}</strong>.
     </p>
-    ${couponBlock(couponCode, `Kod važi jednom i do ${validUntilLabel}. Unesite ga prilikom zakazivanja termina ili porudžbine.`)}
-    ${ctaButton(servicesUrl, "Zakaži termin")}
+    ${couponBlock(couponCode, `Kod važi jednom i do ${validUntilLabel}. Unesite ga ${features.booking ? "prilikom zakazivanja ili porudžbine" : "prilikom poručivanja"}.`)}
+    ${ctaButton(servicesUrl, features.booking ? "Zakaži termin" : "Idi u prodavnicu")}
     ${linkFallback(servicesUrl)}
   `
 }) %>

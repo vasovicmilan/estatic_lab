@@ -14,14 +14,12 @@ router.get("/packages/:slug", requireModule("booking"), CatalogController.getPac
 router.get("/products", requireModule("shop"), CatalogController.listProducts);
 router.get("/products/:slug", requireModule("shop"), CatalogController.getProduct);
 
-// NOT module-gated - "team" here means Expert, the public showcase profile
-// that's deliberately independent of Employee/booking (see expert.model.js's
-// own comment: works with zero login accounts behind it).
-router.get("/team", CatalogController.listTeam);
+// "team" means Expert, the public showcase profile - shown only with booking (FEATURES.team).
+router.get("/team", requireModule("team"), CatalogController.listTeam);
 // Must be registered BEFORE /team/:slug below - otherwise Express would match
 // this path as a slug lookup for a team member literally named "intro".
-router.get("/team/intro", CatalogController.getTeamIntro);
-router.get("/team/:slug", CatalogController.getTeamMember);
+router.get("/team/intro", requireModule("team"), CatalogController.getTeamIntro);
+router.get("/team/:slug", requireModule("team"), CatalogController.getTeamMember);
 
 router.get("/blog/posts", requireModule("blog"), CatalogController.listPosts);
 // Category-pills-with-counts + tag chips for the blog list/category/tag pages

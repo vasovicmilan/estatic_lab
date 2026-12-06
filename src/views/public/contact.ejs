@@ -14,8 +14,8 @@
 
       <div class="d-flex flex-wrap gap-2 mb-5 contact-actions">
         <a href="tel:<%= data.contact.phoneHref %>" class="btn btn-primary rounded-pill px-4"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Pozovi</a>
-        <a href="/usluge" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Zakaži termin</a>
-        <a href="/kontakt?tema=<%= encodeURIComponent(data.voucherTopic || 'Poklon vaučer') %>" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-gift me-2" aria-hidden="true"></i>Poklon vaučer</a>
+        <% if (features.booking) { %><a href="/usluge" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Zakaži termin</a><% } %>
+        <% if (data.voucherTopic) { %><a href="/kontakt?tema=<%= encodeURIComponent(data.voucherTopic) %>" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-gift me-2" aria-hidden="true"></i>Poklon vaučer</a><% } %>
         <% if (data.map && data.map.address) { %>
           <a href="https://www.google.com/maps/dir/?api=1&destination=<%= encodeURIComponent(data.map.address) %>" class="btn btn-outline-secondary rounded-pill px-4" target="_blank" rel="noopener noreferrer"><i class="bi bi-signpost-2 me-2" aria-hidden="true"></i>Navigacija</a>
         <% } %>
@@ -54,14 +54,14 @@
                     <input type="text" id="contact-phone" name="phone" class="form-control" value="<%= data.formData.phone || '' %>">
                   </div>
                 </div>
-                <% const vTopic = String(data.voucherTopic || 'Poklon vaučer');
-                   const vOn = String(data.formData.topic || '').trim().toLowerCase() === vTopic.toLowerCase();
+                <% const vOn = !!data.voucherTopic && String(data.formData.topic || '').trim().toLowerCase() === String(data.voucherTopic).toLowerCase();
                    const vErr = data.errors || {}; %>
                 <div class="mb-3">
                   <label class="form-label" for="contact-topic">Tema</label>
-                  <input type="text" id="contact-topic" name="topic" class="form-control" value="<%= data.formData.topic || '' %>" data-voucher-topic="<%= vTopic %>">
+                  <input type="text" id="contact-topic" name="topic" class="form-control" value="<%= data.formData.topic || '' %>"<% if (data.voucherTopic) { %> data-voucher-topic="<%= data.voucherTopic %>"<% } %>>
                 </div>
 
+                <% if (data.voucherTopic) { %>
                 <div id="voucher-fields" class="border rounded-4 p-3 p-md-4 mb-3 bg-light" <%= vOn ? '' : 'hidden' %>>
                   <p class="section-eyebrow mb-2">Poklon vaučer</p>
                   <p class="small text-muted mb-3">Popunite podatke o vaučeru i javićemo vam se sa potvrdom i podacima za uplatu. Vaučer izdajemo čim uplata stigne, a primalac ga dobija na email.</p>
@@ -120,6 +120,7 @@
                     <textarea id="voucher-note" name="voucherNote" class="form-control" rows="2" maxlength="300"><%= data.formData.voucherNote || '' %></textarea>
                   </div>
                 </div>
+                <% } %>
 
                 <div class="mb-3">
                   <label class="form-label" for="contact-message">Poruka <span id="contact-message-optional" class="text-muted small" <%= vOn ? '' : 'hidden' %>>(nije obavezno)</span></label>
@@ -200,5 +201,5 @@
   </section>
 </main>
 
-<script src="/js/contact-voucher.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script>
+<% if (data.voucherTopic) { %><script src="/js/contact-voucher.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script><% } %>
 <%- include("../includes/footer") %>

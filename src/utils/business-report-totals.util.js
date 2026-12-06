@@ -26,8 +26,8 @@ export function getReportTotals(summary, features = { booking: true, shop: true 
   const appointments = features.booking ? num(summary?.appointments?.revenue) : 0;
   const orders = features.shop ? num(summary?.orders?.revenue) : 0;
   const packages = features.booking ? num(summary?.packages?.revenue) : 0;
-  // vouchers belong to the coupons module; callers that do not pass the flag still get them counted
-  const vouchers = features.coupons === false ? 0 : num(summary?.vouchers?.paid);
+  // vouchers need booking (and coupons); callers that do not pass the flag still get them counted
+  const vouchers = features.vouchers === false || features.coupons === false ? 0 : num(summary?.vouchers?.paid);
 
   return {
     appointments,

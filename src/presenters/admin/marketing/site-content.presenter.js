@@ -147,11 +147,12 @@ const SECTION_MODULE = {
   servicesIntro: "booking",
   packagesIntro: "booking",
   shopIntro: "shop",
+  teamIntro: "team",
   blogIntro: "blog",
   partnership: "partners",
 };
 
-const SEO_PAGE_MODULE = { services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners" };
+const SEO_PAGE_MODULE = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners" };
 
 function isSeoPageAvailable(pageKey) {
   const moduleName = SEO_PAGE_MODULE[pageKey];

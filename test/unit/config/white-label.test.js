@@ -53,7 +53,7 @@ describe("white-label / module-aware defaults", () => {
     assert.equal(out.adapted.ctaUrl, "/prodavnica");
     assert.equal(out.adapted.secondaryCtaUrl, "/blog");
     // stranice isključenog modula se ne nude u SEO adminu / javnom API-ju
-    assert.deepEqual(out.avail, { services: false, packages: false, products: true, blog: true, partnership: true, home: true, team: true });
+    assert.deepEqual(out.avail, { services: false, packages: false, products: true, blog: true, partnership: true, home: true, team: false });
   });
 
   test("samo blog: hero vodi na blog/kontakt, terms bez prodavnice i termina", () => {

@@ -116,7 +116,7 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     if (FEATURES.booking) statLine("Termini", formatMoney(totals.appointments));
     if (FEATURES.shop) statLine("Prodavnica", formatMoney(totals.orders));
     if (FEATURES.booking) statLine("Prodati paketi", formatMoney(totals.packages));
-    if (FEATURES.coupons) statLine("Prodati vaučeri", formatMoney(totals.vouchers));
+    if (FEATURES.vouchers) statLine("Prodati vaučeri", formatMoney(totals.vouchers));
 
     if (FEATURES.booking) {
     // ---- Zakazivanja ----
@@ -184,6 +184,9 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     statLine("Ukupan dat popust", formatMoney(coupons.totalDiscountGiven));
     breakdownTable(coupons.byCoupon, "Nijedan kupon nije iskorišćen u ovom periodu.", true);
 
+    }
+
+    if (FEATURES.vouchers) {
     // ---- Vaučeri ---- (summaries saved before vouchers existed have no such block)
     const vouchers = summary.vouchers || {};
     sectionHeading("Vaučeri");

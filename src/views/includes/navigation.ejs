@@ -23,7 +23,9 @@
         <% if (features.blog) { %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/blog') ? 'active' : '' %>" href="/blog">Blog</a></li>
         <% } %>
+        <% if (features.team) { %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/nas-tim') ? 'active' : '' %>" href="/nas-tim">Naš tim</a></li>
+        <% } %>
         <% if (features.partners) { %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/partnerski-program') ? 'active' : '' %>" href="/partnerski-program">Partnerski program</a></li>
         <% } %>
@@ -213,7 +215,7 @@
         { href: "/admin/porudzbine", permission: "manage_orders", label: "Porudžbine", icon: "bi-receipt", feature: features.shop },
         { href: "/admin/privremene-porudzbine", permission: "manage_orders", label: "Privremene porudžbine", icon: "bi-hourglass-split", feature: features.shop },
         { href: "/admin/kuponi", permission: "manage_coupons", label: "Kuponi", icon: "bi-ticket-perforated", feature: features.coupons },
-        { href: "/admin/vauceri", permission: "manage_coupons", label: "Vaučeri", icon: "bi-gift", feature: features.coupons },
+        { href: "/admin/vauceri", permission: "manage_coupons", label: "Vaučeri", icon: "bi-gift", feature: features.vouchers },
       ],
     },
     {
@@ -221,8 +223,8 @@
       items: [
         { href: "/admin/zaposleni", permission: "manage_employees", label: "Zaposleni", icon: "bi-person-badge", feature: features.employees },
         { href: "/admin/nedostupnost", permission: "manage_employees", label: "Nedostupnost", icon: "bi-calendar-x", feature: features.employees },
-        { href: "/admin/eksperti", permission: "manage_employees", label: "Eksperti", icon: "bi-award" },
-        { href: "/admin/vizitke", permission: "manage_employees", label: "Vizitke", icon: "bi-person-vcard" },
+        { href: "/admin/eksperti", permission: "manage_employees", label: "Eksperti", icon: "bi-award", feature: features.team },
+        { href: "/admin/vizitke", permission: "manage_employees", label: "Vizitke", icon: "bi-person-vcard", feature: features.employees },
         { href: "/admin/korisnici", permission: "manage_users", label: "Korisnici", icon: "bi-people" },
       ],
     },
@@ -268,7 +270,7 @@
     },
   ];
   // An item with no `feature` key is always shown (general/cross-module content -
-  // roles, categories/tags, users, experts, newsletter, etc. - see docs/*/16).
+  // roles, categories/tags, users, newsletter, etc. - see docs/*/16).
   // A group that ends up with zero visible items (e.g. "Zakazivanje" when
   // booking is off) doesn't render its dropdown at all.
   // Items are also filtered by the viewer's permissions: a blog / services / shop manager only

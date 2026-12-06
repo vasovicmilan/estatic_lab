@@ -10,6 +10,7 @@ import {
   prepareFaqPageData,
 } from "../../presenters/public/index.presenter.js";
 import { VOUCHER_TOPIC } from "../../utils/voucher-request.util.js";
+import { FEATURES } from "../../config/features.config.js";
 import { buildWebsiteJsonLd, buildFaqPageJsonLd } from "../../seo/utils.seo.js";
 import { buildPageSeo } from "../../seo/index.js";
 import { BUSINESS } from "../../config/business.config.js";
@@ -145,7 +146,7 @@ export async function contactPage(req, res, next) {
         ...prepareContactPageData(contactContent),
         formData: { topic: req.query.tema || "", arrivedWithTema: req.query.tema ? "1" : "", voucherKind: req.query.vrsta === "iznos" ? "amount" : req.query.vrsta === "usluga" ? "service" : "" },
         voucherServices,
-        voucherTopic: VOUCHER_TOPIC,
+        voucherTopic: FEATURES.vouchers ? VOUCHER_TOPIC : null,
         errors: {},
         csrfToken: res.locals.csrfToken,
       },
@@ -169,7 +170,7 @@ export async function submitContact(req, res, next) {
           ...prepareContactPageData(contactContent),
           formData: req.body,
           voucherServices,
-          voucherTopic: VOUCHER_TOPIC,
+          voucherTopic: FEATURES.vouchers ? VOUCHER_TOPIC : null,
           errors: req.validationErrors,
           csrfToken: res.locals.csrfToken,
         },
@@ -202,7 +203,7 @@ export async function submitContact(req, res, next) {
           ...prepareContactPageData(contactContent),
           formData: req.body,
           voucherServices,
-          voucherTopic: VOUCHER_TOPIC,
+          voucherTopic: FEATURES.vouchers ? VOUCHER_TOPIC : null,
           errors: { general: error.message },
           csrfToken: res.locals.csrfToken,
         },

@@ -305,6 +305,8 @@ export async function getBusinessInfo(req, res) {
         coupons: FEATURES.coupons,
         partners: FEATURES.partners,
         employees: FEATURES.employees,
+        vouchers: FEATURES.vouchers,
+        team: FEATURES.team,
       },
     },
   });

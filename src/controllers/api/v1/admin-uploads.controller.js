@@ -41,10 +41,11 @@ const TYPE_PERMISSIONS = {
 };
 
 // type -> the module gate (feature.middleware.js) the matching entity's own routes
-// already sit behind. Not every type has one (categories/tags/testimonials/experts/site
+// already sit behind. Not every type has one (categories/tags/testimonials/site
 // aren't gated by any single module in the routes files this mirrors) - those pass
 // straight through.
 const TYPE_MODULES = {
+  experts: "team",
   services: "booking",
   packages: "booking",
   products: "shop",

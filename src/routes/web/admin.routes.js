@@ -28,6 +28,7 @@ import postRoutes from "./admin/post.routes.js";
 import contactRoutes from "./admin/contact.routes.js";
 import couponRoutes from "./admin/coupon.routes.js";
 import wheelRoutes from "./admin/wheel.routes.js";
+import { requireModule } from "../../middlewares/feature.middleware.js";
 import voucherRoutes from "./admin/voucher.routes.js";
 import newsletterRoutes from "./admin/news-letter.routes.js";
 import campaignRoutes from "./admin/campaign.routes.js";
@@ -55,29 +56,29 @@ router.use("/pregled", areaDashboardRoutes);
 router.use("/role", requirePermission(PERMISSION.MANAGE_ROLES), roleRoutes);
 router.use("/korisnici", requirePermission(PERMISSION.MANAGE_USERS), userRoutes);
 router.use("/profil", profileRoutes);
-router.use("/zaposleni", requirePermission(PERMISSION.MANAGE_EMPLOYEES), employeeRoutes);
-router.use("/nedostupnost", requirePermission(PERMISSION.MANAGE_EMPLOYEES), timeOffRoutes);
-router.use("/vizitke", requirePermission(PERMISSION.MANAGE_EMPLOYEES), employeeCardRoutes);
-router.use("/partneri", requirePermission(PERMISSION.MANAGE_PARTNERS), partnerRoutes);
+router.use("/zaposleni", requireModule("employees"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), employeeRoutes);
+router.use("/nedostupnost", requireModule("employees"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), timeOffRoutes);
+router.use("/vizitke", requireModule("employees"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), employeeCardRoutes);
+router.use("/partneri", requireModule("partners"), requirePermission(PERMISSION.MANAGE_PARTNERS), partnerRoutes);
 router.use("/isplate", requirePermission(PERMISSION.MANAGE_PAYOUTS), payoutRequestRoutes);
 router.use("/logovi", requirePermission(PERMISSION.VIEW_LOGS), logSummaryRoutes);
 router.use("/poslovni-izvestaji", requirePermission(PERMISSION.VIEW_BUSINESS_REPORTS), businessReportRoutes);
-router.use("/eksperti", requirePermission(PERMISSION.MANAGE_EMPLOYEES), expertRoutes);
+router.use("/eksperti", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), expertRoutes);
 router.use("/kategorije", requirePermission(PERMISSION.MANAGE_TAXONOMY), categoryRoutes);
 router.use("/tagovi", requirePermission(PERMISSION.MANAGE_TAXONOMY), tagRoutes);
-router.use("/resursi", requirePermission(PERMISSION.MANAGE_RESOURCES), resourceRoutes);
-router.use("/usluge", requirePermission(PERMISSION.MANAGE_SERVICES), serviceRoutes);
-router.use("/paketi", requirePermission(PERMISSION.MANAGE_PACKAGES), packageRoutes);
+router.use("/resursi", requireModule("booking"), requirePermission(PERMISSION.MANAGE_RESOURCES), resourceRoutes);
+router.use("/usluge", requireModule("booking"), requirePermission(PERMISSION.MANAGE_SERVICES), serviceRoutes);
+router.use("/paketi", requireModule("booking"), requirePermission(PERMISSION.MANAGE_PACKAGES), packageRoutes);
 // purchased packages are customer + money data (who bought what, what is left), not catalog:
 // they follow the same permission as the appointments they get spent on, so a "services and
 // packages" manager edits the catalog without seeing sales
-router.use("/kupljeni-paketi", requirePermission(PERMISSION.MANAGE_APPOINTMENTS_ALL), packagePurchaseRoutes);
-router.use("/termini", requirePermission(PERMISSION.MANAGE_APPOINTMENTS_ALL), appointmentRoutes);
-router.use("/blog", requirePermission(PERMISSION.MANAGE_BLOG), postRoutes);
+router.use("/kupljeni-paketi", requireModule("booking"), requirePermission(PERMISSION.MANAGE_APPOINTMENTS_ALL), packagePurchaseRoutes);
+router.use("/termini", requireModule("booking"), requirePermission(PERMISSION.MANAGE_APPOINTMENTS_ALL), appointmentRoutes);
+router.use("/blog", requireModule("blog"), requirePermission(PERMISSION.MANAGE_BLOG), postRoutes);
 router.use("/kontakt", requirePermission(PERMISSION.MANAGE_MARKETING), contactRoutes);
-router.use("/kuponi", requirePermission(PERMISSION.MANAGE_COUPONS), couponRoutes);
+router.use("/kuponi", requireModule("coupons"), requirePermission(PERMISSION.MANAGE_COUPONS), couponRoutes);
 // vouchers are paid-for money (coupon + what was collected), so they follow the coupon permission
-router.use("/vauceri", requirePermission(PERMISSION.MANAGE_COUPONS), voucherRoutes);
+router.use("/vauceri", requireModule("vouchers"), requirePermission(PERMISSION.MANAGE_COUPONS), voucherRoutes);
 router.use("/tocak", requirePermission(PERMISSION.MANAGE_MARKETING), wheelRoutes);
 router.use("/newsletter", requirePermission(PERMISSION.MANAGE_MARKETING), newsletterRoutes);
 // campaign.routes.js existed and was fully wired (controller/validator/views all
@@ -92,9 +93,9 @@ router.use("/materijali", requirePermission(PERMISSION.MANAGE_MARKETING), materi
 router.use("/api-tokeni", requirePermission(PERMISSION.MANAGE_ROLES), apiTokenRoutes);
 router.use("/testimoniali", requirePermission(PERMISSION.MANAGE_MARKETING), testimonialRoutes);
 router.use("/saradnici", requirePermission(PERMISSION.MANAGE_MARKETING), businessPartnerRoutes);
-router.use("/proizvodi", requirePermission(PERMISSION.MANAGE_PRODUCTS), productRoutes);
-router.use("/porudzbine", requirePermission(PERMISSION.MANAGE_ORDERS), orderRoutes);
-router.use("/privremene-porudzbine", requirePermission(PERMISSION.MANAGE_ORDERS), temporaryOrderRoutes);
+router.use("/proizvodi", requireModule("shop"), requirePermission(PERMISSION.MANAGE_PRODUCTS), productRoutes);
+router.use("/porudzbine", requireModule("shop"), requirePermission(PERMISSION.MANAGE_ORDERS), orderRoutes);
+router.use("/privremene-porudzbine", requireModule("shop"), requirePermission(PERMISSION.MANAGE_ORDERS), temporaryOrderRoutes);
 router.use("/sajt/sadrzaj", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), siteContentRoutes);
 router.use("/sajt", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), siteSettingsRoutes);
 

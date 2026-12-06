@@ -1,3 +1,5 @@
+import { FEATURES } from "../config/features.config.js";
+
 // A "poklon vaučer" request arrives through the regular contact form: the visitor
 // opens /kontakt?tema=Poklon%20vaučer (the existing ?tema= marker) and the form
 // shows a few extra fields. Nothing new is stored: the details are written into
@@ -18,6 +20,8 @@ const norm = (s) => String(s ?? "").trim().toLowerCase();
 const clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export function isVoucherTopic(topic) {
+  // gift vouchers are part of the booking module - without it the topic is just ordinary text
+  if (!FEATURES.vouchers) return false;
   return norm(topic) === norm(VOUCHER_TOPIC);
 }
 

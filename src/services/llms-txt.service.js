@@ -120,7 +120,7 @@ export async function generateLlmsTxt(base) {
     "## Ostalo",
     "",
     `- [O nama](${base}/o-nama)`,
-    `- [Naš tim](${base}/nas-tim)`,
+    ...(FEATURES.team ? [`- [Naš tim](${base}/nas-tim)`] : []),
     `- [Kontakt](${base}/kontakt)`,
     `- [FAQ](${base}/faq)`,
     `- [Mapa sajta (sitemap.xml)](${base}/sitemap.xml)`,

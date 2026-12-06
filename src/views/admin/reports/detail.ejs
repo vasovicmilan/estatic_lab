@@ -51,7 +51,7 @@
         </div></div>
       </div>
       <% } %>
-      <% if (features.coupons) { %>
+      <% if (features.vouchers) { %>
       <div class="col-md-3">
         <div class="card h-100"><div class="card-body">
           <p class="text-muted small mb-1">Prodati vaučeri</p>
@@ -307,7 +307,7 @@
         </div></div>
       </div>
     </div>
-    <p class="text-muted small mb-4">Vaučeri nisu uračunati u kupone: njihova vrednost je plaćena unapred i vodi se u posebnom delu ispod.</p>
+    <% if (features.vouchers) { %><p class="text-muted small mb-4">Vaučeri nisu uračunati u kupone: njihova vrednost je plaćena unapred i vodi se u posebnom delu ispod.</p><% } %>
     <div class="card mb-4">
       <div class="card-header">Po kuponu</div>
       <div class="card-body p-0">
@@ -327,6 +327,7 @@
       </div>
     </div>
 
+    <% if (features.vouchers) { %>
     <h2 class="h6 text-uppercase text-muted mb-3">Vaučeri</h2>
     <div class="row g-3 mb-4">
       <div class="col-md-3"><div class="card h-100"><div class="card-body">
@@ -347,6 +348,7 @@
       </div></div></div>
     </div>
     <p class="text-muted small mb-4">Prihod se knjiži kad je vaučer izdat, ne kad se potroši. Potrošena vrednost je samo informacija o tome koliko je vaučera iskorišćeno.</p>
+    <% } %>
 
     <% } %>
   <% } %>

@@ -105,7 +105,7 @@ function mergePageSeo(stored) {
 
 // Stranice koje pripadaju modulu - kad je modul isključen stranica ne postoji (404), pa se ne
 // nudi ni u adminu ni kroz javni API.
-export const PAGE_MODULES = { services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners" };
+export const PAGE_MODULES = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners" };
 
 export function isPageAvailable(key) {
   const moduleName = PAGE_MODULES[key];
@@ -356,6 +356,7 @@ const MODULE_LINKS = [
   { re: /^\/(usluge|paketi|zakazivanje)(\/|\?|$)/, module: "booking" },
   { re: /^\/prodavnica(\/|\?|$)/, module: "shop" },
   { re: /^\/blog(\/|\?|$)/, module: "blog" },
+  { re: /^\/nas-tim(\/|\?|$)/, module: "team" },
 ];
 const LINK_FALLBACKS = [
   { url: "/prodavnica", module: "shop", label: "Pogledajte ponudu" },

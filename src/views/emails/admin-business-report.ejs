@@ -29,7 +29,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 24px;">
       <tr>
         ${statBlock("Ukupan prihod", formatMoney(totals.total))}
-        ${statBlock("Termini / Prodavnica / Paketi" + (features.coupons ? " / Vaučeri" : ""), [features.booking ? formatMoney(totals.appointments) : null, features.shop ? formatMoney(totals.orders) : null, features.booking ? formatMoney(totals.packages) : null, features.coupons ? formatMoney(totals.vouchers) : null].filter(Boolean).join(" / "))}
+        ${statBlock("Termini / Prodavnica / Paketi" + (features.vouchers ? " / Vaučeri" : ""), [features.booking ? formatMoney(totals.appointments) : null, features.shop ? formatMoney(totals.orders) : null, features.booking ? formatMoney(totals.packages) : null, features.vouchers ? formatMoney(totals.vouchers) : null].filter(Boolean).join(" / "))}
       </tr>
     </table>
 
@@ -120,6 +120,7 @@
       ${breakdownRows(coupons.byCoupon, "Nijedan kupon nije iskorišćen u ovom periodu.", true)}
     </table>
 
+    ${features.vouchers ? `
     <h2 style="font-size:14px; color:#2d2a26; margin:16px 0 10px; font-weight:700;">Vaučeri</h2>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 12px;">
       <tr>
@@ -131,6 +132,7 @@
         <td></td>
       </tr>
     </table>
+    ` : ""}
     ` : ""}
   `
 }) %>

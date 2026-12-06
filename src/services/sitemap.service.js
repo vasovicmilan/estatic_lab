@@ -16,7 +16,7 @@ const STATIC_PAGES = [
   { path: "/paketi", changefreq: "weekly", priority: "0.8", feature: "booking" },
   { path: "/prodavnica", changefreq: "weekly", priority: "0.8", feature: "shop" },
   { path: "/blog", changefreq: "weekly", priority: "0.7", feature: "blog" },
-  { path: "/nas-tim", changefreq: "monthly", priority: "0.6" },
+  { path: "/nas-tim", changefreq: "monthly", priority: "0.6", feature: "team" },
   { path: "/saradnici", changefreq: "monthly", priority: "0.5" },
   { path: "/kontakt", changefreq: "monthly", priority: "0.6" },
   { path: "/faq", changefreq: "monthly", priority: "0.4" },
@@ -70,7 +70,7 @@ export async function getSitemapUrls(base) {
     FEATURES.booking ? safeList(() => serviceService.listSlugsForSitemap(), "usluge") : Promise.resolve([]),
     FEATURES.booking ? safeList(() => packageService.listSlugsForSitemap(), "paketi") : Promise.resolve([]),
     FEATURES.blog ? safeList(() => postService.listSlugsForSitemap(), "blog") : Promise.resolve([]),
-    safeList(() => expertService.listSlugsForSitemap(), "eksperti"),
+    FEATURES.team ? safeList(() => expertService.listSlugsForSitemap(), "eksperti") : Promise.resolve([]),
     FEATURES.shop ? safeList(() => productService.listSlugsForSitemap(), "prodavnica") : Promise.resolve([]),
     safeList(() => businessPartnerService.listSlugsForSitemap(), "saradnici"),
     Promise.all(

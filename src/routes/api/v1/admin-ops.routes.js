@@ -7,6 +7,7 @@ import { handleApiValidationErrors } from "../../../middlewares/api-validation.m
 import { validateWorkingHoursUpdate, validateClosedDatesUpdate } from "../../../middlewares/validators/site-settings.validator.js";
 import { apiAuthMiddleware } from "../../../middlewares/auth.middleware.js";
 import { requirePermission } from "../../../middlewares/permission.middleware.js";
+import { requireModule } from "../../../middlewares/feature.middleware.js";
 import { PERMISSION } from "../../../models/role.model.js";
 
 const validateRequestId = mongoIdParamValidator("requestId", "zahteva");
@@ -86,7 +87,7 @@ router.put("/site-content/prodavnica-uvod", requirePermission(PERMISSION.MANAGE_
 router.put("/site-content/blog-uvod", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateBlogIntro);
 router.put("/site-content/kontakt", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateContactPage);
 router.put("/site-content/seo-stranica", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updatePageSeo);
-router.put("/site-content/tim-uvod", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateTeamIntro);
+router.put("/site-content/tim-uvod", requireModule("team"), requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateTeamIntro);
 
 // ---- Admin's own profile (just access_admin_panel, already required by the whole router) ----
 router.get("/profile", AdminOpsController.getProfile);

@@ -32,18 +32,16 @@ router.put("/employees/:employeeId", requireModule("employees"), requirePermissi
 router.put("/employees/:employeeId/working-hours", requireModule("employees"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateEmployeeId, validateWorkingHoursUpdate, handleApiValidationErrors, AdminPeopleController.updateEmployeeWorkingHours);
 router.delete("/employees/:employeeId", requireModule("employees"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateEmployeeId, handleApiValidationErrors, AdminPeopleController.deleteEmployee);
 
-// ---- Experts ---- (NOT module-gated - a public "our team" showcase profile,
-// deliberately independent of Employee/booking, see expert.model.js's own
-// comment: works with zero login accounts behind it)
-router.get("/experts", requirePermission(PERMISSION.MANAGE_EMPLOYEES), AdminPeopleController.listExperts);
-router.get("/experts/:expertId", requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, handleApiValidationErrors, AdminPeopleController.getExpert);
+// ---- Experts ---- (public "our team" profiles, only with booking - FEATURES.team)
+router.get("/experts", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), AdminPeopleController.listExperts);
+router.get("/experts/:expertId", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, handleApiValidationErrors, AdminPeopleController.getExpert);
 // Raw/edit shape - see admin-people.controller.js's getExpertForEdit header
 // comment for why this is a second endpoint rather than changing getExpert's
 // response (same reasoning as admin-catalog.routes.js's :id/edit routes).
-router.get("/experts/:expertId/edit", requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, handleApiValidationErrors, AdminPeopleController.getExpertForEdit);
-router.post("/experts", requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertCreate, handleApiValidationErrors, AdminPeopleController.createExpert);
-router.put("/experts/:expertId", requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, validateExpertUpdate, handleApiValidationErrors, AdminPeopleController.updateExpert);
-router.delete("/experts/:expertId", requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, handleApiValidationErrors, AdminPeopleController.deleteExpert);
+router.get("/experts/:expertId/edit", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, handleApiValidationErrors, AdminPeopleController.getExpertForEdit);
+router.post("/experts", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertCreate, handleApiValidationErrors, AdminPeopleController.createExpert);
+router.put("/experts/:expertId", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, validateExpertUpdate, handleApiValidationErrors, AdminPeopleController.updateExpert);
+router.delete("/experts/:expertId", requireModule("team"), requirePermission(PERMISSION.MANAGE_EMPLOYEES), validateExpertId, handleApiValidationErrors, AdminPeopleController.deleteExpert);
 
 // ---- Partners ----
 router.get("/partners", requireModule("partners"), requirePermission(PERMISSION.MANAGE_PARTNERS), AdminPeopleController.listPartners);

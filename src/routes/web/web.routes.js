@@ -94,10 +94,7 @@ router.post(
   IndexController.submitTestimonial
 );
 
-// /nas-tim (Expert - the public "our team" showcase) is deliberately NOT
-// module-gated, same reasoning as catalog.routes.js's /team on the API side -
-// see expert.model.js's own comment: works with zero login/booking behind it.
-router.use("/nas-tim", teamRoutes);
+router.use("/nas-tim", requireModule("team"), teamRoutes);
 // /uputstva - in-app video tutorials; which ones are shown (and streamable) depends on the
 // visitor: guest / user / partner / employee / admin - see tutorial-video.service.js
 router.use("/uputstva", tutorialRoutes);
