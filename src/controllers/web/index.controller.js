@@ -160,7 +160,7 @@ export async function contactPage(req, res, next) {
 export async function submitContact(req, res, next) {
   try {
     if (req.validationErrors) {
-      logWarn("[submitContact] Validacione greške u kontakt formi", { validationErrors: req.validationErrors, email: req.body.email });
+      logWarn("[submitContact] Validacione greške u kontakt formi", { validationErrors: req.validationErrors, email: req.body?.email });
       const [serviceData, contactContent, voucherServices] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage(), indexService.getVoucherServiceOptions()]);
       return res.status(400).render("public/contact", {
         pageTitle: serviceData.seo.pageTitle,
@@ -185,7 +185,7 @@ export async function submitContact(req, res, next) {
     const referralCode = req.body.arrivedWithTema === "1" ? getCapturedReferralCode(req) : null;
 
     await indexService.submitContactForm(req.body, { ip: req.ip, userAgent: req.headers["user-agent"], referralCode });
-    logInfo("[submitContact] Kontakt poruka poslata", { email: req.body.email, referralCode });
+    logInfo("[submitContact] Kontakt poruka poslata", { email: req.body?.email, referralCode });
     // name, email, phone and the message itself are deliberately not recorded
     await recordActivity({ req, action: "CONTACT_SUBMITTED", meta: { topic: req.body.topic || null, withReferralCode: !!referralCode } });
 
@@ -255,16 +255,16 @@ export async function submitNewsletter(req, res, next) {
 
     // the footer form is on every page, so the referrer's path tells us which part of the site
     // the signup came from (path only - never the query string, which can carry tokens)
-    const result = await indexService.submitNewsletterForm(req.body.email, toIdArray(req.body.interests), {
+    const result = await indexService.submitNewsletterForm(req.body?.email, toIdArray(req.body?.interests), {
       source: "footer",
       sourceDetail: refererPath(req),
     });
-    logInfo("[submitNewsletter] Prijava na newsletter", { email: req.body.email, interests: req.body.interests });
-    await recordActivity({ req, action: "NEWSLETTER_SUBSCRIBED", meta: { interests: toIdArray(req.body.interests) } });
+    logInfo("[submitNewsletter] Prijava na newsletter", { email: req.body?.email, interests: req.body?.interests });
+    await recordActivity({ req, action: "NEWSLETTER_SUBSCRIBED", meta: { interests: toIdArray(req.body?.interests) } });
 
     return flashAndRedirect(req, res, "success", result.message, req.get("Referrer") || "/");
   } catch (error) {
-    logError("[submitNewsletter] Greška pri prijavi na newsletter", error, { email: req.body.email });
+    logError("[submitNewsletter] Greška pri prijavi na newsletter", error, { email: req.body?.email });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, req.get("Referrer") || "/");
     }

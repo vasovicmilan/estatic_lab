@@ -40,6 +40,12 @@ e2e-tutorials/
     build-docs.mjs
 ```
 
+## Brend i moduli (svaka instalacija je za sebe)
+
+- **`brand.json`** - brend ove instalacije za pipeline: naziv, boje korica (poster) videa i tekstovi koji se kucaju u formulare tokom snimanja. Nijedan skript ni tok ne sme da ima ugrađen naziv firme ili boju - menja se samo ovaj fajl.
+- **`audience.json` -> `modules`** - uz svaki scenario može da se upiše modul sajta o kome je uputstvo (`booking`, `shop`, `blog`, `partners`, `coupons`, ...; više njih odvojeno sa `|` znači "bilo koji"). Snimaju se i objavljuju **svi** scenariji, a aplikacija (`tutorial-video.service.js`) **prikazuje i šalje samo** uputstva čiji je modul uključen u `ENABLED_MODULES` te instalacije. Scenario bez unosa u `modules` vidi se uvek. Direktan link na video isključenog modula daje 404.
+- Snimanje se uvek radi sa svim modulima (`.env.test` ima `ENABLED_MODULES=blog,shop,booking`), bez obzira na to šta je uključeno na produkciji.
+
 ## Titlovi i spojen video
 
 Svaki `tut.step()` beleži u `manifest.json` i **koji video** korak pripada

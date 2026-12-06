@@ -1,0 +1,21 @@
+{
+  "_comment": "Brand of THIS installation, used by the tutorial pipeline only (cover images, texts typed into forms during recording). Change these values - never hard-code a brand name or colour in scripts/ or flows/.",
+  "name": "Estetik Lab",
+  "refCode": "estetiklab",
+  "aboutIntro": "je studio u kom se nega tela i lica radi bez žurbe.",
+  "cover": {
+    "text": "#2b2420",
+    "bgFrom": "#faf6ee",
+    "bgTo": "#f3e7dc",
+    "kickerText": "#6e3a29",
+    "kickerBg": "#f5e5dc",
+    "kickerBorder": "#e3c3b3",
+    "accent": "#bf6a4d",
+    "accentRgb": "191,106,77",
+    "muted": "#6b5f57",
+    "shadowRgb": "60,35,25",
+    "frameBorder": "#e3d6cc",
+    "barBg": "#efe6dd",
+    "barDot": "#d4c3b6"
+  }
+}

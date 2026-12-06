@@ -4,6 +4,7 @@ import {
   clickVisibly, scrollToSmoothly, scrollToTop, highlight, uploadFileVisibly, selectOptionVisibly,
 } from "../scripts/slow-actions.js";
 import { expectFlashSuccess } from "../../test/e2e/helpers/e2e-helpers.js";
+import { BRAND } from "../scripts/lib/brand.mjs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { openMoreMenuLink } from "../scripts/slow-actions.js";
@@ -14,7 +15,7 @@ import { openMoreMenuLink } from "../scripts/slow-actions.js";
  */
 export async function run({ page, tut, mobile }) {
   const suffix = Date.now();
-  const newIntro = `Estetik Lab je studio u kom se nega tela i lica radi bez žurbe. ${suffix}`;
+  const newIntro = `${BRAND.name} ${BRAND.aboutIntro} ${suffix}`;
   const adminEmail = `tutorial-tekstovi-admin-${suffix}@example.com`;
   await seedAdminUser({ email: adminEmail, firstName: "Admin", lastName: "Nalog" });
 

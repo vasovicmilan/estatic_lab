@@ -6,6 +6,7 @@ import { promisify } from "util";
 import { fileURLToPath, pathToFileURL } from "url";
 import sharp from "sharp";
 import { chromium } from "playwright";
+import { BRAND } from "./brand.mjs";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -14,10 +15,11 @@ const REPO = path.resolve(ROOT, "..");
 const ICON_CSS = path.join(REPO, "node_modules", "bootstrap-icons", "font", "bootstrap-icons.min.css");
 
 const COPY = {
-  sr: { kicker: "Video uputstvo", desktop: "Računar", mobile: "Telefon", brand: "Estetik Lab" },
-  en: { kicker: "Video tutorial", desktop: "Computer", mobile: "Phone", brand: "Estetik Lab" },
+  sr: { kicker: "Video uputstvo", desktop: "Računar", mobile: "Telefon", brand: BRAND.name },
+  en: { kicker: "Video tutorial", desktop: "Computer", mobile: "Phone", brand: BRAND.name },
 };
 
+const C = BRAND.cover;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /**
@@ -80,17 +82,17 @@ function html({ title, lang, device, icon, shotUrl, brandName }) {
       : `<div class="browser"><div class="bar"><i></i><i></i><i></i></div>${shotUrl ? `<img src="${shotUrl}">` : ""}</div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${pathToFileURL(ICON_CSS).href}"><style>
 *{box-sizing:border-box;margin:0}
-body{width:960px;height:540px;overflow:hidden;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#2b2420;background:linear-gradient(135deg,#faf6ee 0%,#f3e7dc 100%);position:relative}
+body{width:960px;height:540px;overflow:hidden;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:${C.text};background:linear-gradient(135deg,${C.bgFrom} 0%,${C.bgTo} 100%);position:relative}
 .left{position:absolute;left:56px;top:0;bottom:0;width:${shotUrl ? "380px" : "848px"};display:flex;flex-direction:column;justify-content:center;gap:22px}
-.kicker{align-self:flex-start;font-size:15px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:#6e3a29;background:#f5e5dc;border:1px solid #e3c3b3;border-radius:999px;padding:6px 14px}
-.icon{width:76px;height:76px;border-radius:20px;background:#bf6a4d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 10px 24px rgba(191,106,77,.35)}
+.kicker{align-self:flex-start;font-size:15px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:${C.kickerText};background:${C.kickerBg};border:1px solid ${C.kickerBorder};border-radius:999px;padding:6px 14px}
+.icon{width:76px;height:76px;border-radius:20px;background:${C.accent};color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 10px 24px rgba(${C.accentRgb},.35)}
 h1{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;font-size:${title.length > 48 ? 34 : title.length > 30 ? 40 : 46}px;line-height:1.15;letter-spacing:-.01em}
-.foot{font-size:16px;color:#6b5f57;display:flex;gap:10px;align-items:center}.foot b{color:#bf6a4d}
-.browser,.phone{position:absolute;background:#fff;overflow:hidden;box-shadow:0 18px 44px rgba(60,35,25,.28)}
-.browser{right:-40px;top:96px;width:480px;height:350px;border-radius:14px 0 0 14px;border:1px solid #e3d6cc}
-.browser .bar{height:26px;background:#efe6dd;display:flex;gap:6px;align-items:center;padding-left:12px}.bar i{width:9px;height:9px;border-radius:50%;background:#d4c3b6}
+.foot{font-size:16px;color:${C.muted};display:flex;gap:10px;align-items:center}.foot b{color:${C.accent}}
+.browser,.phone{position:absolute;background:#fff;overflow:hidden;box-shadow:0 18px 44px rgba(${C.shadowRgb},.28)}
+.browser{right:-40px;top:96px;width:480px;height:350px;border-radius:14px 0 0 14px;border:1px solid ${C.frameBorder}}
+.browser .bar{height:26px;background:${C.barBg};display:flex;gap:6px;align-items:center;padding-left:12px}.bar i{width:9px;height:9px;border-radius:50%;background:${C.barDot}}
 .browser img{width:100%;height:calc(100% - 26px);object-fit:cover;object-position:top left;display:block}
-.phone{right:70px;top:48px;width:232px;height:444px;border-radius:30px;border:9px solid #2b2420}
+.phone{right:70px;top:48px;width:232px;height:444px;border-radius:30px;border:9px solid ${C.text}}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 </style></head><body>
 <div class="left"><div class="kicker">${esc(t.kicker)} · ${esc(t[device])}</div><div class="icon"><i class="bi bi-${esc(icon)}"></i></div><h1>${esc(title)}</h1><div class="foot"><b>${esc(brandName || t.brand)}</b></div></div>

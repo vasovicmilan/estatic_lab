@@ -1,6 +1,7 @@
 import fs from "fs-extra";
 import path from "path";
 import { fileURLToPath } from "url";
+import { FEATURES } from "../config/features.config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +53,22 @@ export function canView(user, audience) {
   return audiencesForUser(user).has(audience);
 }
 
+/**
+ * Is the site module a tutorial is about switched on for THIS installation? `moduleSpec` is a key of
+ * FEATURES (blog, shop, booking, coupons, partners, ...), or several joined with "|" meaning "any of them".
+ * No module = a tutorial about the platform in general, always shown. An unknown key counts as "off", so
+ * a typo hides a tutorial instead of showing one about a part of the site that does not exist here.
+ * Every tutorial is recorded and published; this is the only place that decides what a given site shows.
+ */
+export function isModuleActive(moduleSpec, features = FEATURES) {
+  if (moduleSpec === undefined || moduleSpec === null || moduleSpec === "") return true;
+  return String(moduleSpec)
+    .split("|")
+    .map((m) => m.trim())
+    .filter(Boolean)
+    .some((m) => features[m] === true);
+}
+
 let cache = { mtimeMs: 0, dir: null, manifest: { items: [] } };
 
 /** manifest.json, re-read only when the file changed (a publish run replaces it atomically). */
@@ -94,7 +111,7 @@ export async function getCatalogForUser(user) {
   for (const audience of AUDIENCES) {
     if (!allowed.has(audience)) continue;
     const items = manifest.items
-      .filter((item) => item.audience === audience)
+      .filter((item) => item.audience === audience && isModuleActive(item.module))
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.id).localeCompare(String(b.id)))
       .map((item) => ({
         id: item.id,
@@ -142,6 +159,8 @@ export async function resolveFile({ id, device, lang, kind }) {
   const posterLang = kind === "poster" && LANGS.includes(lang) ? lang : null;
   const manifest = await loadManifest();
   const item = manifest.items.find((i) => i.id === id);
+  // a tutorial about a module this site does not have behaves like one that does not exist
+  if (item && !isModuleActive(item.module)) return null;
   const variant = item?.variants?.[device];
   if (!variant) return null;
 

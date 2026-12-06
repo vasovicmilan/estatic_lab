@@ -14,6 +14,10 @@ Platforma sama sebe objašnjava: **kratki video snimci pokazuju korak po korak g
 
 Ko je za koje uputstvo određuje `e2e-tutorials/audience.json` (ime scenarija → publika). Scenario koji tu nije naveden objavljuje se kao `admin` (najstrože), uz upozorenje pri objavi. Novi scenario je jedan red u tom fajlu.
 
+## Moduli i brend
+
+Svaka instalacija snima i objavljuje **sva** uputstva, a `/uputstva` prikazuje samo ona čiji je modul uključen (`ENABLED_MODULES`): uputstva o zakazivanju se ne vide na sajtu bez `booking`, o prodavnici bez `shop`, itd. Modul se upisuje uz scenario u `e2e-tutorials/audience.json` pod `modules` (scenario bez unosa vidi se uvek); isto važi i za direktne linkove na video (404). Naziv i boje korica videa su u `e2e-tutorials/brand.json`.
+
 ## Zašto ne običan statički folder
 
 Statički folder (`src/public`) daje svaki fajl svakome ko pogodi adresu, pa bi administratorsko uputstvo bilo javno. Zato su videi **van `src/public`**, u folderu `storage/tutorials` (ili tamo gde pokazuje `TUTORIALS_DIR` u `.env`), i šalju se samo kroz rute koje proveravaju pristup:

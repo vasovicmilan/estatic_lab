@@ -5,6 +5,7 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
+import { FEATURES } from "../../src/config/features.config.js";
 import { loadNarration } from "./lib/narration.mjs";
 import { pickCoverShot, renderCover, withCoverBrowser } from "./lib/cover.mjs";
 
@@ -118,7 +119,15 @@ async function publishVariant(baseId, scenarioId, device, ctx) {
 }
 
 async function main() {
-  const audience = (await fs.readJson(path.join(ROOT, "audience.json"))).scenarios || {};
+  const audienceFile = await fs.readJson(path.join(ROOT, "audience.json"));
+  const audience = audienceFile.scenarios || {};
+  // which site module a tutorial is about (optional) - the app shows it only where that module is on
+  const modules = audienceFile.modules || {};
+  const knownFeatures = Object.keys(FEATURES);
+  for (const [id, spec] of Object.entries(modules)) {
+    const bad = String(spec).split("|").map((m) => m.trim()).filter((m) => !knownFeatures.includes(m));
+    if (bad.length) console.warn(`  [warn] audience.json modules: ${id} -> unknown module "${bad.join(", ")}" (allowed: ${knownFeatures.join(", ")}) - this tutorial would be hidden everywhere`);
+  }
   const dirs = (await fs.readdir(SCENARIOS_DIR, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
   const baseIds = [...new Set(dirs.map((d) => d.replace(/-mobilni$/, "")))];
   const order = Object.keys(audience);
@@ -149,7 +158,7 @@ async function main() {
     if (Object.keys(variants).length === 0) {
       const prev = previous.find((i) => i.id === baseId);
       if (prev && (await fs.pathExists(path.join(OUT_DIR, baseId)))) {
-        items.push({ ...prev, order: items.length + 1 });
+        items.push({ ...prev, module: modules[baseId] ?? prev.module, order: items.length + 1 });
         console.warn(`  [kept] ${baseId}: no new merged.<lang>.burned.mp4 here - the already published version stays`);
       } else {
         console.warn(`  [skip] ${baseId}: no merged.<lang>.burned.mp4 (run the burn step first)`);
@@ -165,12 +174,13 @@ async function main() {
     items.push({
       id: baseId,
       audience: who,
+      ...(modules[baseId] ? { module: modules[baseId] } : {}),
       order: items.length + 1,
       title: { sr: narration.title?.sr || baseId, en: narration.title?.en || narration.title?.sr || baseId },
       intro: { sr: narration.intro?.sr || "", en: narration.intro?.en || narration.intro?.sr || "" },
       variants,
     });
-    console.log(`  [ok] ${baseId} (${who}): ${Object.keys(variants).join(" + ")}`);
+    console.log(`  [ok] ${baseId} (${who}${modules[baseId] ? `, modul: ${modules[baseId]}` : ""}): ${Object.keys(variants).join(" + ")}`);
   }
   });
 

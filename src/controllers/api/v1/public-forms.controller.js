@@ -49,7 +49,7 @@ export async function subscribeNewsletter(req, res, next) {
     await recordActivity({ req, action: "NEWSLETTER_SUBSCRIBED", meta: { interests: interestList, source: "api" } });
     return res.status(201).json({ success: true, data: { message: result.message } });
   } catch (error) {
-    logError("[api/subscribeNewsletter] Greška pri prijavi na newsletter", error, { email: req.body.email });
+    logError("[api/subscribeNewsletter] Greška pri prijavi na newsletter", error, { email: req.body?.email });
     next(error);
   }
 }

@@ -48,7 +48,7 @@ export async function register(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const user = await authService.login(req.body.email, req.body.password);
+    const user = await authService.login(req.body?.email, req.body.password);
     logInfo(`[api/login] Korisnik "${user.email}" uspešno prijavljen`, { userId: user.id });
     await auditLogService.recordAuditLog({
       actor: { id: user.id, email: user.email, role: user.roleName },
@@ -75,13 +75,13 @@ export async function login(req, res, next) {
       },
     });
   } catch (error) {
-    logError("[api/login] Greška pri prijavi", error, { email: req.body.email });
+    logError("[api/login] Greška pri prijavi", error, { email: req.body?.email });
     // Same reasoning as the web controller's login: the error message from
     // authService.login is already the same generic "Pogrešan email ili lozinka"
     // whether the email is unknown or the password is wrong, so this entry
     // doesn't leak that distinction either.
     await auditLogService.recordAuditLog({
-      actor: { id: null, email: req.body.email || null, role: null },
+      actor: { id: null, email: req.body?.email || null, role: null },
       action: "LOGIN_FAILED",
       req,
       success: false,
@@ -93,11 +93,11 @@ export async function login(req, res, next) {
 
 export async function requestPasswordReset(req, res, next) {
   try {
-    await authService.requestPasswordReset(req.body.email);
+    await authService.requestPasswordReset(req.body?.email);
     // Recorded identically whether or not the account exists (see the response below) -
     // it only says a reset was requested for this address.
     await auditLogService.recordAuditLog({
-      actor: { id: null, email: req.body.email || null, role: null },
+      actor: { id: null, email: req.body?.email || null, role: null },
       action: "PASSWORD_RESET_REQUESTED",
       req,
       success: true,
@@ -106,7 +106,7 @@ export async function requestPasswordReset(req, res, next) {
     // leaking which emails are registered (identical reasoning to the web flow).
     return res.json({ success: true, data: { message: "Ako nalog postoji, poslat je email sa uputstvom za resetovanje lozinke." } });
   } catch (error) {
-    logError("[api/requestPasswordReset] Greška", error, { email: req.body.email });
+    logError("[api/requestPasswordReset] Greška", error, { email: req.body?.email });
     next(error);
   }
 }

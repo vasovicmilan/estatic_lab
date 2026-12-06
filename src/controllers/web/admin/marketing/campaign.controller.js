@@ -240,7 +240,7 @@ export async function sendCampaignTest(req, res, next) {
   const back = `/admin/newsletter/kampanje/detalji/${campaignId}`;
   try {
     if (req.validationErrors) return flashAndRedirect(req, res, "error", Object.values(req.validationErrors).join(", "), back);
-    const { email } = await campaignService.sendCampaignTest(campaignId, req.body.email, req.session?.user?.firstName || "");
+    const { email } = await campaignService.sendCampaignTest(campaignId, req.body?.email, req.session?.user?.firstName || "");
     logInfo(`[sendCampaignTest] Probni mejl za kampanju #${campaignId}`, { campaignId, email, adminId: req.session?.user?.id });
     return flashAndRedirect(req, res, "success", `Probni mejl je poslat na ${email}.`, back);
   } catch (error) {

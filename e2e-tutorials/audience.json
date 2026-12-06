@@ -1,5 +1,5 @@
 {
-  "_comment": "Who a finished tutorial is FOR. scripts/publish-videos.mjs writes this into storage/tutorials/manifest.json and the app (src/services/tutorial-video.service.js) shows/streams it only to that audience (an administrator sees all; a logged-in user also sees 'public'). Allowed: public | user | partner | employee | admin. A scenario missing here is published as 'admin' (the most restrictive) and the publish script warns - nothing leaks by forgetting to list it. Order of the lines = order on the page. Names are scenario folder names WITHOUT the -mobilni suffix.",
+  "_comment": "Who a finished tutorial is FOR. scripts/publish-videos.mjs writes this into storage/tutorials/manifest.json and the app (src/services/tutorial-video.service.js) shows/streams it only to that audience (an administrator sees all; a logged-in user also sees 'public'). Allowed: public | user | partner | employee | admin. A scenario missing here is published as 'admin' (the most restrictive) and the publish script warns - nothing leaks by forgetting to list it. Order of the lines = order on the page. Names are scenario folder names WITHOUT the -mobilni suffix. 'modules' (optional): scenario -> the site module (key of FEATURES in src/config/features.config.js: blog, shop, booking, coupons, partners, vouchers, employees, team) the tutorial is about. Every tutorial is recorded and published; the app only SHOWS (and streams) the ones whose module is switched on for that installation (ENABLED_MODULES). A scenario with no entry is shown always.",
   "scenarios": {
     "pregled-sajta": "public",
     "zaboravljena-lozinka": "public",
@@ -49,5 +49,35 @@
     "logovi-i-audit": "admin",
     "tocak-srece-posetilac": "public",
     "tocak-srece-admin": "admin"
+  },
+  "modules": {
+    "kupovina-bez-naloga": "shop",
+    "zakazivanje-termina": "booking",
+    "kupovina-sa-nalogom": "shop",
+    "kupovina-proizvoda-sa-kuponom": "shop",
+    "kupovina-paketa": "booking",
+    "cena-na-upit": "shop",
+    "dostava-velikog-artikla": "shop",
+    "otkazivanje-porudzbine": "shop",
+    "otkazivanje-termina": "booking",
+    "premestanje-termina": "booking",
+    "partner-nalog-pregled": "partners",
+    "provizija-partnera-za-rezervaciju": "booking",
+    "provizija-pri-zavrsetku-porudzbine": "shop",
+    "provizija-za-paket-sa-preporukom": "booking",
+    "isplata-partneru": "partners",
+    "radno-vreme-zaposlenog": "booking",
+    "zaposleni-upravlja-terminima": "booking",
+    "isplata-zaposlenom": "booking",
+    "kreiranje-proizvoda": "shop",
+    "kreiranje-paketa": "booking",
+    "kreiranje-blog-posta": "blog",
+    "kreiranje-partnera-i-kupona": "partners",
+    "eksperti-dodavanje": "booking",
+    "zaposleni-dodavanje": "booking",
+    "kreiranje-usluge": "booking",
+    "termini-obrada": "booking",
+    "porudzbine-obrada": "shop",
+    "rucno-zakazivanje": "booking"
   }
 }

@@ -14,6 +14,10 @@ The platform explains itself: **short videos show, step by step, exactly where t
 
 Who a tutorial is for is set in `e2e-tutorials/audience.json` (scenario name → audience). A scenario not listed there is published as `admin` (the strictest), with a warning at publish time. A new scenario is one line in that file.
 
+## Modules and brand
+
+Every installation records and publishes **all** tutorials, but `/uputstva` shows only those whose module is switched on (`ENABLED_MODULES`): booking tutorials are hidden on a site without `booking`, shop tutorials without `shop`, and so on. The module is set per scenario in `e2e-tutorials/audience.json` under `modules` (a scenario with no entry is always shown); a direct link to a hidden video answers 404. The brand name and cover colours live in `e2e-tutorials/brand.json`.
+
 ## Why not a plain static folder
 
 A static folder (`src/public`) hands every file to anyone who guesses the address, so an administrator tutorial would be public. So the videos live **outside `src/public`**, in `storage/tutorials` (or wherever `TUTORIALS_DIR` in `.env` points), and are delivered only through routes that check access:

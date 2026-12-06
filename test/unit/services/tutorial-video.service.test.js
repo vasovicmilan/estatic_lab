@@ -115,4 +115,28 @@ describe("tutorial-video.service", () => {
     const cat = await svc.getCatalogForUser(guest);
     assert.equal(cat.sections[0].items[0].variants.desktop.posterVersion, "abc123");
   });
+
+  describe("module filter", () => {
+    const withModule = (it_, module) => ({ ...it_, module });
+    const FEAT = { blog: true, shop: true, booking: false, coupons: true, partners: true };
+
+    it("isModuleActive: no module is always shown; unknown key is hidden; | means any of", () => {
+      assert.equal(svc.isModuleActive(undefined, FEAT), true);
+      assert.equal(svc.isModuleActive("", FEAT), true);
+      assert.equal(svc.isModuleActive("shop", FEAT), true);
+      assert.equal(svc.isModuleActive("booking", FEAT), false);
+      assert.equal(svc.isModuleActive("booking|shop", FEAT), true);
+      assert.equal(svc.isModuleActive("nepostoji", FEAT), false);
+    });
+
+    it("the catalogue and the files follow the installation's modules (default test env: all three on)", async () => {
+      const items = [item("g-general", "public"), withModule(item("h-shop", "public", 2), "shop"), withModule(item("i-off", "public", 3), "nepostoji")];
+      await fs.writeJson(path.join(dir, "manifest.json"), { items });
+      for (const i of items) await fs.outputFile(path.join(dir, i.id, "desktop.sr.mp4"), "x");
+      svc.resetTutorialCache();
+      assert.deepEqual(await ids(guest), ["g-general", "h-shop"]);
+      assert.ok(await svc.resolveFile({ id: "h-shop", device: "desktop", lang: "sr", kind: "video" }));
+      assert.equal(await svc.resolveFile({ id: "i-off", device: "desktop", lang: "sr", kind: "video" }), null);
+    });
+  });
 });

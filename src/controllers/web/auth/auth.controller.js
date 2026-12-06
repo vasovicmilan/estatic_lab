@@ -110,7 +110,7 @@ export async function login(req, res, next) {
     const redirectTo = safeRedirectPath(req.body.redirectTo, "/");
 
     if (req.validationErrors) {
-      logWarn("[login] Validacione greške pri prijavi", { validationErrors: req.validationErrors, email: req.body.email });
+      logWarn("[login] Validacione greške pri prijavi", { validationErrors: req.validationErrors, email: req.body?.email });
       const viewData = prepareLoginFormData({ errors: req.validationErrors, formData: req.body, redirectTo });
       return res.status(400).render("auth/_auth-form", {
         pageTitle: "Prijava",
@@ -120,7 +120,7 @@ export async function login(req, res, next) {
       });
     }
 
-    const user = await authService.login(req.body.email, req.body.password);
+    const user = await authService.login(req.body?.email, req.body.password);
     await regenerateSession(req);
     setSessionUser(req, user);
 
@@ -135,14 +135,14 @@ export async function login(req, res, next) {
 
     return flashAndRedirect(req, res, "success", `Dobrodošli nazad, ${user.firstName}!`, redirectTo);
   } catch (error) {
-    logError("[login] Greška pri prijavi", error, { email: req.body.email });
+    logError("[login] Greška pri prijavi", error, { email: req.body?.email });
     // Actor here is only the attempted email, never a resolved user id - there is
     // no logged-in user yet, and the error message itself (authService.login) is
     // deliberately the same generic "Pogrešan email ili lozinka" whether the email
     // doesn't exist or the password is just wrong, so this audit entry must not
     // leak that distinction either - errorMessage is just the same generic text.
     await auditLogService.recordAuditLog({
-      actor: { id: null, email: req.body.email || null, role: null },
+      actor: { id: null, email: req.body?.email || null, role: null },
       action: "LOGIN_FAILED",
       req,
       success: false,
@@ -182,7 +182,7 @@ export async function registerForm(req, res, next) {
 export async function register(req, res, next) {
   try {
     if (req.validationErrors) {
-      logWarn("[register] Validacione greške pri registraciji", { validationErrors: req.validationErrors, email: req.body.email });
+      logWarn("[register] Validacione greške pri registraciji", { validationErrors: req.validationErrors, email: req.body?.email });
       const viewData = prepareRegisterFormData({ errors: req.validationErrors, formData: req.body });
       return res.status(400).render("auth/_auth-form", {
         pageTitle: "Registracija",
@@ -382,18 +382,18 @@ export async function requestPasswordReset(req, res, next) {
       });
     }
 
-    const result = await authService.requestPasswordReset(req.body.email);
+    const result = await authService.requestPasswordReset(req.body?.email);
     // Same for existing and unknown emails (the service answers identically too) - the entry
     // records only that a reset was asked for this address, never whether an account exists.
     await auditLogService.recordAuditLog({
-      actor: { id: null, email: req.body.email || null, role: null },
+      actor: { id: null, email: req.body?.email || null, role: null },
       action: "PASSWORD_RESET_REQUESTED",
       req,
       success: true,
     });
     return flashAndRedirect(req, res, "success", result.message, "/prijava");
   } catch (error) {
-    logError("[requestPasswordReset] Greška pri zahtevu za reset lozinke", error, { email: req.body.email });
+    logError("[requestPasswordReset] Greška pri zahtevu za reset lozinke", error, { email: req.body?.email });
     next(error);
   }
 }

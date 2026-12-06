@@ -4,6 +4,7 @@ import {
   clickVisibly, scrollToSmoothly, scrollToTop, highlight, uploadFileVisibly, selectOptionVisibly,
 } from "../scripts/slow-actions.js";
 import { expectFlashSuccess } from "../../test/e2e/helpers/e2e-helpers.js";
+import { BRAND } from "../scripts/lib/brand.mjs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { openMoreMenuLink, openListedItem } from "../scripts/slow-actions.js";
@@ -38,7 +39,7 @@ export async function run({ page, tut, mobile }) {
     await typeSlowly(page.locator('input[name="coverImageDesc"]'), "Kozmetička laboratorija - naslovna slika");
   });
   await tut.step("saradnik-link", async () => {
-    await typeSlowly(page.locator('input[name="outboundUrl"]'), "https://partner.example/?ref=estetiklab");
+    await typeSlowly(page.locator('input[name="outboundUrl"]'), `https://partner.example/?ref=${BRAND.refCode}`);
   });
   await tut.step("saradnik-cuvanje", async () => {
     await clickVisibly(page.locator("[data-submit-btn]"), { mobile });
@@ -47,7 +48,7 @@ export async function run({ page, tut, mobile }) {
 
   const partner = await BusinessPartner.findOne({ name });
   expect(partner).toBeTruthy();
-  expect(partner.outboundUrl).toContain("ref=estetiklab");
+  expect(partner.outboundUrl).toContain(`ref=${BRAND.refCode}`);
 
   // --- the public page now lists it ---
   await tut.step("otvaranje-pocetne", async () => {

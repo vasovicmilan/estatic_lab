@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
+import { ensureBodyObject } from "./middlewares/empty-body.middleware.js";
 
 import { setupHelmet } from "./config/helmet.config.js";
 import { setupCors } from "./config/cors.config.js";
@@ -63,6 +64,7 @@ app.use((err, req, res, next) => {
   }
   return next(err);
 });
+app.use(ensureBodyObject);
 app.use(cookieParser());
 
 setupMethodOverride(app);
