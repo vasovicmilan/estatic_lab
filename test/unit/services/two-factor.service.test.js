@@ -1,14 +1,13 @@
-import { describe, it, beforeEach, afterEach } from "node:test";
+import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import userRepo from "../../../src/repositories/user.repository.js";
-import twoFactorService, { resetFailuresForTests } from "../../../src/services/two-factor.service.js";
+import twoFactorService from "../../../src/services/two-factor.service.js";
 import { encrypt } from "../../../src/services/crypto.service.js";
 import { totpAtStep, getTimeStep, generateTotpSecret } from "../../../src/utils/totp.util.js";
 
 const USER_ID = "64b000000000000000000001";
 const ORIGINAL = process.env.ADMIN_2FA_REQUIRED;
 
-beforeEach(() => resetFailuresForTests());
 afterEach(() => {
   if (ORIGINAL === undefined) delete process.env.ADMIN_2FA_REQUIRED;
   else process.env.ADMIN_2FA_REQUIRED = ORIGINAL;
@@ -65,6 +64,9 @@ describe("two-factor.service - verifyLoginCode", () => {
     t.mock.method(userRepo, "findTwoFactorState", async () => ({
       twoFactor: { enabled: true, secret: encrypt(secret), recoveryCodes: [], lastStep: null, ...overrides.twoFactor },
     }));
+    // Brojač neuspeha živi u bazi; ovde ga beležimo u nizu poziva umesto u pravoj bazi.
+    overrides.failureMock = t.mock.method(userRepo, "registerTwoFactorFailure", async () => ({ failedAttempts: 1, lockedUntil: null }));
+    overrides.clearMock = t.mock.method(userRepo, "clearTwoFactorFailures", async () => ({}));
     return secret;
   }
 
@@ -119,24 +121,54 @@ describe("two-factor.service - verifyLoginCode", () => {
     assert.equal((await twoFactorService.verifyLoginCode(USER_ID, "123456")).ok, false);
   });
 
-  it("locks the account after 5 wrong codes, even for a correct code afterwards", async (t) => {
-    const secret = mockState(t);
-    t.mock.method(userRepo, "advanceTwoFactorStep", async () => true);
-
-    for (let i = 0; i < 5; i += 1) assert.equal((await twoFactorService.verifyLoginCode(USER_ID, "111111")).ok, false);
-
-    const locked = await twoFactorService.verifyLoginCode(USER_ID, totpAtStep(secret, getTimeStep()));
-    assert.deepEqual(locked, { ok: false, locked: true });
-    assert.equal(twoFactorService.isLocked(USER_ID), true);
+  it("registers every wrong code in the database with the 5 / 15 min policy", async (t) => {
+    const o = {};
+    mockState(t, o);
+    await twoFactorService.verifyLoginCode(USER_ID, "111111");
+    assert.equal(o.failureMock.mock.calls.length, 1);
+    assert.equal(o.failureMock.mock.calls[0].arguments[0], USER_ID);
+    assert.deepEqual(o.failureMock.mock.calls[0].arguments[1], { maxFailures: 5, lockMs: 15 * 60 * 1000 });
   });
 
-  it("a successful code clears earlier failures", async (t) => {
-    const secret = mockState(t);
+  it("refuses even a correct code while the lock stored in the database is active", async (t) => {
+    const o = { twoFactor: { lockedUntil: new Date(Date.now() + 60_000) } };
+    const secret = mockState(t, o);
+    const advance = t.mock.method(userRepo, "advanceTwoFactorStep", async () => true);
+
+    const result = await twoFactorService.verifyLoginCode(USER_ID, totpAtStep(secret, getTimeStep()));
+
+    assert.deepEqual(result, { ok: false, locked: true });
+    assert.equal(advance.mock.calls.length, 0, "a locked account never reaches the code check");
+    assert.equal(o.failureMock.mock.calls.length, 0, "attempts during a lock are not counted again");
+    assert.equal(await twoFactorService.isLocked(USER_ID), true);
+  });
+
+  it("an expired lock no longer blocks, and a correct code clears the leftovers", async (t) => {
+    const o = { twoFactor: { lockedUntil: new Date(Date.now() - 1000), failedAttempts: 0 } };
+    const secret = mockState(t, o);
     t.mock.method(userRepo, "advanceTwoFactorStep", async () => true);
-    for (let i = 0; i < 4; i += 1) await twoFactorService.verifyLoginCode(USER_ID, "111111");
+
+    const result = await twoFactorService.verifyLoginCode(USER_ID, totpAtStep(secret, getTimeStep()));
+
+    assert.deepEqual(result, { ok: true, method: "totp" });
+    assert.equal(o.clearMock.mock.calls.length, 1);
+    assert.equal(await twoFactorService.isLocked(USER_ID), false);
+  });
+
+  it("a successful code clears earlier failures stored in the database", async (t) => {
+    const o = { twoFactor: { failedAttempts: 4 } };
+    const secret = mockState(t, o);
+    t.mock.method(userRepo, "advanceTwoFactorStep", async () => true);
     assert.equal((await twoFactorService.verifyLoginCode(USER_ID, totpAtStep(secret, getTimeStep()))).ok, true);
-    for (let i = 0; i < 4; i += 1) await twoFactorService.verifyLoginCode(USER_ID, "111111");
-    assert.equal(twoFactorService.isLocked(USER_ID), false);
+    assert.equal(o.clearMock.mock.calls.length, 1);
+  });
+
+  it("a successful code with no earlier failures does not write the failure fields", async (t) => {
+    const o = {};
+    const secret = mockState(t, o);
+    t.mock.method(userRepo, "advanceTwoFactorStep", async () => true);
+    await twoFactorService.verifyLoginCode(USER_ID, totpAtStep(secret, getTimeStep()));
+    assert.equal(o.clearMock.mock.calls.length, 0);
   });
 });
 

@@ -45,9 +45,9 @@ Stranice koje stvarno prikazuju formu (prijava, registracija, kontakt, zakazivan
 - Spoljni monitor na `/health`. Ako Cloudflare pravilo izaziva posetioce van regiona, treba mu izuzetak za `/health` (i obavezno `and not cf.client.bot`, videti `DEPLOYMENT.md`).
 - Rate limiter je u memoriji procesa: svaki restart ga briše, a u klaster režimu svaki proces bi imao svoj brojač. Zato aplikacija radi kao **jedna instanca u fork režimu** (videti `DEPLOYMENT.md`).
 
-## CSP bez `unsafe-inline` u `script-src`
+## CSP bez `unsafe-inline` u `script-src` i `style-src`
 
-Inline skripte, inline rukovaoci događaja (`onclick`, `onchange`, `onsubmit`, `onload`) i inline stilovi uklonjeni su iz svih šablona (osim e-poruka, gde ih klijenti e-pošte traže). Zato `script-src` u `config/helmet.config.js` više ne sadrži `'unsafe-inline'`: čak i kad bi neki unos ubacio `<script>` ili `onerror=`, pregledač ga ne izvršava.
+Inline skripte, inline rukovaoci događaja (`onclick`, `onchange`, `onsubmit`, `onload`) i inline stilovi uklonjeni su iz svih šablona (osim e-poruka, gde ih klijenti e-pošte traže). Zato `script-src` i `style-src` u `config/helmet.config.js` više ne sadrže `'unsafe-inline'`: čak i kad bi neki unos ubacio `<script>`, `onerror=` ili `style=`, pregledač ga ne izvršava.
 
 | Ranije | Sada |
 |---|---|
@@ -56,13 +56,15 @@ Inline skripte, inline rukovaoci događaja (`onclick`, `onchange`, `onsubmit`, `
 | `onclick` za kopiranje tokena | `data-copy-target`, `data-select-on-click` |
 | inline skript za otkrivanje pri skrolu, simbol valute, `onload` za fontove | `public/js/head-init.js` (`data-currency` na `<html>`, `data-async-style` na `<link>`) |
 | podaci za ručno zakazivanje i ručnu porudžbinu u inline skriptu | `<script type="application/json">` blok (ne izvršava se) |
-| `style="..."` | klase iz `public/css/utilities.css`, uslovno skrivanje klasom `d-none`, širina trake kroz `data-width` |
+| `style="..."` | klase iz `public/css/utilities.css` (npr. `mxw-240`, Bootstrap `border-0`), uslovno skrivanje klasom `d-none`, širina trake kroz `data-width` |
+| `style="..."` u HTML-u koji sastavljaju prezenteri i skripte | iste klase, a boja iz podataka (tačkica varijacije) postavlja se preko `element.style.background`, što CSP dozvoljava |
+| `<style>` koji je skripta ubacivala kao rezervni CSS za korake forme | uklonjeno; pravila su u `public/css/styles.css` i ulaze u `app.min.css` (`npm run build:css`) |
 
-Pravilo čuva test `test/unit/views/no-inline-code.test.js` (pada ako se vrati inline skript, `on*` atribut, `<style>` ili `style=`), a podešavanje CSP-a test `test/unit/config/helmet-csp.test.js`.
+Pravilo čuva test `test/unit/views/no-inline-code.test.js` (pada ako se vrati inline skript, `on*` atribut, `<style>` ili `style=`, i u šablonima i u prezenterima i skriptama u `public/js`), a podešavanje CSP-a test `test/unit/config/helmet-csp.test.js`.
 
 Ako se na produkciji pokaže da je negde ostao inline skript (u konzoli pregledača piše da je blokiran), `CSP_ALLOW_INLINE_SCRIPTS=true` u `.env` i restart privremeno vraćaju staro ponašanje, bez novog deploy-a.
 
-`style-src` je i dalje sa `'unsafe-inline'`: biblioteke (Bootstrap, pregledač slika) postavljaju stilove iz JavaScript-a, pa se to zaoštrava posebno.
+Isti prekidač postoji za stilove: `CSP_ALLOW_INLINE_STYLES=true`. Stilove koje biblioteke (Bootstrap, pregledač slika) postavljaju iz JavaScript-a preko `element.style` CSP ne blokira, pa ne smetaju. Bootstrap i fontovi dolaze iz `style-src` izvora (`'self'`, `cdn.jsdelivr.net`, `fonts.googleapis.com`). E-poruke i sadržaj kampanja zadržavaju inline stilove jer ih klijenti e-pošte traže.
 
 ## Pravila za lozinku
 
@@ -95,7 +97,7 @@ Svaki nalog sa dozvolom `access_admin_panel` posle lozinke (ili Google prijave) 
 
 - **Google prijava se ne računa kao drugi faktor** (ne može se proveriti sa naše strane), pa admin i posle nje unosi kod.
 - **Čuvanje:** tajna je šifrovana (AES, isti ključ kao ostala osetljiva polja), kodovi za oporavak (8, jednokratni) čuvaju se samo kao SHA-256 heš. Jedan TOTP kod važi samo jednom (upisuje se poslednji iskorišćeni korak, atomično), a tolerancija je ±1 korak (30 s).
-- **Pogađanje koda:** 5 pogrešnih kodova poništava izazov (nova lozinka), 5 pogrešnih po nalogu zaključava proveru 15 minuta (u memoriji procesa), uz ograničenje po IP adresi (`twoFactorLimiter`, 10 pokušaja u 15 min).
+- **Pogađanje koda:** 5 pogrešnih kodova poništava izazov (nova lozinka), 5 pogrešnih po nalogu zaključava proveru 15 minuta (brojač i vreme zaključavanja su u bazi, u `user.twoFactor`, pa ih restart ne briše; reset 2FA ih takođe briše), uz ograničenje po IP adresi (`twoFactorLimiter`, 10 pokušaja u 15 min).
 - **Izgubljen telefon:** korisnik unosi kod za oporavak (na `/nalog/2fa` pravi nove). Ako nema ni njih, drugi admin klikne „Resetuj dvostepenu proveru“ u detaljima korisnika (briše tajnu i kodove, odjavljuje ga sa svih uređaja; sebi ne može). Ako je jedini admin: `npm run admin:reset-2fa -- email@primer.rs` na serveru.
 - **API:** `POST /api/v1/auth/login` za admina vraća `twoFactorRequired` i `challengeToken` (važi 5 minuta, ne daje nikakav pristup), a token tek `POST /api/v1/auth/2fa/verify` sa `challengeToken` i `code`. Admin koji nema uključenu proveru dobija 403: prvo je uključuje prijavom na sajt. API tokeni za admin API (`elk_...`) prave se u panelu, pa su iza iste provere.
 - **Isključivanje:** `ADMIN_2FA_REQUIRED=false` (samo razvoj i testovi; `.env.test` ga već ima). Podrazumevano je uključeno.

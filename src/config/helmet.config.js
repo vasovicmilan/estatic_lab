@@ -23,6 +23,14 @@ function allowInlineScripts() {
   return String(process.env.CSP_ALLOW_INLINE_SCRIPTS || "").toLowerCase() === "true";
 }
 
+// Isto važi za stilove: u šablonima i skriptama nema style="..." atributa ni <style> blokova (CSS dolazi iz
+// fajlova, a skripte menjaju izgled preko element.style.x, što CSP ne blokira), pa style-src nema
+// 'unsafe-inline'. CSP_ALLOW_INLINE_STYLES=true je isti prekidač za hitan povratak ako se na
+// produkciji pokaže da je negde ostao inline stil (u konzoli pregledača piše koji je blokiran).
+function allowInlineStyles() {
+  return String(process.env.CSP_ALLOW_INLINE_STYLES || "").toLowerCase() === "true";
+}
+
 export function setupHelmet(app) {
   app.use(
     helmet({
@@ -50,7 +58,12 @@ export function setupHelmet(app) {
         "https://accounts.google.com/gsi/client",
         "https://static.cloudflareinsights.com",
       ],
-      "style-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
+      "style-src": [
+        "'self'",
+        ...(allowInlineStyles() ? ["'unsafe-inline'"] : []),
+        "https://cdn.jsdelivr.net",
+        "https://fonts.googleapis.com",
+      ],
       "font-src": ["'self'", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com", "data:"],
       "img-src": ["'self'", "data:", "blob:", "https:"],
       "media-src": ["'self'", "blob:"],

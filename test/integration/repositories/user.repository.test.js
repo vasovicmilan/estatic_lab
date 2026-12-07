@@ -439,4 +439,60 @@ describe("user.repository", () => {
             assert.equal(updated.addresses[1].isDefault, true);
         });
     });
+    describe("two-factor lockout (database-backed)", () => {
+        async function enrolledUser() {
+            const role = await createTestRole();
+            const user = await userRepo.createUser(validUserData({ role: role._id }));
+            await userRepo.saveTwoFactor(user._id, { secretEncrypted: "enc", recoveryHashes: ["h1"], lastStep: 1 });
+            return user;
+        }
+        const policy = { maxFailures: 3, lockMs: 60_000 };
+
+        it("counts failures atomically and locks at the limit, then restarts the counter", async () => {
+            const user = await enrolledUser();
+
+            const first = await userRepo.registerTwoFactorFailure(user._id, policy);
+            assert.deepEqual({ n: first.failedAttempts, l: first.lockedUntil }, { n: 1, l: null });
+            await userRepo.registerTwoFactorFailure(user._id, policy);
+            const third = await userRepo.registerTwoFactorFailure(user._id, policy);
+            assert.equal(third.failedAttempts, 0);
+            assert.ok(third.lockedUntil > new Date());
+
+            const state = await userRepo.findTwoFactorState(user._id);
+            assert.equal(state.twoFactor.failedAttempts, 0);
+            assert.ok(new Date(state.twoFactor.lockedUntil) > new Date());
+        });
+
+        it("parallel failures never lose a count", async () => {
+            const user = await enrolledUser();
+            await Promise.all(Array.from({ length: 2 }, () => userRepo.registerTwoFactorFailure(user._id, { maxFailures: 10, lockMs: 60_000 })));
+            const state = await userRepo.findTwoFactorState(user._id);
+            assert.equal(state.twoFactor.failedAttempts, 2);
+        });
+
+        it("clearTwoFactorFailures removes the counter and the lock", async () => {
+            const user = await enrolledUser();
+            for (let i = 0; i < 3; i += 1) await userRepo.registerTwoFactorFailure(user._id, policy);
+            await userRepo.clearTwoFactorFailures(user._id);
+            const state = await userRepo.findTwoFactorState(user._id);
+            assert.equal(state.twoFactor.failedAttempts, undefined);
+            assert.equal(state.twoFactor.lockedUntil, undefined);
+        });
+
+        it("an admin reset (clearTwoFactor) also lifts the lock", async () => {
+            const user = await enrolledUser();
+            for (let i = 0; i < 3; i += 1) await userRepo.registerTwoFactorFailure(user._id, policy);
+            await userRepo.clearTwoFactor(user._id);
+            const state = await userRepo.findTwoFactorState(user._id);
+            assert.equal(state.twoFactor.lockedUntil, undefined);
+            assert.equal(state.twoFactor.enabled, false);
+        });
+
+        it("the failure fields are not selected by default (select:false)", async () => {
+            const user = await enrolledUser();
+            await userRepo.registerTwoFactorFailure(user._id, policy);
+            const plain = await mongoose.model("User").findById(user._id).lean();
+            assert.equal(plain.twoFactor.failedAttempts, undefined);
+        });
+    });
 });

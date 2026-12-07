@@ -22,6 +22,14 @@
     return node;
   }
 
+  // Boja se postavlja preko CSSOM-a (node.style.x), a ne kao inline atribut: CSP bez
+  // 'unsafe-inline' blokira atribut, ali ne i izmenu stila iz skripte.
+  function colorDot(hex) {
+    const dot = el("i", { class: "ve-dot" });
+    dot.style.background = hex;
+    return dot;
+  }
+
   function field(labelText, control, extraClass) {
     return el("label", { class: `ve-field ${extraClass || ""}` }, [el("span", { text: labelText }), control]);
   }
@@ -117,7 +125,7 @@
 
       if (k.color) {
         const chips = el("div", { class: "ve-chips" }, colors.map((color, index) => el("span", { class: "ve-chip is-on" }, [
-          color.hex ? el("i", { class: "ve-dot", style: `background:${color.hex}` }) : null,
+          color.hex ? colorDot(color.hex) : null,
           el("span", { text: color.name }),
           el("button", { type: "button", class: "btn-close", "aria-label": `Ukloni boju ${color.name} iz generatora`, onclick: () => { colors.splice(index, 1); render(); } }),
         ])));

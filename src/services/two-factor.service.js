@@ -20,38 +20,19 @@ const ADMIN_PERMISSION = "access_admin_panel";
 const RECOVERY_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // bez lako pobrkanih znakova
 
 // Zaštita od pogađanja koda po nalogu (uz ograničenje po IP adresi u rate-limiter.middleware.js):
-// posle MAX_FAILURES pogrešnih kodova nalog je zaključan za LOCK_MS. Čuva se u memoriji procesa,
-// pa se restartom briše; to je dovoljno jer je cilj samo usporiti pogađanje 6-cifrenog koda.
+// posle MAX_FAILURES pogrešnih kodova nalog je zaključan za LOCK_MS. Brojač i vreme zaključavanja
+// čuvaju se u bazi (user.twoFactor), pa važe za sve procese i ostaju posle restarta.
 const MAX_FAILURES = 5;
 const LOCK_MS = 15 * 60 * 1000;
-const failures = new Map();
 
-function lockState(userId) {
-  const entry = failures.get(String(userId));
-  if (!entry) return null;
-  if (entry.lockedUntil && entry.lockedUntil > Date.now()) return entry;
-  if (entry.lockedUntil && entry.lockedUntil <= Date.now()) failures.delete(String(userId));
-  return failures.get(String(userId)) || null;
+function isLockActive(twoFactor) {
+  const until = twoFactor?.lockedUntil;
+  return !!until && new Date(until).getTime() > Date.now();
 }
 
-export function isLocked(userId) {
-  const entry = lockState(userId);
-  return !!(entry && entry.lockedUntil && entry.lockedUntil > Date.now());
-}
-
-function registerFailure(userId) {
-  const key = String(userId);
-  const entry = lockState(userId) || { count: 0, lockedUntil: 0 };
-  entry.count += 1;
-  if (entry.count >= MAX_FAILURES) {
-    entry.lockedUntil = Date.now() + LOCK_MS;
-    entry.count = 0;
-  }
-  failures.set(key, entry);
-}
-
-export function resetFailuresForTests() {
-  failures.clear();
+export async function isLocked(userId) {
+  const state = await userRepo.findTwoFactorState(userId);
+  return isLockActive(state?.twoFactor);
 }
 
 export function isTwoFactorEnabledGlobally() {
@@ -124,11 +105,10 @@ export async function confirmEnrollment(userId, secret, code) {
 // Provera pri prijavi: TOTP kod ili jedan od kodova za oporavak.
 // Vraća { ok, method, recoveryLeft } - nikad ne otkriva zašto kod nije prošao.
 export async function verifyLoginCode(userId, code) {
-  if (isLocked(userId)) return { ok: false, locked: true };
-
   const state = await userRepo.findTwoFactorState(userId);
   const tf = state?.twoFactor;
   if (!tf?.enabled || !tf.secret) return { ok: false };
+  if (isLockActive(tf)) return { ok: false, locked: true };
 
   let result;
   if (looksLikeRecoveryCode(code)) {
@@ -140,8 +120,11 @@ export async function verifyLoginCode(userId, code) {
     result = accepted ? { ok: true, method: "totp" } : { ok: false };
   }
 
-  if (result.ok) failures.delete(String(userId));
-  else registerFailure(userId);
+  if (result.ok) {
+    if (tf.failedAttempts || tf.lockedUntil) await userRepo.clearTwoFactorFailures(userId);
+  } else {
+    await userRepo.registerTwoFactorFailure(userId, { maxFailures: MAX_FAILURES, lockMs: LOCK_MS });
+  }
   return result;
 }
 

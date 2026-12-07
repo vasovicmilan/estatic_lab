@@ -65,7 +65,7 @@ export function prepareMaterialDetailsData(material, { publicUrl, qrSvg }) {
         content: `
           <p class="mb-2">Stranica koju posetilac vidi nakon skeniranja koda:</p>
           <p class="mb-3"><a href="${escapeHtml(publicUrl)}" target="_blank" rel="noopener">${escapeHtml(publicUrl)}</a></p>
-          <div class="mb-3" style="max-width:240px">${qrSvg}</div>
+          <div class="mb-3 mxw-240">${qrSvg}</div>
           <a class="btn btn-sm btn-outline-primary me-2" href="/admin/materijali/${material.id}/qr.svg">Preuzmi QR (SVG)</a>
           <a class="btn btn-sm btn-outline-primary" href="/admin/materijali/${material.id}/qr.png">Preuzmi QR (PNG)</a>
           <p class="text-muted small mt-3 mb-0">Link i QR se ne menjaju kad zameniš fajl - isti odštampan kod uvek vodi na najnoviju verziju.</p>`,

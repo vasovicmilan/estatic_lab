@@ -256,7 +256,7 @@ export async function findAuthStateById(userId, { session } = {}) {
 
 export async function findTwoFactorState(userId, { session } = {}) {
   return User.findById(userId)
-    .select("+twoFactor.secret +twoFactor.recoveryCodes +twoFactor.lastStep twoFactor.enabled twoFactor.confirmedAt")
+    .select("+twoFactor.secret +twoFactor.recoveryCodes +twoFactor.lastStep +twoFactor.failedAttempts +twoFactor.lockedUntil twoFactor.enabled twoFactor.confirmedAt")
     .session(session || null)
     .lean();
 }
@@ -272,6 +272,7 @@ export async function saveTwoFactor(userId, { secretEncrypted, recoveryHashes, l
         "twoFactor.lastStep": lastStep,
         "twoFactor.confirmedAt": new Date(),
       },
+      $unset: { "twoFactor.failedAttempts": "", "twoFactor.lockedUntil": "" },
     },
     { session }
   );
@@ -288,6 +289,32 @@ export async function advanceTwoFactorStep(userId, step, { session } = {}) {
   return result.modifiedCount === 1;
 }
 
+// Pogrešan kod: brojač se povećava jednim atomskim upitom (dva istovremena zahteva ne mogu da ga
+// "pregaze"). Kad dostigne maxFailures, nalog se zaključava do `lockedUntil` i brojač kreće od nule.
+// Vraća { failedAttempts, lockedUntil } posle ove greške.
+export async function registerTwoFactorFailure(userId, { maxFailures, lockMs, now = new Date() }, { session } = {}) {
+  const updated = await User.findOneAndUpdate(
+    { _id: userId },
+    { $inc: { "twoFactor.failedAttempts": 1 } },
+    { new: true, session }
+  ).select("+twoFactor.failedAttempts").lean();
+  const failedAttempts = updated?.twoFactor?.failedAttempts ?? 0;
+  if (failedAttempts < maxFailures) return { failedAttempts, lockedUntil: null };
+
+  const lockedUntil = new Date(now.getTime() + lockMs);
+  await User.updateOne(
+    { _id: userId, "twoFactor.failedAttempts": { $gte: maxFailures } },
+    { $set: { "twoFactor.lockedUntil": lockedUntil, "twoFactor.failedAttempts": 0 } },
+    { session }
+  );
+  return { failedAttempts: 0, lockedUntil };
+}
+
+// Ispravan kod briše brojač i eventualno isteklo zaključavanje.
+export async function clearTwoFactorFailures(userId, { session } = {}) {
+  return User.updateOne({ _id: userId }, { $unset: { "twoFactor.failedAttempts": "", "twoFactor.lockedUntil": "" } }, { session });
+}
+
 export async function consumeRecoveryCode(userId, codeHash, { session } = {}) {
   const result = await User.updateOne({ _id: userId, "twoFactor.recoveryCodes": codeHash }, { $pull: { "twoFactor.recoveryCodes": codeHash } }, { session });
   return result.modifiedCount === 1;
@@ -301,7 +328,7 @@ export async function replaceRecoveryCodes(userId, recoveryHashes, { session } =
 export async function clearTwoFactor(userId, { session } = {}) {
   return User.updateOne(
     { _id: userId },
-    { $set: { "twoFactor.enabled": false, "twoFactor.confirmedAt": null, tokenValidAfter: new Date() }, $unset: { "twoFactor.secret": "", "twoFactor.recoveryCodes": "", "twoFactor.lastStep": "" } },
+    { $set: { "twoFactor.enabled": false, "twoFactor.confirmedAt": null, tokenValidAfter: new Date() }, $unset: { "twoFactor.secret": "", "twoFactor.recoveryCodes": "", "twoFactor.lastStep": "", "twoFactor.failedAttempts": "", "twoFactor.lockedUntil": "" } },
     { session }
   );
 }
@@ -310,6 +337,8 @@ export default {
   findTwoFactorState,
   saveTwoFactor,
   advanceTwoFactorStep,
+  registerTwoFactorFailure,
+  clearTwoFactorFailures,
   consumeRecoveryCode,
   replaceRecoveryCodes,
   clearTwoFactor,

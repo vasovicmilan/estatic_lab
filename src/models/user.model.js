@@ -162,6 +162,10 @@ const UserSchema = new Schema(
       secret: { type: String, select: false },
       recoveryCodes: { type: [String], select: false, default: undefined },
       lastStep: { type: Number, select: false, default: undefined },
+      // Zaštita od pogađanja koda: broj uzastopnih pogrešnih kodova i do kada je nalog zaključan.
+      // Čuva se u bazi (a ne u memoriji procesa) da važi za sve PM2 procese i preživi restart.
+      failedAttempts: { type: Number, select: false, default: undefined },
+      lockedUntil: { type: Date, select: false, default: undefined },
       confirmedAt: { type: Date, default: null },
     },
   },

@@ -2,17 +2,6 @@
 // (data-form-step-start na naslovu sekcije) - bez JavaScript-a forma se i dalje vidi cela.
 // Ovde se sekcije pretvaraju u korake: traka sa koracima, Nazad / Dalje, skok na prvu grešku.
 (function () {
-  // Ako app.min.css nije ponovo izgrađen (npm run build:css) na serveru, koraci bi se prikazali kao
-  // gola numerisana lista. Zato se osnovni stilovi ubace odavde samo kada stylesheet nedostaje.
-  var FALLBACK_CSS = ".form-steps-nav { display: flex; gap: .5rem; list-style: none; padding: 0 0 .25rem; margin: 0 0 .5rem; overflow-x: auto; scrollbar-width: thin; }\n.form-steps-nav li { flex: 0 0 auto; }\n.form-steps-tab { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .75rem; border: 1px solid var(--bs-border-color, #dee2e6); border-radius: 999px; background: #fff; color: var(--bs-secondary-color, #6c757d); font-size: .875rem; white-space: nowrap; cursor: pointer; }\n.form-steps-tab:hover { border-color: var(--bs-primary, #0d6efd); color: var(--bs-primary, #0d6efd); }\n.form-steps-num { display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--bs-light, #f8f9fa); border: 1px solid var(--bs-border-color, #dee2e6); font-size: .75rem; font-weight: 600; }\n.form-steps-tab.active { background: var(--bs-primary, #0d6efd); border-color: var(--bs-primary, #0d6efd); color: #fff; }\n.form-steps-tab.active .form-steps-num { background: rgba(255, 255, 255, .2); border-color: transparent; color: #fff; }\n.form-steps-tab.done .form-steps-num { background: var(--bs-success, #198754); border-color: var(--bs-success, #198754); color: #fff; }\n.form-steps-tab.has-error { border-color: var(--bs-danger, #dc3545); color: var(--bs-danger, #dc3545); }\n.form-steps-tab.has-error .form-steps-num { background: var(--bs-danger, #dc3545); border-color: var(--bs-danger, #dc3545); color: #fff; }\n.form-steps-progress { height: 4px; background: var(--bs-border-color, #dee2e6); border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }\n.form-steps-progress-fill { height: 100%; background: var(--bs-primary, #0d6efd); transition: width .2s ease; }\n.form-step[hidden] { display: none !important; }\n@media (max-width: 575.98px) { .form-steps-label { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; } }\n.admin-form-actions{position:sticky;bottom:0;z-index:5;background:#fff;padding-bottom:.75rem;margin-top:1rem}";
-
-  function ensureStyles(probe) {
-    if (window.getComputedStyle(probe).display === "flex") return;
-    var style = document.createElement("style");
-    style.textContent = FALLBACK_CSS;
-    document.head.appendChild(style);
-  }
-
   function init(form) {
     var row = form.querySelector(":scope > .row");
     if (!row) return;
@@ -87,7 +76,6 @@
     shell.appendChild(panels);
     shell.appendChild(actions);
     row.replaceWith(shell);
-    ensureStyles(nav);
 
     var submitBar = form.querySelector("[data-submit-btn]");
     submitBar = submitBar ? submitBar.closest(".border-top") : null;

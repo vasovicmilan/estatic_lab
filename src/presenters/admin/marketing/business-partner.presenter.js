@@ -65,7 +65,7 @@ export function prepareBusinessPartnerDetailsData(partner) {
             {
               title: "Lokacija",
               type: "custom",
-              content: `<iframe src="https://www.google.com/maps?q=${Number(partner.geo.latitude)},${Number(partner.geo.longitude)}&output=embed" width="100%" height="250" style="border:0" loading="lazy"></iframe>`,
+              content: `<iframe src="https://www.google.com/maps?q=${Number(partner.geo.latitude)},${Number(partner.geo.longitude)}&output=embed" width="100%" height="250" class="border-0" loading="lazy"></iframe>`,
             },
           ]
         : []),

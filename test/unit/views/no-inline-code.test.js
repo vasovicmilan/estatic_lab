@@ -60,3 +60,34 @@ describe("view templates - no inline code (CSP without 'unsafe-inline')", () => 
     assert.deepEqual(offenders(/\sstyle\s*=\s*["']/i), []);
   });
 });
+
+// Isto pravilo važi za HTML koji se sastavlja u JavaScript-u: prezenteri (admin tabele i detalji) i
+// skripte u public/js. style-src u CSP-u nema 'unsafe-inline', pa bi atribut style="..." ili <style> koji
+// skripta ubaci bio blokiran. Izgled se menja klasama ili preko element.style.x (CSSOM), što CSP dozvoljava.
+// Izuzeti su sadržaj e-poruka i kampanja (e-pošta ne podržava spoljne stilove, a CSP se tamo ne primenjuje).
+function walkJs(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walkJs(p) : p.endsWith(".js") && !p.endsWith(".min.js") ? [p] : [];
+  });
+}
+
+describe("JS-generated HTML - no inline styles (style-src without 'unsafe-inline')", () => {
+  const roots = ["src/presenters", "src/public/js"].map((r) => path.resolve(r));
+  const jsFiles = roots.flatMap(walkJs).map((f) => ({ name: path.relative(process.cwd(), f), src: fs.readFileSync(f, "utf8") }));
+
+  const hits = (re) => jsFiles.filter(({ src }) => re.test(src)).map(({ name }) => name);
+
+  it("nema style=\"...\" atributa u HTML stringovima", () => {
+    assert.deepEqual(hits(/\sstyle\s*=\s*["'\\]/i), []);
+  });
+
+  it("nema <style> elementa koji skripta ubacuje", () => {
+    assert.deepEqual(hits(/createElement\(\s*["']style["']\s*\)|<style\b/i), []);
+  });
+
+  it("nema setAttribute(\"style\", ...) niti style u objektu atributa", () => {
+    assert.deepEqual(hits(/setAttribute\(\s*["']style["']|\bstyle\s*:\s*[`"']/), []);
+  });
+});
