@@ -1,6 +1,8 @@
 import * as authService from "../../../services/auth.service.js";
 import { logError, logInfo } from "../../../utils/logger.util.js";
 import auditLogService from "../../../services/audit-log.service.js";
+import twoFactorService from "../../../services/two-factor.service.js";
+import { forbidden, badRequest } from "../../../utils/error.util.js";
 
 // This API surface is stateless JWT auth (see this file's header comment) - there
 // is no server-side session to destroy, so unlike the web controller there is no
@@ -49,46 +51,76 @@ export async function register(req, res, next) {
 export async function login(req, res, next) {
   try {
     const user = await authService.login(req.body?.email, req.body.password);
-    logInfo(`[api/login] Korisnik "${user.email}" uspešno prijavljen`, { userId: user.id });
-    await auditLogService.recordAuditLog({
-      actor: { id: user.id, email: user.email, role: user.roleName },
-      action: "LOGIN_SUCCEEDED",
-      entity: { type: "User", id: user.id },
-      req,
-      success: true,
-    });
 
-    return res.json({
-      success: true,
-      data: {
-        token: user.token,
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          roleName: user.roleName,
-          permissions: user.permissions,
-          isEmployee: user.isEmployee,
-          isPartner: user.isPartner,
-        },
-      },
-    });
+    // Nalog sa pristupom admin panelu ne dobija token samo uz lozinku: vraća se kratkotrajan
+    // challenge, a token tek posle POST /auth/2fa/verify. Ko još nema dvostepenu proveru, mora
+    // da je uključi jednom prijavom na veb sajt (QR kod se prikazuje samo tamo).
+    if (twoFactorService.isRequiredFor(user.permissions)) {
+      if (!(await twoFactorService.isEnabledForUser(user.id))) {
+        throw forbidden("Za administratorski nalog je potrebna dvostepena provera. Uključite je prijavom na veb sajt, pa se zatim prijavite ovde.");
+      }
+      return res.json({ success: true, data: { twoFactorRequired: true, challengeToken: authService.signTwoFactorChallenge(user) } });
+    }
+
+    return await respondWithLogin(req, res, user);
   } catch (error) {
-    logError("[api/login] Greška pri prijavi", error, { email: req.body?.email });
-    // Same reasoning as the web controller's login: the error message from
-    // authService.login is already the same generic "Pogrešan email ili lozinka"
-    // whether the email is unknown or the password is wrong, so this entry
-    // doesn't leak that distinction either.
-    await auditLogService.recordAuditLog({
-      actor: { id: null, email: req.body?.email || null, role: null },
-      action: "LOGIN_FAILED",
-      req,
-      success: false,
-      errorMessage: error.message,
-    });
-    next(error);
+    return await handleLoginError(req, res, next, error);
   }
+}
+
+export async function verifyTwoFactor(req, res, next) {
+  try {
+    const { challengeToken, code } = req.body || {};
+    if (!challengeToken || !code) throw badRequest("Nedostaje challengeToken ili code");
+    const user = await authService.completeTwoFactorLogin(challengeToken, code);
+    return await respondWithLogin(req, res, user);
+  } catch (error) {
+    return await handleLoginError(req, res, next, error);
+  }
+}
+
+async function respondWithLogin(req, res, user) {
+  logInfo(`[api/login] Korisnik "${user.email}" uspešno prijavljen`, { userId: user.id });
+  await auditLogService.recordAuditLog({
+    actor: { id: user.id, email: user.email, role: user.roleName },
+    action: "LOGIN_SUCCEEDED",
+    entity: { type: "User", id: user.id },
+    req,
+    success: true,
+  });
+
+  return res.json({
+    success: true,
+    data: {
+      token: user.token,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        roleName: user.roleName,
+        permissions: user.permissions,
+        isEmployee: user.isEmployee,
+        isPartner: user.isPartner,
+      },
+    },
+  });
+}
+
+async function handleLoginError(req, res, next, error) {
+  logError("[api/login] Greška pri prijavi", error, { email: req.body?.email });
+  // Same reasoning as the web controller's login: the error message from
+  // authService.login is already the same generic "Pogrešan email ili lozinka"
+  // whether the email is unknown or the password is wrong, so this entry
+  // doesn't leak that distinction either.
+  await auditLogService.recordAuditLog({
+    actor: { id: null, email: req.body?.email || null, role: null },
+    action: "LOGIN_FAILED",
+    req,
+    success: false,
+    errorMessage: error.message,
+  });
+  return next(error);
 }
 
 export async function requestPasswordReset(req, res, next) {
@@ -178,4 +210,4 @@ export async function me(req, res) {
   });
 }
 
-export default { register, login, requestPasswordReset, resetPassword, verifyAccount, me };
+export default { register, login, verifyTwoFactor, requestPasswordReset, resetPassword, verifyAccount, me };

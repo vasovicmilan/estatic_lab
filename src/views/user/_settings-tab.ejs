@@ -44,15 +44,16 @@
             <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
             <div class="mb-3">
               <label class="form-label">Trenutna lozinka</label>
-              <input type="password" name="oldPassword" class="form-control" required>
+              <input type="password" name="oldPassword" class="form-control" required autocomplete="current-password">
             </div>
             <div class="mb-3">
               <label class="form-label">Nova lozinka</label>
-              <input type="password" name="newPassword" class="form-control" required minlength="8">
+              <input type="password" name="newPassword" class="form-control" required minlength="<%= passwordPolicy.minLength %>" autocomplete="new-password" aria-describedby="password-rules-change">
+              <div id="password-rules-change"><%- include("../includes/components/password-rules", { forField: "newPassword" }) %></div>
             </div>
             <div class="mb-3">
               <label class="form-label">Potvrda nove lozinke</label>
-              <input type="password" name="confirmPassword" class="form-control" required minlength="8">
+              <input type="password" name="confirmPassword" class="form-control" required minlength="<%= passwordPolicy.minLength %>" autocomplete="new-password">
             </div>
             <button type="submit" class="btn btn-outline-primary">Promeni lozinku</button>
           </form>

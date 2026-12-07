@@ -80,6 +80,8 @@ export function mapUserForAdminDetail(user) {
     status: translateStatus(user.status),
     statusRaw: user.status,
     potvrdjenEmail: user.confirmed ? "Da" : "Ne",
+    dvostepenaProvera: user.twoFactor?.enabled ? "Uključena" : "Nije uključena",
+    dvostepenaUkljucena: !!user.twoFactor?.enabled,
     poslednjiLogin: user.lastLogin ? formatDateTime(user.lastLogin) : null,
     vreme: {
       registrovan: formatDateTime(user.createdAt),

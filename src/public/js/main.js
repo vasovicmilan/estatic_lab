@@ -442,6 +442,101 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // ---- zamena za inline rukovaoce događaja u šablonima (CSP bez 'unsafe-inline') ----
+
+  // <select|input data-auto-submit>: promena vrednosti odmah šalje formu (filteri, sortiranje, količina)
+  document.addEventListener("change", (event) => {
+    const el = event.target;
+    if (el instanceof HTMLElement && el.hasAttribute("data-auto-submit") && el.form) el.form.submit();
+  });
+
+  // <input type="checkbox" data-hide-when-checked="#id">: kad je štriklirano, cilj dobija d-none
+  document.addEventListener("change", (event) => {
+    const el = event.target;
+    if (!(el instanceof HTMLInputElement) || !el.hasAttribute("data-hide-when-checked")) return;
+    const target = document.querySelector(el.getAttribute("data-hide-when-checked"));
+    if (target) target.classList.toggle("d-none", el.checked);
+  });
+
+  // sačuvana adresa na naplati: izbor opcije popunjava polja adrese
+  const savedAddress = document.getElementById("checkout-saved-address");
+  if (savedAddress) {
+    const fill = { "addr-city": "city", "addr-postalCode": "postalCode", "addr-street": "street", "addr-number": "number" };
+    savedAddress.addEventListener("change", () => {
+      const opt = savedAddress.options[savedAddress.selectedIndex];
+      Object.entries(fill).forEach(([id, key]) => {
+        const input = document.getElementById(id);
+        if (input) input.value = (opt && opt.dataset[key]) || "";
+      });
+    });
+  }
+
+  // [data-select-on-click]: klik označava ceo tekst polja; [data-copy-target="id"]: kopira vrednost tog polja
+  document.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const selectable = event.target.closest("[data-select-on-click]");
+    if (selectable && typeof selectable.select === "function") selectable.select();
+
+    const copyBtn = event.target.closest("[data-copy-target]");
+    if (!copyBtn) return;
+    const source = document.getElementById(copyBtn.getAttribute("data-copy-target"));
+    if (!source) return;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(source.value);
+        return;
+      } catch (err) {
+        // padamo na staru metodu ispod
+      }
+    }
+    source.select();
+    document.execCommand("copy");
+  });
+
+  // [data-password-rules data-password-rules-for="ime-polja"]: lista uslova za lozinku koja se označava dok
+  // korisnik kuca. Ista pravila kao utils/password-policy.util.js (server je i dalje jedini sudija).
+  document.querySelectorAll("[data-password-rules]").forEach((list) => {
+    const form = list.closest("form");
+    const input = form && form.querySelector(`input[name="${list.getAttribute("data-password-rules-for")}"]`);
+    if (!input) return;
+    const minLength = parseInt(input.getAttribute("minlength"), 10) || 10;
+    const checks = {
+      length: (v) => v.length >= minLength,
+      lower: (v) => /\p{Ll}/u.test(v),
+      upper: (v) => /\p{Lu}/u.test(v),
+      digit: (v) => /\p{Nd}/u.test(v),
+    };
+    const update = () => {
+      list.querySelectorAll("[data-rule]").forEach((item) => {
+        const ok = checks[item.getAttribute("data-rule")]?.(input.value) ?? false;
+        item.classList.toggle("text-success", ok);
+        const mark = item.querySelector(".password-rule-mark");
+        if (mark) mark.textContent = ok ? "✓" : "•";
+      });
+    };
+    input.addEventListener("input", update);
+    update();
+  });
+
+  // [data-width="NN"]: širina trake napretka (0-100); style atribut u šablonu bi bio blokiran
+  document.querySelectorAll("[data-width]").forEach((el) => {
+    const pct = Math.max(0, Math.min(100, parseFloat(el.getAttribute("data-width")) || 0));
+    el.style.width = pct + "%";
+  });
+
+  // [data-pinned-limit="N"]: najviše N štriklirana polja u grupi (isti limit se proverava i na serveru)
+  document.querySelectorAll("[data-pinned-limit]").forEach((box) => {
+    const limit = parseInt(box.getAttribute("data-pinned-limit"), 10);
+    const boxes = box.querySelectorAll("input[type=checkbox]");
+    const sync = () => {
+      const checked = box.querySelectorAll("input:checked").length;
+      boxes.forEach((b) => { if (!b.checked) b.disabled = checked >= limit; });
+    };
+    boxes.forEach((b) => b.addEventListener("change", sync));
+    sync();
+  });
+
   const modalEl = document.getElementById("confirmActionModal");
   if (!modalEl || typeof bootstrap === "undefined") return;
 

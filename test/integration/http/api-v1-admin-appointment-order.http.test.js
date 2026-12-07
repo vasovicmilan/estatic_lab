@@ -24,14 +24,14 @@ const ALL_WEEK_WORKING_HOURS = ["monday", "tuesday", "wednesday", "thursday", "f
 // service, so manual creation needs one too, not just the service itself.
 async function createEmployeeForService(serviceId) {
   const role = await ensureRole("employee");
-  const employeeUser = await userRepo.createUser({ email: `terapeut-${Date.now()}@example.com`, password: "lozinka123", firstName: "Ana", lastName: "Anic", role: role._id });
+  const employeeUser = await userRepo.createUser({ email: `terapeut-${Date.now()}@example.com`, password: "Lozinka1234", firstName: "Ana", lastName: "Anic", role: role._id });
   return employeeRepo.createEmployee({ userId: employeeUser._id, services: [serviceId], isActive: true, workingHours: ALL_WEEK_WORKING_HOURS });
 }
 
 async function loginAsAdmin(app, email) {
   const agent = request.agent(app);
   await registerAndLogin(agent, { email, roleName: "admin" });
-  const res = await request(app).post("/api/v1/auth/login").send({ email, password: "lozinka123" });
+  const res = await request(app).post("/api/v1/auth/login").send({ email, password: "Lozinka1234" });
   if (!res.body?.data?.token) {
     throw new Error(`loginAsAdmin(${email}) did not get a token - status=${res.status} body=${JSON.stringify(res.body)}`);
   }

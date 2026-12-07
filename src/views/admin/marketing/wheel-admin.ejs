@@ -10,7 +10,7 @@
     <div class="d-flex flex-wrap gap-2">
       <% if (data.wheels.length > 1) { %>
         <form method="GET" action="/admin/tocak/nagrade" class="d-inline">
-          <select name="tocak" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Izaberi točak">
+          <select name="tocak" class="form-select form-select-sm" data-auto-submit aria-label="Izaberi točak">
             <% data.wheels.forEach(function(w) { %><option value="<%= w.value %>" <%= w.value === data.wheel.slug ? "selected" : "" %>><%= w.label %></option><% }) %>
           </select>
         </form>
@@ -33,13 +33,13 @@
           <thead>
             <tr>
               <th>Nagrada</th>
-              <th style="width:110px">Šansa (težina)</th>
-              <th style="width:120px">Zaliha</th>
-              <th style="width:110px">Podeljeno</th>
-              <th style="width:120px">Preostalo</th>
-              <th style="width:110px">Rok (dana)</th>
-              <th style="width:80px">Aktivna</th>
-              <th style="width:230px"></th>
+              <th class="w-110">Šansa (težina)</th>
+              <th class="w-120">Zaliha</th>
+              <th class="w-110">Podeljeno</th>
+              <th class="w-120">Preostalo</th>
+              <th class="w-110">Rok (dana)</th>
+              <th class="w-80">Aktivna</th>
+              <th class="w-230"></th>
             </tr>
           </thead>
           <tbody>
@@ -92,7 +92,7 @@
     <div class="card-body">
       <div class="row g-4 align-items-start">
         <div class="col-md-5 col-lg-4 text-center">
-          <div class="border rounded-3 p-2 d-inline-block bg-white" style="width:260px;max-width:100%"><%- data.qrSvg %></div>
+          <div class="border rounded-3 p-2 d-inline-block bg-white w-260-fluid"><%- data.qrSvg %></div>
         </div>
         <div class="col-md-7 col-lg-8">
           <form method="GET" action="/admin/tocak/nagrade" class="row g-2 align-items-end mb-3">

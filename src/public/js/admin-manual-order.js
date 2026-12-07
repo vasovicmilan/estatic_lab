@@ -1,5 +1,11 @@
 (function () {
-  const data = window.__manualOrderData;
+  const dataEl = document.getElementById("manual-order-data");
+  let data = null;
+  try {
+    data = dataEl ? JSON.parse(dataEl.textContent) : null;
+  } catch (err) {
+    data = null;
+  }
   const itemsContainer = document.querySelector("[data-manual-items]");
   if (!data || !itemsContainer) return; // not the manual order creation form
 
@@ -174,9 +180,9 @@
 
   function applyExistingUserState() {
     const useExisting = existingUserToggle.checked;
-    existingUserField.style.display = useExisting ? "" : "none";
+    existingUserField.classList.toggle("d-none", !useExisting);
     contactFields.forEach((field) => {
-      field.style.display = useExisting ? "none" : "";
+      field.classList.toggle("d-none", useExisting);
     });
     contactRequiredInputs.forEach((input) => {
       input.required = !useExisting;

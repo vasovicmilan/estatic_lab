@@ -66,7 +66,7 @@
               name="packagePurchaseId"
               value="<%= data.usablePackagePurchase.id %>"
               <%= (typeof formData !== 'undefined' && formData.packagePurchaseId !== undefined) ? (formData.packagePurchaseId ? 'checked' : '') : 'checked' %>
-              onchange="document.getElementById('couponFieldWrapper')?.classList.toggle('d-none', this.checked)"
+              data-hide-when-checked="#couponFieldWrapper"
             >
             <label class="form-check-label" for="usePackagePurchase">
               Platite ovaj termin iz vašeg paketa

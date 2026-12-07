@@ -30,7 +30,7 @@ async function createServiceAndEmployee() {
   const employeeRole = await ensureRole("employee");
   const employeeUser = await userRepo.createUser({
     email: `terapeut-${new mongoose.Types.ObjectId()}@example.com`,
-    password: "lozinka123",
+    password: "Lozinka1234",
     firstName: "Ana",
     lastName: "Anic",
     role: employeeRole._id,

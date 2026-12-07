@@ -1,5 +1,14 @@
 import { body, param } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
+import { getPasswordProblem } from "../../utils/password-policy.util.js";
+
+// Pravila za novu lozinku (min. dužina, malo i veliko slovo, broj, najviše 72 bajta) žive u
+// utils/password-policy.util.js; poruka navodi sva pravila koja lozinka krši.
+const passwordPolicy = (value) => {
+  const problem = getPasswordProblem(value);
+  if (problem) throw new Error(problem);
+  return true;
+};
 
 export const validateRegister = [
   body("email")
@@ -9,8 +18,8 @@ export const validateRegister = [
     .normalizeEmail({ gmail_remove_dots: false }),
 
   body("password")
-    .notEmpty().withMessage("Lozinka je obavezna")
-    .isLength({ min: 8 }).withMessage("Lozinka mora imati najmanje 8 karaktera"),
+    .notEmpty().withMessage("Lozinka je obavezna").bail()
+    .custom(passwordPolicy),
 
   body("passwordConfirm")
     .notEmpty().withMessage("Potvrda lozinke je obavezna")
@@ -65,8 +74,8 @@ export const validateResetPassword = [
     .notEmpty().withMessage("Token je obavezan"),
 
   body("newPassword")
-    .notEmpty().withMessage("Lozinka je obavezna")
-    .isLength({ min: 8 }).withMessage("Lozinka mora imati najmanje 8 karaktera"),
+    .notEmpty().withMessage("Lozinka je obavezna").bail()
+    .custom(passwordPolicy),
 
   body("confirmPassword")
     .notEmpty().withMessage("Potvrda lozinke je obavezna")
@@ -83,8 +92,8 @@ export const validateChangePassword = [
     .notEmpty().withMessage("Trenutna lozinka je obavezna"),
 
   body("newPassword")
-    .notEmpty().withMessage("Nova lozinka je obavezna")
-    .isLength({ min: 8 }).withMessage("Lozinka mora imati najmanje 8 karaktera"),
+    .notEmpty().withMessage("Nova lozinka je obavezna").bail()
+    .custom(passwordPolicy),
 
   body("confirmPassword")
     .notEmpty().withMessage("Potvrda lozinke je obavezna")
@@ -96,13 +105,13 @@ export const validateChangePassword = [
   collectValidationErrors,
 ];
 
-// Same shape as validateResetPassword's password fields (min-length rule, confirm
+// Same shape as validateResetPassword's password fields (password policy, confirm
 // match) - no oldPassword field, since this is only reachable when the account
 // has none yet (see user.service.js's setPassword).
 export const validateSetPassword = [
   body("newPassword")
-    .notEmpty().withMessage("Lozinka je obavezna")
-    .isLength({ min: 8 }).withMessage("Lozinka mora imati najmanje 8 karaktera"),
+    .notEmpty().withMessage("Lozinka je obavezna").bail()
+    .custom(passwordPolicy),
 
   body("confirmPassword")
     .notEmpty().withMessage("Potvrda lozinke je obavezna")

@@ -12,8 +12,8 @@ import {
 function validRegistration(overrides = {}) {
   return {
     email: "novi@example.com",
-    password: "lozinka123",
-    passwordConfirm: "lozinka123",
+    password: "Lozinka1234",
+    passwordConfirm: "Lozinka1234",
     firstName: "Marko",
     lastName: "Markovic",
     ...overrides,
@@ -35,7 +35,7 @@ describe("auth.validator", () => {
       assert.ok(res.body.errors.email);
     });
 
-    it("rejects a password shorter than 8 characters", async () => {
+    it("rejects a password shorter than 10 characters", async () => {
       const agent = buildValidatorHarness(validateRegister);
       const res = await agent.post("/test").send(validRegistration({ password: "short", passwordConfirm: "short" }));
       assert.equal(res.status, 400);
@@ -105,27 +105,27 @@ describe("auth.validator", () => {
   describe("validateResetPassword", () => {
     it("rejects a missing newPassword", async () => {
       const agent = buildValidatorHarness(validateResetPassword, { path: "/test/:token" });
-      const res = await agent.post("/test/sometoken").send({ confirmPassword: "lozinka123" });
+      const res = await agent.post("/test/sometoken").send({ confirmPassword: "Lozinka1234" });
       assert.equal(res.status, 400);
       assert.ok(res.body.errors.newPassword);
     });
 
     it("rejects mismatched password confirmation", async () => {
       const agent = buildValidatorHarness(validateResetPassword, { path: "/test/:token" });
-      const res = await agent.post("/test/sometoken").send({ newPassword: "lozinka123", confirmPassword: "different1" });
+      const res = await agent.post("/test/sometoken").send({ newPassword: "Lozinka1234", confirmPassword: "different1" });
       assert.equal(res.status, 400);
       assert.ok(res.body.errors.confirmPassword);
     });
 
     it("accepts a valid reset payload", async () => {
       const agent = buildValidatorHarness(validateResetPassword, { path: "/test/:token" });
-      const res = await agent.post("/test/sometoken").send({ newPassword: "lozinka123", confirmPassword: "lozinka123" });
+      const res = await agent.post("/test/sometoken").send({ newPassword: "Lozinka1234", confirmPassword: "Lozinka1234" });
       assert.equal(res.status, 200);
     });
   });
 
   describe("validateSetPassword", () => {
-    it("rejects a password shorter than 8 characters", async () => {
+    it("rejects a password shorter than 10 characters", async () => {
       const agent = buildValidatorHarness(validateSetPassword);
       const res = await agent.post("/test").send({ newPassword: "short", confirmPassword: "short" });
       assert.equal(res.status, 400);
@@ -134,14 +134,14 @@ describe("auth.validator", () => {
 
     it("rejects mismatched password confirmation", async () => {
       const agent = buildValidatorHarness(validateSetPassword);
-      const res = await agent.post("/test").send({ newPassword: "lozinka123", confirmPassword: "different1" });
+      const res = await agent.post("/test").send({ newPassword: "Lozinka1234", confirmPassword: "different1" });
       assert.equal(res.status, 400);
       assert.ok(res.body.errors.confirmPassword);
     });
 
     it("accepts a valid set-password payload", async () => {
       const agent = buildValidatorHarness(validateSetPassword);
-      const res = await agent.post("/test").send({ newPassword: "lozinka123", confirmPassword: "lozinka123" });
+      const res = await agent.post("/test").send({ newPassword: "Lozinka1234", confirmPassword: "Lozinka1234" });
       assert.equal(res.status, 200);
     });
   });

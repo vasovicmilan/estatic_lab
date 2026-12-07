@@ -26,7 +26,7 @@
             <tr>
               <td>
                 <div class="d-flex align-items-center gap-2">
-                  <% if (item.slika && item.slika.url) { %><img src="<%= item.slika.url %>" alt="<%= item.slika.alt || item.naziv %>" style="width:50px;height:50px;object-fit:cover;" class="rounded"><% } %>
+                  <% if (item.slika && item.slika.url) { %><img src="<%= item.slika.url %>" alt="<%= item.slika.alt || item.naziv %>" class="rounded sq-50 obj-cover"><% } %>
                   <div>
                     <a href="/prodavnica/<%= item.productSlug %>" class="text-decoration-none text-dark fw-semibold"><%= item.naziv %></a>
                     <div class="text-muted small"><%= item.varijanta %></div>
@@ -36,7 +36,7 @@
                 </div>
               </td>
               <td class="price-mono"><%= item.cena %> <%= currencySymbol %></td>
-              <td style="max-width:120px;">
+              <td class="mxw-120">
                 <form action="/korpa/azuriraj" method="POST" class="d-flex gap-2">
                   <input type="hidden" name="_method" value="PUT">
                   <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
@@ -46,7 +46,7 @@
                     <input type="hidden" name="productId" value="<%= item.productId %>">
                     <input type="hidden" name="variantId" value="<%= item.variantId %>">
                   <% } %>
-                  <input type="number" name="quantity" value="<%= item.kolicina %>" min="0" max="99" class="form-control form-control-sm" onchange="this.form.submit()">
+                  <input type="number" name="quantity" value="<%= item.kolicina %>" min="0" max="99" class="form-control form-control-sm" data-auto-submit>
                 </form>
               </td>
               <td class="price-mono"><%= item.ukupno %> <%= currencySymbol %></td>

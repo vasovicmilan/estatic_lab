@@ -7,7 +7,7 @@
   <%- include("../includes/components/user-tabs") %>
 
   <form method="GET" class="d-flex gap-2 mb-4">
-    <select name="status" class="form-select form-select-sm" style="max-width: 200px;" onchange="this.form.submit()">
+    <select name="status" class="form-select form-select-sm mxw-200" data-auto-submit>
       <% data.filters.forEach(function(f) { %>
         <option value="<%= f.value %>" <%= data.selectedStatus === f.value ? 'selected' : '' %>><%= f.label %></option>
       <% }) %>

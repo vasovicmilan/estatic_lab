@@ -15,8 +15,8 @@
     </div>
   <% } %>
 
-  <form method="GET" class="mb-4" style="max-width: 250px;">
-    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+  <form method="GET" class="mb-4 mxw-250">
+    <select name="status" class="form-select form-select-sm" data-auto-submit>
       <% data.filters.forEach(function(f) { %>
         <option value="<%= f.value %>" <%= data.selectedStatus === f.value ? 'selected' : '' %>><%= f.label %></option>
       <% }) %>
@@ -37,8 +37,8 @@
               <% if (p.istekaUskoro) { %><div class="small text-warning-emphasis">ističe za <%= p.preostaloDana %> d</div><% } %>
             </div>
           </div>
-          <div class="progress mt-2" style="height:6px" role="progressbar" aria-valuenow="<%= p.procenat %>" aria-valuemin="0" aria-valuemax="100" aria-label="Iskorišćenost paketa">
-            <div class="progress-bar" style="width: <%= p.procenat %>%"></div>
+          <div class="progress mt-2 progress-thin" role="progressbar" aria-valuenow="<%= p.procenat %>" aria-valuemin="0" aria-valuemax="100" aria-label="Iskorišćenost paketa">
+            <div class="progress-bar" data-width="<%= p.procenat %>"></div>
           </div>
           <div class="small text-muted mt-1">
             <%= p.iskorisceno %> iskorišćeno<% if (p.rezervisano) { %>, <%= p.rezervisano %> zakazano<% } %> od <%= p.ukupno %> · <strong><%= p.preostalo %> slobodno</strong>

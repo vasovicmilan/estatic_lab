@@ -252,7 +252,67 @@ export async function findAuthStateById(userId, { session } = {}) {
     .lean();
 }
 
+// --- dvostepena provera (vidi services/two-factor.service.js) ---
+
+export async function findTwoFactorState(userId, { session } = {}) {
+  return User.findById(userId)
+    .select("+twoFactor.secret +twoFactor.recoveryCodes +twoFactor.lastStep twoFactor.enabled twoFactor.confirmedAt")
+    .session(session || null)
+    .lean();
+}
+
+export async function saveTwoFactor(userId, { secretEncrypted, recoveryHashes, lastStep }, { session } = {}) {
+  return User.updateOne(
+    { _id: userId },
+    {
+      $set: {
+        "twoFactor.enabled": true,
+        "twoFactor.secret": secretEncrypted,
+        "twoFactor.recoveryCodes": recoveryHashes,
+        "twoFactor.lastStep": lastStep,
+        "twoFactor.confirmedAt": new Date(),
+      },
+    },
+    { session }
+  );
+}
+
+// Jedan TOTP kod važi samo jednom: korak se upisuje samo ako je veći od poslednjeg
+// iskorišćenog, i to u jednom upitu, pa dva istovremena zahteva ne mogu oba da prođu.
+export async function advanceTwoFactorStep(userId, step, { session } = {}) {
+  const result = await User.updateOne(
+    { _id: userId, $or: [{ "twoFactor.lastStep": { $exists: false } }, { "twoFactor.lastStep": null }, { "twoFactor.lastStep": { $lt: step } }] },
+    { $set: { "twoFactor.lastStep": step } },
+    { session }
+  );
+  return result.modifiedCount === 1;
+}
+
+export async function consumeRecoveryCode(userId, codeHash, { session } = {}) {
+  const result = await User.updateOne({ _id: userId, "twoFactor.recoveryCodes": codeHash }, { $pull: { "twoFactor.recoveryCodes": codeHash } }, { session });
+  return result.modifiedCount === 1;
+}
+
+export async function replaceRecoveryCodes(userId, recoveryHashes, { session } = {}) {
+  return User.updateOne({ _id: userId, "twoFactor.enabled": true }, { $set: { "twoFactor.recoveryCodes": recoveryHashes } }, { session });
+}
+
+// Brisanje 2FA zajedno sa opozivom postojećih sesija i tokena (izgubljen telefon).
+export async function clearTwoFactor(userId, { session } = {}) {
+  return User.updateOne(
+    { _id: userId },
+    { $set: { "twoFactor.enabled": false, "twoFactor.confirmedAt": null, tokenValidAfter: new Date() }, $unset: { "twoFactor.secret": "", "twoFactor.recoveryCodes": "", "twoFactor.lastStep": "" } },
+    { session }
+  );
+}
+
 export default {
+  findTwoFactorState,
+  saveTwoFactor,
+  advanceTwoFactorStep,
+  consumeRecoveryCode,
+  replaceRecoveryCodes,
+  clearTwoFactor,
   createUser,
   findUserById,
   findAuthStateById,

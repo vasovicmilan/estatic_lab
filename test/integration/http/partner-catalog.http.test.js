@@ -35,7 +35,7 @@ describe("partner catalog - artikli only shown when the coupon actually covers t
   // Promotes a throwaway user to partner via the real admin flow (same
   // pattern admin-partner.http.test.js already established), then logs in as
   // that exact user on a fresh agent - registerAndLogin's own throwaway
-  // registration + the standard "lozinka123" password it always uses, no
+  // registration + the standard "Lozinka1234" password it always uses, no
   // second registration needed.
   async function loginAsNewPartner(adminAgent, email) {
     const target = await registerAndLogin(request.agent(app), { email, roleName: "user" });
@@ -50,7 +50,7 @@ describe("partner catalog - artikli only shown when the coupon actually covers t
 
     const partnerAgent = request.agent(app);
     const { token: loginToken } = await getCsrfToken(partnerAgent, "/prijava");
-    await partnerAgent.post("/prijava").type("form").send({ email, password: "lozinka123", CSRFToken: loginToken });
+    await partnerAgent.post("/prijava").type("form").send({ email, password: "Lozinka1234", CSRFToken: loginToken });
 
     return { partnerAgent, partner };
   }

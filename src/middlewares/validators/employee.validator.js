@@ -1,6 +1,15 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
 import { booleanishField, mongoIdParamValidator } from "./helpers/common.validator.js";
+import { getIcsUrlProblem } from "../../utils/ics-url.util.js";
+
+// Adresa SrediMe kalendara: samo https, bez IP adrese i porta, i samo sa dozvoljenih domena
+// (SREDIME_ICS_ALLOWED_HOSTS) - zaštita od SSRF-a, vidi utils/ics-url.util.js.
+const icsUrlRule = (value) => {
+  const problem = getIcsUrlProblem(value);
+  if (problem) throw new Error(problem);
+  return true;
+};
 
 const WEEK_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -71,8 +80,8 @@ export const validateEmployeeCreate = [
   body("sredimeIcsUrl")
     .optional({ values: "falsy" })
     .trim()
-    .isURL({ protocols: ["https"], require_protocol: true }).withMessage("Adresa mora biti validan https:// link")
-    .isLength({ max: 1000 }).withMessage("Adresa je predugačka"),
+    .isLength({ max: 1000 }).withMessage("Adresa je predugačka").bail()
+    .custom(icsUrlRule),
 
   collectValidationErrors,
 ];
@@ -108,8 +117,8 @@ export const validateEmployeeUpdate = [
   body("sredimeIcsUrl")
     .optional({ values: "falsy" })
     .trim()
-    .isURL({ protocols: ["https"], require_protocol: true }).withMessage("Adresa mora biti validan https:// link")
-    .isLength({ max: 1000 }).withMessage("Adresa je predugačka"),
+    .isLength({ max: 1000 }).withMessage("Adresa je predugačka").bail()
+    .custom(icsUrlRule),
 
   collectValidationErrors,
 ];

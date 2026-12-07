@@ -9,6 +9,7 @@ import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
+import twoFactorService from "../../../../services/two-factor.service.js";
 
 export async function listUsers(req, res, next) {
   try {
@@ -170,6 +171,29 @@ export async function verifyUser(req, res, next) {
   }
 }
 
+// Izgubljen telefon: briše dvostepenu proveru tog naloga i opoziva njegove sesije i tokene. Svoj nalog
+// ne može da resetuje sam, da zaključan ili otet admin nalog ne bi sam sebi skinuo zaštitu.
+export async function resetUserTwoFactor(req, res, next) {
+  const { userId } = req.params;
+  try {
+    if (String(userId) === String(req.session?.user?.id)) {
+      return flashAndRedirect(req, res, "error", "Dvostepenu proveru ne možete da resetujete sebi. Obratite se drugom administratoru ili koristite komandu na serveru.", `/admin/korisnici/detalji/${userId}`);
+    }
+    await twoFactorService.resetForUser(userId);
+    await auditLogService.recordAuditLog({
+      actor: req.session?.user,
+      action: "TWO_FACTOR_RESET",
+      entity: { type: "User", id: userId },
+      req,
+      success: true,
+    });
+    return flashAndRedirect(req, res, "success", "Dvostepena provera je resetovana. Korisnik je odjavljen i pri sledećoj prijavi je ponovo uključuje.", `/admin/korisnici/detalji/${userId}`);
+  } catch (error) {
+    logError("[resetUserTwoFactor] Greška pri resetu dvostepene provere", error, { userId, adminId: req.session?.user?.id });
+    next(error);
+  }
+}
+
 export async function deleteUser(req, res, next) {
   try {
     const { userId } = req.params;
@@ -291,6 +315,7 @@ export default {
   updateUserStatus,
   updateUserRole,
   verifyUser,
+  resetUserTwoFactor,
   deleteUser,
   anonymizeUser,
   editUserForm,

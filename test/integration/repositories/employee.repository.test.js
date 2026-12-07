@@ -16,7 +16,7 @@ async function createTestUser(overrides = {}) {
   const role = await ensureEmployeeRole();
   return User.create({
     email: `zaposleni-${new mongoose.Types.ObjectId()}@example.com`,
-    password: "lozinka123",
+    password: "Lozinka1234",
     firstName: "Ana",
     lastName: "Anic",
     role: role._id,

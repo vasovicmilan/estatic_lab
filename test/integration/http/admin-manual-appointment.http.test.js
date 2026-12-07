@@ -37,7 +37,7 @@ async function createServiceWithVariantAndEmployee() {
   const employeeRole = await ensureRole("employee");
   const employeeUser = await userRepo.createUser({
     email: `terapeut-${new mongoose.Types.ObjectId()}@example.com`,
-    password: "lozinka123",
+    password: "Lozinka1234",
     firstName: "Ana",
     lastName: "Anic",
     role: employeeRole._id,
@@ -165,7 +165,7 @@ describe("admin manual appointment creation (HTTP)", () => {
     const userRole = await ensureRole("user");
     const existingUser = await userRepo.createUser({
       email: "postojeci-korisnik@example.com",
-      password: "lozinka123",
+      password: "Lozinka1234",
       firstName: "Nikola",
       lastName: "Nikolic",
       role: userRole._id,

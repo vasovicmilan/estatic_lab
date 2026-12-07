@@ -4,7 +4,7 @@
 %>
 <% if (typeof limit !== 'undefined' && limit) { %><input type="hidden" name="limit" value="<%= limit %>"><% } %>
 <% if (typeof sortControl !== 'undefined' && sortControl) { %>
-  <select name="sort" class="form-select form-select-sm" style="max-width:200px;" onchange="this.form.submit()" aria-label="Sortiranje">
+  <select name="sort" class="form-select form-select-sm mxw-200" data-auto-submit aria-label="Sortiranje">
     <% sortControl.options.forEach(function(opt) { %>
       <option value="<%= opt.value %>" <%= opt.value === sortControl.value ? "selected" : "" %>><%= opt.label %></option>
     <% }) %>

@@ -50,13 +50,7 @@
         <% if (data.addresses && data.addresses.length > 0) { %>
           <div class="mb-3">
             <label class="form-label" for="checkout-saved-address">Sačuvana adresa</label>
-            <select id="checkout-saved-address" class="form-select" onchange="
-              const opt = this.options[this.selectedIndex];
-              document.getElementById('addr-city').value = opt.dataset.city || '';
-              document.getElementById('addr-postalCode').value = opt.dataset.postalCode || '';
-              document.getElementById('addr-street').value = opt.dataset.street || '';
-              document.getElementById('addr-number').value = opt.dataset.number || '';
-            ">
+            <select id="checkout-saved-address" class="form-select">
               <option value="">Unesite novu adresu</option>
               <% data.addresses.forEach(function(a) { %>
                 <option

@@ -28,7 +28,7 @@
     <% } %>
 
     <% if (group.tiers.length > 1) { %>
-      <div class="tier-toggle mb-3 position-relative" style="z-index: 2;">
+      <div class="tier-toggle mb-3 position-relative zi-2">
         <% group.tiers.forEach(function(tier) { %>
           <a
             href="/paketi/<%= tier.slug %>"
@@ -63,6 +63,6 @@
       <% } %>
     </div>
 
-    <a href="/paketi/<%= activeTier.slug %>" class="btn btn-primary rounded-pill mt-3 position-relative" style="z-index: 2;" data-tier-cta-target>Zakaži paket</a>
+    <a href="/paketi/<%= activeTier.slug %>" class="btn btn-primary rounded-pill mt-3 position-relative zi-2" data-tier-cta-target>Zakaži paket</a>
   </div>
 </div>

@@ -17,7 +17,7 @@ async function createManagerRole() {
 const createTag = () => Tag.create({ name: "Probni tag", slug: "probni-tag", domain: "post" });
 
 async function apiLogin(app, email) {
-  const res = await request(app).post("/api/v1/auth/login").send({ email, password: "lozinka123" });
+  const res = await request(app).post("/api/v1/auth/login").send({ email, password: "Lozinka1234" });
   return res.body.data.token;
 }
 

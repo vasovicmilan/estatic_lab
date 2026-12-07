@@ -6,9 +6,9 @@
   <h1 class="h3 mb-4">Moj nalog</h1>
   <%- include("../includes/components/user-tabs") %>
 
-  <form method="GET" class="mb-4" style="max-width: 250px;">
+  <form method="GET" class="mb-4 mxw-250">
     <% if (data.paginationUpcoming.limit) { %><input type="hidden" name="limit" value="<%= data.paginationUpcoming.limit %>"><% } %>
-    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+    <select name="status" class="form-select form-select-sm" data-auto-submit>
       <% data.filters.forEach(function(f) { %>
         <option value="<%= f.value %>" <%= data.selectedStatus === f.value ? 'selected' : '' %>><%= f.label %></option>
       <% }) %>

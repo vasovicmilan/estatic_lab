@@ -54,11 +54,11 @@
   <form method="GET" action="/admin/logovi/aktivnost" class="row g-2 mb-3 align-items-end">
     <div class="col-auto">
       <label class="form-label small mb-1">Pretraga</label>
-      <input type="text" name="search" value="<%= data.filters.search.value %>" class="form-control form-control-sm" placeholder="Akcija ili IP..." style="min-width:200px;">
+      <input type="text" name="search" value="<%= data.filters.search.value %>" class="form-control form-control-sm mnw-200" placeholder="Akcija ili IP...">
     </div>
     <div class="col-auto">
       <label class="form-label small mb-1">Akcija</label>
-      <select name="action" class="form-select form-select-sm" style="max-width:280px;">
+      <select name="action" class="form-select form-select-sm mxw-280">
         <% data.filters.action.options.forEach(function(opt) { %>
           <option value="<%= opt.value %>" <%= opt.value === data.filters.action.value ? "selected" : "" %>><%= opt.label %></option>
         <% }) %>
@@ -66,7 +66,7 @@
     </div>
     <div class="col-auto">
       <label class="form-label small mb-1">Rola</label>
-      <select name="role" class="form-select form-select-sm" style="max-width:200px;">
+      <select name="role" class="form-select form-select-sm mxw-200">
         <% data.filters.role.options.forEach(function(opt) { %>
           <option value="<%= opt.value %>" <%= opt.value === data.filters.role.value ? "selected" : "" %>><%= opt.label %></option>
         <% }) %>
@@ -74,7 +74,7 @@
     </div>
     <div class="col-auto">
       <label class="form-label small mb-1">Status</label>
-      <select name="success" class="form-select form-select-sm" style="max-width:150px;">
+      <select name="success" class="form-select form-select-sm mxw-150">
         <% data.filters.success.options.forEach(function(opt) { %>
           <option value="<%= opt.value %>" <%= opt.value === data.filters.success.value ? "selected" : "" %>><%= opt.label %></option>
         <% }) %>
@@ -82,7 +82,7 @@
     </div>
     <div class="col-auto">
       <label class="form-label small mb-1">ID korisnika</label>
-      <input type="text" name="userId" value="<%= data.filters.userId.value %>" class="form-control form-control-sm" style="max-width:220px;">
+      <input type="text" name="userId" value="<%= data.filters.userId.value %>" class="form-control form-control-sm mxw-220">
     </div>
     <div class="col-auto">
       <label class="form-label small mb-1">Od datuma</label>
@@ -94,7 +94,7 @@
     </div>
     <div class="col-auto">
       <label class="form-label small mb-1">Sortiranje</label>
-      <select name="sortOrder" class="form-select form-select-sm" style="max-width:170px;">
+      <select name="sortOrder" class="form-select form-select-sm mxw-170">
         <option value="desc" <%= data.filters.sortOrder.value === "desc" ? "selected" : "" %>>Najnovije prvo</option>
         <option value="asc" <%= data.filters.sortOrder.value === "asc" ? "selected" : "" %>>Najstarije prvo</option>
       </select>
@@ -127,7 +127,7 @@
                   </td>
                   <td><%= entry.rola %></td>
                   <td class="text-break"><%= entry.entitet %></td>
-                  <td class="text-break small" style="white-space: pre-line; min-width: 180px;"><%= entry.detalji || "-" %></td>
+                  <td class="text-break small pre-line mnw-180"><%= entry.detalji || "-" %></td>
                   <td class="text-break"><%= entry.ip %></td>
                   <td>
                     <% if (entry.uspesno === "Da") { %><span class="badge bg-success">Da</span>

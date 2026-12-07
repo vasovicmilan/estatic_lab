@@ -20,7 +20,7 @@
           <div class="card-body">
             <h2 class="h5 mb-3">Glavna slika</h2>
             <% if (data.image && data.image.img) { %>
-              <img src="<%= data.image.img %>" alt="<%= data.image.imgDesc || data.name %>" class="rounded" style="max-width:200px;">
+              <img src="<%= data.image.img %>" alt="<%= data.image.imgDesc || data.name %>" class="rounded mxw-200">
               <p class="text-muted small mt-2 mb-0">Glavna slika se menja sa <a href="<%= data.backUrl %>">stranice detalja</a>, u glavnoj formi za izmenu.</p>
             <% } else { %>
               <p class="text-muted small mb-0">Nema glavne slike.</p>
@@ -38,7 +38,7 @@
                 <% data.gallery.forEach(function(img, i) { %>
                   <div class="col-md-4">
                     <div class="card h-100">
-                      <img src="<%= img.img %>" alt="<%= img.imgDesc || '' %>" class="card-img-top" style="height:140px;object-fit:cover;">
+                      <img src="<%= img.img %>" alt="<%= img.imgDesc || '' %>" class="card-img-top h-140 obj-cover">
                       <div class="card-body p-2">
                         <input type="hidden" name="existingGalleryImg[]" value="<%= img.img %>">
                         <input type="text" name="existingGalleryDesc[]" class="form-control form-control-sm mb-2" placeholder="Opis slike (alt tekst)" value="<%= img.imgDesc || '' %>">
@@ -92,7 +92,7 @@
               <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-repeater-add>
                 <i class="bi bi-plus-lg"></i> Dodaj eksterni video (URL)
               </button>
-              <small class="text-muted d-block mt-2" data-repeater-empty <%- videosValue.length ? 'style="display:none"' : '' %>>Nijedan video nije dodat.</small>
+              <small class="text-muted d-block mt-2<%= videosValue.length ? ' d-none' : '' %>" data-repeater-empty>Nijedan video nije dodat.</small>
             </div>
 
             <hr>

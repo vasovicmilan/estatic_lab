@@ -10,8 +10,8 @@
     <div class="alert alert-warning">
       <h2 class="h6">Token „<%= data.newToken.name %>“ je napravljen. Kopiraj ga sada, više se neće prikazati.</h2>
       <div class="input-group mb-2">
-        <input type="text" class="form-control font-monospace" id="newTokenSecret" value="<%= data.newToken.secret %>" readonly onclick="this.select()">
-        <button type="button" class="btn btn-outline-dark" onclick="navigator.clipboard.writeText(document.getElementById('newTokenSecret').value)">Kopiraj</button>
+        <input type="text" class="form-control font-monospace" id="newTokenSecret" value="<%= data.newToken.secret %>" readonly data-select-on-click>
+        <button type="button" class="btn btn-outline-dark" data-copy-target="newTokenSecret">Kopiraj</button>
       </div>
       <div class="small">Važi do <%= new Date(data.newToken.expiresAt).toLocaleString("sr-RS") %>. Ne lepi ga u čet; predaj ga kao tajnu promenljivu okruženja.</div>
     </div>
@@ -96,7 +96,7 @@
               </td>
               <td class="text-end">
                 <% if (t.status === "active") { %>
-                  <form action="/admin/api-tokeni/<%= t.id %>/opozovi" method="POST" class="d-inline" onsubmit="return confirm('Opozvati token? Prestaje da radi odmah.');">
+                  <form action="/admin/api-tokeni/<%= t.id %>/opozovi" method="POST" class="d-inline" data-confirm="Opozvati token? Prestaje da radi odmah.">
                     <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Opozovi</button>
                   </form>

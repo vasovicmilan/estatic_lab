@@ -137,7 +137,7 @@
     if (hiddenInput) hiddenInput.value = JSON.stringify(value);
 
     const emptyNotice = container.querySelector("[data-repeater-empty]");
-    if (emptyNotice) emptyNotice.style.display = rows.length ? "none" : "";
+    if (emptyNotice) emptyNotice.classList.toggle("d-none", rows.length > 0);
   }
 
   function init(container) {

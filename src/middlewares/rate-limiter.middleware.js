@@ -99,6 +99,17 @@ export const loginLimiter = rateLimit({
   handler: handleRateLimitExceeded("Previše pokušaja prijave - pokušajte ponovo za 15 minuta."),
 });
 
+// Drugi korak prijave (kod iz aplikacije): isto ograničenje kao za lozinku.
+export const twoFactorLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  skip: skipInTest,
+  handler: handleRateLimitExceeded("Previše pokušaja - pokušajte ponovo za 15 minuta."),
+});
+
 export const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 3,

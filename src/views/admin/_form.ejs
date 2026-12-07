@@ -179,11 +179,11 @@
                         <span class="badge text-bg-light border d-inline-flex align-items-center gap-1 py-2 px-2" data-multiselect-chip data-value="<%= val %>">
                           <%= opt ? opt.label : val %>
                           <input type="hidden" name="<%= field.name %>[]" value="<%= val %>">
-                          <button type="button" class="btn-close" style="font-size: 0.6rem;" aria-label="Ukloni" data-multiselect-remove></button>
+                          <button type="button" class="btn-close fsz-06" aria-label="Ukloni" data-multiselect-remove></button>
                         </span>
                       <% }) %>
                     </div>
-                    <div class="small text-muted mt-1" data-multiselect-empty <%- selectedValues.length ? 'style="display:none"' : '' %>>Ništa nije izabrano.</div>
+                    <div class="small text-muted mt-1<%= selectedValues.length ? ' d-none' : '' %>" data-multiselect-empty>Ništa nije izabrano.</div>
                   </div>
 
                 <% } else if (field.type === 'repeater') { %>
@@ -203,7 +203,7 @@
                     <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-repeater-add>
                       <i class="bi bi-plus-lg"></i> <%= field.addLabel || "Dodaj stavku" %>
                     </button>
-                    <div class="small text-muted mt-2" data-repeater-empty <%- repeaterValue.length ? 'style="display:none"' : '' %>>Nijedna stavka nije dodata.</div>
+                    <div class="small text-muted mt-2<%= repeaterValue.length ? ' d-none' : '' %>" data-repeater-empty>Nijedna stavka nije dodata.</div>
                   </div>
 
                 <% } else if (field.type === 'comparison-table') { %>
@@ -327,7 +327,7 @@
                     </div>
                   <% } else if (field.preview) { %>
                     <div id="<%= field.name %>_preview" class="mt-2">
-                      <img src="<%= field.preview %>" alt="Trenutna slika" class="rounded" style="max-height: 150px;">
+                      <img src="<%= field.preview %>" alt="Trenutna slika" class="rounded mxh-150">
                       <p class="text-muted small mt-1">Trenutna slika</p>
                     </div>
                   <% } %>

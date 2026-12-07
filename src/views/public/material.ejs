@@ -3,7 +3,7 @@
 
 <main>
   <section class="py-4 py-md-5">
-    <div class="container" style="max-width: 640px;">
+    <div class="container mxw-640">
       <div class="card">
         <div class="card-body p-4 p-md-5 text-center">
           <p class="section-eyebrow mb-2">Estetik Lab</p>
@@ -12,7 +12,7 @@
           <% if (data.material.isImage) { %>
             <img src="/materijali/<%= data.material.slug %>/pregled" alt="<%= data.material.naslov %>" class="img-fluid rounded mb-4">
           <% } else { %>
-            <p class="mb-3" style="font-size: 3rem;" aria-hidden="true"><i class="bi bi-file-earmark-arrow-down"></i></p>
+            <p class="mb-3 fsz-3" aria-hidden="true"><i class="bi bi-file-earmark-arrow-down"></i></p>
           <% } %>
 
           <% if (data.material.opis) { %>

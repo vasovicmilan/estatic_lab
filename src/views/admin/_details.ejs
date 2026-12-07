@@ -126,7 +126,7 @@
                     <% if (block.naslovBloka) { %><h5><%= block.naslovBloka %></h5><% } %>
                     <% if (block.tekst) { %><p><%= block.tekst %></p><% } %>
                     <% if (block.dugme && block.dugme.url) { %>
-                      <a href="<%= block.dugme.url %>" class="btn btn-primary mx-auto" style="width: fit-content;"><%= block.dugme.tekst || 'Zakažite termin' %></a>
+                      <a href="<%= block.dugme.url %>" class="btn btn-primary mx-auto w-fit"><%= block.dugme.tekst || 'Zakažite termin' %></a>
                     <% } %>
                   </div>
                 <% } else if (block.tip === 'serviceReference') { %>

@@ -38,7 +38,7 @@ async function createBookableService() {
   const role = await Role.create({ name: "employee", isDefault: false });
   const employeeUser = await userRepo.createUser({
     email: "terapeut@example.com",
-    password: "lozinka123",
+    password: "Lozinka1234",
     firstName: "Ana",
     lastName: "Anic",
     role: role._id,
@@ -130,7 +130,7 @@ describe("API v1 booking routes (HTTP)", () => {
 
     const agent = request.agent(app);
     await registerAndLogin(agent, { email: "korisnik@example.com", roleName: "user" });
-    const loginRes = await request(app).post("/api/v1/auth/login").send({ email: "korisnik@example.com", password: "lozinka123" });
+    const loginRes = await request(app).post("/api/v1/auth/login").send({ email: "korisnik@example.com", password: "Lozinka1234" });
     // See api-v1-admin-appointment-order.http.test.js's loginAsAdmin for why
     // this diagnostic exists - same unexplained failure, need the real
     // response body/status to actually find the cause instead of guessing.

@@ -15,6 +15,14 @@ function isHTTPS(req) {
   return req.secure || req.headers["x-forwarded-proto"] === "https";
 }
 
+// Inline skripte i inline rukovaoci događaja (onclick, onchange...) su uklonjeni iz šablona
+// (vidi test/unit/views/no-inline-code.test.js), pa script-src više ne sadrži 'unsafe-inline'.
+// CSP_ALLOW_INLINE_SCRIPTS=true je samo prekidač za brzi povratak bez novog deploy-a, ako se na
+// produkciji pokaže da je negde ostao inline skript (u log pregledača piše koji je blokiran).
+function allowInlineScripts() {
+  return String(process.env.CSP_ALLOW_INLINE_SCRIPTS || "").toLowerCase() === "true";
+}
+
 export function setupHelmet(app) {
   app.use(
     helmet({
@@ -37,7 +45,7 @@ export function setupHelmet(app) {
       "default-src": ["'self'"],
       "script-src": [
         "'self'",
-        "'unsafe-inline'",
+        ...(allowInlineScripts() ? ["'unsafe-inline'"] : []),
         "https://cdn.jsdelivr.net",
         "https://accounts.google.com/gsi/client",
         "https://static.cloudflareinsights.com",

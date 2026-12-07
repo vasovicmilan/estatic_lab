@@ -44,3 +44,72 @@ Stranice koje stvarno prikazuju formu (prijava, registracija, kontakt, zakazivan
 - `pm2 start ... --max-memory-restart 1G`, da proces sam krene ispočetka pre nego što se uguši.
 - Spoljni monitor na `/health`. Ako Cloudflare pravilo izaziva posetioce van regiona, treba mu izuzetak za `/health` (i obavezno `and not cf.client.bot`, videti `DEPLOYMENT.md`).
 - Rate limiter je u memoriji procesa: svaki restart ga briše, a u klaster režimu svaki proces bi imao svoj brojač. Zato aplikacija radi kao **jedna instanca u fork režimu** (videti `DEPLOYMENT.md`).
+
+## CSP bez `unsafe-inline` u `script-src`
+
+Inline skripte, inline rukovaoci događaja (`onclick`, `onchange`, `onsubmit`, `onload`) i inline stilovi uklonjeni su iz svih šablona (osim e-poruka, gde ih klijenti e-pošte traže). Zato `script-src` u `config/helmet.config.js` više ne sadrži `'unsafe-inline'`: čak i kad bi neki unos ubacio `<script>` ili `onerror=`, pregledač ga ne izvršava.
+
+| Ranije | Sada |
+|---|---|
+| `onchange="this.form.submit()"` | atribut `data-auto-submit` (rukuje `main.js`) |
+| `onsubmit="return confirm(...)"` | `data-confirm="..."` (zajednički modal, `main.js`) |
+| `onclick` za kopiranje tokena | `data-copy-target`, `data-select-on-click` |
+| inline skript za otkrivanje pri skrolu, simbol valute, `onload` za fontove | `public/js/head-init.js` (`data-currency` na `<html>`, `data-async-style` na `<link>`) |
+| podaci za ručno zakazivanje i ručnu porudžbinu u inline skriptu | `<script type="application/json">` blok (ne izvršava se) |
+| `style="..."` | klase iz `public/css/utilities.css`, uslovno skrivanje klasom `d-none`, širina trake kroz `data-width` |
+
+Pravilo čuva test `test/unit/views/no-inline-code.test.js` (pada ako se vrati inline skript, `on*` atribut, `<style>` ili `style=`), a podešavanje CSP-a test `test/unit/config/helmet-csp.test.js`.
+
+Ako se na produkciji pokaže da je negde ostao inline skript (u konzoli pregledača piše da je blokiran), `CSP_ALLOW_INLINE_SCRIPTS=true` u `.env` i restart privremeno vraćaju staro ponašanje, bez novog deploy-a.
+
+`style-src` je i dalje sa `'unsafe-inline'`: biblioteke (Bootstrap, pregledač slika) postavljaju stilove iz JavaScript-a, pa se to zaoštrava posebno.
+
+## Pravila za lozinku
+
+Pri kreiranju i promeni lozinke (registracija, reset, preuzimanje naloga, promena u podešavanjima, prvo postavljanje preko API-ja) važi:
+
+| Pravilo | Vrednost |
+|---|---|
+| Najmanja dužina | 10 karaktera |
+| Sadržaj | bar jedno malo slovo, jedno veliko slovo i jedan broj (računaju se i č, ć, š, đ, ž i ćirilica) |
+| Najveća dužina | 72 bajta (bcrypt odseca sve posle toga, pa se duže lozinke odbijaju) |
+
+Poruka greške navodi **sva** pravila koja lozinka krši (npr. „Lozinka mora imati najmanje 10 karaktera i bar jedan broj“), a forma uz polje uvek prikazuje spisak uslova koji se označava dok korisnik kuca (`data-password-rules`, `public/js/main.js`).
+
+- Jedino mesto za pravila je `src/utils/password-policy.util.js` (`PASSWORD_MIN_LENGTH`, `getPasswordProblem`). Menjaju se tu, a koriste ih validatori (`auth.validator.js`), servis (`user.service.js`) i šabloni (`passwordPolicy` u `config/view-engine.config.js`).
+- **Prijava ne proverava pravila**: nalozi sa starijim, slabijim lozinkama i dalje mogu da se prijave. Pravila važe tek kad korisnik postavlja novu lozinku. Postojeće lozinke se ne resetuju na silu.
+- Isti validator koristi i JSON API (`/api/v1/auth/register`, `reset-password`, `/me/password`, `/me/set-password`), pa je poruka ista.
+- Testovi: `test/unit/utils/password-policy.util.test.js` i `test/unit/validators/password-policy.validator.test.js`.
+- Posebni znak nije obavezan (on dodaje manje od dužine i otežava kucanje na telefonu). Ako se kasnije traži, dodaje se jedan red u `getPasswordProblem` i jedna stavka u `views/includes/components/password-rules.ejs`.
+
+## Dvostepena provera za administratore (TOTP)
+
+Svaki nalog sa dozvolom `access_admin_panel` posle lozinke (ili Google prijave) unosi i šestocifreni kod iz aplikacije za autentifikaciju (Google Authenticator, Microsoft Authenticator, Authy, 1Password...). Pravilo prati **rolu u trenutku prijave**, a ne način na koji je nalog postao admin, pa isto važi za prvi nalog iz prazne baze i za naloge koje je admin kasnije unapredio.
+
+| Situacija | Šta se dešava |
+|---|---|
+| Admin bez uključene provere | Posle lozinke dobija stranicu sa QR kodom, skenira ga i unosi prvi kod. Tek tada je prijavljen i vidi kodove za oporavak (jednom). |
+| Admin sa uključenom proverom | Posle lozinke ili Google prijave unosi kod iz aplikacije. Do tada sesija nije prijavljena. |
+| Nalog unapređen u admina dok je prijavljen (ili sesija starija od uvođenja 2FA) | Prvi zahtev ka `/admin` ga šalje na isti korak (`adminMiddleware`), pa se vraća na traženu stranicu. |
+| Običan korisnik, zaposleni, partner | Bez promene. |
+
+- **Google prijava se ne računa kao drugi faktor** (ne može se proveriti sa naše strane), pa admin i posle nje unosi kod.
+- **Čuvanje:** tajna je šifrovana (AES, isti ključ kao ostala osetljiva polja), kodovi za oporavak (8, jednokratni) čuvaju se samo kao SHA-256 heš. Jedan TOTP kod važi samo jednom (upisuje se poslednji iskorišćeni korak, atomično), a tolerancija je ±1 korak (30 s).
+- **Pogađanje koda:** 5 pogrešnih kodova poništava izazov (nova lozinka), 5 pogrešnih po nalogu zaključava proveru 15 minuta (u memoriji procesa), uz ograničenje po IP adresi (`twoFactorLimiter`, 10 pokušaja u 15 min).
+- **Izgubljen telefon:** korisnik unosi kod za oporavak (na `/nalog/2fa` pravi nove). Ako nema ni njih, drugi admin klikne „Resetuj dvostepenu proveru“ u detaljima korisnika (briše tajnu i kodove, odjavljuje ga sa svih uređaja; sebi ne može). Ako je jedini admin: `npm run admin:reset-2fa -- email@primer.rs` na serveru.
+- **API:** `POST /api/v1/auth/login` za admina vraća `twoFactorRequired` i `challengeToken` (važi 5 minuta, ne daje nikakav pristup), a token tek `POST /api/v1/auth/2fa/verify` sa `challengeToken` i `code`. Admin koji nema uključenu proveru dobija 403: prvo je uključuje prijavom na sajt. API tokeni za admin API (`elk_...`) prave se u panelu, pa su iza iste provere.
+- **Isključivanje:** `ADMIN_2FA_REQUIRED=false` (samo razvoj i testovi; `.env.test` ga već ima). Podrazumevano je uključeno.
+- **Revizija:** `TWO_FACTOR_ENABLED`, `TWO_FACTOR_CODES_REGENERATED`, `TWO_FACTOR_RESET`, a neuspeli kodovi se beleže kao `LOGIN_FAILED`.
+- Kod: `services/two-factor.service.js`, `utils/totp.util.js` (TOTP po RFC 6238, bez spoljnog paketa, proveren RFC test vektorima), `controllers/web/auth/two-factor.controller.js`, `views/auth/two-factor*.ejs`.
+- Napomena: JWT tokeni izdati pre uvođenja provere važe najviše dan (njihov rok), pa treba sačekati taj period ili podići `tokenValidAfter` svim adminima.
+
+## SrediMe ICS adresa (zaštita od SSRF-a)
+
+ICS adresu upisuje admin, a server je preuzima u pozadini na svakih 15 minuta. Bez provere bi mogla da pokaže na lokalnu mrežu (npr. `http://127.0.0.1:3000`) ili adresu sa metapodacima servera, pa je zaštita u tri sloja (`utils/ics-url.util.js`):
+
+1. **Oblik i domen** (pri upisu u formu i pri svakom preuzimanju): samo `https`, bez korisničkog imena, bez IP adrese i bez posebnog porta, a domen mora biti na listi `SREDIME_ICS_ALLOWED_HOSTS` (podrazumevano `sredime.rs,sredime.com`; važe i poddomeni, ne i slični nazivi poput `evilsredime.rs`).
+2. **Razrešena adresa:** domen se pre zahteva razrešava, a ako bilo koja adresa je loopback, privatna, link-local (`169.254.x.x`), CGNAT, multicast ili IPv6 ekvivalent, zahtev se ne šalje.
+3. **Preusmeravanja** se ne prate automatski: svaki korak (najviše 3) prolazi kroz proveru 1 i 2. Odgovor je ograničen na 5 MB, a vreme na 15 s.
+
+Posledica: već upisana adresa sa drugog domena prestaje da se sinhronizuje (greška se beleži u logu, termini ostaju kako jesu) dok se domen ne doda u `SREDIME_ICS_ALLOWED_HOSTS` ili adresa ne promeni. Preostali, mali rizik je DNS rebinding između provere i zahteva; domeni su ionako ograničeni na SrediMe.
+

@@ -18,7 +18,7 @@ import { buildPhoneRecord } from "../../../src/utils/phone.util.js";
 import { buildAddressRecord } from "../../../src/utils/address.util.js";
 import { getZonedComponents } from "../../../src/utils/date.time.util.js";
 
-const PASSWORD = "lozinka123";
+const PASSWORD = "Lozinka1234";
 
 /**
  * Accepts the cookie-consent banner (see includes/components/cookie-consent.ejs)

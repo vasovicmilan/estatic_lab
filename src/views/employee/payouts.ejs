@@ -6,7 +6,7 @@
   <%- include("../includes/components/employee-tabs") %>
 
   <form method="GET" action="/moj-nalog/isplate" class="d-flex gap-2 mb-3">
-    <select name="status" class="form-select form-select-sm" style="max-width:200px;" onchange="this.form.submit()">
+    <select name="status" class="form-select form-select-sm mxw-200" data-auto-submit>
       <% data.filters.status.options.forEach(function(opt) { %>
         <option value="<%= opt.value %>" <%= opt.value === data.filters.status.value ? "selected" : "" %>><%= opt.label %></option>
       <% }) %>

@@ -38,7 +38,7 @@
             <div class="col-auto">
               <label class="form-label small text-muted" for="filter-<%= filter.name %>"><%= filter.label %></label>
               <% if (filter.type === 'select') { %>
-                <select id="filter-<%= filter.name %>" name="<%= filter.name %>" class="form-select form-select-sm" onchange="this.form.submit()">
+                <select id="filter-<%= filter.name %>" name="<%= filter.name %>" class="form-select form-select-sm" data-auto-submit>
                   <% filter.options.forEach(function(opt) { %>
                     <option value="<%= opt.value %>" <%= filter.value === opt.value ? 'selected' : '' %>><%= opt.label %></option>
                   <% }) %>
@@ -76,7 +76,7 @@
                   </a>
                 </th>
               <% } else { %>
-                <th<%- col.type === 'image' ? ' style="width: 64px;"' : '' %>><%= col.label %></th>
+                <th<%- col.type === 'image' ? ' class="w-64"' : '' %>><%= col.label %></th>
               <% } %>
             <% }) %>
             <% if (data.actions && data.actions.length > 0) { %><th class="text-end">Akcije</th><% } %>
@@ -102,9 +102,9 @@
               %>
                 <td>
                   <% if (item[col.key] && item[col.key].url) { %>
-                    <img src="<%= item[col.key].url %>" alt="<%= item[col.key].alt || '' %>" class="rounded" style="width: 48px; height: 48px; object-fit: cover;">
+                    <img src="<%= item[col.key].url %>" alt="<%= item[col.key].alt || '' %>" class="rounded sq-48 obj-cover">
                   <% } else { %>
-                    <div class="d-flex align-items-center justify-content-center bg-light rounded text-muted" style="width: 48px; height: 48px;">
+                    <div class="d-flex align-items-center justify-content-center bg-light rounded text-muted sq-48">
                       <i class="bi bi-image" aria-hidden="true"></i>
                     </div>
                   <% } %>

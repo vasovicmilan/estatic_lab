@@ -75,7 +75,7 @@
                 </div>
               </div>
 
-              <div class="col-md-8 mb-3" data-manual-existing-user-field style="<%= wasExistingUser ? '' : 'display:none;' %>">
+              <div class="col-md-8 mb-3<%= wasExistingUser ? '' : ' d-none' %>" data-manual-existing-user-field>
                 <label for="existingUserId" class="form-label">Korisnik</label>
                 <select class="form-select" id="existingUserId" name="existingUserId">
                   <option value="">Izaberite...</option>
@@ -87,28 +87,28 @@
                 <% if (data.errors && data.errors.existingUserId) { %><div class="text-danger small mt-1"><%= data.errors.existingUserId %></div><% } %>
               </div>
 
-              <div class="col-md-6 mb-3" data-manual-contact-field style="<%= wasExistingUser ? 'display:none;' : '' %>">
+              <div class="col-md-6 mb-3<%= wasExistingUser ? ' d-none' : '' %>" data-manual-contact-field>
                 <label for="firstName" class="form-label">Ime</label>
                 <input type="text" class="form-control" id="firstName" name="firstName" value="<%= submitted.firstName || '' %>" required data-manual-contact-required>
                 <% if (data.errors && data.errors.firstName) { %><div class="text-danger small mt-1"><%= data.errors.firstName %></div><% } %>
               </div>
-              <div class="col-md-6 mb-3" data-manual-contact-field style="<%= wasExistingUser ? 'display:none;' : '' %>">
+              <div class="col-md-6 mb-3<%= wasExistingUser ? ' d-none' : '' %>" data-manual-contact-field>
                 <label for="lastName" class="form-label">Prezime</label>
                 <input type="text" class="form-control" id="lastName" name="lastName" value="<%= submitted.lastName || '' %>">
                 <% if (data.errors && data.errors.lastName) { %><div class="text-danger small mt-1"><%= data.errors.lastName %></div><% } %>
               </div>
-              <div class="col-md-6 mb-3" data-manual-contact-field style="<%= wasExistingUser ? 'display:none;' : '' %>">
+              <div class="col-md-6 mb-3<%= wasExistingUser ? ' d-none' : '' %>" data-manual-contact-field>
                 <label for="email" class="form-label">Email</label>
                 <input type="email" class="form-control" id="email" name="email" value="<%= submitted.email || '' %>" required data-manual-contact-required>
                 <% if (data.errors && data.errors.email) { %><div class="text-danger small mt-1"><%= data.errors.email %></div><% } %>
               </div>
-              <div class="col-md-6 mb-3" data-manual-contact-field style="<%= wasExistingUser ? 'display:none;' : '' %>">
+              <div class="col-md-6 mb-3<%= wasExistingUser ? ' d-none' : '' %>" data-manual-contact-field>
                 <label for="phone" class="form-label">Telefon</label>
                 <input type="text" class="form-control" id="phone" name="phone" value="<%= submitted.phone || '' %>">
                 <% if (data.errors && data.errors.phone) { %><div class="text-danger small mt-1"><%= data.errors.phone %></div><% } %>
               </div>
 
-              <div class="col-12 mb-3" data-manual-package-option style="display:none;">
+              <div class="col-12 mb-3 d-none" data-manual-package-option>
                 <div class="form-check border rounded p-3 bg-light">
                   <input class="form-check-input" type="checkbox" id="usePackagePurchase" name="packagePurchaseId" value="" data-manual-package-checkbox>
                   <label class="form-check-label" for="usePackagePurchase">
@@ -132,7 +132,7 @@
                 </div>
               </div>
 
-              <div class="col-md-6 mb-3" data-manual-override-field style="<%= submitted.overridePrice ? '' : 'display:none;' %>">
+              <div class="col-md-6 mb-3<%= submitted.overridePrice ? '' : ' d-none' %>" data-manual-override-field>
                 <label for="priceOverride" class="form-label">Cena (<%= currencySymbol %>)</label>
                 <input type="number" class="form-control" id="priceOverride" name="priceOverride" min="0" step="0.01" value="<%= submitted.priceOverride || '' %>" <%= submitted.overridePrice ? 'required' : '' %>>
                 <div class="form-text">Ova cena u potpunosti zamenjuje cenu usluge/varijante - kupon i paket nisu dostupni uz ovu opciju.</div>
@@ -157,21 +157,16 @@
   </div>
 </main>
 
-<script>
-  window.__manualAppointmentData = {
-    services: <%- jsonForScript(data.services) %>,
-    employeesByService: <%- jsonForScript(data.employeesByService) %>,
-    // only present after a failed submit - lets the client JS re-select what was
-    // already picked in the two cascading dropdowns it owns (services.varijante/
-    // employeesByService aren't known server-side per-request, so this can't just
-    // be a plain "selected" attribute like the static <select>s above)
-    submitted: {
-      servicePackageId: <%- jsonForScript(submitted.servicePackageId || "") %>,
-      employeeId: <%- jsonForScript(submitted.employeeId || "") %>,
-      packagePurchaseId: <%- jsonForScript(submitted.packagePurchaseId || "") %>,
-    },
-  };
-</script>
+<%# podaci za admin-manual-appointment.js (JSON blok se ne izvršava). submitted postoji samo posle neuspelog slanja: JS njime ponovo bira vrednosti u dva zavisna padajuća menija, jer se varijante i zaposleni po usluzi ne znaju na serveru po zahtevu %>
+<script type="application/json" id="manual-appointment-data"><%- jsonForScript({
+  services: data.services,
+  employeesByService: data.employeesByService,
+  submitted: {
+    servicePackageId: submitted.servicePackageId || "",
+    employeeId: submitted.employeeId || "",
+    packagePurchaseId: submitted.packagePurchaseId || ""
+  }
+}) %></script>
 <script src="/js/admin-manual-appointment.js"></script>
 
 <%- include("../../includes/footer") %>

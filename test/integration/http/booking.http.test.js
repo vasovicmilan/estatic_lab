@@ -35,7 +35,7 @@ async function createBookableService() {
 
   const employeeUser = await userRepo.createUser({
     email: "terapeut@example.com",
-    password: "lozinka123",
+    password: "Lozinka1234",
     firstName: "Ana",
     lastName: "Anic",
     role: role._id,

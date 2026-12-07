@@ -1,5 +1,11 @@
 (function () {
-  const data = window.__manualAppointmentData;
+  const dataEl = document.getElementById("manual-appointment-data");
+  let data = null;
+  try {
+    data = dataEl ? JSON.parse(dataEl.textContent) : null;
+  } catch (err) {
+    data = null;
+  }
   const serviceSelect = document.querySelector("[data-manual-service-select]");
   if (!data || !serviceSelect) return; // not the manual appointment creation form
 
@@ -62,7 +68,7 @@
   // above) since it's a per-user, per-variant combination.
   function hidePackageOption() {
     if (!packageOption) return;
-    packageOption.style.display = "none";
+    packageOption.classList.add("d-none");
     packageCheckbox.checked = false;
     packageCheckbox.value = "";
     packageRemaining.textContent = "";
@@ -95,7 +101,7 @@
 
       packageCheckbox.value = result.packagePurchaseId;
       packageRemaining.textContent = `(preostalo ${result.preostaloSeansi} seansi za ovu uslugu)`;
-      packageOption.style.display = "";
+      packageOption.classList.remove("d-none");
       // default to checked when a usable package is found (matching the public
       // booking flow's own default), unless a price override is already active -
       // the two are mutually exclusive, see priceOverride/packagePurchaseId
@@ -128,9 +134,9 @@
   if (existingUserToggle) {
     existingUserToggle.addEventListener("change", () => {
       const useExisting = existingUserToggle.checked;
-      existingUserField.style.display = useExisting ? "" : "none";
+      existingUserField.classList.toggle("d-none", !useExisting);
       contactFields.forEach((field) => {
-        field.style.display = useExisting ? "none" : "";
+        field.classList.toggle("d-none", useExisting);
       });
       // contact firstName/email are only actually required when there's no
       // existing user to pull them from - an existing user's own record
@@ -148,7 +154,7 @@
 
   if (overrideToggle) {
     overrideToggle.addEventListener("change", () => {
-      overrideField.style.display = overrideToggle.checked ? "" : "none";
+      overrideField.classList.toggle("d-none", !overrideToggle.checked);
       if (priceOverrideInput) priceOverrideInput.required = overrideToggle.checked;
       // mutually exclusive with paying from a package - see bookAppointment's
       // own priceOverride/packagePurchaseId mutual-exclusion check
@@ -160,7 +166,7 @@
     packageCheckbox.addEventListener("change", () => {
       if (packageCheckbox.checked && overrideToggle && overrideToggle.checked) {
         overrideToggle.checked = false;
-        overrideField.style.display = "none";
+        overrideField.classList.add("d-none");
         if (priceOverrideInput) priceOverrideInput.required = false;
       }
     });

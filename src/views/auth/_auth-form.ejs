@@ -88,12 +88,13 @@
               <div class="row g-2 mb-3">
                 <div class="col-6">
                   <label class="form-label">Lozinka</label>
-                  <input type="password" name="password" class="form-control" required minlength="8">
+                  <input type="password" name="password" class="form-control" required minlength="<%= passwordPolicy.minLength %>" autocomplete="new-password" aria-describedby="password-rules-register">
                   <% if (data.errors.password) { %><div class="text-danger small mt-1"><%= data.errors.password %></div><% } %>
+                  <div id="password-rules-register"><%- include("../includes/components/password-rules", { forField: "password" }) %></div>
                 </div>
                 <div class="col-6">
                   <label class="form-label">Potvrda lozinke</label>
-                  <input type="password" name="passwordConfirm" class="form-control" required minlength="8">
+                  <input type="password" name="passwordConfirm" class="form-control" required minlength="<%= passwordPolicy.minLength %>" autocomplete="new-password">
                   <% if (data.errors.passwordConfirm) { %><div class="text-danger small mt-1"><%= data.errors.passwordConfirm %></div><% } %>
                 </div>
               </div>
@@ -125,12 +126,13 @@
               <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
               <div class="mb-3">
                 <label class="form-label">Nova lozinka</label>
-                <input type="password" name="newPassword" class="form-control" required minlength="8">
+                <input type="password" name="newPassword" class="form-control" required minlength="<%= passwordPolicy.minLength %>" autocomplete="new-password" aria-describedby="password-rules-reset">
                 <% if (data.errors.newPassword) { %><div class="text-danger small mt-1"><%= data.errors.newPassword %></div><% } %>
+                <div id="password-rules-reset"><%- include("../includes/components/password-rules", { forField: "newPassword" }) %></div>
               </div>
               <div class="mb-3">
                 <label class="form-label">Potvrda lozinke</label>
-                <input type="password" name="confirmPassword" class="form-control" required minlength="8">
+                <input type="password" name="confirmPassword" class="form-control" required minlength="<%= passwordPolicy.minLength %>" autocomplete="new-password">
                 <% if (data.errors.confirmPassword) { %><div class="text-danger small mt-1"><%= data.errors.confirmPassword %></div><% } %>
               </div>
               <button type="submit" class="btn btn-primary w-100"><%= data.isAccountClaim ? "Preuzmi nalog" : "Sačuvaj lozinku" %></button>

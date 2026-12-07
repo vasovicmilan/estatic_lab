@@ -15,7 +15,7 @@ describe("user.service", () => {
   describe("registerUser", () => {
     it("rejects mismatched passwords before touching the database", async () => {
       await assert.rejects(
-        () => userService.registerUser({ email: "a@b.com", password: "12345678", passwordConfirm: "different", firstName: "A", lastName: "B" }),
+        () => userService.registerUser({ email: "a@b.com", password: "Lozinka1234", passwordConfirm: "different", firstName: "A", lastName: "B" }),
         (err) => err.statusCode === 400
       );
     });
@@ -26,8 +26,8 @@ describe("user.service", () => {
         () =>
           userService.registerUser({
             email: "postoji@example.com",
-            password: "12345678",
-            passwordConfirm: "12345678",
+            password: "Lozinka1234",
+            passwordConfirm: "Lozinka1234",
             firstName: "A",
             lastName: "B",
           }),
@@ -49,8 +49,8 @@ describe("user.service", () => {
 
       const result = await userService.registerUser({
         email: "prvi@example.com",
-        password: "12345678",
-        passwordConfirm: "12345678",
+        password: "Lozinka1234",
+        passwordConfirm: "Lozinka1234",
         firstName: "Prvi",
         lastName: "Korisnik",
       });
@@ -77,8 +77,8 @@ describe("user.service", () => {
 
       const result = await userService.registerUser({
         email: "drugi@example.com",
-        password: "12345678",
-        passwordConfirm: "12345678",
+        password: "Lozinka1234",
+        passwordConfirm: "Lozinka1234",
         firstName: "Drugi",
         lastName: "Korisnik",
       });
@@ -99,8 +99,8 @@ describe("user.service", () => {
         () =>
           userService.registerUser({
             email: "prvi@example.com",
-            password: "12345678",
-            passwordConfirm: "12345678",
+            password: "Lozinka1234",
+            passwordConfirm: "Lozinka1234",
             firstName: "Prvi",
             lastName: "Korisnik",
           }),
@@ -187,7 +187,7 @@ describe("user.service", () => {
   describe("resetPassword", () => {
     it("rejects an invalid/expired token", async (t) => {
       t.mock.method(userRepo, "findUserByResetToken", async () => null);
-      await assert.rejects(() => userService.resetPassword("bad-token", "newpassword1"), (err) => err.statusCode === 400);
+      await assert.rejects(() => userService.resetPassword("bad-token", "NewPassword1x"), (err) => err.statusCode === 400);
     });
 
     it("claiming a guest account also flips status to active and confirmed", async (t) => {
@@ -199,7 +199,7 @@ describe("user.service", () => {
         return { ...guest, ...patch };
       });
 
-      await userService.resetPassword("valid-token", "newpassword1");
+      await userService.resetPassword("valid-token", "NewPassword1x");
 
       assert.equal(updatePayload.status, "active");
       assert.equal(updatePayload.confirmed, true);
@@ -210,7 +210,7 @@ describe("user.service", () => {
       t.mock.method(userRepo, "findUserByResetToken", async () => googleOnly);
       t.mock.method(userRepo, "updateUserById", async (id_, patch) => ({ ...googleOnly, ...patch }));
 
-      const result = await userService.resetPassword("valid-token", "newpassword1");
+      const result = await userService.resetPassword("valid-token", "NewPassword1x");
 
       assert.equal(result.wasPasswordSetup, true);
     });
@@ -220,7 +220,7 @@ describe("user.service", () => {
       t.mock.method(userRepo, "findUserByResetToken", async () => normal);
       t.mock.method(userRepo, "updateUserById", async (id_, patch) => ({ ...normal, ...patch }));
 
-      const result = await userService.resetPassword("valid-token", "newpassword1");
+      const result = await userService.resetPassword("valid-token", "NewPassword1x");
 
       assert.equal(result.wasPasswordSetup, false);
     });
@@ -232,7 +232,7 @@ describe("user.service", () => {
       t.mock.method(userRepo, "findUserByIdWithPassword", async () => user);
 
       await assert.rejects(
-        () => userService.changePassword(user._id.toString(), "wrong-current-password", "newpassword1"),
+        () => userService.changePassword(user._id.toString(), "wrong-current-password", "NewPassword1x"),
         (err) => err.statusCode === 401
       );
     });
@@ -242,7 +242,7 @@ describe("user.service", () => {
       t.mock.method(userRepo, "findUserByIdWithPassword", async () => user);
 
       await assert.rejects(
-        () => userService.changePassword(user._id.toString(), "anything", "newpassword1"),
+        () => userService.changePassword(user._id.toString(), "anything", "NewPassword1x"),
         (err) => err.statusCode === 400
       );
     });
@@ -258,7 +258,7 @@ describe("user.service", () => {
         return { ...user, ...patch };
       });
 
-      const result = await userService.setPassword(user._id.toString(), "newpassword1");
+      const result = await userService.setPassword(user._id.toString(), "NewPassword1x");
 
       assert.ok(updatePayload.password, "a new password hash should be persisted");
       assert.equal(result.wasPasswordSetup, true);
@@ -270,7 +270,7 @@ describe("user.service", () => {
       const updateMock = t.mock.method(userRepo, "updateUserById", async () => user);
 
       await assert.rejects(
-        () => userService.setPassword(user._id.toString(), "newpassword1"),
+        () => userService.setPassword(user._id.toString(), "NewPassword1x"),
         (err) => err.statusCode === 400
       );
       assert.equal(updateMock.mock.calls.length, 0, "the existing password must not be touched");

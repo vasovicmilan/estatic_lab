@@ -17,6 +17,7 @@ const router = Router();
 // limiters (see routes/web/auth.routes.js), so the API versions shouldn't be weaker.
 router.post("/register", apiAuthLimiter, validateRegister, handleApiValidationErrors, AuthController.register);
 router.post("/login", apiAuthLimiter, validateLogin, handleApiValidationErrors, AuthController.login);
+router.post("/2fa/verify", apiAuthLimiter, AuthController.verifyTwoFactor);
 router.post("/forgot-password", apiAuthLimiter, validateRequestPasswordReset, handleApiValidationErrors, AuthController.requestPasswordReset);
 router.put("/reset-password/:token", apiAuthLimiter, validateResetPassword, handleApiValidationErrors, AuthController.resetPassword);
 router.get("/verify/:token", apiAuthLimiter, AuthController.verifyAccount);

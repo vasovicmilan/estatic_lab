@@ -14,8 +14,8 @@ async function seedRoles() {
 function validRegistration(overrides = {}) {
   return {
     email: "prvi@example.com",
-    password: "lozinka123",
-    passwordConfirm: "lozinka123",
+    password: "Lozinka1234",
+    passwordConfirm: "Lozinka1234",
     firstName: "Prvi",
     lastName: "Korisnik",
     ...overrides,
@@ -110,6 +110,20 @@ describe("auth flow (HTTP)", () => {
 
       assert.equal(res.status, 400);
     });
+
+    it("rejects a password that breaks the password policy (no uppercase letter or digit) and creates no user", async () => {
+      const agent = request.agent(app);
+      const { token } = await getCsrfToken(agent, "/registracija");
+
+      const res = await agent
+        .post("/registracija")
+        .type("form")
+        .send({ ...validRegistration({ password: "samomalaslova", passwordConfirm: "samomalaslova" }), CSRFToken: token });
+
+      assert.equal(res.status, 400);
+      // tačna poruka greške (spisak pravila u formi ima slične reči, pa se proverava cela rečenica)
+      assert.match(res.text, /Lozinka mora imati bar jedno veliko slovo i bar jedan broj/);
+    });
   });
 
   describe("POST /prijava", () => {
@@ -124,7 +138,7 @@ describe("auth flow (HTTP)", () => {
       const res = await loginAgent
         .post("/prijava")
         .type("form")
-        .send({ email: "prvi@example.com", password: "lozinka123", CSRFToken: loginToken });
+        .send({ email: "prvi@example.com", password: "Lozinka1234", CSRFToken: loginToken });
 
       assert.equal(res.status, 302);
       assert.equal(res.headers.location, "/");
@@ -169,7 +183,7 @@ describe("auth flow (HTTP)", () => {
       const res = await loginAgent
         .post("/prijava")
         .type("form")
-        .send({ email: "drugi@example.com", password: "lozinka123", CSRFToken: loginToken });
+        .send({ email: "drugi@example.com", password: "Lozinka1234", CSRFToken: loginToken });
 
       assert.equal(res.status, 401);
     });
@@ -183,7 +197,7 @@ describe("auth flow (HTTP)", () => {
       await agent.post("/registracija").type("form").send({ ...validRegistration(), CSRFToken: regToken });
 
       const { token: loginToken } = await getCsrfToken(agent, "/prijava");
-      await agent.post("/prijava").type("form").send({ email: "prvi@example.com", password: "lozinka123", CSRFToken: loginToken });
+      await agent.post("/prijava").type("form").send({ email: "prvi@example.com", password: "Lozinka1234", CSRFToken: loginToken });
 
       const res = await agent.get("/odjava");
       assert.equal(res.status, 302);

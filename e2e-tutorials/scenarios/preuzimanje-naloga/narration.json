@@ -21,8 +21,8 @@
         "sr": "Izbor lozinke",
         "en": "Choose a password"
       },
-      "sr": "Dovoljno je da izabere lozinku (najmanje 8 znakova): ime i email su već u nalogu.",
-      "en": "They only need to choose a password (at least 8 characters): the name and email are already in the account."
+      "sr": "Dovoljno je da izabere lozinku (najmanje 10 znakova, sa malim i velikim slovom i brojem): ime i email su već u nalogu.",
+      "en": "They only need to choose a password (at least 10 characters, with a lowercase letter, an uppercase letter and a digit): the name and email are already in the account."
     },
     "preuzimanje-cuvanje": {
       "heading": {

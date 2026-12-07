@@ -12,6 +12,14 @@ import { validationError, notFound, conflict, unauthorized, badRequest } from ".
 import { logInfo, logError } from "../utils/logger.util.js";
 import { buildPhoneRecord } from "../utils/phone.util.js";
 import { buildAddressRecord } from "../utils/address.util.js";
+import { getPasswordProblem } from "../utils/password-policy.util.js";
+
+// Ista pravila kao u validatoru (utils/password-policy.util.js): servis ih proverava i sam, jer se poziva
+// i iz tokova koji ne prolaze kroz validator (npr. zakazani poslovi, API, budući pozivi).
+function assertPasswordPolicy(password) {
+  const problem = getPasswordProblem(password);
+  if (problem) badRequest(problem);
+}
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1h
 const CONFIRM_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24h
@@ -25,9 +33,7 @@ function validateRegistrationData(data) {
   if (data.password !== (data.passwordConfirm || data.confirmedPassword)) {
     badRequest("Lozinke se ne poklapaju");
   }
-  if (data.password.length < 8) {
-    badRequest("Lozinka mora imati najmanje 8 karaktera");
-  }
+  assertPasswordPolicy(data.password);
 }
 
 export async function listUsers({ search = "", status, role, provider, excludeUserId = null, limit = 10, page = 1, sort = undefined } = {}) {
@@ -235,7 +241,7 @@ export async function setPasswordResetToken(userId) {
 export async function resetPassword(token, newPassword) {
   if (!token) validationError("token");
   if (!newPassword) validationError("newPassword");
-  if (newPassword.length < 8) badRequest("Lozinka mora imati najmanje 8 karaktera");
+  assertPasswordPolicy(newPassword);
 
   const user = await userRepo.findUserByResetToken(token);
   if (!user) badRequest("Link za reset lozinke je nevažeći ili istekao");
@@ -266,7 +272,7 @@ export async function changePassword(userId, oldPassword, newPassword) {
   if (!userId) validationError("userId");
   if (!oldPassword) validationError("oldPassword");
   if (!newPassword) validationError("newPassword");
-  if (newPassword.length < 8) badRequest("Lozinka mora imati najmanje 8 karaktera");
+  assertPasswordPolicy(newPassword);
 
   const user = await userRepo.findUserByIdWithPassword(userId);
   if (!user) notFound("Korisnik");
@@ -292,7 +298,7 @@ export async function changePassword(userId, oldPassword, newPassword) {
 export async function setPassword(userId, newPassword) {
   if (!userId) validationError("userId");
   if (!newPassword) validationError("newPassword");
-  if (newPassword.length < 8) badRequest("Lozinka mora imati najmanje 8 karaktera");
+  assertPasswordPolicy(newPassword);
 
   const user = await userRepo.findUserByIdWithPassword(userId);
   if (!user) notFound("Korisnik");

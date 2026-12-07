@@ -2,7 +2,8 @@ import eventEmitter from "../events/event.emitter.js";
 import userService from "./user.service.js";
 import employeeService from "./employee.service.js";
 import partnerService from "./partner.service.js";
-import { comparePasswords, signJwt } from "./crypto.service.js";
+import { comparePasswords, signJwt, verifyJwt } from "./crypto.service.js";
+import twoFactorService from "./two-factor.service.js";
 import { validationError, unauthorized, badRequest } from "../utils/error.util.js";
 import { logInfo } from "../utils/logger.util.js";
 
@@ -43,6 +44,34 @@ export async function login(email, password) {
     await userService.updateUserStatus(user._id, "active");
   }
 
+  return buildLoginResult(user);
+}
+
+// Drugi korak za API: posle ispravne lozinke nalog sa pristupom admin panelu dobija samo kratkotrajan
+// "challenge" token (važi 5 minuta, samo za /auth/2fa/verify), a pravi token tek posle ispravnog koda.
+// Nalog bez uključene dvostepene provere ne dobija ništa: uključuje se jednom, prijavom na veb sajt.
+export function signTwoFactorChallenge(user) {
+  return signJwt({ id: user.id, email: user.email, purpose: "2fa-challenge" }, { expiresIn: "5m" });
+}
+
+export async function completeTwoFactorLogin(challengeToken, code) {
+  let decoded;
+  try {
+    decoded = verifyJwt(challengeToken);
+  } catch {
+    unauthorized("Token za dvostepenu proveru nije validan ili je istekao");
+  }
+  if (decoded?.purpose !== "2fa-challenge" || !decoded.email) unauthorized("Token za dvostepenu proveru nije validan ili je istekao");
+
+  const check = await twoFactorService.verifyLoginCode(decoded.id, code);
+  if (!check.ok) unauthorized(check.locked ? "Previše pogrešnih kodova, pokušajte ponovo za 15 minuta" : "Kod nije ispravan");
+
+  const user = await userService.findUserForLogin(decoded.email);
+  if (!user || user.status !== "active") unauthorized("Nalog nije aktivan");
+  return buildLoginResult(user);
+}
+
+async function buildLoginResult(user) {
   // an admin (or anyone) can also have an Employee profile - see employee.service.js's
   // createEmployee, which no longer overwrites an existing higher-priority role when
   // that happens. Checked here, once, at login, same snapshot-into-session convention
@@ -215,6 +244,8 @@ export async function verifyAccountByAdmin(userId) {
 export default {
   register,
   login,
+  signTwoFactorChallenge,
+  completeTwoFactorLogin,
   googleAuth,
   verifyAccount,
   requestPasswordReset,

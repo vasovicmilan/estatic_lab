@@ -34,7 +34,7 @@
               <% if (data.partner.imaMapu) { %>
                 <iframe
                   src="https://www.google.com/maps?q=<%= data.partner.geo.latitude %>,<%= data.partner.geo.longitude %>&output=embed"
-                  width="100%" height="220" style="border:0; border-radius:8px;" loading="lazy"
+                  width="100%" height="220" class="map-embed" loading="lazy"
                   title="Lokacija - <%= data.partner.naziv %>">
                 </iframe>
               <% } %>

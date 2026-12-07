@@ -1,0 +1,77 @@
+/* Pomoćne klase umesto inline style="..." atributa u šablonima.
+   Pravilo projekta: nema inline skripti, inline rukovalaca događaja ni inline stilova u views/.
+   Ovde su samo vrednosti koje su se ranije pisale u atributu; imenovanje je po vrednosti. */
+
+/* max-width */
+.mxw-120 { max-width: 120px; }
+.mxw-150 { max-width: 150px; }
+.mxw-170 { max-width: 170px; }
+.mxw-180 { max-width: 180px; }
+.mxw-200 { max-width: 200px; }
+.mxw-220 { max-width: 220px; }
+.mxw-250 { max-width: 250px; }
+.mxw-280 { max-width: 280px; }
+.mxw-320 { max-width: 320px; }
+.mxw-400 { max-width: 400px; }
+.mxw-420 { max-width: 420px; }
+.mxw-500 { max-width: 500px; }
+.mxw-560 { max-width: 560px; }
+.mxw-600 { max-width: 600px; }
+.mxw-640 { max-width: 640px; }
+
+/* min-width */
+.mnw-0 { min-width: 0; }
+.mnw-180 { min-width: 180px; }
+.mnw-200 { min-width: 200px; }
+.mnw-220 { min-width: 220px; }
+
+/* width / height */
+.w-fit { width: fit-content; }
+.w-64 { width: 64px; }
+.w-80 { width: 80px; }
+.w-110 { width: 110px; }
+.w-120 { width: 120px; }
+.w-230 { width: 230px; }
+.w-260-fluid { width: 260px; max-width: 100%; }
+.h-140 { height: 140px; }
+.h-200 { height: 200px; }
+.mxh-150 { max-height: 150px; }
+.scroll-260 { max-height: 260px; overflow-y: auto; }
+.sq-48 { width: 48px; height: 48px; }
+.sq-50 { width: 50px; height: 50px; }
+.sq-72 { width: 72px; height: 72px; }
+.sq-120 { width: 120px; height: 120px; }
+.progress-thin { height: 6px; }
+
+/* ostalo */
+.obj-cover { object-fit: cover; }
+.ovf-hidden { overflow: hidden; }
+.pre-line { white-space: pre-line; }
+.zi-2 { z-index: 2; }
+.fsz-06 { font-size: 0.6rem; }
+.fsz-25 { font-size: 2.5rem; }
+.fsz-3 { font-size: 3rem; }
+.fsz-4 { font-size: 4rem; }
+.map-embed { border: 0; border-radius: 8px; }
+
+/* slika proizvoda u kartici (kvadrat, bez sečenja) */
+.img-contain-square {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+/* slika u lightbox-u (footer.ejs) */
+.lightbox-img {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 8.5rem);
+  max-height: calc(100dvh - 8.5rem);
+  object-fit: contain;
+}

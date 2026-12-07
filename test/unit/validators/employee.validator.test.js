@@ -123,4 +123,25 @@ describe("employee.validator", () => {
       assert.equal(res.status, 200);
     });
   });
+
+  describe("sredimeIcsUrl (SSRF zaštita)", () => {
+    const base = () => ({ userId: new Types.ObjectId().toString() });
+
+    it("accepts an https link on the default SrediMe domain", async () => {
+      const agent = buildValidatorHarness(validateEmployeeCreate);
+      const res = await agent.post("/test").send({ ...base(), sredimeIcsUrl: "https://www.sredime.rs/ical/abc.ics" });
+      assert.equal(res.status, 200);
+    });
+
+    for (const bad of ["http://www.sredime.rs/a.ics", "https://evil.example.com/a.ics", "https://127.0.0.1/a.ics", "https://169.254.169.254/latest/meta-data"]) {
+      it(`rejects ${bad} on create and update`, async () => {
+        for (const validator of [validateEmployeeCreate, validateEmployeeUpdate]) {
+          const agent = buildValidatorHarness(validator);
+          const res = await agent.post("/test").send({ ...base(), sredimeIcsUrl: bad });
+          assert.equal(res.status, 400);
+          assert.ok(res.body.errors.sredimeIcsUrl);
+        }
+      });
+    }
+  });
 });

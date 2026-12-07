@@ -7,6 +7,8 @@ Platforma ima dva potpuno odvojena "lica": server-renderovani web (EJS, sesije, 
 API koristi **JWT (Bearer token)**, ne sesije/kolačiće kao web strana. Tok:
 
 1. `POST /api/v1/auth/register` ili `POST /api/v1/auth/login` (email/lozinka) vraća token u telu odgovora.
+   Nalog sa pristupom admin panelu ne dobija token samo uz lozinku: `login` vraća `{ twoFactorRequired: true, challengeToken }` (važi 5 min), a token vraća tek `POST /api/v1/auth/2fa/verify` sa `{ challengeToken, code }` (kod iz aplikacije za autentifikaciju ili kod za oporavak). Ko još nema uključenu proveru dobija 403 i uključuje je prijavom na veb sajt.
+   Nova lozinka (registracija, reset, promena): najmanje 10 karaktera, bar jedno malo slovo, jedno veliko slovo i jedan broj, najviše 72 bajta. Greška `400` navodi sva pravila koja lozinka krši; prijava pravila ne proverava.
 2. Svaki sledeći zahtev šalje taj token u `Authorization: Bearer <token>` header-u.
 3. Token važi **24 sata** (`crypto.service.js`, `signJwt`), posle čega je potrebna ponovna prijava - trenutno ne postoji refresh-token mehanizam.
 4. `GET /api/v1/auth/me` vraća podatke o trenutno prijavljenom nalogu (koristan "ko sam ja" poziv za klijentske aplikacije posle učitavanja sačuvanog tokena).

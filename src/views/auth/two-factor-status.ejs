@@ -1,0 +1,32 @@
+<%- include("../includes/head") %>
+<%- include("../includes/navigation") %>
+
+<main class="container py-5">
+  <%- include("../includes/flash-messages") %>
+
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-3 text-center">Dvostepena provera</h1>
+          <% if (data.enabled) { %>
+            <p>Dvostepena provera je <strong>uključena</strong> za vaš nalog.</p>
+            <% if (data.verified) { %>
+              <form action="/nalog/2fa/kodovi/novi" method="POST" data-confirm="Stari kodovi za oporavak prestaju da važe. Nastaviti?">
+                <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+                <button type="submit" class="btn btn-outline-secondary w-100">Napravi nove kodove za oporavak</button>
+              </form>
+            <% } else { %>
+              <p class="small text-muted">Da biste menjali kodove za oporavak, prijavite se i unesite kod iz aplikacije.</p>
+            <% } %>
+          <% } else { %>
+            <p>Dvostepena provera nije uključena. Obavezna je samo za naloge sa pristupom admin panelu; uključuje se pri prvoj prijavi u panel.</p>
+          <% } %>
+          <a href="/nalog" class="btn btn-link w-100 mt-2">Nazad na nalog</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../includes/footer") %>

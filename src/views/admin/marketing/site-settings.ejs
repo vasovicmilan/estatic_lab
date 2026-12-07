@@ -129,7 +129,7 @@
                         data-file-preview="<%= field.name %>_preview">
                   <% if (field.preview) { %>
                     <div id="<%= field.name %>_preview" class="mt-2">
-                      <img src="<%= field.preview %>" alt="Trenutna slika" class="rounded" style="max-height: 150px;">
+                      <img src="<%= field.preview %>" alt="Trenutna slika" class="rounded mxh-150">
                       <p class="text-muted small mt-1">Trenutna slika</p>
                     </div>
                   <% } %>
@@ -252,7 +252,7 @@
                 <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-repeater-add>
                   <i class="bi bi-plus-lg"></i> <%= data.closedDatesField.addLabel || "Dodaj stavku" %>
                 </button>
-                <small class="text-muted d-block mt-2" data-repeater-empty <%- closedDatesValue.length ? 'style="display:none"' : '' %>>Nijedna stavka nije dodata.</small>
+                <small class="text-muted d-block mt-2<%= closedDatesValue.length ? ' d-none' : '' %>" data-repeater-empty>Nijedna stavka nije dodata.</small>
               </div>
 
               <% if (data.closedDatesField.help) { %>

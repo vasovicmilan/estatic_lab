@@ -65,7 +65,7 @@
                 </div>
               </div>
 
-              <div class="col-md-8 mb-3" data-manual-existing-user-field style="display:none;">
+              <div class="col-md-8 mb-3 d-none" data-manual-existing-user-field>
                 <label for="existingUserId" class="form-label">Korisnik</label>
                 <select class="form-select" id="existingUserId" name="existingUserId">
                   <option value="">Izaberite...</option>
@@ -152,13 +152,8 @@
   </div>
 </main>
 
-<script>
-  window.__currencySymbol = <%- jsonForScript(currencySymbol) %>;
-  window.__manualOrderData = {
-    products: <%- jsonForScript(data.products) %>,
-    initialItems: <%- jsonForScript(selectedItems) %>,
-  };
-</script>
+<%# podaci za admin-manual-order.js: JSON blok se ne izvršava, pa CSP ne traži 'unsafe-inline'; simbol valute dolazi iz head-init.js %>
+<script type="application/json" id="manual-order-data"><%- jsonForScript({ products: data.products, initialItems: selectedItems }) %></script>
 <script src="/js/admin-manual-order.js"></script>
 
 <%- include("../../includes/footer") %>

@@ -6,7 +6,9 @@ import {
   validateRequestPasswordReset,
   validateResetPassword,
 } from "../../middlewares/validators/auth.validator.js";
-import { loginLimiter, registerLimiter, passwordResetLimiter, verificationLimiter } from "../../middlewares/rate-limiter.middleware.js";
+import * as TwoFactorController from "../../controllers/web/auth/two-factor.controller.js";
+import { webAuthMiddleware } from "../../middlewares/auth.middleware.js";
+import { loginLimiter, registerLimiter, passwordResetLimiter, verificationLimiter, twoFactorLimiter } from "../../middlewares/rate-limiter.middleware.js";
 
 const router = Router();
 
@@ -14,6 +16,13 @@ router.get("/prijava", AuthController.loginForm);
 router.post("/prijava", loginLimiter, validateLogin, AuthController.login);
 router.get("/prijava/google", loginLimiter, AuthController.redirectToGoogle);
 router.get("/prijava/google/callback", loginLimiter, AuthController.googleCallback);
+
+// drugi korak prijave za naloge sa pristupom admin panelu (kod iz aplikacije za autentifikaciju)
+router.get("/prijava/2fa", TwoFactorController.challengeForm);
+router.post("/prijava/2fa", twoFactorLimiter, TwoFactorController.challengeSubmit);
+router.get("/nalog/2fa", webAuthMiddleware, TwoFactorController.statusPage);
+router.get("/nalog/2fa/kodovi", webAuthMiddleware, TwoFactorController.recoveryCodesPage);
+router.post("/nalog/2fa/kodovi/novi", webAuthMiddleware, TwoFactorController.regenerateCodes);
 
 router.get("/registracija", AuthController.registerForm);
 router.post("/registracija", registerLimiter, validateRegister, AuthController.register);

@@ -79,6 +79,7 @@ export function prepareUserDetailsData(user, roleOptions = []) {
           { label: "Način prijave", value: user.nacinPrijave },
           { label: "Status", value: user.status },
           { label: "Email potvrđen", value: user.potvrdjenEmail },
+          { label: "Dvostepena provera", value: user.dvostepenaProvera },
           {
             label: "Istorija",
             html: `<a href="/admin/korisnici/${encodeURIComponent(user.id)}/istorija">Istorija aktivnosti</a>`,
@@ -111,6 +112,8 @@ export function prepareUserDetailsData(user, roleOptions = []) {
           statusFormAction: `/admin/korisnici/${user.id}/status`,
           verifyFormAction: `/admin/korisnici/${user.id}/verifikuj`,
           anonymizeFormAction: `/admin/korisnici/${user.id}/anonimizuj`,
+          twoFactorResetAction: `/admin/korisnici/${user.id}/2fa-reset`,
+          showTwoFactorReset: !!user.dvostepenaUkljucena,
           currentRoleId: user.roleId,
           roleOptions,
           currentStatus: user.statusRaw,

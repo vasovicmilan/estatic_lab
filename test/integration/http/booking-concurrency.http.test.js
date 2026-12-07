@@ -38,7 +38,7 @@ async function createBookableServiceWithEmployee() {
 
   const employeeUser = await userRepo.createUser({
     email: "terapeut@example.com",
-    password: "lozinka123",
+    password: "Lozinka1234",
     firstName: "Ana",
     lastName: "Anic",
     role: employeeRole._id,
@@ -137,7 +137,7 @@ describe("booking concurrency (HTTP)", () => {
     const employeeRole = await Role.findOne({ name: "employee" });
     const secondEmployeeUser = await userRepo.createUser({
       email: "terapeut2@example.com",
-      password: "lozinka123",
+      password: "Lozinka1234",
       firstName: "Jovana",
       lastName: "Jovanovic",
       role: employeeRole._id,
@@ -181,7 +181,7 @@ describe("booking concurrency (HTTP)", () => {
     const role = await Role.findOne({ name: "user" }) || (await Role.create({ name: "user", isDefault: true, priority: 0 }));
     const buyer = await userRepo.createUser({
       email: "kupac@example.com",
-      password: "lozinka123",
+      password: "Lozinka1234",
       firstName: "Kupac",
       lastName: "Test",
       role: role._id,
@@ -251,7 +251,7 @@ describe("booking concurrency (HTTP)", () => {
     const role = (await Role.findOne({ name: "user" })) || (await Role.create({ name: "user", isDefault: true, priority: 0 }));
     const buyerA = await userRepo.createUser({
       email: "kupac-a@example.com",
-      password: "lozinka123",
+      password: "Lozinka1234",
       firstName: "Kupac",
       lastName: "Kupac",
       role: role._id,
@@ -260,7 +260,7 @@ describe("booking concurrency (HTTP)", () => {
     });
     const buyerB = await userRepo.createUser({
       email: "kupac-b@example.com",
-      password: "lozinka123",
+      password: "Lozinka1234",
       firstName: "Kupac",
       lastName: "Kupac",
       role: role._id,

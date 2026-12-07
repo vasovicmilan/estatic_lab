@@ -11,6 +11,9 @@ import { flashAndRedirect } from "../../../utils/flash.util.js";
 import { generateRandomToken } from "../../../services/crypto.service.js";
 import auditLogService from "../../../services/audit-log.service.js";
 import { safeRedirectPath } from "../../../utils/html.util.js";
+import { regenerateSession, setSessionUser } from "../../../utils/session.util.js";
+import twoFactorService from "../../../services/two-factor.service.js";
+import { beginChallenge } from "./two-factor.controller.js";
 
 // Login/register/reset-password are all public (no auth wall - see auth.routes.js),
 // but none of them are content worth indexing, and the reset/claim-account links in
@@ -59,35 +62,6 @@ async function exchangeGoogleCodeForProfile(code) {
   };
 }
 
-// Fresh session id on every successful login (session fixation): whatever id the
-// browser had before authenticating is discarded, so it can't be planted by an
-// attacker beforehand. Flash messages must be queued AFTER this call.
-function regenerateSession(req) {
-  return new Promise((resolve, reject) => {
-    if (typeof req.session?.regenerate !== "function") return resolve();
-    req.session.regenerate((err) => (err ? reject(err) : resolve()));
-  });
-}
-
-function setSessionUser(req, user) {
-  req.session.isLoggedIn = true;
-  // loginAt / checkedAt drive sessionRevalidation (auth.middleware.js): the session
-  // is invalid once the account's tokenValidAfter moves past loginAt.
-  req.session.loginAt = Date.now();
-  req.session.authCheckedAt = Date.now();
-  req.session.user = {
-    id: user.id,
-    email: user.email,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    roleId: user.roleId,
-    roleName: user.roleName,
-    permissions: user.permissions || [],
-    isEmployee: !!user.isEmployee,
-    isPartner: !!user.isPartner,
-  };
-}
-
 export async function loginForm(req, res, next) {
   try {
     if (req.session?.isLoggedIn) return res.redirect("/");
@@ -122,6 +96,13 @@ export async function login(req, res, next) {
 
     const user = await authService.login(req.body?.email, req.body.password);
     await regenerateSession(req);
+
+    // Nalog sa pristupom admin panelu mora da prođe i drugi korak: sesija ostaje neprijavljena
+    // dok se ne unese kod iz aplikacije (two-factor.controller.js).
+    if (twoFactorService.isRequiredFor(user.permissions)) {
+      return beginChallenge(req, res, user, { redirectTo, method: "password" });
+    }
+
     setSessionUser(req, user);
 
     logInfo(`[login] Korisnik "${user.email}" uspešno prijavljen`, { userId: user.id });
@@ -273,6 +254,15 @@ export async function googleCallback(req, res, next) {
     });
 
     await regenerateSession(req);
+
+    // Googleova provera se ne računa kao drugi faktor: admin i posle Google prijave unosi kod.
+    if (twoFactorService.isRequiredFor(user.permissions)) {
+      if (isNewUser) {
+        await auditLogService.recordAuditLog({ actor: { id: user.id, email: user.email, role: user.roleName }, action: "USER_REGISTERED", entity: { type: "User", id: user.id }, changes: { method: { old: null, new: "google" } }, req, success: true });
+      }
+      return beginChallenge(req, res, user, { redirectTo: "/", method: "google" });
+    }
+
     setSessionUser(req, user);
 
     logInfo(`[googleCallback] Google prijava uspešna za "${user.email}"`, { userId: user.id, isNewUser });

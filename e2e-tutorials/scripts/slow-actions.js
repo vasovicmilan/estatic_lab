@@ -4,7 +4,7 @@ import User from "../../src/models/user.model.js";
 import Role from "../../src/models/role.model.js";
 import { typeSlowly } from "./tutorial.fixture.js";
 
-const PASSWORD = "lozinka123";
+const PASSWORD = "Lozinka1234";
 
 /**
  * Tutorial-only re-implementation of test/e2e/helpers/e2e-helpers.js's

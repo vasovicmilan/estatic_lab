@@ -12,7 +12,7 @@ async function createTestRole(overrides = {}) {
 function validUserData(overrides = {}) {
     return {
         email: "korisnik@example.com",
-        password: "lozinka123",
+        password: "Lozinka1234",
         firstName: "Marko",
         lastName: "Markovic",
         ...overrides,

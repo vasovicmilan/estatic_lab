@@ -27,6 +27,8 @@ Obrnut smer — saznavanje o zakazivanju koje je klijent napravio *preko SrediMe
 
 Umesto toga, svaki zaposleni može imati podešen poseban **SrediMe ICS URL** (link koji SrediMe generiše za izvoz zakazivanja tog zaposlenog sa SrediMe-a). Zakazani zadatak proverava taj feed na svakih 15 minuta, za svakog zaposlenog koji ga ima podešenog, i beleži ono što pronađe kao keširan skup "zauzetih" vremenskih blokova — po jedan unos za svako SrediMe zakazivanje, uparen sa istim zakazivanjem pri sledećim proverama tako da pomeranje termina ažurira postojeći unos, i automatski uklonjen čim se to zakazivanje više ne pojavljuje u feed-u (otkazivanje na SrediMe strani).
 
+**Ograničenje adrese (zaštita od SSRF-a):** ICS adresa mora biti `https`, sa domena sa liste `SREDIME_ICS_ALLOWED_HOSTS` (podrazumevano `sredime.rs`, `sredime.com`), bez IP adrese i porta; domen ne sme da se razreši na internu adresu, a preusmeravanja se proveravaju korak po korak. Detalji su u `22-otpornost-na-napade.md`.
+
 Ovi keširani zauzeti blokovi se tretiraju potpuno isto kao i sopstveni termini ove platforme, na dva mesta:
 
 - **Kada se klijentu prikazuju dostupni termini**, SrediMe zakazivanja se oduzimaju od dostupnosti na isti način kao i postojeći termini.

@@ -12,7 +12,7 @@
 
     function toggleEmptyHint() {
       if (!emptyHint) return;
-      emptyHint.style.display = list.querySelectorAll("[data-multiselect-chip]").length === 0 ? "" : "none";
+      emptyHint.classList.toggle("d-none", list.querySelectorAll("[data-multiselect-chip]").length !== 0);
     }
 
     function addChip(value, label) {

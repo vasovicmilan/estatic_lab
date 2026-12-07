@@ -2,6 +2,7 @@ import ical from "node-ical";
 import externalBusyIntervalRepo from "../repositories/external-busy-interval.repository.js";
 import { logInfo } from "../utils/logger.util.js";
 import { formatDateTime } from "../utils/date.time.util.js";
+import { fetchIcsText } from "../utils/ics-url.util.js";
 
 // Used by availability.service.js exactly like appointmentService.getBusyIntervals -
 // same {startTime, endTime} shape, so the caller can concatenate both lists before
@@ -84,7 +85,10 @@ export async function syncEmployeeFromIcs(employee) {
   const timeoutHandle = setTimeout(() => abortController.abort(), ICS_FETCH_TIMEOUT_MS);
   let parsed;
   try {
-    parsed = await ical.async.fromURL(employee.sredimeIcsUrl, { signal: abortController.signal });
+    // Sami preuzimamo tekst (umesto ical.async.fromURL) da bismo proverili domen, odredišnu
+    // adresu i svako preusmeravanje: vidi utils/ics-url.util.js (zaštita od SSRF-a).
+    const icsText = await fetchIcsText(employee.sredimeIcsUrl, { signal: abortController.signal });
+    parsed = await ical.async.parseICS(icsText);
   } finally {
     clearTimeout(timeoutHandle);
   }

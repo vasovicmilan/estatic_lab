@@ -16,12 +16,12 @@
             <div class="col-auto">
               <label class="form-label small text-muted" for="slots-date">Datum</label>
               <input type="date" id="slots-date" name="date" class="form-control" value="<%= data.date %>"
-                min="<%= data.minDate %>" onchange="this.form.submit()">
+                min="<%= data.minDate %>" data-auto-submit>
             </div>
             <% if (data.employees && data.employees.length> 0) { %>
               <div class="col-auto">
                 <label class="form-label small text-muted" for="slots-employeeId">Terapeut</label>
-                <select id="slots-employeeId" name="employeeId" class="form-select" onchange="this.form.submit()">
+                <select id="slots-employeeId" name="employeeId" class="form-select" data-auto-submit>
                   <option value="" <%=!data.employeeId ? 'selected' : '' %>>Nema preferenciju</option>
                   <% data.employees.forEach(function(emp) { %>
                     <option value="<%= emp.id %>" <%=String(data.employeeId)===String(emp.id) ? 'selected' : '' %>><%=

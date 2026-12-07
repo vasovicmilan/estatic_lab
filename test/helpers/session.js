@@ -26,8 +26,8 @@ export async function registerAndLogin(agent, { email, roleName, firstName = "Te
   await agent.post("/registracija").type("form").send({
     CSRFToken: token,
     email,
-    password: "lozinka123",
-    passwordConfirm: "lozinka123",
+    password: "Lozinka1234",
+    passwordConfirm: "Lozinka1234",
     firstName,
     lastName,
   });
@@ -41,7 +41,7 @@ export async function registerAndLogin(agent, { email, roleName, firstName = "Te
   if (beforeLogin) await beforeLogin(user);
 
   const { token: loginToken } = await getCsrfToken(agent, "/prijava");
-  await agent.post("/prijava").type("form").send({ email, password: "lozinka123", CSRFToken: loginToken });
+  await agent.post("/prijava").type("form").send({ email, password: "Lozinka1234", CSRFToken: loginToken });
 
   return user;
 }

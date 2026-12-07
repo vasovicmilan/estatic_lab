@@ -45,8 +45,8 @@
         "sr": "Nova lozinka",
         "en": "New password"
       },
-      "sr": "Upisujemo novu lozinku i ponavljamo je (najmanje 8 znakova).",
-      "en": "We type the new password and repeat it (at least 8 characters)."
+      "sr": "Upisujemo novu lozinku i ponavljamo je (najmanje 10 znakova, sa malim i velikim slovom i brojem).",
+      "en": "We type the new password and repeat it (at least 10 characters, with a lowercase letter, an uppercase letter and a digit)."
     },
     "nova-lozinka-cuvanje": {
       "heading": {

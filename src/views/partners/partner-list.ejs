@@ -27,7 +27,7 @@
                   <img
                     src="<%= partner.slika.url %>"
                     <% if (srcsetParts.length > 1) { %>srcset="<%= srcsetParts.join(', ') %>" sizes="(min-width: 768px) 33vw, 100vw"<% } %>
-                    class="card-img-top" style="height:200px; object-fit:cover;" alt="<%= partner.slika.alt || partner.naziv %>" loading="lazy" decoding="async">
+                    class="card-img-top h-200 obj-cover" alt="<%= partner.slika.alt || partner.naziv %>" loading="lazy" decoding="async">
                 <% } %>
                 <div class="card-body">
                   <h2 class="h5"><%= partner.naziv %></h2>
