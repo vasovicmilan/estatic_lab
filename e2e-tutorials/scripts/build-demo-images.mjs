@@ -78,6 +78,17 @@ const face = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
 
 // ---------- scene (platno W×H, motiv u sredini da preživi isecanje na karticama) ----------
 const scenes = {
+  // pozadina naslovne strane: sajt je zatamni i preko leve strane ispiše beli tekst,
+  // zato je leva polovina mirna, a sadržaj prostorije je desno i malo ispod sredine
+  hero: [1600, 900, () =>
+    `${rect(0, 0, 1600, 900, 0, "#a9806a")}${rect(0, 690, 1600, 210, 0, "#7d5a47")}` +
+    // lučni prozor i polica
+    `${pathD("M905 600V300C905 190 985 120 1090 120C1195 120 1275 190 1275 300V600Z", P.sand)}${pathD("M1090 122V600M905 330H1275", "none", stroke("#d2b19c", 10))}` +
+    `${rect(1330, 300, 220, 14, 7, P.deep)}${jar(1385, 262, 0.34, P.white)}${jar(1475, 268, 0.28, P.blush)}` +
+    // sto za tretmane
+    `${shadow(1010, 800, 440)}${rect(660, 640, 26, 150, 10, P.dark)}${rect(1300, 640, 26, 150, 10, P.dark)}` +
+    `${rect(600, 575, 790, 80, 34, P.white)}${rect(610, 625, 770, 46, 20, P.clay)}${rect(640, 530, 190, 62, 31, P.blush)}` +
+    `${towel(1210, 540, 0.62)}${stones(1465, 730, 0.62)}${sprig(1505, 690, 1.5, 14)}${sprig(560, 780, 0.9, -20)}${spark(820, 250, 30)}${spark(870, 330, 14, P.sage)}`],
   "usluga-tretman-lica": [1200, 900, (W, H) =>
     `${circle(600, 430, 330, P.blush)}${face(570, 450, 1.15)}${[[870, 250, 1], [930, 350, 0.7], [850, 420, 0.5]].map(([x, y, k]) => pathD(`M${x} ${y - 46 * k}C${x + 34 * k} ${y} ${x + 34 * k} ${y + 34 * k} ${x} ${y + 34 * k}C${x - 34 * k} ${y + 34 * k} ${x - 34 * k} ${y} ${x} ${y - 46 * k}Z`, P.clay, 'opacity="0.85"')).join("")}${sprig(230, 800, 1.35, -14)}${jar(955, 690, 0.62, P.white)}`],
   "usluga-hifu": [1200, 900, () =>
@@ -110,7 +121,7 @@ const scenes = {
 
 function svg(name) {
   const [W, H, draw] = scenes[name];
-  const mark = name === "naslovna" || name === "ekspert" ? "" :
+  const mark = name === "naslovna" || name === "ekspert" || name === "hero" ? "" :
     `<text x="${W / 2}" y="${H - 38}" text-anchor="middle" font-family="Brand, Georgia, serif" font-style="italic" font-size="34" fill="${P.deep}" opacity="0.75">${brand.name}</text>`;
   return { W, H, markup: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.cream}"/><stop offset="1" stop-color="${P.sand}"/></linearGradient>

@@ -35,6 +35,18 @@ async function installDemoImages(uploadDir) {
         .toFile(path.join(target, `${name}-${suffix}.webp`));
     }
   }
+  // Homepage hero. The test database has no uploaded one, so the site asks for the default
+  // /images/site/hero-*.webp - without these files it would fall through to whatever old file sits in
+  // src/public on this machine. "hero-foto" (jpg/png/webp, your own photo) wins over the drawn "hero".
+  const heroSource = ["hero-foto.jpg", "hero-foto.png", "hero-foto.webp", "hero.jpg"]
+    .map((file) => path.join(source, file))
+    .find((file) => fs.existsSync(file));
+  if (heroSource) {
+    for (const [suffix, width] of [["thumb", 300], ["medium", 800], ["original", 1600]]) {
+      await sharp(heroSource).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 84 })
+        .toFile(path.join(uploadDir, "images", "site", `hero-${suffix}.webp`));
+    }
+  }
   const fallback = path.join(target, "naslovna-original.webp");
   if (await fs.pathExists(fallback)) await fs.copy(fallback, path.join(uploadDir, "images", "site", "default-og.webp"));
 }
