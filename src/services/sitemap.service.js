@@ -80,7 +80,7 @@ export async function getSitemapUrls(base) {
     ),
     Promise.all(
       TAXONOMY_DOMAINS.map((domain) =>
-        FEATURES[TAXONOMY_DOMAIN_FEATURE[domain]] ? safeList(() => tagService.getPublicTags(domain), `tagovi (${domain})`) : Promise.resolve([])
+        FEATURES[TAXONOMY_DOMAIN_FEATURE[domain]] ? safeList(() => tagService.getSitemapTags(domain), `tagovi (${domain})`) : Promise.resolve([])
       )
     ),
   ]);

@@ -8,7 +8,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../fixtures/images/usluga-tretman-lica.jpg");
 import Service from "../../src/models/service.model.js";
 
 /**
@@ -35,7 +35,7 @@ export async function run({ page, tut, mobile }) {
     await duration.fill("60");
   });
   await tut.step("usluga-faza1-slika", async () => {
-    await uploadFileVisibly(page.locator('input[name="serviceImage"]'), PLACEHOLDER_IMAGE);
+    await uploadFileVisibly(page.locator('input[name="serviceImage"]'), DEMO_IMAGE);
     await typeSlowly(page.locator('input[name="imageDesc"]'), "Higijenski tretman lica");
   });
   await tut.step("usluga-faza1-nastavak", async () => {

@@ -10,12 +10,14 @@
   };
   addImage(slika, naziv);
   (galerija || []).forEach(function(img) { addImage(img, naziv); });
+  // reserve the stage in the right shape before any JavaScript runs
+  const ratioClass = items.length && items[0].type === 'image' && typeof mediaRatioClass === 'function' ? mediaRatioClass(items[0].url) : '';
   (videi || []).forEach(function(v) {
     if (v && v.url) items.push({ type: v.isExternal ? 'embed' : 'video', url: v.url, title: v.title || 'Video', thumb: v.thumbnail || '' });
   });
 %>
 <% if (items.length) { %>
-<div class="media-viewer <%= items.length > 1 ? 'has-thumbs' : '' %>" data-media-viewer>
+<div class="media-viewer <%= items.length > 1 ? 'has-thumbs' : '' %> <%= ratioClass %>" data-media-viewer>
   <div class="mv-stage">
     <div class="mv-track" data-mv-track>
       <% items.forEach(function(item, i) { %>

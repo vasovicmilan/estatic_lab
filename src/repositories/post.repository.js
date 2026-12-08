@@ -147,7 +147,17 @@ export async function getPostStats({ session } = {}) {
   };
 }
 
+export async function countActiveByTag() {
+  const rows = await Post.aggregate([
+    { $match: { status: "published", publishedAt: { $lte: new Date() } } },
+    { $unwind: "$tags" },
+    { $group: { _id: "$tags", count: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((row) => [String(row._id), row.count]));
+}
+
 export default {
+  countActiveByTag,
   getPostStats,
   createPost,
   findPostById,

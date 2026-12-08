@@ -16,7 +16,7 @@ export async function ensureWheelServices() {
       name: `Tutorial ${slug}`,
       slug,
       shortDescription: "Usluga za tutorijal točka sreće.",
-      image: { img: "/images/site/default-og.webp", imgDesc: "Tutorial placeholder slika" },
+      image: { img: "/images/demo/usluga-tretman-lica-medium.webp", imgDesc: "Tretman lica" },
       isActive: true,
       packages: [{ name: "Standard", slug: "standard", sessions: 1, duration: 30, totalPrice: 3000 }],
     });

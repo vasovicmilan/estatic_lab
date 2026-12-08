@@ -21,7 +21,7 @@ import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 import { linkContextMiddleware } from "./middlewares/link-context.middleware.js";
 import routes from "./routes/index.routes.js";
 import healthRoutes from "./routes/health.routes.js";
-import { legacyUrlMiddleware } from "./middlewares/legacy-url.middleware.js";
+import { legacyUrlMiddleware, legacyUrlErrorMiddleware } from "./middlewares/legacy-url.middleware.js";
 import { notFoundHandler, globalErrorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
@@ -98,6 +98,7 @@ app.use("/", routes);
 
 app.use(legacyUrlMiddleware);
 app.use(notFoundHandler);
+app.use(legacyUrlErrorMiddleware);
 app.use(globalErrorHandler);
 
 export default app;

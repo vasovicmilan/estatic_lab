@@ -109,7 +109,17 @@ export async function pullProductFromAllServices(productId, { session } = {}) {
   return Service.updateMany({ relatedProducts: productId }, { $pull: { relatedProducts: productId } }, { session });
 }
 
+export async function countActiveByTag() {
+  const rows = await Service.aggregate([
+    { $match: { isActive: true } },
+    { $unwind: "$tags" },
+    { $group: { _id: "$tags", count: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((row) => [String(row._id), row.count]));
+}
+
 export default {
+  countActiveByTag,
   createService,
   findServiceById,
   findServiceBySlug,

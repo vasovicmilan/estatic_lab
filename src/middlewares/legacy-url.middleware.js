@@ -1,5 +1,5 @@
 import redirectService from "../services/redirect.service.js";
-import { AppError } from "../utils/error.util.js";
+import { AppError, isApiRequest } from "../utils/error.util.js";
 import { logError } from "../utils/logger.util.js";
 
 // Sits right before notFoundHandler (app.js) - runs only for requests
@@ -29,6 +29,15 @@ export async function legacyUrlMiddleware(req, res, next) {
     logError("[legacyUrlMiddleware] Greška pri proveri redirect tabele", error, { path: req.path });
     return next();
   }
+}
+
+// Rute za pakete, kategorije, tagove i proizvode uhvate zahtev i same bace 404 kroz next(error), pa
+// legacyUrlMiddleware iznad za njih nikad ne bi bio pozvan. Ovo proverava tabelu i za takve 404.
+// Živa stranica nikad ne stiže dovde, pa unos u tabeli ne može da je "pregazi".
+export function legacyUrlErrorMiddleware(error, req, res, next) {
+  const isPageRead = (req.method === "GET" || req.method === "HEAD") && !isApiRequest(req);
+  if (error?.statusCode !== 404 || !isPageRead) return next(error);
+  return legacyUrlMiddleware(req, res, (replacement) => next(replacement || error));
 }
 
 export default legacyUrlMiddleware;

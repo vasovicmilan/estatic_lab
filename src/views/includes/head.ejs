@@ -32,11 +32,9 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#bf6a4d">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Fonts load without blocking first paint (display=swap shows text immediately in the fallback font) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" data-async-style>
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+  <!-- Fontovi su na našem serveru (src/assets/css/fonts.css); dva glavna se traže odmah -->
+  <link rel="preload" href="/fonts/web/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/web/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link href="/css/bootstrap-icons.subset.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" rel="stylesheet">
   <link href="/css/bootstrap.custom.min.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" rel="stylesheet">
   <link href="/css/app.min.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" rel="stylesheet">

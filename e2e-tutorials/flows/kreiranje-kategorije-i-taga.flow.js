@@ -10,7 +10,7 @@ import Category from "../../src/models/category.model.js";
 import Tag from "../../src/models/tag.model.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../fixtures/images/kategorija.jpg");
 
 /**
  * Shared flow of "kreiranje-kategorije-i-taga" / "-mobilni" - the two ways an admin groups the
@@ -40,7 +40,7 @@ export async function run({ page, tut, mobile }) {
   });
 
   await tut.step("kategorija-slika", async () => {
-    await uploadFileVisibly(page.locator('input[name="categoryImage"]'), PLACEHOLDER_IMAGE);
+    await uploadFileVisibly(page.locator('input[name="categoryImage"]'), DEMO_IMAGE);
     await typeSlowly(page.locator('input[name="categoryImageDesc"]'), "Tretman lica - naslovna slika");
   });
 

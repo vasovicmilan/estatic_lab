@@ -18,7 +18,7 @@ function mockAllSources(t, { services = [], packages = [], posts = [], experts =
   t.mock.method(productService, "listSlugsForSitemap", async () => products);
   t.mock.method(businessPartnerService, "listSlugsForSitemap", async () => partners);
   t.mock.method(categoryService, "getPublicCategories", async () => categories);
-  t.mock.method(tagService, "getPublicTags", async () => tags);
+  t.mock.method(tagService, "getSitemapTags", async () => tags);
 }
 
 describe("sitemap.service", () => {
@@ -88,7 +88,7 @@ describe("sitemap.service", () => {
     t.mock.method(expertService, "listSlugsForSitemap", async () => []);
     t.mock.method(productService, "listSlugsForSitemap", async () => [{ slug: "still-works" }]);
     t.mock.method(categoryService, "getPublicCategories", async () => []);
-    t.mock.method(tagService, "getPublicTags", async () => []);
+    t.mock.method(tagService, "getSitemapTags", async () => []);
 
     const urls = await getSitemapUrls("https://beautymedica.rs");
     assert.ok(urls.some((u) => u.loc === "https://beautymedica.rs/"), "static pages should still be present");

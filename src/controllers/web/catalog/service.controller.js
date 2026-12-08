@@ -6,6 +6,7 @@ import * as testimonialService from "../../../services/testimonial.service.js";
 import { prepareServiceListData, prepareServiceCategoryData, prepareServiceTagData, prepareServiceDetailData } from "../../../presenters/catalog/service.presenter.js";
 import siteContentService from "../../../services/site-content.service.js";
 import { generateSeo } from "../../../seo/index.js";
+import { isTagIndexable } from "../../../utils/tag-indexing.util.js";
 import { buildItemListJsonLd } from "../../../seo/utils.seo.js";
 import { logError } from "../../../utils/logger.util.js";
 
@@ -102,7 +103,7 @@ export async function serviceTag(req, res, next) {
     const result = await serviceService.findActiveServices({ page: parseInt(page, 10) || 1, limit: resolvePublicLimit(req.query.limit, 12), filters: { tag: tag._id } });
 
     const viewData = prepareServiceTagData({ id: tag._id.toString(), naziv: tag.name, slug: tag.slug, description: tag.description || "" }, result, req.query, { categories, tags, totalCount });
-    const seo = await generateSeo("page", { title: tag.name, description: `Usluge sa tagom ${tag.name}.`, slug: `/usluge/tag/${tag.slug}` }, req);
+    const seo = await generateSeo("page", { title: tag.name, description: `Usluge sa tagom ${tag.name}.`, slug: `/usluge/tag/${tag.slug}`, noIndex: !isTagIndexable(tag, result.total) }, req);
     const itemList = buildItemListJsonLd(req, result.data.map((s) => ({ name: s.naziv, path: `/usluge/${s.slug}` })));
     if (itemList) seo.jsonLd = [...(seo.jsonLd || []), itemList];
 

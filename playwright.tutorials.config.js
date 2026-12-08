@@ -6,6 +6,8 @@ import { VIDEO_SIZE } from "./e2e-tutorials/scripts/tutorial.fixture.js";
 // that file for why this has to happen here, at config load time, not inside a
 // spec or fixture.
 dotenv.config({ path: ".env.test" });
+// seed helpers (test/e2e/helpers) use readable names and demo pictures in tutorial runs
+process.env.TUTORIAL_DEMO = "1";
 
 const PORT = process.env.E2E_TUTORIAL_PORT || 4200;
 const BASE_URL = `http://localhost:${PORT}`;

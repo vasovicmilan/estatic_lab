@@ -10,7 +10,7 @@ import { clickMainNavLink } from "../scripts/slow-actions.js";
 import Expert from "../../src/models/expert.model.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../fixtures/images/ekspert.jpg");
 
 /**
  * Shared flow of "eksperti-dodavanje" / "-mobilni" - the admin adds a team member to "Eksperti",
@@ -35,7 +35,7 @@ export async function run({ page, tut, mobile }) {
     await typeSlowly(page.locator('textarea[name="shortBio"]'), "Petnaest godina iskustva u masaži i nezi lica.");
   });
   await tut.step("ekspert-slika", async () => {
-    await uploadFileVisibly(page.locator('input[name="expertImage"]'), PLACEHOLDER_IMAGE);
+    await uploadFileVisibly(page.locator('input[name="expertImage"]'), DEMO_IMAGE);
     await typeSlowly(page.locator('input[name="imageDesc"]'), "Marija - senior terapeut");
   });
   await tut.step("ekspert-cuvanje", async () => {

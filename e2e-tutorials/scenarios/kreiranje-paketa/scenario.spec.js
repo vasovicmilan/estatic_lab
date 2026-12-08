@@ -7,7 +7,7 @@ import { seedService, expectFlashSuccess } from "../../../test/e2e/helpers/e2e-h
 import Package from "../../../src/models/package.model.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/paket.jpg");
 
 /**
  * Tutorial scenario, not a regression test - the admin/catalog side of package
@@ -73,7 +73,7 @@ test.describe("Tutorial: kreiranje paketa", () => {
 
     await tut.step("otpremanje-slike", async () => {
       await goToFormStep(page, "Slika i status");
-      await page.locator('input[name="packageImage"]').setInputFiles(PLACEHOLDER_IMAGE);
+      await page.locator('input[name="packageImage"]').setInputFiles(DEMO_IMAGE);
       await typeSlowly(page.locator('input[name="imageDesc"]'), "Paket relaksacije - promo slika");
     });
 

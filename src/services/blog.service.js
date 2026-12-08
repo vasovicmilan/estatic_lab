@@ -1,3 +1,4 @@
+import { isTagIndexable } from "../utils/tag-indexing.util.js";
 import { BUSINESS } from "../config/business.config.js";
 import postService from "./post.service.js";
 import categoryService from "./category.service.js";
@@ -67,8 +68,8 @@ export async function getBlogTagData(tagSlug, { limit = 9, page = 1 } = {}) {
     title: `#${tag.name} | Blog | ${BUSINESS.name}`,
     description: tag.description || `Blog objave označene sa ${tag.name}.`,
     canonical: page > 1 ? `/blog/tag/${tag.slug}?page=${page}` : `/blog/tag/${tag.slug}`,
-    // Isti princip kao kod kategorija - prazan tag (0 objava) se ne indeksira.
-    isIndexable: posts.total > 0,
+    // Prazan ili tanak tag, kao i tag sa isključenim indeksiranjem, ne ide u pretragu.
+    isIndexable: isTagIndexable(tag, posts.total),
   });
 
   return {

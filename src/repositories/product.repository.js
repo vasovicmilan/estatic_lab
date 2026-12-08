@@ -150,7 +150,17 @@ export async function findActiveSlugsForSitemap() {
   return Product.find({ isActive: true }, { slug: 1, updatedAt: 1 }).lean();
 }
 
+export async function countActiveByTag() {
+  const rows = await Product.aggregate([
+    { $match: { isActive: true } },
+    { $unwind: "$tags" },
+    { $group: { _id: "$tags", count: { $sum: 1 } } },
+  ]);
+  return new Map(rows.map((row) => [String(row._id), row.count]));
+}
+
 export default {
+  countActiveByTag,
   createProduct,
   findProductById,
   findProductDocById,

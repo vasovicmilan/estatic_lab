@@ -11,7 +11,7 @@ import { openMoreMenuLink, openListedItem } from "../scripts/slow-actions.js";
 import BusinessPartner from "../../src/models/business-partner.model.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../fixtures/images/saradnik.jpg");
 
 /**
  * Shared flow of "saradnici-dodavanje" / "-mobilni" - an admin adds a collaborator (a partner
@@ -35,7 +35,7 @@ export async function run({ page, tut, mobile }) {
     await typeSlowly(page.locator('textarea[name="shortDescription"]'), "Naš provereni dobavljač profesionalne kozmetike.");
   });
   await tut.step("saradnik-slika", async () => {
-    await uploadFileVisibly(page.locator('input[name="coverImage"]'), PLACEHOLDER_IMAGE);
+    await uploadFileVisibly(page.locator('input[name="coverImage"]'), DEMO_IMAGE);
     await typeSlowly(page.locator('input[name="coverImageDesc"]'), "Kozmetička laboratorija - naslovna slika");
   });
   await tut.step("saradnik-link", async () => {

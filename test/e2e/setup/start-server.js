@@ -1,3 +1,6 @@
+import express from "express";
+import sharp from "sharp";
+import { fileURLToPath } from "url";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import fs from "fs-extra";
@@ -17,6 +20,25 @@ const PORT = process.env.E2E_PORT || 4100;
  * else (replica set for transactions, upload temp dir, model init) mirrors
  * test-app.js exactly, since the underlying app has the same requirements either way.
  */
+// e2e-tutorials/fixtures/images/<name>.jpg -> /images/demo/<name>-{thumb,medium,original}.webp,
+// the same three files a real upload produces; "naslovna" also stands in for default-og.webp.
+async function installDemoImages(uploadDir) {
+  const source = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../e2e-tutorials/fixtures/images");
+  if (!(await fs.pathExists(source))) return;
+  const target = path.join(uploadDir, "images", "demo");
+  await fs.ensureDir(target);
+  for (const file of await fs.readdir(source)) {
+    if (!file.endsWith(".jpg")) continue;
+    const name = file.slice(0, -4);
+    for (const [suffix, width] of [["thumb", 300], ["medium", 800], ["original", 1600]]) {
+      await sharp(path.join(source, file)).resize({ width, withoutEnlargement: true }).webp({ quality: 84 })
+        .toFile(path.join(target, `${name}-${suffix}.webp`));
+    }
+  }
+  const fallback = path.join(target, "naslovna-original.webp");
+  if (await fs.pathExists(fallback)) await fs.copy(fallback, path.join(uploadDir, "images", "site", "default-og.webp"));
+}
+
 async function start() {
   try {
     const mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
@@ -34,6 +56,7 @@ async function start() {
     }
     await fs.ensureDir(path.join(uploadTempDir, "videos", "thumbnails"));
     process.env.UPLOAD_PUBLIC_PATH = uploadTempDir;
+    await installDemoImages(uploadTempDir);
 
     const { default: app } = await import("../../../src/app.js");
     // event listeners (see server.js's own imports) are registered as a side effect
@@ -63,7 +86,14 @@ async function start() {
     // whole run instead of getting a fresh one each test.
     await seedRoles();
 
-    const server = app.listen(PORT, () => {
+    // Uploads land in the temp dir above, but the app serves only src/public - without this
+    // every uploaded or demo image is a broken picture in the browser (and in tutorial videos).
+    const host = express();
+    host.use("/images", express.static(path.join(uploadTempDir, "images")));
+    host.use("/videos", express.static(path.join(uploadTempDir, "videos")));
+    host.use(app);
+
+    const server = host.listen(PORT, () => {
       logInfo(`[e2e] Server listening on port ${PORT}`);
       // Playwright's webServer option watches stdout for readiness when no `url`
       // health-check would otherwise suffice - this line is redundant with that but

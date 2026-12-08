@@ -131,6 +131,7 @@ export async function productTag(req, res, next) {
       req.query,
       { categories, tags, totalCount }
     );
+    tag.itemCount = result.total;
     const seo = await generateSeo("tag", tag, req);
     const itemList = buildItemListJsonLd(req, result.data.map((p) => ({ name: p.naziv, path: `/prodavnica/${p.slug}` })));
     if (itemList) seo.jsonLd = [...(seo.jsonLd || []), itemList];

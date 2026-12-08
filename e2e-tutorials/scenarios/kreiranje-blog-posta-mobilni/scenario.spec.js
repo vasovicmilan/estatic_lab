@@ -7,7 +7,7 @@ import { expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import Post from "../../../src/models/post.model.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/blog-nega-koze.jpg");
 
 /**
  * Tutorial scenario, not a regression test - the CONTENT side of the admin
@@ -70,7 +70,7 @@ test.describe("Tutorial: kreiranje blog posta (telefon)", () => {
 
     await tut.step("otpremanje-naslovne-slike", async () => {
       await goToFormStep(page, "Slika i SEO");
-      await page.locator('input[name="coverImage"]').setInputFiles(PLACEHOLDER_IMAGE);
+      await page.locator('input[name="coverImage"]').setInputFiles(DEMO_IMAGE);
       await typeSlowly(page.locator('input[name="coverImageDesc"]'), "Nega kože - naslovna fotografija");
     });
 

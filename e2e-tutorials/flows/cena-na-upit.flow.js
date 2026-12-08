@@ -25,7 +25,7 @@ export async function run({ page, browser, tut, mobile, scenarioId }) {
     shippingClass: "freight",
     priceOnRequest: true,
     isActive: true,
-    image: { img: "/images/site/default-og.webp", imgDesc: "E2E test placeholder slika" },
+    image: { img: "/images/demo/proizvod-masina-medium.webp", imgDesc: "Industrijska mašina za pranje" },
     variations: [{ label: "Standard", price: 0, stock: 1, isActive: true }],
   });
   const customerEmail = `tutorial-upit-${suffix}@example.com`;

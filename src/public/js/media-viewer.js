@@ -31,6 +31,9 @@
     function fit(width, height) {
       if (!width || !height) return;
       const ratio = Math.min(1.6, Math.max(0.5625, width / height));
+      // already (nearly) right from the server: do not resize the stage, that would shift the page
+      const current = parseFloat(getComputedStyle(root).getPropertyValue("--ratio"));
+      if (Math.abs(current - ratio) <= 0.011) return;
       root.style.setProperty("--ratio", ratio.toFixed(4));
     }
     const first = slides[0] && slides[0].querySelector("img, video");

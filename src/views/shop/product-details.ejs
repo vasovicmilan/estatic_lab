@@ -62,7 +62,7 @@
                       <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
                       <input type="hidden" name="productId" value="<%= data.product.id %>">
                       <input type="hidden" name="variantId" value="<%= variant.id %>">
-                      <input type="number" name="quantity" value="1" min="1" max="<%= variant.stanje %>" class="form-control form-control-sm quantity-input">
+                      <input type="number" name="quantity" value="1" min="1" max="<%= variant.stanje %>" class="form-control form-control-sm quantity-input" aria-label="Količina">
                       <button type="submit" class="btn btn-primary rounded-pill flex-grow-1">Dodaj u korpu</button>
                     </form>
                   <% } else if (data.product.poNarudzbini) { %>

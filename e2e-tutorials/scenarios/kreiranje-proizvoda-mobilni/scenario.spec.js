@@ -7,7 +7,7 @@ import { expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import Product from "../../../src/models/product.model.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PLACEHOLDER_IMAGE = path.resolve(__dirname, "../../fixtures/placeholder.jpg");
+const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/proizvod-serum.jpg");
 
 /**
  * Tutorial scenario, not a regression test - the most involved admin flow in
@@ -54,7 +54,7 @@ test.describe("Tutorial: kreiranje proizvoda (telefon)", () => {
       sku: `CTK-${suffix}`,
       shortDescription: "Mekana četkica za ravnomerno nanošenje.",
       isActive: true,
-      image: { img: "/images/site/default-og.webp", imgDesc: "Četkica za nanošenje seruma" },
+      image: { img: "/images/demo/proizvod-cetkica-medium.webp", imgDesc: "Četkica za nanošenje seruma" },
       variations: [{ label: "Standard", price: 600, stock: 20, isActive: true }],
     });
 
@@ -103,7 +103,7 @@ test.describe("Tutorial: kreiranje proizvoda (telefon)", () => {
     });
 
     await tut.step("faza2-otpremanje-slike", async () => {
-      await page.locator('input[name="productImage"]').setInputFiles(PLACEHOLDER_IMAGE);
+      await page.locator('input[name="productImage"]').setInputFiles(DEMO_IMAGE);
       await typeSlowly(page.locator('input[name="imageDesc"]'), "Serum za lice sa vitaminom C - bočica 30ml");
     });
 
