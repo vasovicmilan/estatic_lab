@@ -79,8 +79,10 @@ const CURSOR_INIT_SCRIPT = `(() => {
     try {
       const ID = "__tutorial_cursor__";
       if (document.getElementById(ID)) return;
-      const style = document.createElement("style");
-      style.textContent =
+      // a constructed stylesheet, not a <style> element: the site's CSP (style-src without
+      // 'unsafe-inline') blocks the element, while the CSS object model is allowed
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
         "#" + ID + " { position: fixed; top: 0; left: 0; width: 22px; height: 22px; " +
         "margin-left: -3px; margin-top: -3px; border-radius: 50% 50% 50% 0; " +
         "background: rgba(220, 38, 38, 0.85); border: 2px solid white; " +
@@ -90,8 +92,8 @@ const CURSOR_INIT_SCRIPT = `(() => {
         // Playwright scrolls an off-screen target into view with an instant jump, which in the
         // recording reads as the picture "jumping". Smooth scrolling turns it into a glide
         // (Playwright waits for the element to stop moving before it clicks).
-        "html { scroll-behavior: smooth !important; }";
-      (document.head || document.documentElement).appendChild(style);
+        "html { scroll-behavior: smooth !important; }");
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
       const cursor = document.createElement("div");
       cursor.id = ID;
       (document.body || document.documentElement).appendChild(cursor);
@@ -127,13 +129,13 @@ function actorBadgeInitScript(label, device = "desktop") {
       try {
         const ID = "__tutorial_actor_badge__";
         if (document.getElementById(ID)) return;
-        const style = document.createElement("style");
-        style.textContent =
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(
           "#" + ID + " { position: fixed; ${device === "mobile" ? "top: 3px; left: 50%; transform: translateX(-50%); font-size: 11px;" : "top: 12px; left: 12px; font-size: 13px;"} z-index: 2147483647; " +
           "font-family: system-ui, sans-serif; font-weight: 600; " +
           "color: white; background: rgba(30, 30, 30, 0.78); padding: 4px 10px; " +
-          "border-radius: 4px; pointer-events: none; letter-spacing: 0.02em; }";
-        (document.head || document.documentElement).appendChild(style);
+          "border-radius: 4px; pointer-events: none; letter-spacing: 0.02em; }");
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
         const badge = document.createElement("div");
         badge.id = ID;
         badge.textContent = "${escaped}";
