@@ -81,3 +81,16 @@ export function renderImage(url, alt, { width, className } = {}) {
   const classAttr = className ? ` class="${escapeHtml(className)}"` : "";
   return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt || "")}"${widthAttr}${classAttr}>`;
 }
+
+/**
+ * Address of an already-uploaded image for the "Trenutna slika" preview in the admin edit forms.
+ * Stored images look like { img, imgThumb, imgMedium, imgOriginal, imgDesc } while mapped ones may be
+ * { url, alt }; a bare string is accepted too. Returns null when there is nothing to show, and only
+ * ever a site-relative path or http(s) URL (the form prints it into <img src>).
+ */
+export function imagePreviewUrl(image) {
+  if (!image) return null;
+  const url = typeof image === "string" ? image : image.url || image.imgMedium || image.img || image.imgThumb || image.imgOriginal;
+  if (typeof url !== "string" || !url) return null;
+  return url.startsWith("/") && !url.startsWith("//") || /^https?:\/\//i.test(url) ? url : null;
+}

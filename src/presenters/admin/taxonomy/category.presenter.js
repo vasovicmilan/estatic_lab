@@ -1,4 +1,4 @@
-import { escapeHtml, safeHref } from "../../../utils/html.util.js";
+import { escapeHtml, safeHref, imagePreviewUrl } from "../../../utils/html.util.js";
 import { formatDateTime } from "../../../utils/date.time.util.js";
 import { CATEGORY_DOMAINS } from "../../../models/category.model.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
@@ -170,7 +170,7 @@ export function prepareCategoryFormData(category = null, { parentOptions = [] } 
       accept: "image/*",
       required: !isEdit,
       width: 6,
-      preview: isEdit ? values.featureImage?.url : null,
+      preview: isEdit ? imagePreviewUrl(values.featureImage) : null,
     },
     {
       name: "categoryImageDesc",

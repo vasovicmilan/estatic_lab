@@ -51,3 +51,21 @@ describe("renderImage", () => {
     assert.match(html, /width="100"/);
   });
 });
+
+import { imagePreviewUrl } from "../../../src/utils/html.util.js";
+
+describe("imagePreviewUrl", () => {
+  it("reads stored images ({ img, imgMedium }) and mapped ones ({ url })", () => {
+    assert.equal(imagePreviewUrl({ img: "/images/posts/a-medium.webp", imgDesc: "x" }), "/images/posts/a-medium.webp");
+    assert.equal(imagePreviewUrl({ url: "/images/a.webp", img: "/images/b.webp" }), "/images/a.webp");
+    assert.equal(imagePreviewUrl({ imgMedium: "/images/m.webp", img: "/images/i.webp" }), "/images/m.webp");
+    assert.equal(imagePreviewUrl("/images/s.webp"), "/images/s.webp");
+  });
+
+  it("returns null for nothing to show or an unsafe address", () => {
+    assert.equal(imagePreviewUrl(null), null);
+    assert.equal(imagePreviewUrl({}), null);
+    assert.equal(imagePreviewUrl({ img: "javascript:alert(1)" }), null);
+    assert.equal(imagePreviewUrl({ img: "//evil.example/x.png" }), null);
+  });
+});

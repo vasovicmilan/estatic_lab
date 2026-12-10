@@ -1,5 +1,5 @@
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
-import { renderImage } from "../../../utils/html.util.js";
+import { renderImage, imagePreviewUrl } from "../../../utils/html.util.js";
 export const SORT_MAP = {
   naziv: "name",
   istaknuto: "highlight",
@@ -319,7 +319,7 @@ export function prepareServiceFormData(service = null, { categoryOptions = [], t
       accept: "image/*",
       required: !isEdit,
       width: 6,
-      preview: isEdit ? values.image?.url : null,
+      preview: isEdit ? imagePreviewUrl(values.image) : null,
     },
     { name: "imageDesc", label: "Opis slike (alt tekst)", type: "text", width: 6, required: true, value: values.image?.imgDesc || "" }
   );

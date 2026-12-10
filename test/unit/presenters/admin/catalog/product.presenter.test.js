@@ -346,3 +346,10 @@ describe("prepareProductFormData (steps)", () => {
     for (const n of ["name", "sku", "brand", "variations", "faq", "isActive", "imageDesc", "madeToOrder"]) assert.ok(names.includes(n), n);
   });
 });
+
+describe("prepareProductFormData (current image preview)", () => {
+  it("shows the stored image on the edit form", () => {
+    const view = prepareProductFormData(buildMappedProduct({ image: { img: "/images/products/x-medium.webp", imgDesc: "x" } }));
+    assert.equal(view.fields.find((f) => f.name === "productImage").preview, "/images/products/x-medium.webp");
+  });
+});

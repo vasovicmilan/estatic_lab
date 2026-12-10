@@ -1,7 +1,7 @@
 import { formatMoney } from "../../../utils/price.util.js";
 import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { sessionsLabel } from "../../../utils/plural.util.js";
-import { renderImage } from "../../../utils/html.util.js";
+import { renderImage, imagePreviewUrl } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   naziv: "name",
@@ -242,7 +242,7 @@ export function preparePackageFormData(pkg = null, { variantOptions = [], catego
       accept: "image/*",
       required: !isEdit,
       width: 6,
-      preview: isEdit ? values.image?.url : null,
+      preview: isEdit ? imagePreviewUrl(values.image) : null,
     },
     { name: "imageDesc", label: "Opis slike (alt tekst)", type: "text", width: 6, required: true, value: values.image?.imgDesc || "" },
     { name: "isActive", label: "Aktivan", type: "checkbox", width: 6, value: values.isActive }

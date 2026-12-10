@@ -3,7 +3,7 @@ import { SIZES, MEASUREMENTS, PRODUCT_KINDS, inferProductKind } from "../../../u
 import { DEFAULT_PRODUCT_KIND } from "../../../config/shop.config.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
 import { applyFormSteps } from "../../../utils/form-steps.util.js";
-import { renderImage } from "../../../utils/html.util.js";
+import { renderImage, imagePreviewUrl } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   naziv: "name",
@@ -309,7 +309,7 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
       accept: "image/*",
       required: false,
       width: 6,
-      preview: values.image?.url,
+      preview: imagePreviewUrl(values.image),
     },
     { name: "imageDesc", label: "Opis slike (alt tekst)", type: "text", width: 6, required: true, value: values.image?.imgDesc || "" },
     { name: "brand", label: "Brend (proizvođač)", type: "text", width: 6, value: values.brand || "", help: "Npr. Herbalife. Upisuje se u podatke koje čitaju Google i AI pretraživači; ako ostane prazno, brend se ne navodi." },
@@ -447,7 +447,7 @@ export function prepareProductDetailsMediaStepData(product, { categoryOptions = 
       accept: "image/*",
       required: !product.image,
       width: 6,
-      preview: product.image?.url,
+      preview: imagePreviewUrl(product.image),
       help: "Obavezna da bi proizvod mogao biti objavljen u koraku 3.",
     },
     { name: "imageDesc", label: "Opis slike (alt tekst)", type: "text", width: 6, required: !!product.image || undefined, value: product.image?.imgDesc || "" },

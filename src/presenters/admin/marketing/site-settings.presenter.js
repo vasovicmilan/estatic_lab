@@ -1,4 +1,5 @@
 import { FEATURES } from "../../../config/features.config.js";
+import { imagePreviewUrl } from "../../../utils/html.util.js";
 import { DAYS_OF_WEEK } from "../../../utils/working-hours.util.js";
 
 const DAY_LABELS = {
@@ -56,7 +57,7 @@ export function prepareSiteSettingsFormData(settings) {
       accept: "image/*",
       required: false,
       width: 6,
-      preview: hero.image || null,
+      preview: imagePreviewUrl(hero.image),
       help: "Preporučena širina: 1600px. Ako se ne izabere nova slika, zadržava se postojeća.",
     },
     {

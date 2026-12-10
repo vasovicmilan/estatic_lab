@@ -1,5 +1,5 @@
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
-import { escapeHtml, safeHref, renderImage } from "../../../utils/html.util.js";
+import { escapeHtml, safeHref, renderImage, imagePreviewUrl } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   naziv: "name",
@@ -134,7 +134,7 @@ export function prepareBusinessPartnerFormData(partner = null) {
       width: 6,
       // mapBusinessPartnerForEdit passes the raw {img, imgDesc} shape through
       // as-is (not {url, alt}) - .img is the actual field name to preview from.
-      preview: isEdit ? values.coverImage?.img : null,
+      preview: isEdit ? imagePreviewUrl(values.coverImage) : null,
     },
     { name: "coverImageDesc", label: "Opis slike (alt tekst)", type: "text", width: 6, required: true, value: values.coverImage?.imgDesc || "" },
     { name: "address", label: "Adresa", type: "text", width: 12, value: values.address || "" },
