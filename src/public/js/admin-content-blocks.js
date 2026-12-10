@@ -34,7 +34,9 @@
       { name: "button.text", label: "Tekst dugmeta", type: "text" },
     ],
     video: [
-      { name: "video.url", label: "URL videa", type: "text" },
+      // "video-upload" is a plain URL input everywhere, plus an upload button in editors that declare
+      // data-video-upload-url (the blog post form does): the file is hosted on this server
+      { name: "video.url", label: "URL videa (ili otpremite fajl ispod)", type: "video-upload" },
       { name: "video.title", label: "Naslov videa", type: "text" },
       { name: "video.thumbnail", label: "Slika za pregled (thumbnail) - opciono", type: "text" },
       { name: "video.isExternal", label: "Eksterni video (YouTube/Vimeo link, ne fajl sa servera)", type: "checkbox" },
@@ -221,6 +223,105 @@
     return wrapper;
   }
 
+  // URL input + (when the editor has a video upload endpoint) a file picker that uploads an MP4/WEBM
+  // to this server and fills in the block's url / thumbnail / title, leaving "external" unchecked.
+  // Without an endpoint it is just the URL text input (e.g. a YouTube/Vimeo link + the checkbox).
+  function buildVideoUploadField(field, blockData, container) {
+    const value = blockData ? getNested(blockData, field.name) : undefined;
+    const uploadUrl = container && container.dataset.videoUploadUrl;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "col-12 mb-2";
+    const label = document.createElement("label");
+    label.className = "form-label small mb-1";
+    label.textContent = uploadUrl ? field.label : "URL videa";
+    wrapper.appendChild(label);
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "form-control form-control-sm";
+    input.value = value ?? "";
+    input.dataset.blockField = field.name;
+    input.placeholder = "/videos/... (popunjava se nakon otpremanja) ili YouTube/Vimeo link";
+    wrapper.appendChild(input);
+
+    if (!uploadUrl) return wrapper;
+
+    const row = document.createElement("div");
+    row.className = "input-group input-group-sm mt-2";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "video/mp4,video/webm";
+    fileInput.className = "form-control";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline-primary";
+    button.innerHTML = '<i class="bi bi-upload"></i> Otpremi video';
+    row.appendChild(fileInput);
+    row.appendChild(button);
+    wrapper.appendChild(row);
+
+    const hint = document.createElement("div");
+    hint.className = "small text-muted mt-1";
+    hint.textContent = "MP4 ili WEBM, do 200 MB. Slika za pregled se pravi automatski.";
+    wrapper.appendChild(hint);
+
+    const status = document.createElement("div");
+    status.className = "small mt-1";
+    wrapper.appendChild(status);
+
+    button.addEventListener("click", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        status.className = "small mt-1 text-danger";
+        status.textContent = "Prvo izaberite video fajl.";
+        return;
+      }
+      if (file.size > 200 * 1024 * 1024) {
+        status.className = "small mt-1 text-danger";
+        status.textContent = "Fajl je veći od 200 MB.";
+        return;
+      }
+      const form = container.closest("form");
+      const token = form && form.querySelector('input[name="CSRFToken"]');
+      const body = new FormData();
+      // text fields first, then the file: the CSRF check reads the token from the parsed body
+      body.append("CSRFToken", token ? token.value : "");
+      body.append("video", file);
+
+      button.disabled = true;
+      status.className = "small mt-1 text-muted";
+      status.textContent = "Otpremanje videa, sačekajte...";
+      try {
+        const response = await fetch(uploadUrl, { method: "POST", body, credentials: "same-origin", headers: { Accept: "application/json" } });
+        const json = await response.json().catch(() => null);
+        if (!response.ok || !json || !json.success) throw new Error((json && json.message) || "Otpremanje nije uspelo.");
+        const block = input.closest("[data-content-block]");
+        const set = (name, val) => {
+          const el = block && block.querySelector('[data-block-field="' + name + '"]');
+          if (el) { el.value = val; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        };
+        input.value = json.data.url;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        set("video.thumbnail", json.data.thumbnail || "");
+        const titleInput = block && block.querySelector('[data-block-field="video.title"]');
+        if (titleInput && !titleInput.value) set("video.title", file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
+        const external = block && block.querySelector('[data-block-field="video.isExternal"]');
+        if (external) { external.checked = false; external.dispatchEvent(new Event("change", { bubbles: true })); }
+        fileInput.value = "";
+        status.className = "small mt-1 text-success";
+        status.textContent = "Video je otpremljen.";
+      } catch (error) {
+        status.className = "small mt-1 text-danger";
+        status.textContent = error.message || "Otpremanje nije uspelo.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    return wrapper;
+  }
+
   // dropdown of uploaded materials; picking one fills the block's title / button text when empty
   function buildMaterialSelectField(field, blockData, container) {
     const value = blockData ? getNested(blockData, field.name) : "";
@@ -268,6 +369,7 @@
 
   function buildFieldInput(field, blockData, container) {
     if (field.type === "image-upload") return buildImageUploadField(field, blockData, container);
+    if (field.type === "video-upload") return buildVideoUploadField(field, blockData, container);
     if (field.type === "material-select") return buildMaterialSelectField(field, blockData, container);
 
     const value = blockData ? getNested(blockData, field.name) : undefined;

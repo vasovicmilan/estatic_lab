@@ -76,6 +76,8 @@ export function setupHelmet(app) {
         "https://www.google.com",      // main Google Maps embed
         "https://maps.google.com",     // alternative
         "https://maps.gstatic.com",    // sometimes used for static resources
+        "https://www.youtube-nocookie.com", // blog video block: embedded YouTube (see toVideoEmbedUrl)
+        "https://player.vimeo.com",         // blog video block: embedded Vimeo
       ],
       "object-src": ["'none'"],
       "frame-ancestors": ["'self'"],

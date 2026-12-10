@@ -239,6 +239,7 @@
                        data-content-blocks="<%= field.name %>"
                        data-content-blocks-value="<%= JSON.stringify(blocksValue) %>"
                        <% if (field.uploadUrl) { %>data-upload-url="<%= field.uploadUrl %>"<% } %>
+                       <% if (field.videoUploadUrl) { %>data-video-upload-url="<%= field.videoUploadUrl %>"<% } %>
                        <% if (field.materials) { %>data-materials="<%= JSON.stringify(field.materials) %>"<% } %>>
                     <div class="input-group mb-2">
                       <select class="form-select" data-block-type-select>

@@ -129,3 +129,33 @@ describe("content-blocks.util", () => {
     });
   });
 });
+
+import { toVideoEmbedUrl, renderContentBlocks as renderVideoBlocks } from "../../../src/utils/content-blocks.util.js";
+
+describe("video blocks", () => {
+  it("turns YouTube and Vimeo links into embed URLs", () => {
+    assert.equal(toVideoEmbedUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    assert.equal(toVideoEmbedUrl("https://youtu.be/dQw4w9WgXcQ?t=5"), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    assert.equal(toVideoEmbedUrl("https://www.youtube.com/shorts/abcDEF12345"), "https://www.youtube-nocookie.com/embed/abcDEF12345");
+    assert.equal(toVideoEmbedUrl("https://vimeo.com/123456789"), "https://player.vimeo.com/video/123456789");
+  });
+
+  it("never embeds other hosts or non-http schemes", () => {
+    assert.equal(toVideoEmbedUrl("https://evil.example/watch?v=dQw4w9WgXcQ"), null);
+    assert.equal(toVideoEmbedUrl("javascript:alert(1)"), null);
+    assert.equal(toVideoEmbedUrl("/videos/a.mp4"), null);
+    assert.equal(toVideoEmbedUrl(null), null);
+  });
+
+  it("renders an uploaded video with its thumbnail and an external one with an embed URL", () => {
+    const out = renderVideoBlocks([
+      { type: "video", order: 1, video: { url: "/videos/a.mp4", thumbnail: "/videos/thumbnails/a-thumb.webp", title: "A", isExternal: false } },
+      { type: "video", order: 2, video: { url: "https://youtu.be/dQw4w9WgXcQ", isExternal: true } },
+      { type: "video", order: 3 },
+    ]);
+    assert.equal(out[0].video.embedUrl, null);
+    assert.equal(out[0].video.thumbnail, "/videos/thumbnails/a-thumb.webp");
+    assert.equal(out[1].video.embedUrl, "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    assert.equal(out[2].video, null);
+  });
+});

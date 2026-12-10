@@ -175,6 +175,9 @@ export function preparePostFormData(post = null, { categoryOptions = [], tagOpti
       // are nested objects (`image.img`/`image.imgDesc`, `video.url`/`video.title`);
       // list uses `items` + `ordered`. Widget implementation: admin-content-blocks.js.
       blockTypes: BLOG_BLOCK_TYPES,
+      // file pickers inside image / video blocks (post.routes.js)
+      uploadUrl: "/admin/blog/otpremi-sliku",
+      videoUploadUrl: "/admin/blog/otpremi-video",
     },
     {
       name: "categories",

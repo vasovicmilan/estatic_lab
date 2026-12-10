@@ -417,6 +417,11 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 0.75rem;
   background: #000;
 }
+/* embedded YouTube / Vimeo player in a blog video block */
+.media-embed {
+  max-width: min(640px, calc(100vw - 1.5rem));
+}
+
 /* no percentage here, so the row can size each video by its own shape */
 .media-row-video .media-video {
   max-width: min(640px, calc(100vw - 1.5rem));

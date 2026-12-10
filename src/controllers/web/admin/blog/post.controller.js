@@ -360,7 +360,27 @@ export async function deletePost(req, res, next) {
   }
 }
 
+// Block-editor uploads (see post.routes.js). processUpload() runs first and sets req.uploadedFile;
+// an image comes back as { img, imgThumb, ... }, a video as { url, thumbnail, title }.
+export function uploadPostImage(req, res) {
+  if (!req.uploadedFile || !req.uploadedFile.img) {
+    return res.status(400).json({ success: false, message: "Izaberite sliku (JPG, PNG, WEBP ili AVIF)." });
+  }
+  logInfo("[uploadPostImage] Slika za blok otpremljena", { path: req.uploadedFile.img, adminId: req.session?.user?.id });
+  return res.status(201).json({ success: true, data: req.uploadedFile });
+}
+
+export function uploadPostVideo(req, res) {
+  if (!req.uploadedFile || !req.uploadedFile.url) {
+    return res.status(400).json({ success: false, message: "Izaberite video fajl (MP4 ili WEBM)." });
+  }
+  logInfo("[uploadPostVideo] Video za blok otpremljen", { path: req.uploadedFile.url, adminId: req.session?.user?.id });
+  return res.status(201).json({ success: true, data: req.uploadedFile });
+}
+
 export default {
+  uploadPostImage,
+  uploadPostVideo,
   listPosts,
   postDetails,
   newPostForm,

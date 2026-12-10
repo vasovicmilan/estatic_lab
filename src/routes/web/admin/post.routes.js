@@ -10,7 +10,7 @@ import {
 } from "../../../middlewares/validators/post.validator.js";
 import { validateSearch } from "../../../middlewares/validators/search.validator.js";
 import { csrfAfterMulter } from "../../../config/csrf.config.js";
-import { processMultipleUploads } from "../../../config/multer.config.js";
+import { processMultipleUploads, processUpload } from "../../../config/multer.config.js";
 
 const router = Router();
 
@@ -20,6 +20,13 @@ const postUploads = processMultipleUploads([
 ]);
 
 router.get("/", validateSearch, PostController.listPosts);
+
+// Upload for the content-block editor (admin-content-blocks.js): an image block's file picker and a
+// video block's file picker post here, get { img... } / { url, thumbnail, title } back and fill the
+// block's fields. Registered before the "/:postId" routes; csrfAfterMulter reads the token from the
+// multipart body, same as the campaign editor's /otpremi-sliku.
+router.post("/otpremi-sliku", ...processUpload("image", "posts"), csrfAfterMulter, PostController.uploadPostImage);
+router.post("/otpremi-video", ...processUpload("video", "posts"), csrfAfterMulter, PostController.uploadPostVideo);
 router.get("/dodavanje", PostController.newPostForm);
 router.get("/detalji/:postId", validatePostId, PostController.postDetails);
 router.get("/izmena/:postId", validatePostId, PostController.editPostForm);

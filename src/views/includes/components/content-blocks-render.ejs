@@ -30,7 +30,20 @@
     </div>
 
   <% } else if (block.tip === "video" && block.video && block.video.url) { %>
-    <video controls playsinline preload="metadata" class="media-video mx-auto mb-4" src="<%= block.video.url %>"></video>
+    <figure class="mb-4 text-center">
+      <% if (block.video.embedUrl) { %>
+        <div class="ratio ratio-16x9 mx-auto media-embed">
+          <iframe src="<%= block.video.embedUrl %>" title="<%= block.video.title || 'Video' %>" loading="lazy" allowfullscreen
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+      <% } else if (block.video.isExternal) { %>
+        <a href="<%= block.video.url %>" target="_blank" rel="noopener noreferrer"><%= block.video.title || block.video.url %></a>
+      <% } else { %>
+        <video controls playsinline preload="metadata" class="media-video mx-auto" src="<%= block.video.url %>"<% if (block.video.thumbnail) { %> poster="<%= block.video.thumbnail %>"<% } %>></video>
+      <% } %>
+      <% if (block.video.title && (block.video.embedUrl || !block.video.isExternal)) { %><figcaption class="small text-muted mt-2"><%= block.video.title %></figcaption><% } %>
+    </figure>
 
   <% } else if (block.tip === "quote") { %>
     <figure class="pull-quote">

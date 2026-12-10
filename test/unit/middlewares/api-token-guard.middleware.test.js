@@ -148,3 +148,15 @@ describe("api-token-guard", () => {
     assert.equal(req.query.isActive, "true");
   });
 });
+
+describe("api-token-guard: video uploads", () => {
+  it("allows a blog-scoped token to upload a video for a post", (t) => {
+    const { error } = run(t, { method: "POST", path: "/uploads/posts/video", scopes: ["blog"], body: {} });
+    assert.equal(error, undefined);
+  });
+
+  it("still rejects a video upload for a scope that has no upload route", (t) => {
+    const { error } = run(t, { method: "POST", path: "/uploads/partners/video", scopes: ["blog"], body: {} });
+    assert.notEqual(error, undefined);
+  });
+});

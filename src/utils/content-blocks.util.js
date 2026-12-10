@@ -1,4 +1,48 @@
 /**
+ * Embed URL for a YouTube / Vimeo link, or null for anything else. Only these two hosts are ever
+ * turned into an <iframe> (and are the only ones allowed by the CSP frame-src), so an arbitrary
+ * pasted URL can never become an embed. Handles watch?v=, youtu.be/, /shorts/, /embed/ and vimeo.com/<id>.
+ */
+export function toVideoEmbedUrl(url) {
+  if (typeof url !== "string") return null;
+  let u;
+  try {
+    u = new URL(url.trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+
+  let id = null;
+  if (host === "youtu.be") {
+    id = u.pathname.split("/")[1];
+  } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    const parts = u.pathname.split("/").filter(Boolean);
+    if (parts[0] === "watch") id = u.searchParams.get("v");
+    else if (["shorts", "embed", "live"].includes(parts[0])) id = parts[1];
+  }
+  if (id && /^[A-Za-z0-9_-]{6,15}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`;
+
+  if (host === "vimeo.com" || host === "player.vimeo.com") {
+    const m = u.pathname.match(/(?:\/video)?\/(\d{5,12})(?:\/|$)/);
+    if (m) return `https://player.vimeo.com/video/${m[1]}`;
+  }
+  return null;
+}
+
+function renderVideo(video) {
+  if (!video || !video.url) return null;
+  return {
+    url: video.url,
+    title: video.title || "",
+    thumbnail: video.thumbnail || "",
+    isExternal: Boolean(video.isExternal),
+    embedUrl: video.isExternal ? toVideoEmbedUrl(video.url) : null,
+  };
+}
+
+/**
  * Transforms the raw ContentBlogSchema block array (Mongoose sub-documents,
  * English field names matching content.blog.schema.js) into the flat,
  * Serbian-labeled shape both the admin edit form's live preview and the
@@ -23,7 +67,7 @@ export function renderContentBlocks(blocks = []) {
       nivo: block.level || null,
       slika: block.image ? { url: block.image.img, alt: block.image.imgDesc } : null,
       galerija: Array.isArray(block.gallery) ? block.gallery.map((img) => ({ url: img.img, alt: img.imgDesc })) : null,
-      video: block.video || null,
+      video: renderVideo(block.video),
       stavke: block.items || null,
       uredjeno: Boolean(block.ordered),
       izvor: block.meta || null,
