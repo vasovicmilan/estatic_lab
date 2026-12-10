@@ -256,3 +256,11 @@ describe("SEO builders - brend, povraćaj, dostava i cene usluga", () => {
     assert.equal(node.offers[0].price, 3000);
   });
 });
+
+describe("SEO builders - cena na upit", () => {
+  it("never publishes the placeholder price of a price-on-request product", async () => {
+    const seo = await buildProductSeo({ naziv: "X", slug: "x", naUpit: true, varijante: [{ naziv: "A", cena: 12345, naStanju: false }] }, fakeReq());
+    assert.ok(!JSON.stringify(seo.jsonLd).includes("12345"));
+    assert.equal(seo.jsonLd.find((n) => n["@type"] === "Product"), undefined);
+  });
+});

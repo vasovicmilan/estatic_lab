@@ -48,9 +48,12 @@ function buildProductOffers(product, canonical) {
 }
 
 function buildProductJsonLd(product, canonical, imageUrl, siteName) {
-  const offers = buildProductOffers(product, canonical);
+  // "Cena na upit": cena u varijanti je samo interna (placeholder), pa se ne sme objaviti
+  const offers = product.naUpit ? undefined : buildProductOffers(product, canonical);
   const aggregateRating = buildAggregateRatingJsonLd(product.ratingSummary);
   const review = buildReviewJsonLd(product.recenzije);
+  // Google traži offers, review ili aggregateRating - bez ijednog bi Product bio neispravan
+  if (product.naUpit && !aggregateRating && !review) return null;
 
   return {
     "@context": "https://schema.org",

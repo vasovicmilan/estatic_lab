@@ -81,6 +81,7 @@ export async function getSiteSettingsForEdit() {
         adminEmail: b.adminEmail,
         phone: b.phone,
         b2bPhone: b.b2bPhone || "",
+        b2bInstagram: b.b2bInstagram || "",
         taxId: b.taxId || "",
         registrationNumber: b.registrationNumber || "",
         streetAddress: b.address.streetAddress,
@@ -289,6 +290,7 @@ export async function updateBusiness(input = {}) {
   const adminEmail = str(input.adminEmail).toLowerCase();
   const phone = str(input.phone);
   const b2bPhone = str(input.b2bPhone);
+  const b2bInstagram = str(input.b2bInstagram);
   const taxId = str(input.taxId);
   const registrationNumber = str(input.registrationNumber);
   const streetAddress = str(input.streetAddress);
@@ -302,6 +304,7 @@ export async function updateBusiness(input = {}) {
   if (adminEmail && !EMAIL_RE.test(adminEmail)) badRequest("Email za obaveštenja nije ispravan");
   if (!phone || phone.replace(/\D/g, "").length < 6) badRequest("Telefon nije ispravan");
   if (b2bPhone && b2bPhone.replace(/\D/g, "").length < 6) badRequest("B2B telefon nije ispravan");
+  if (b2bInstagram && !/^https:\/\/(www\.)?instagram\.com\/[^/\s]+/i.test(b2bInstagram)) badRequest("B2B Instagram mora biti link oblika https://www.instagram.com/nalog");
   if (taxId && !/^\d{9}$/.test(taxId)) badRequest("PIB mora imati tačno 9 cifara");
   if (registrationNumber && !/^\d{8}$/.test(registrationNumber)) badRequest("Matični broj mora imati tačno 8 cifara");
   if (!streetAddress || !addressLocality) badRequest("Ulica i grad su obavezni");
@@ -337,6 +340,7 @@ export async function updateBusiness(input = {}) {
     adminEmail,
     phone,
     b2bPhone,
+    b2bInstagram,
     taxId,
     registrationNumber,
     address: { streetAddress, addressLocality, postalCode, addressCountry },
@@ -375,6 +379,7 @@ export function businessInputFromBody(body = {}, existing = {}) {
     adminEmail: pick("businessAdminEmail", existing.adminEmail),
     phone: pick("businessPhone", existing.phone),
     b2bPhone: pick("businessB2bPhone", existing.b2bPhone),
+    b2bInstagram: pick("businessB2bInstagram", existing.b2bInstagram),
     taxId: pick("businessTaxId", existing.taxId),
     registrationNumber: pick("businessRegistrationNumber", existing.registrationNumber),
     streetAddress: pick("businessStreetAddress", existing.streetAddress),

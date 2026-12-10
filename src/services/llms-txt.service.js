@@ -59,6 +59,15 @@ function describeBusiness() {
   return `${BUSINESS.legalName}${where}.${offers.length ? ` ${offers[0].charAt(0).toUpperCase()}${offers[0].slice(1)}${offers.length > 1 ? `, ${offers.slice(1).join(", ")}` : ""}.` : ""}`;
 }
 
+// Dva Instagram naloga imaju različitu publiku - LLM treba da zna koji je za šta.
+function instagramLines() {
+  const key = (u) => String(u).replace(/^https?:\/\/(www\.)?/i, "").replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+  const b2b = BUSINESS.b2bInstagram;
+  const instagram = (BUSINESS.sameAs || []).filter((u) => key(u).startsWith("instagram.com/"));
+  if (!b2b) return instagram.map((u) => `Instagram: ${u}`);
+  return instagram.map((u) => (key(u) === key(b2b) ? `Instagram za aparate i saradnju (B2B): ${u}` : `Instagram salona: ${u}`));
+}
+
 export async function generateLlmsTxt(base) {
   // Same reasoning as sitemap.service.js/index.service.js - a disabled
   // module's data isn't fetched at all, and (for "Prodavnica" specifically,
@@ -84,6 +93,7 @@ export async function generateLlmsTxt(base) {
     "",
     `Kontakt: ${[BUSINESS.email, BUSINESS.phone, BUSINESS.address.full].filter(Boolean).join(" | ")}`,
     ...(BUSINESS.b2bPhone ? [`Aparati i saradnja (B2B): ${BUSINESS.b2bPhone}`] : []),
+    ...instagramLines(),
     "",
   ];
 

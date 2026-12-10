@@ -182,6 +182,7 @@ export function prepareSiteSettingsFormData(settings) {
     { name: "businessAdminEmail", label: "Email za obaveštenja administratoru", type: "email", width: 6, required: false, value: business.adminEmail || "", help: "Na ovu adresu stižu obaveštenja o terminima, porudžbinama i porukama. Prazno = kontakt email." },
     { name: "businessPhone", label: "Telefon", type: "tel", width: 6, required: true, value: business.phone || "", help: "Salon i usluge, npr. +381 65 977 4001. Link za pozivanje se pravi automatski." },
     { name: "businessB2bPhone", label: "Telefon za aparate i saradnju (B2B)", type: "tel", width: 6, required: false, value: business.b2bPhone || "", help: "Npr. +381 65 977 4000. Prazno = ne prikazuje se." },
+    { name: "businessB2bInstagram", label: "Instagram za aparate i saradnju (B2B)", type: "url", width: 6, required: false, value: business.b2bInstagram || "", help: "Isti link mora biti i u spisku društvenih mreža. Ostali Instagram nalozi se prikazuju kao nalozi salona." },
     { name: "businessTaxId", label: "PIB", type: "text", width: 3, required: false, value: business.taxId || "", help: "9 cifara. Prazno ako nije registrovano." },
     { name: "businessRegistrationNumber", label: "Matični broj", type: "text", width: 3, required: false, value: business.registrationNumber || "", help: "8 cifara." },
     { name: "businessStreetAddress", label: "Ulica i broj", type: "text", width: 6, required: true, value: business.streetAddress || "" },

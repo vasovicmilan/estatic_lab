@@ -35,6 +35,8 @@ const ESTETIK_BUSINESS = {
   // B2B / aparati / poslovna saradnja
   b2bPhone: "+381 65 977 4000",
   b2bPhoneHref: "+381659774000",
+  // Instagram nalog za aparate i saradnju; ostali Instagram nalozi iz sameAs su za klijente salona
+  b2bInstagram: "https://www.instagram.com/estetik.lab.ns",
 
   // Canonical site origin - single source of truth for every "BASE_URL" that used
   // to be redefined with its own fallback in ~10 separate files (email.service.js,
@@ -91,7 +93,8 @@ const ESTETIK_BUSINESS = {
   logo: "/images/site/default-og.webp",
 
   sameAs: [
-    "https://www.instagram.com/estetik.lab.ns",
+    "https://www.instagram.com/estetiklab_novi_sad", // salon (B2C)
+    "https://www.instagram.com/estetik.lab.ns", // aparati i saradnja (B2B)
     "https://www.facebook.com/share/1BrebmE8UG/",
     "https://www.youtube.com/channel/UCeM0B40yqnauvr0oKr6t47g",
     "https://www.tiktok.com/@estetik.lab",
@@ -117,6 +120,7 @@ const NEUTRAL_BUSINESS = {
   phoneHref: "",
   b2bPhone: "",
   b2bPhoneHref: "",
+  b2bInstagram: "",
   siteUrl: process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`,
   taxId: null,
   registrationNumber: null,
@@ -157,11 +161,11 @@ export function resolveBusiness(stored) {
   const base = JSON.parse(JSON.stringify(DEFAULT_BUSINESS));
   if (!stored) return base;
   const out = { ...base };
-  for (const key of ["name", "legalName", "alternateName", "email", "adminEmail", "phone", "b2bPhone", "taxId", "registrationNumber"]) {
+  for (const key of ["name", "legalName", "alternateName", "email", "adminEmail", "phone", "b2bPhone", "b2bInstagram", "taxId", "registrationNumber"]) {
     if (isFilled(stored[key])) out[key] = stored[key].trim();
   }
   // optional identifiers may be cleared on purpose (not yet registered) - an explicit "" stored wins
-  for (const key of ["taxId", "registrationNumber", "alternateName", "b2bPhone"]) {
+  for (const key of ["taxId", "registrationNumber", "alternateName", "b2bPhone", "b2bInstagram"]) {
     if (typeof stored[key] === "string" && stored[key].trim() === "") out[key] = null;
   }
   out.address = { ...base.address };

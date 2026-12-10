@@ -29,10 +29,14 @@
                 // icons - then each one also shows its handle
                 const platformCount = {};
                 business.sameAs.forEach(function(u) { const k = socialIcon(u)[1]; platformCount[k] = (platformCount[k] || 0) + 1; });
+                // two Instagram accounts: say which one is for salon clients and which for devices (B2B)
+                const profileKey = function(u) { try { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/+$/, '')).toLowerCase(); } catch (e) { return ''; } };
+                const b2bKey = business.b2bInstagram ? profileKey(business.b2bInstagram) : '';
+                const audienceOf = function(u) { if (!b2bKey || socialIcon(u)[1] !== 'Instagram') return ''; return profileKey(u) === b2bKey ? 'aparati i saradnja' : 'salon'; };
                 const handleOf = function(u) { try { const seg = new URL(u).pathname.split('/').filter(Boolean)[0] || ''; return seg ? (seg.charAt(0) === '@' ? seg : '@' + seg) : ''; } catch (e) { return ''; } };
               %>
-              <% business.sameAs.forEach(function(url) { const ic = socialIcon(url); const dup = platformCount[ic[1]] > 1; const handle = dup ? handleOf(url) : ''; %>
-                <a href="<%= url %>" class="text-white text-opacity-75 <%= handle ? 'social-with-handle text-decoration-none' : '' %>" target="_blank" rel="noopener noreferrer me" aria-label="<%= ic[1] %><%= handle ? ' ' + handle : '' %>" title="<%= ic[1] %><%= handle ? ' ' + handle : '' %>"><i class="bi <%= ic[0] %>" aria-hidden="true"></i><% if (handle) { %><span class="small"><%= handle %></span><% } %></a>
+              <% business.sameAs.forEach(function(url) { const ic = socialIcon(url); const dup = platformCount[ic[1]] > 1; const handle = dup ? handleOf(url) : ''; const audience = dup ? audienceOf(url) : ''; const label = ic[1] + (handle ? ' ' + handle : '') + (audience ? ' (' + audience + ')' : ''); %>
+                <a href="<%= url %>" class="text-white text-opacity-75 <%= handle ? 'social-with-handle text-decoration-none' : '' %>" target="_blank" rel="noopener noreferrer me" aria-label="<%= label %>" title="<%= label %>"><i class="bi <%= ic[0] %>" aria-hidden="true"></i><% if (handle) { %><span class="small"><%= handle %><% if (audience) { %> · <%= audience %><% } %></span><% } %></a>
               <% }) %>
             </div>
           <% } %>

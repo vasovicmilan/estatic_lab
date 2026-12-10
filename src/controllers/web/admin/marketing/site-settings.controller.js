@@ -97,7 +97,7 @@ export async function updateSiteSettings(req, res, next) {
         ...auditLogService.computeChanges(existing.commissionPolicy, updated.commissionPolicy, ["minimumSessionCommission"]),
         ...(afterBusiness
           ? auditLogService.computeChanges(existing.business, afterBusiness.business, [
-              "name", "legalName", "alternateName", "email", "adminEmail", "phone", "taxId", "registrationNumber",
+              "name", "legalName", "alternateName", "email", "adminEmail", "phone", "b2bInstagram", "taxId", "registrationNumber",
               "streetAddress", "addressLocality", "postalCode", "addressCountry", "latitude", "longitude", "sameAs",
             ])
           : {}),
