@@ -4,6 +4,7 @@ import { buildCategorySeo } from "../../../src/seo/builders/category.builder.js"
 import { buildTagSeo } from "../../../src/seo/builders/tag.builder.js";
 import { buildProductSeo } from "../../../src/seo/builders/product.builder.js";
 import { buildServiceSeo } from "../../../src/seo/builders/service.builder.js";
+import { mapServiceForPublicDetail } from "../../../src/mappers/service.mapper.js";
 import { buildPostSeo } from "../../../src/seo/builders/post.builder.js";
 import { buildExpertSeo } from "../../../src/seo/builders/expert.builder.js";
 import { buildPageSeoWithReq } from "../../../src/seo/builders/page.builder.js";
@@ -224,5 +225,34 @@ describe("seo builders", () => {
       const seo = await buildCategorySeo({ name: "Analiza kože", slug: "analiza-koze", domain: "product" }, fakeReq());
       assert.ok(seo.jsonLd.some((node) => node["@type"] === "BreadcrumbList"));
     });
+  });
+});
+describe("SEO builders - brend, povraćaj, dostava i cene usluga", () => {
+  const base = { naziv: "X", slug: "x", varijante: [{ naziv: "A", cena: 100, naStanju: true }] };
+  const productNode = (seo) => seo.jsonLd.find((n) => n["@type"] === "Product");
+
+  it("uses the product's own brand and omits it when unknown", async () => {
+    const withBrand = await buildProductSeo({ ...base, brend: "Herbalife" }, fakeReq());
+    assert.equal(productNode(withBrand).brand.name, "Herbalife");
+    const without = await buildProductSeo(base, fakeReq());
+    assert.equal(productNode(without).brand, undefined);
+  });
+
+  it("adds the 14-day return policy, and shipping only for regular delivery", async () => {
+    const regular = productNode(await buildProductSeo({ ...base, redovnaDostava: true }, fakeReq())).offers[0];
+    assert.equal(regular.hasMerchantReturnPolicy.merchantReturnDays, 14);
+    assert.equal(typeof regular.shippingDetails.shippingRate.value, "number");
+    const freight = productNode(await buildProductSeo({ ...base, redovnaDostava: false }, fakeReq())).offers[0];
+    assert.equal(freight.shippingDetails, undefined);
+  });
+
+  it("emits service offers from the real public mapper output", async () => {
+    const service = mapServiceForPublicDetail({
+      _id: "1", name: "Masaza", slug: "masaza",
+      packages: [{ name: "1x", sessions: 1, duration: 60, totalPrice: 3000, isActive: true }],
+    });
+    const seo = await buildServiceSeo(service, fakeReq());
+    const node = seo.jsonLd.find((n) => n["@type"] === "Service");
+    assert.equal(node.offers[0].price, 3000);
   });
 });

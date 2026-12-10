@@ -31,6 +31,13 @@ const ProductSchema = new Schema(
       trim: true,
     },
 
+    // proizvođač (npr. "Herbalife") - ide u JSON-LD `brand`; prazno = brend se ne navodi
+    brand: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "",
+    },
     shortDescription: {
       type: String,
       trim: true,

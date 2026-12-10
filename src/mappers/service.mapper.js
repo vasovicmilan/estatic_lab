@@ -77,6 +77,8 @@ function mapPackages(packages = []) {
     brojSeansi: p.sessions,
     trajanje: `${p.duration} min`,
     cena: formatMoney(p.totalPrice),
+    // broj bez formatiranja - iz njega seo/builders/service.builder.js pravi Offer
+    cenaRaw: p.totalPrice,
     staraCena: strikeOldPrice(p.basePrice, p.totalPrice) ? formatMoney(p.basePrice) : null,
     cenaEur: formatEur(p.totalPriceEur),
     staraCenaEur: strikeOldPrice(p.basePriceEur, p.totalPriceEur) ? formatEur(p.basePriceEur) : null,

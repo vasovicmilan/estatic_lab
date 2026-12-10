@@ -107,6 +107,7 @@ function buildPhase3Payload(req) {
 
   return {
     seoKeywords,
+    brand: typeof req.body.brand === "string" ? req.body.brand.trim() : undefined,
     relatedProducts: toIdArray(req.body.relatedProducts),
     crossSellProducts: toIdArray(req.body.crossSellProducts),
     relatedServices: toIdArray(req.body.relatedServices),
@@ -464,7 +465,7 @@ export async function updateProduct(req, res, next) {
     // a different shape than mapProductForEdit (name/shortDescription/isActive),
     // which made every "new" value in the audit diff come through as null
     const afterUpdate = await productService.getProductForEdit(productId);
-    const changes = auditLogService.computeChanges(existing, afterUpdate, ["name", "shortDescription", "isActive", "badge", "shippingClass", "priceOnRequest", "madeToOrder"]);
+    const changes = auditLogService.computeChanges(existing, afterUpdate, ["name", "brand", "shortDescription", "isActive", "badge", "shippingClass", "priceOnRequest", "madeToOrder"]);
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
       action: "PRODUCT_UPDATED",

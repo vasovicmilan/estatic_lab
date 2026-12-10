@@ -72,6 +72,7 @@ describe("admin product creation wizard (HTTP)", () => {
       .send({
         CSRFToken: phase3Token,
         shippingClass: "freight",
+        brand: "Herbalife",
         isActive: "true",
       });
 
@@ -79,6 +80,7 @@ describe("admin product creation wizard (HTTP)", () => {
 
     const final = await productRepo.findProductDocById(productId);
     assert.equal(final.shippingClass, "freight");
+    assert.equal(final.brand, "Herbalife");
     assert.equal(final.isActive, true);
     assert.equal(final.variations.length, 1);
     assert.equal(final.variations[0].price, 250000);

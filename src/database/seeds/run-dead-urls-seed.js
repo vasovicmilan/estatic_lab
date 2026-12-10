@@ -25,6 +25,7 @@ const entries = [
   { sourcePath: "/prodavnica/tag/poboljsanje-elastienosti", type: "redirect", target: "/prodavnica/tag/poboljsanje-elasticnosti" },
   { sourcePath: "/blog/sta-vlasnik-salona-dobija-od-sistema-poslovne-prednosti", type: "redirect", target: "/blog/jedan-sistem-za-ceo-salon-zakazivanje-paketi-prodavnica-partneri" },
   { sourcePath: "/zakazivanje", type: "redirect", target: "/usluge" },
+  { sourcePath: "/usluge/dermapulse-microneedling", type: "redirect", target: "/usluge/dermapulse-advanced-microneedling" },
   { sourcePath: "/blog/tag/relax-masaza-novi-sad", type: "gone" },
   { sourcePath: "/blog/tag/kozmeticki-salon-novi-sad", type: "gone" },
   { sourcePath: "/blog/tag/spens-novi-sad", type: "gone" },

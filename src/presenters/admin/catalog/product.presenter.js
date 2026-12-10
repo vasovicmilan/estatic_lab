@@ -311,6 +311,7 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
       preview: values.image?.url,
     },
     { name: "imageDesc", label: "Opis slike (alt tekst)", type: "text", width: 6, required: true, value: values.image?.imgDesc || "" },
+    { name: "brand", label: "Brend (proizvođač)", type: "text", width: 6, value: values.brand || "", help: "Npr. Herbalife. Upisuje se u podatke koje čitaju Google i AI pretraživači; ako ostane prazno, brend se ne navodi." },
     {
       name: "badge",
       label: "Oznaka",
@@ -499,6 +500,7 @@ export function prepareProductSeoPublishStepData(product, { productOptions = [],
         { name: "answer", label: "Odgovor", type: "textarea", required: true },
       ],
     },
+    { name: "brand", label: "Brend (proizvođač)", type: "text", width: 6, value: product.brand || "", help: "Npr. Herbalife. Upisuje se u podatke koje čitaju Google i AI pretraživači; ako ostane prazno, brend se ne navodi." },
     {
       name: "badge",
       label: "Oznaka",

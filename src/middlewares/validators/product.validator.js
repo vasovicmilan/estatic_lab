@@ -71,6 +71,10 @@ export const validateProductSeoPublishStep = [
     .optional()
     .custom(isJsonArrayOrArray).withMessage("FAQ nije u ispravnom formatu"),
 
+  body("brand")
+    .optional()
+    .isString().isLength({ max: 100 }).withMessage("Brend može imati najviše 100 karaktera"),
+
   body("shippingClass")
     .optional()
     .isIn(["standard", "freight"]).withMessage("Način dostave mora biti 'standard' ili 'freight'"),
@@ -125,6 +129,10 @@ export const validateProductUpdate = [
   body("variations")
     .optional()
     .custom(isJsonArrayOrArray).withMessage("Varijante nisu u ispravnom formatu"),
+
+  body("brand")
+    .optional()
+    .isString().isLength({ max: 100 }).withMessage("Brend može imati najviše 100 karaktera"),
 
   body("shippingClass")
     .optional()

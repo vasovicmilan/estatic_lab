@@ -178,6 +178,7 @@ export function mapProductForEdit(product) {
     name: product.name,
     slug: product.slug,
     sku: product.sku,
+    brand: product.brand || "",
     shortDescription: product.shortDescription || "",
     longDescription: product.longDescription || [],
     categories: (product.categories || []).map((c) => c._id?.toString() || c.toString()),
@@ -258,6 +259,8 @@ export function mapProductForPublicDetail(product) {
     oznaka: translateBadge(product.badge),
     naUpit: !!product.priceOnRequest,
     poNarudzbini: !!product.madeToOrder,
+    brend: product.brand || "",
+    redovnaDostava: (product.shippingClass || "standard") === "standard",
   };
 }
 

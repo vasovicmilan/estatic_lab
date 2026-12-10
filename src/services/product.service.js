@@ -177,6 +177,7 @@ export async function addSeoAndPublish(productId, data) {
 
   const merged = {
     seoKeywords: data.seoKeywords ?? existing.seoKeywords ?? [],
+    brand: data.brand ?? existing.brand ?? "",
     relatedProducts: data.relatedProducts ?? existing.relatedProducts ?? [],
     crossSellProducts: data.crossSellProducts ?? existing.crossSellProducts ?? [],
     relatedServices: data.relatedServices ?? existing.relatedServices ?? [],
