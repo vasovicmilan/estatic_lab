@@ -701,13 +701,15 @@ export async function updateContactStatus(req, res, next) {
 // ================== Newsletter campaigns ==================
 
 function buildCampaignPayload(req) {
+  // an API token only ever writes drafts (apiTokenGuard forces it too; this is the second lock)
+  const forcedDraft = req.user?.via === "api-token" || req.apiTokenDraft === "campaign";
   return {
     title: req.body.title,
     subject: req.body.subject,
     content: Array.isArray(req.body.content) ? req.body.content : [],
     targetInterests: toIdArray(req.body.targetInterests),
-    status: req.body.status || "draft",
-    scheduledFor: req.body.scheduledFor ? new Date(req.body.scheduledFor) : null,
+    status: forcedDraft ? "draft" : req.body.status || "draft",
+    scheduledFor: !forcedDraft && req.body.scheduledFor ? new Date(req.body.scheduledFor) : null,
   };
 }
 

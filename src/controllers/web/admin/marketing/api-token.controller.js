@@ -11,6 +11,7 @@ export const SCOPE_LABELS = {
   blog: "Blog (nacrti postova + slike)",
   catalog: "Katalog (usluge, paketi, proizvodi + slike)",
   materials: "Materijali (PDF, katalozi, brošure)",
+  newsletter: "Email kampanje (samo nacrti: slanje i zakazivanje ostaju vama)",
   site: "Tekstovi sajta (početna, o nama, FAQ, partnerski program) - izmena je odmah javna",
 };
 

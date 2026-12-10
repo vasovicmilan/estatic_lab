@@ -147,3 +147,10 @@ describe("looksLikeApiToken", () => {
     assert.equal(looksLikeApiToken(undefined), false);
   });
 });
+
+describe("api-token.service - newsletter scope", () => {
+  it("unlocks only manage_marketing, never sending-related or other permissions", () => {
+    const eff = effectivePermissions(["access_admin_panel", "manage_marketing", "manage_blog", "manage_users"], ["newsletter"]);
+    assert.deepEqual(eff.sort(), ["access_admin_panel", "manage_marketing"].sort());
+  });
+});

@@ -17,6 +17,7 @@ export const SCOPE_PERMISSIONS = {
   blog: ["manage_blog", "manage_taxonomy"],
   catalog: ["manage_services", "manage_packages", "manage_products", "manage_resources", "manage_taxonomy"],
   materials: ["manage_marketing"],
+  newsletter: ["manage_marketing"],
   site: ["manage_site_content"],
 };
 
