@@ -121,6 +121,10 @@ export async function getAppointmentById(appointmentId, requesterId, role) {
  * narrowly scoped and separate from getAppointmentById on purpose: this is not
  * a general-purpose getter, just the one thing commission calculation needs.
  */
+export async function listCompletedAppointmentIdsSince(since, options) {
+  return appointmentRepo.findCompletedAppointmentIdsSince(since, options);
+}
+
 export async function getAppointmentForCommission(appointmentId) {
   return appointmentRepo.findAppointmentById(appointmentId, {
     populateFields: ["employee", "packagePurchase", { path: "coupon", populate: "partner" }],
@@ -1231,6 +1235,7 @@ export default {
   findAppointments,
   getAppointmentById,
   getAppointmentForCommission,
+  listCompletedAppointmentIdsSince,
   getBusyIntervals,
   getResourceBusyIntervals,
   hasOverlappingAppointment,

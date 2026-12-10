@@ -95,6 +95,7 @@ const ESTETIK_BUSINESS = {
     "https://www.facebook.com/share/1BrebmE8UG/",
     "https://www.youtube.com/channel/UCeM0B40yqnauvr0oKr6t47g",
     "https://www.tiktok.com/@estetik.lab",
+    "https://share.google/b1NUOzSSDJU9zwcV1", // Google Business Profile
   ],
 
   // NOTE: no posted opening hours are stored here - there's no fixed salon

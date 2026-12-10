@@ -73,3 +73,11 @@ describe("seo/organization.builder", () => {
     assert.equal(result.openingHoursSpecification[0].opens, "08:00");
   });
 });
+describe("seo/organization.builder Google profile", () => {
+  it("exposes the Google Business profile as sameAs and hasMap", async (t) => {
+    t.mock.method(employeeService, "getAggregateBusinessHours", async () => []);
+    const result = await buildOrganizationJsonLd(fakeReq());
+    assert.ok(result.sameAs.some((u) => u.includes("share.google")));
+    assert.ok(result.hasMap.includes("share.google"));
+  });
+});

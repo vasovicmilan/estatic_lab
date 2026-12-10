@@ -6,6 +6,7 @@ import { buildOrganizationJsonLd } from "../seo/organization.builder.js";
 import { getCurrency, getWorkingHours } from "./runtime-settings.cache.js";
 import { logError, logWarn } from "../utils/logger.util.js";
 import BUSINESS from "./business.config.js";
+import { findGoogleProfileUrl } from "../utils/google-profile.util.js";
 import { sessionsLabel } from "../utils/plural.util.js";
 import { statusLabel } from "../utils/status-label.util.js";
 import { badgeTone, BADGE_COLUMN_KEYS } from "../utils/badge-tone.util.js";
@@ -77,6 +78,7 @@ export async function localsMiddleware(req, res, next) {
   // straight from the single source of truth without every presenter having
   // to thread it through.
   res.locals.business = BUSINESS;
+  res.locals.googleProfileUrl = findGoogleProfileUrl(BUSINESS.sameAs);
   // Available in every EJS template as `features.shop`/`features.blog`/etc -
   // see features.config.js for what each flag means and how the derived ones
   // (coupons/partners/employees) are computed. Use this to hide nav links,

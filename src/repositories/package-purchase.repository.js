@@ -318,6 +318,7 @@ export async function revertCompletedStatus(packagePurchaseId, { session } = {})
 }
 
 export default {
+  findCouponPurchaseIdsSince,
   createPackagePurchase,
   findPackagePurchaseById,
   findPackagePurchaseDocById,
@@ -335,3 +336,13 @@ export default {
   markCompletedIfAllSessionsUsed,
   revertCompletedStatus,
 };
+
+// commission safety net: coupon-bearing, non-cancelled purchases made since `since`
+export async function findCouponPurchaseIdsSince(since, { limit = 2000 } = {}) {
+  const rows = await PackagePurchase.find({ purchasedAt: { $gte: since }, coupon: { $ne: null }, status: { $ne: "cancelled" } })
+    .select("_id")
+    .sort({ purchasedAt: 1 })
+    .limit(limit)
+    .lean();
+  return rows.map((r) => r._id);
+}

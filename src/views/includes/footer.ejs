@@ -20,6 +20,7 @@
                  if (url.includes("facebook")) return ["bi-facebook", "Facebook"];
                  if (url.includes("youtube")) return ["bi-youtube", "YouTube"];
                  if (url.includes("tiktok")) return ["bi-tiktok", "TikTok"];
+                 if (/share\.google|g\.page|goo\.gl|google\.[a-z.]+\/maps/i.test(url)) return ["bi-google", "Google profil"];
                  return ["bi-link-45deg", "Profil"];
                }; %>
             <div class="site-footer-social d-flex flex-wrap gap-2 mb-2">

@@ -360,6 +360,76 @@ export async function processGracePeriodCommissions() {
   return { total: pending.length, earned, reversed, stillPending };
 }
 
+/**
+ * Safety net for commissions that never got written. The event listeners (commission.listener.js) run in
+ * the same process right after the status change commits and swallow their own errors, so a listener
+ * failure, a DB hiccup or a restart between "commit" and "listener" leaves a completed appointment /
+ * partner order / partner package purchase with no commission entry and nobody notices. This re-runs the
+ * normal recording functions for recent sources that have NO entry yet. It is safe to repeat: every record*
+ * function re-checks eligibility itself, and the unique (source, earner) indexes make a second insert a no-op.
+ *
+ * Deliberately skipped: cancelled/returned/refunded orders and cancelled package purchases (a late
+ * entry for those would be money owed for a sale that was undone).
+ *
+ * Returns what it examined and how many entries it actually created.
+ */
+export async function recordMissingCommissions({ sinceDays = 60, appointments = true, orders = true, packages = true } = {}) {
+  const since = new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000);
+  const startedAt = new Date();
+  const result = { appointmentsChecked: 0, ordersChecked: 0, packagesChecked: 0, created: 0 };
+
+  const missingOf = async (sourceType, field, ids) => {
+    const recorded = await commissionRepo.findRecordedSourceIds(sourceType, field, ids);
+    return ids.filter((id) => !recorded.has(String(id)));
+  };
+
+  if (appointments) {
+    const ids = await appointmentService.listCompletedAppointmentIdsSince(since);
+    const missing = await missingOf("appointment", "appointment", ids);
+    for (const id of missing) {
+      try {
+        await recordAppointmentCommissions(String(id));
+        result.appointmentsChecked += 1;
+      } catch (error) {
+        logError("Missing-commission sweep: appointment failed", error, { appointmentId: id });
+      }
+    }
+  }
+
+  if (orders) {
+    const rows = await orderService.listPartnerOrderIdsSince(since, { excludeStatuses: ORDER_TERMINAL_NO_COMMISSION_STATUSES });
+    const missing = await missingOf("order", "order", rows.map((r) => r.id));
+    const statusById = new Map(rows.map((r) => [String(r.id), r.status]));
+    for (const id of missing) {
+      try {
+        await recordOrderCommission(String(id));
+        // an already completed order has no later "completed" event coming, so promote right away
+        if (statusById.get(String(id)) === "completed") await promoteOrderCommissionOnCompletion(String(id));
+        result.ordersChecked += 1;
+      } catch (error) {
+        logError("Missing-commission sweep: order failed", error, { orderId: id });
+      }
+    }
+  }
+
+  if (packages) {
+    const ids = await packagePurchaseService.listCouponPurchaseIdsSince(since);
+    const missing = await missingOf("package_purchase", "packagePurchase", ids);
+    for (const id of missing) {
+      try {
+        await recordPackagePurchaseCommission(String(id));
+        result.packagesChecked += 1;
+      } catch (error) {
+        logError("Missing-commission sweep: package purchase failed", error, { packagePurchaseId: id });
+      }
+    }
+  }
+
+  result.created = await commissionRepo.countCommissionEntries({ createdSince: startedAt });
+  logInfo("Missing-commission sweep complete", result);
+  return result;
+}
+
 // Caps a computed commission amount at the earner's configured ceiling for
 // that source (services/packages vs products), if one is set. Applied AFTER
 // the rate is computed, never folded into the rate itself, so the stored
@@ -396,6 +466,7 @@ export default {
   reversePackagePurchaseCommission,
   promoteOrderCommissionOnCompletion,
   processGracePeriodCommissions,
+  recordMissingCommissions,
   getEarnedTotal,
   listCommissionsForEarner,
 };

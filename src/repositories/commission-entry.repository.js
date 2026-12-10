@@ -15,6 +15,13 @@ export async function createCommissionEntry(data, { session } = {}) {
   }
 }
 
+// which of these source ids already have at least one commission entry (any status)
+export async function findRecordedSourceIds(sourceType, field, ids) {
+  if (!ids.length) return new Set();
+  const recorded = await CommissionEntry.distinct(field, { sourceType, [field]: { $in: ids } });
+  return new Set(recorded.map((id) => String(id)));
+}
+
 export async function findCommissionEntryById(id, { session } = {}) {
   return CommissionEntry.findById(id).session(session || null).lean();
 }
@@ -95,4 +102,5 @@ export default {
   sumEarnedAmount,
   updateCommissionEntryById,
   countCommissionEntries,
+  findRecordedSourceIds,
 };

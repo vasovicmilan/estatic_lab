@@ -2,6 +2,7 @@ import BUSINESS from "../config/business.config.js";
 import employeeService from "../services/employee.service.js";
 import runtimeSettingsCache from "../config/runtime-settings.cache.js";
 import { FEATURES } from "../config/features.config.js";
+import { findGoogleProfileUrl } from "../utils/google-profile.util.js";
 
 // Rendered once per request into every page via res.locals.orgJsonLd (set in
 // locals.config.js) - unlike generateSeo()'s per-type builders, this doesn't vary
@@ -90,6 +91,8 @@ export async function buildOrganizationJsonLd(req) {
       ? { geo: { "@type": "GeoCoordinates", latitude: BUSINESS.geo.latitude, longitude: BUSINESS.geo.longitude } }
       : {}),
     ...(BUSINESS.sameAs.length ? { sameAs: BUSINESS.sameAs } : {}),
+    // link ka Google Business profilu / mapi - isti entitet koji Google već zna (NAP mora da se poklapa)
+    ...(findGoogleProfileUrl(BUSINESS.sameAs) ? { hasMap: findGoogleProfileUrl(BUSINESS.sameAs) } : {}),
     ...(hours.length
       ? {
           openingHoursSpecification: hours.map((h) => ({

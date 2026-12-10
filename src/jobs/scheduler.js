@@ -6,7 +6,7 @@ import {
   runYearlyLogReport,
   runExpiredTemporaryOrderCleanup,
 } from "./report-jobs.js";
-import { runCommissionGracePeriodSweep } from "./commission-jobs.js";
+import { runCommissionGracePeriodSweep, runMissingCommissionSweep } from "./commission-jobs.js";
 import { runCartReminderStage1, runCartReminderStage2 } from "./cart-reminder-jobs.js";
 import { runPublishScheduledPosts } from "./post-jobs.js";
 import { runSendScheduledCampaigns } from "./campaign-jobs.js";
@@ -63,6 +63,11 @@ export function startScheduler() {
   // the hour (the 14-day withdrawal window doesn't move minute to minute), but
   // frequent enough that a partner's payable balance doesn't sit stale for long.
   if (FEATURES.shop || FEATURES.booking) cron.schedule("0 2 * * *", () => runCommissionGracePeriodSweep(), { timezone: TIMEZONE });
+
+  // Missing-commission safety net - once daily, 01:45, i.e. just BEFORE the sweep above (a recovered
+  // pending order commission then resolves in the same night's run). The event listeners that write
+  // commissions are in-process and swallow errors, so this catches anything they dropped.
+  if (FEATURES.shop || FEATURES.booking) cron.schedule("45 1 * * *", () => runMissingCommissionSweep(), { timezone: TIMEZONE });
 
   // Cart-abandonment reminders - once daily, 07:30/07:40 (staggered like the
   // business-report pairs below, so they don't contend for the same User

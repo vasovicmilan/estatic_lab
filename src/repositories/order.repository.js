@@ -79,6 +79,7 @@ export async function countOrders(filters = {}, { session } = {}) {
 }
 
 export default {
+  findPartnerOrderIdsSince,
   createOrder,
   findOrderById,
   findOrderByCancelToken,
@@ -87,3 +88,13 @@ export default {
   updateOrderById,
   countOrders,
 };
+
+// commission safety net: partner-referred orders created since `since` that are not in a terminal no-commission status
+export async function findPartnerOrderIdsSince(since, { excludeStatuses = [], limit = 2000 } = {}) {
+  const rows = await Order.find({ createdAt: { $gte: since }, coupon: { $ne: null }, status: { $nin: excludeStatuses } })
+    .select("_id status")
+    .sort({ createdAt: 1 })
+    .limit(limit)
+    .lean();
+  return rows.map((r) => ({ id: r._id, status: r.status }));
+}

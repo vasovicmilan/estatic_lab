@@ -314,6 +314,10 @@ export async function getOrderById(orderId, requesterId, role) {
  * exposes in the right form. Narrowly scoped on purpose, same reasoning as
  * appointment.service.js's getAppointmentForCommission.
  */
+export async function listPartnerOrderIdsSince(since, options) {
+  return orderRepo.findPartnerOrderIdsSince(since, options);
+}
+
 export async function getOrderForCommission(orderId) {
   return orderRepo.findOrderById(orderId, { populateFields: [{ path: "coupon", populate: "partner" }] });
 }
@@ -491,6 +495,7 @@ export default {
   findOrders,
   getOrderById,
   getOrderForCommission,
+  listPartnerOrderIdsSince,
   getOrderByCancelToken,
   markProcessing,
   markShipped,

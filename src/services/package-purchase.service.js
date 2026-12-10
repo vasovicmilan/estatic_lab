@@ -147,6 +147,10 @@ export async function getPurchaseById(packagePurchaseId) {
  * admin-detail shape exposes in the right form. Same reasoning as
  * appointment.service.js's getAppointmentForCommission.
  */
+export async function listCouponPurchaseIdsSince(since, options) {
+  return packagePurchaseRepo.findCouponPurchaseIdsSince(since, options);
+}
+
 export async function getPurchaseForCommission(packagePurchaseId) {
   return packagePurchaseRepo.findPackagePurchaseById(packagePurchaseId, {
     populateFields: [{ path: "coupon", populate: "partner" }],
@@ -462,6 +466,7 @@ export default {
   createPurchaseForUser,
   getPurchaseById,
   getPurchaseForCommission,
+  listCouponPurchaseIdsSince,
   listPurchasesForUser,
   listMyPurchases,
   getMyPurchase,

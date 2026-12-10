@@ -284,6 +284,7 @@ export async function markAppointmentsDigestSent(appointmentIds, sentAtField, { 
 }
 
 export default {
+  findCompletedAppointmentIdsSince,
   createAppointment,
   lockSchedules,
   findAppointmentById,
@@ -300,4 +301,15 @@ export default {
   findAppointmentsDueForReminder,
   findAppointmentsForEmployeeDigest,
   markAppointmentsDigestSent,
+}
+
+// commission safety net (see commission.service.js recordMissingCommissions): completed appointments that
+// could carry a commission (an employee and/or a coupon) touched since `since`
+export async function findCompletedAppointmentIdsSince(since, { limit = 2000 } = {}) {
+  const rows = await Appointment.find({ status: "completed", updatedAt: { $gte: since }, $or: [{ employee: { $ne: null } }, { coupon: { $ne: null } }] })
+    .select("_id")
+    .sort({ updatedAt: 1 })
+    .limit(limit)
+    .lean();
+  return rows.map((r) => r._id);
 }

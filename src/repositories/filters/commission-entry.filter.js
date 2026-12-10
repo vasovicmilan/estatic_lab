@@ -1,4 +1,4 @@
-export function buildCommissionEntryFilter({ earnerType = null, employee = null, partner = null, status = null, statusIn = null, sourceType = null, appointment = null, packagePurchase = null } = {}) {
+export function buildCommissionEntryFilter({ earnerType = null, employee = null, partner = null, status = null, statusIn = null, sourceType = null, appointment = null, packagePurchase = null, createdSince = null } = {}) {
   const filter = {};
 
   if (earnerType) filter.earnerType = earnerType;
@@ -9,6 +9,7 @@ export function buildCommissionEntryFilter({ earnerType = null, employee = null,
   if (sourceType) filter.sourceType = sourceType;
   if (appointment) filter.appointment = appointment;
   if (packagePurchase) filter.packagePurchase = packagePurchase;
+  if (createdSince) filter.createdAt = { $gte: createdSince };
 
   return filter;
 }

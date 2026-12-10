@@ -1,3 +1,4 @@
+import { FEATURES } from "../config/features.config.js";
 import commissionService from "../services/commission.service.js";
 import auditLogService from "../services/audit-log.service.js";
 import { buildSystemActor } from "../utils/audit-actor.util.js";
@@ -41,4 +42,27 @@ export async function runCommissionGracePeriodSweep() {
   });
 }
 
-export default { runCommissionGracePeriodSweep };
+// Nightly safety net: writes commission entries that the in-process event listeners missed (see
+// commission.service.js recordMissingCommissions). Runs BEFORE the grace-period sweep so a recovered
+// pending order commission is picked up by that same night's resolution step.
+export async function runMissingCommissionSweep() {
+  return runJob("missing-commission-sweep", async () => {
+    const result = await commissionService.recordMissingCommissions({
+      appointments: FEATURES.booking,
+      orders: FEATURES.shop,
+      packages: FEATURES.booking,
+    });
+    if (result.created > 0) {
+      logInfo(`[cron] Recovered ${result.created} missing commission entries`);
+      await auditLogService.recordAuditLog({
+        ...buildSystemActor(),
+        action: "COMMISSION_MISSING_RECOVERED",
+        entity: { type: "Commission", id: null },
+        changes: { created: { old: null, new: result.created } },
+      });
+      alertError(`Pronađene i upisane provizije koje su nedostajale: ${result.created}`, { ...result });
+    }
+  });
+}
+
+export default { runCommissionGracePeriodSweep, runMissingCommissionSweep };
