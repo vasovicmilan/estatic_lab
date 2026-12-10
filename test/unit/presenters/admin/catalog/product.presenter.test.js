@@ -323,3 +323,26 @@ describe("product form by kind", () => {
     assert.deepEqual(field(view, "crossSellProducts").value, ["p2"]);
   });
 });
+
+describe("prepareProductFormData (steps)", () => {
+  it("splits the edit form into ordered steps, each starting at its first field", () => {
+    const view = prepareProductFormData(buildMappedProduct());
+    assert.equal(view.stepped, true);
+    const starts = view.fields.filter((f) => f.sectionTitle).map((f) => [f.sectionTitle, f.name]);
+    assert.deepEqual(starts, [
+      ["Osnovno", "name"],
+      ["Opis i pitanja", "longDescription"],
+      ["Kategorije i oznake", "categories"],
+      ["Varijante i prodaja", "variations"],
+      ["Povezani sadržaj", "relatedProducts"],
+      ["Slika i objava", "productImage"],
+    ]);
+  });
+
+  it("keeps every field exactly once", () => {
+    const view = prepareProductFormData(buildMappedProduct());
+    const names = view.fields.map((f) => f.name);
+    assert.equal(new Set(names).size, names.length);
+    for (const n of ["name", "sku", "brand", "variations", "faq", "isActive", "imageDesc", "madeToOrder"]) assert.ok(names.includes(n), n);
+  });
+});

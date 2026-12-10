@@ -2,6 +2,7 @@ import { FEATURES } from "../../../config/features.config.js";
 import { SIZES, MEASUREMENTS, PRODUCT_KINDS, inferProductKind } from "../../../utils/variation.util.js";
 import { DEFAULT_PRODUCT_KIND } from "../../../config/shop.config.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { renderImage } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -368,11 +369,40 @@ export function prepareProductFormData(product, { categoryOptions = [], tagOptio
     relatedPostCount ? `${relatedPostCount} povezan${relatedPostCount === 1 ? "" : "ih"} post${relatedPostCount === 1 ? "" : "ova"}` : null,
   ].filter(Boolean);
 
+  // The edit form is long, so it is split into steps like the blog post form (applyFormSteps ->
+  // public/js/admin-form-steps.js). Fields are first put in step order, then each step is marked at
+  // its first field. Without JavaScript the steps are plain titled sections.
+  const STEP_ORDER = [
+    "name", "sku", "brand", "shortDescription",
+    "longDescription", "faq",
+    "categories", "tags",
+    "variations", "shippingClass", "priceOnRequest", "madeToOrder",
+    "relatedProducts", "crossSellProducts", "relatedServices", "relatedPosts",
+    "productImage", "imageDesc", "badge", "isActive",
+  ];
+  const rank = (name) => {
+    const i = STEP_ORDER.indexOf(name);
+    return i === -1 ? STEP_ORDER.length : i;
+  };
+  const ordered = foldDelivery(fields, values)
+    .map((f, i) => ({ f, i }))
+    .sort((a, b) => rank(a.f.name) - rank(b.f.name) || a.i - b.i)
+    .map(({ f }) => f);
+  const stepped = applyFormSteps(ordered, [
+    { title: "Osnovno" },
+    { title: "Opis i pitanja", first: "longDescription" },
+    { title: "Kategorije i oznake", first: "categories" },
+    { title: "Varijante i prodaja", first: "variations" },
+    { title: "Povezani sadržaj", first: "relatedProducts" },
+    { title: "Slika i objava", first: "productImage" },
+  ]);
+
   return {
     formAction: `/admin/proizvodi/${product.id}`,
     formEnctype: "multipart/form-data",
     isEdit: true,
-    fields: foldDelivery(fields, values),
+    fields: stepped.fields,
+    stepped: stepped.stepped,
     relatedSummary,
     submitLabel: "Sačuvaj izmene",
     cancelUrl: "/admin/proizvodi",
