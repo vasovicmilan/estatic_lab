@@ -19,7 +19,8 @@ export async function findCampaignDocById(id, { session } = {}) {
 }
 
 export async function findCampaigns({ search = "", limit = 20, page = 1, filters = {}, sort = { createdAt: -1, _id: -1 }, session } = {}) {
-  const filter = { ...filters };
+  // an undefined value (e.g. no status chosen in the list filter) would otherwise match "status is null" and hide every campaign
+  const filter = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined));
   if (search) filter.$or = [{ title: { $regex: search, $options: "i" } }, { subject: { $regex: search, $options: "i" } }];
 
   const resolvedLimit = resolveLimit(limit);
