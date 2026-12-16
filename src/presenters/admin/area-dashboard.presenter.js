@@ -25,6 +25,7 @@ export function prepareBlogDashboardData({ stats, scheduled, drafts, top, recent
     quickLinks: [
       { label: "Novi članak", url: "/admin/blog/dodavanje", icon: "bi-plus-lg", primary: true },
       { label: "Svi članci", url: "/admin/blog", icon: "bi-list-ul" },
+      { label: "Analitika", url: "/admin/pregled/blog/analitika", icon: "bi-bar-chart-line" },
       { label: "Kategorije", url: "/admin/kategorije", icon: "bi-tags" },
     ],
     sections: [

@@ -136,3 +136,15 @@ Podsetnici korpe rade samo uz modul prodavnice, svako jutro u 7:30 i 7:40 (po vr
 - **AI efekat nije izmeren** (vidi sekciju 2).
 - **Strukturirani podaci i `robots.txt` pregledani su po modulima** (tip firme, `Disallow` za zakazivanje), ali nisu provereni spoljnim alatom za validaciju posle svake izmene. Vredi povremeno proveriti ključne stranice u Googleovom testu bogatih rezultata.
 - Pravni tekstovi (politika privatnosti, uslovi) su polazna tačka i moraju ih pregledati pravnik, posebno deo o newsletter-u i kolačićima.
+
+## Analitika bloga
+
+Stranica `/admin/pregled/blog/analitika` (modul blog + dozvola `manage_blog`, kao „Pregled bloga“; link je u navigaciji i na pregledu bloga). Računa se uživo iz objavljenih članaka, ništa se ne čuva:
+
+- **Objavljivanje** — članci po statusu, objave po mesecima (poslednjih 12 + zakazane u naredna 2 meseca), objavljeno u 30 dana, pretplatnici sa bloga.
+- **Šta se čita** — najčitaniji članci i **pregleda po danu od objave** (članci mlađi od 7 dana se izostavljaju), tabela članaka sa proverom meta opisa, FAQ-a i linkova na ponudu.
+- **Teme i format** — prosek pregleda po kategoriji, tagovi, članci sa formatom (FAQ, tabela, video, galerija, slika, link na uslugu/proizvod/CTA) i bez njega, dužina čitanja.
+- **Od čitanja do akcije** — koje stranice članci najčešće promovišu (CTA i preporuke usluga/proizvoda), pretplatnici po članku (prijava iz footera sa `/blog/<slug>`, polje `sourceDetail`) i odakle dolaze svi pretplatnici u 90 dana.
+- **Kvalitet i SEO** — članci bez meta opisa, sa prekratkim opisom, bez SEO naslova, ključnih reči, isključeni iz indeksiranja, bez FAQ-a ili linka na ponudu, sa najčitanijim primerima.
+
+Ograničenja: `views` je zbirni brojač po članku (i botovi ga uvećavaju), bez istorije po danima, pa trend čitanosti kroz vreme nije dostupan; za to bi trebalo dnevno brojanje pregleda. Slojevi: `blog-analytics.repository.js` (agregacije, jedan lagan red po objavljenom članku), `blog-analytics.service.js` (računanje i poređenja), `blog-analytics.presenter.js` (labele i grafikoni), zajednička komponenta `views/admin/components/analytics-section.ejs`.

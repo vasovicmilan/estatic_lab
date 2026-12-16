@@ -19,57 +19,7 @@
   <% } %>
 
   <% data.sections.forEach(function(section) { %>
-    <section class="mb-5" id="<%= section.id %>">
-      <h2 class="h5 text-uppercase text-muted mb-3"><%= section.title %></h2>
-
-      <div class="row g-3 mb-4">
-        <% section.kpis.forEach(function(k) { %>
-          <div class="col-6 col-lg-4 col-xl-3">
-            <div class="card h-100"><div class="card-body">
-              <p class="text-muted small mb-1"><%= k.label %></p>
-              <p class="h4 mb-1"><%= k.value %></p>
-              <p class="small mb-0 text-<%= k.change.tone %>"><%= k.change.text %></p>
-              <% if (k.hint) { %><p class="text-muted small mb-0 mt-1"><%= k.hint %></p><% } %>
-            </div></div>
-          </div>
-        <% }) %>
-      </div>
-
-      <div class="row">
-        <% section.charts.forEach(function(ch) { %>
-          <div class="<%= ch.wide ? 'col-12' : 'col-12 col-xl-6' %>">
-            <%- include("../components/chart", { data: ch }) %>
-          </div>
-        <% }) %>
-      </div>
-
-      <% if (section.table && section.table.rows.length > 0) { %>
-        <div class="card mb-4">
-          <div class="card-header"><%= section.table.title %></div>
-          <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <% section.table.columns.forEach(function(col, i) { %><th class="<%= i === 0 ? '' : 'text-end' %>"><%= col %></th><% }) %>
-                </tr>
-              </thead>
-              <tbody>
-                <% section.table.rows.forEach(function(row) { %>
-                  <tr>
-                    <% row.forEach(function(cell, i) { %><td class="<%= i === 0 ? '' : 'text-end text-nowrap' %>"><%= cell %></td><% }) %>
-                  </tr>
-                <% }) %>
-              </tbody>
-            </table>
-          </div>
-          <% if (section.table.truncated > 0) { %>
-            <div class="card-footer text-muted small">Prikazano prvih <%= section.table.rows.length %>, još <%= section.table.truncated %> nije prikazano.</div>
-          <% } %>
-        </div>
-      <% } else if (section.table) { %>
-        <p class="text-muted small">Nema podataka za tabelu „<%= section.table.title %>“ u ovom periodu.</p>
-      <% } %>
-    </section>
+    <%- include("../components/analytics-section", { data: section }) %>
   <% }) %>
 </main>
 

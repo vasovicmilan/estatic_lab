@@ -136,3 +136,15 @@ Cart reminders run only with the shop module, every morning at 7:30 and 7:40 (in
 - **The AI effect is not measured** (see section 2).
 - **Structured data and `robots.txt` are reviewed per module** (business type, `Disallow` for booking) but are not checked with an external validator after every change. It is worth occasionally checking key pages in Google's rich results test.
 - Legal texts (privacy policy, terms) are a starting point and must be reviewed by a lawyer, especially the parts about the newsletter and cookies.
+
+## Blog analytics
+
+`/admin/pregled/blog/analitika` (blog module + `manage_blog` permission, like the blog overview; linked from the navigation and from the overview). Computed live from published posts, nothing is stored:
+
+- **Publishing** - posts by status, posts per month (last 12 + scheduled in the next 2), published in 30 days, blog subscribers.
+- **What gets read** - top posts and **views per day since publishing** (posts younger than 7 days are left out), a post table with meta description, FAQ and offer-link checks.
+- **Topics and format** - average views per category, tags, posts with and without each format (FAQ, table, video, gallery, image, link to a service/product/CTA), reading length.
+- **From reading to action** - the pages posts promote most (CTAs and service/product references), subscribers per post (footer sign-up from `/blog/<slug>`, field `sourceDetail`) and where all subscribers came from in 90 days.
+- **Quality and SEO** - posts without a meta description, with a too short one, without SEO title or keywords, excluded from indexing, without FAQ or an offer link, with the most-read examples.
+
+Limits: `views` is a cumulative per-post counter (bots increment it too) with no per-day history, so a reading trend over time is not available; that would need a daily view counter. Layers: `blog-analytics.repository.js` (aggregations, one light row per published post), `blog-analytics.service.js` (computation and comparisons), `blog-analytics.presenter.js` (labels and charts), shared component `views/admin/components/analytics-section.ejs`.
