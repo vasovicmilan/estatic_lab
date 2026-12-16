@@ -36,6 +36,21 @@ export async function findPayoutRequests({ limit = 20, page = 1, filters = {}, s
   return { data, ...buildPaginationMeta({ total, page, limit }) };
 }
 
+/**
+ * Count and summed amount of payout requests per status for one earner type (or all types when
+ * null) - the summary cards above the admin payout list. Returns { requested|approved|paid|rejected:
+ * { count, sum } } with zeros for statuses that have no records.
+ */
+export async function sumPayoutTotalsByStatus(earnerType = null, { session } = {}) {
+  const rows = await PayoutRequest.aggregate([
+    ...(earnerType ? [{ $match: { earnerType } }] : []),
+    { $group: { _id: "$status", count: { $sum: 1 }, sum: { $sum: "$amount" } } },
+  ]).session(session || null);
+  const totals = Object.fromEntries(["requested", "approved", "paid", "rejected"].map((s) => [s, { count: 0, sum: 0 }]));
+  for (const row of rows) if (totals[row._id]) totals[row._id] = { count: row.count, sum: row.sum };
+  return totals;
+}
+
 // sum of amounts already requested/approved but not yet paid or rejected - needed
 // so a new request can't be made against money that's already spoken for by an
 // earlier pending request
@@ -96,6 +111,7 @@ export default {
   createPayoutRequest,
   findPayoutRequestById,
   findPayoutRequests,
+  sumPayoutTotalsByStatus,
   sumPendingRequestedAmount,
   sumPaidAmount,
   updatePayoutRequestById,

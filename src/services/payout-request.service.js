@@ -2,7 +2,7 @@ import eventEmitter from "../events/event.emitter.js";
 import payoutRepo from "../repositories/payout-request.repository.js";
 import commissionService from "./commission.service.js";
 import employeeService from "./employee.service.js";
-import { mapPayoutRequestsForAdminList, mapPayoutRequestForAdminDetail } from "../mappers/payout-request.mapper.js";
+import { mapPayoutRequestsForAdminList, mapPayoutRequestForAdminDetail, mapPayoutRequestForHistory } from "../mappers/payout-request.mapper.js";
 import { validationError, notFound, badRequest, conflict } from "../utils/error.util.js";
 import { logInfo } from "../utils/logger.util.js";
 
@@ -204,6 +204,28 @@ export async function getPayoutRequestById(requestId) {
   return mapPayoutRequestForAdminDetail(request);
 }
 
+/** Summary numbers per status for the admin payout list; earnerType "employee" | "partner" | null (all). */
+export async function getPayoutTotals(earnerType = null) {
+  if (earnerType && !["employee", "partner"].includes(earnerType)) validationError("earnerType");
+  const totals = await payoutRepo.sumPayoutTotalsByStatus(earnerType);
+  return {
+    ...totals,
+    // requested + approved: promised or asked for, money has not moved yet
+    pending: { count: totals.requested.count + totals.approved.count, sum: totals.requested.sum + totals.approved.sum },
+  };
+}
+
+/**
+ * Payout history shown on an employee's / partner's admin profile: the newest `limit` requests
+ * of every status (requested, approved, paid, rejected) with the admin note, plus the total count
+ * so the profile can link to the full list when there are more.
+ */
+export async function listPayoutHistoryForAdmin({ employee = null, partner = null, limit = 10 } = {}) {
+  if (!employee && !partner) validationError("earner");
+  const result = await payoutRepo.findPayoutRequests({ filters: { employee, partner }, limit, page: 1 });
+  return { data: result.data.map(mapPayoutRequestForHistory), total: result.total };
+}
+
 /**
  * The earner's own payout request history - a clean minimal shape distinct from
  * listPayoutRequests (which returns the admin-display shape: earnerType,
@@ -239,5 +261,7 @@ export default {
   rejectPayoutRequest,
   listPayoutRequests,
   listPayoutRequestsForEarner,
+  getPayoutTotals,
+  listPayoutHistoryForAdmin,
   getPayoutRequestById,
 };

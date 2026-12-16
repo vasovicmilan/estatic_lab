@@ -1,0 +1,28 @@
+<%# Payout history on an employee's / partner's profile. data: { rows, total, moreUrl } %>
+<% const d = data; const tones = { requested: 'warning', approved: 'info', paid: 'success', rejected: 'secondary' }; %>
+<% if (!d.rows.length) { %>
+  <p class="text-muted small mb-0">Još nema evidentiranih isplata.</p>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-2">
+      <thead><tr><th>Zatraženo</th><th>Iznos</th><th>Status</th><th>Isplaćeno</th><th>Napomena</th><th></th></tr></thead>
+      <tbody>
+        <% d.rows.forEach(function(r) { %>
+          <tr>
+            <td class="text-nowrap"><%= r.zatrazeno %></td>
+            <td class="text-nowrap fw-semibold"><%= r.iznos %></td>
+            <td><span class="badge text-bg-<%= tones[r.statusRaw] || 'light' %> fw-normal"><%= r.status %></span></td>
+            <td class="text-nowrap"><%= r.isplaceno || '—' %></td>
+            <td><%= r.napomena || '—' %></td>
+            <td class="text-end"><a href="<%= r.url %>" class="btn btn-sm btn-outline-secondary" title="Detalji isplate" aria-label="Detalji isplate"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (d.total > d.rows.length) { %>
+    <p class="small mb-0"><a href="<%= d.moreUrl %>">Prikaži svih <%= d.total %> isplata</a></p>
+  <% } else if (d.moreUrl) { %>
+    <p class="small mb-0"><a href="<%= d.moreUrl %>">Otvori u listi isplata</a></p>
+  <% } %>
+<% } %>

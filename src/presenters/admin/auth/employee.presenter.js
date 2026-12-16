@@ -64,7 +64,7 @@ export function prepareEmployeeListData(result, query = {}) {
   };
 }
 
-export function prepareEmployeeDetailsData(employee, balance = null) {
+export function prepareEmployeeDetailsData(employee, balance = null, payoutHistory = null) {
   return {
     backUrl: "/admin/zaposleni",
     editUrl: `/admin/zaposleni/izmena/${employee.id}`,
@@ -89,6 +89,21 @@ export function prepareEmployeeDetailsData(employee, balance = null) {
         type: "table",
         rows: employee.radnoVreme.map((wh) => ({ label: wh.dan, value: wh.termini.join(", ") || "Neradni dan" })),
       },
+      // shown whenever the person has payout records (even if they are on a salary now), or is on commission
+      ...(payoutHistory && (payoutHistory.total > 0 || balance)
+        ? [
+            {
+              title: "Istorija isplata",
+              type: "custom",
+              content: "payout-history-table",
+              data: {
+                rows: payoutHistory.data,
+                total: payoutHistory.total,
+                moreUrl: `/admin/isplate/zaposleni?employeeId=${encodeURIComponent(employee.id)}`,
+              },
+            },
+          ]
+        : []),
     ],
     sidebar: [
       {

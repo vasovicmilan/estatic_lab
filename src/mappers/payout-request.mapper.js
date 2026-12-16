@@ -28,6 +28,15 @@ function getEarnerName(request) {
   return "Nepoznato";
 }
 
+// Admin profile page of whoever the payout belongs to (employee or partner), or null when the
+// record has no live reference (e.g. the employee was deleted - the snapshot name still shows).
+function getEarnerProfileUrl(request) {
+  const ref = request.earnerType === "employee" ? request.employee : request.partner;
+  const id = ref && typeof ref === "object" && ref._id ? ref._id : ref;
+  if (!id) return null;
+  return `/admin/${request.earnerType === "employee" ? "zaposleni" : "partneri"}/detalji/${id.toString()}`;
+}
+
 export function mapPayoutRequestForAdminShort(request) {
   return {
     id: request._id.toString(),
@@ -37,6 +46,24 @@ export function mapPayoutRequestForAdminShort(request) {
     status: translateStatus(request.status),
     statusRaw: request.status,
     zatrazeno: formatDateTime(request.requestedAt || request.createdAt),
+    isplaceno: request.paidAt ? formatDateTime(request.paidAt) : null,
+  };
+}
+
+/**
+ * One row of the payout history on an employee's / partner's admin profile: no earner columns
+ * (the page is already about that person), but the admin note and a link to the full request.
+ */
+export function mapPayoutRequestForHistory(request) {
+  return {
+    id: request._id.toString(),
+    url: `/admin/isplate/detalji/${request._id.toString()}`,
+    iznos: formatMoney(request.amount),
+    status: translateStatus(request.status),
+    statusRaw: request.status,
+    zatrazeno: formatDateTime(request.requestedAt || request.createdAt),
+    isplaceno: request.paidAt ? formatDateTime(request.paidAt) : null,
+    napomena: request.adminNote || null,
   };
 }
 
@@ -50,6 +77,7 @@ export function mapPayoutRequestForAdminDetail(request) {
     id: request._id.toString(),
     earnerType: request.earnerType === "employee" ? "Zaposleni" : "Partner",
     earnerName: getEarnerName(request),
+    earnerProfileUrl: getEarnerProfileUrl(request),
     iznos: formatMoney(request.amount),
     status: translateStatus(request.status),
     statusRaw: request.status,
@@ -63,4 +91,4 @@ export function mapPayoutRequestForAdminDetail(request) {
   };
 }
 
-export default { mapPayoutRequestForAdminShort, mapPayoutRequestsForAdminList, mapPayoutRequestForAdminDetail, translateStatus };
+export default { mapPayoutRequestForHistory, mapPayoutRequestForAdminShort, mapPayoutRequestsForAdminList, mapPayoutRequestForAdminDetail, translateStatus };

@@ -71,7 +71,8 @@ export async function partnerDetails(req, res, next) {
       categoryNamesById = Object.fromEntries(categories.map((c) => [c.id, c.naziv]));
     }
 
-    const viewData = preparePartnerDetailsData(partner, balance, coupons, commissionsResult.data, categoryNamesById);
+    const payoutHistory = await payoutRequestService.listPayoutHistoryForAdmin({ partner: partnerId, limit: 10 });
+    const viewData = preparePartnerDetailsData(partner, balance, coupons, commissionsResult.data, categoryNamesById, payoutHistory);
 
     return res.render("admin/_details", {
       pageTitle: `Partner - ${partner.korisnik.imePrezime}`,

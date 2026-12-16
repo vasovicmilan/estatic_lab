@@ -63,7 +63,8 @@ export async function employeeDetails(req, res, next) {
     const { employeeId } = req.params;
     const employee = await employeeService.getEmployeeById(employeeId, "admin", "detail");
     const balance = employee.nacinIsplate === "Provizija" ? await payoutRequestService.getBalance("employee", employeeId) : null;
-    const viewData = prepareEmployeeDetailsData(employee, balance);
+    const payoutHistory = await payoutRequestService.listPayoutHistoryForAdmin({ employee: employeeId, limit: 10 });
+    const viewData = prepareEmployeeDetailsData(employee, balance, payoutHistory);
 
     return res.render("admin/_details", {
       pageTitle: `Zaposleni - ${employee.korisnik.imePrezime}`,

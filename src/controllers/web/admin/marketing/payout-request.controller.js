@@ -10,14 +10,27 @@ import { logError, logInfo, logWarn } from "../../../../utils/logger.util.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 
-export async function listPayoutRequests(req, res, next) {
+// "Svi" (/admin/isplate) keeps the earnerType filter; /admin/isplate/partneri and /zaposleni are the
+// same list fixed to one type, with their own totals and columns (see the presenter).
+export const listPayoutRequests = (req, res, next) => renderPayoutList(req, res, next, null);
+export const listPartnerPayouts = (req, res, next) => renderPayoutList(req, res, next, "partner");
+export const listEmployeePayouts = (req, res, next) => renderPayoutList(req, res, next, "employee");
+
+const LIST_TITLES = {
+  partner: { title: "Isplate partnerima", description: "Zahtevi za isplatu i isplate provizije partnerima" },
+  employee: { title: "Isplate zaposlenima", description: "Zahtevi za isplatu i isplate provizije zaposlenima" },
+  all: { title: "Isplate", description: "Zahtevi za isplatu provizije" },
+};
+
+async function renderPayoutList(req, res, next, fixedType) {
   try {
-    const { status, earnerType, partnerId, employeeId, page = 1, limit } = req.query;
+    const { status, earnerType: queryType, partnerId, employeeId, page = 1, limit } = req.query;
+    const earnerType = fixedType || queryType || undefined;
 
     const result = await payoutRequestService.listPayoutRequests({
       filters: {
         status: status || undefined,
-        earnerType: earnerType || undefined,
+        earnerType,
         partner: partnerId || undefined,
         employee: employeeId || undefined,
       },
@@ -26,11 +39,13 @@ export async function listPayoutRequests(req, res, next) {
       sort: resolveAdminSort(req.query, SORT_MAP),
     });
 
-    const viewData = preparePayoutRequestListData(result, req.query);
+    const totals = await payoutRequestService.getPayoutTotals(fixedType);
+    const viewData = preparePayoutRequestListData(result, req.query, { earnerType: fixedType, totals });
+    const titles = LIST_TITLES[fixedType || "all"];
 
     return res.render("admin/_list", {
-      pageTitle: "Isplate",
-      pageDescription: "Zahtevi za isplatu provizije",
+      pageTitle: titles.title,
+      pageDescription: titles.description,
       data: viewData,
     });
   } catch (error) {

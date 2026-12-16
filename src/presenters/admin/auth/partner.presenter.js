@@ -82,7 +82,7 @@ export function preparePartnerListData(result, query = {}) {
   };
 }
 
-export function preparePartnerDetailsData(partner, balance = null, coupons = [], commissions = [], categoryNamesById = {}) {
+export function preparePartnerDetailsData(partner, balance = null, coupons = [], commissions = [], categoryNamesById = {}, payoutHistory = null) {
   return {
     backUrl: "/admin/partneri",
     editUrl: `/admin/partneri/izmena/${partner.id}`,
@@ -111,6 +111,20 @@ export function preparePartnerDetailsData(partner, balance = null, coupons = [],
               }))
             : [{ label: "Nema dodeljenih kodova", html: `<a href="/admin/kuponi/dodavanje">Kreiraj kupon za ovog partnera</a>` }],
       },
+      ...(payoutHistory
+        ? [
+            {
+              title: "Istorija isplata",
+              type: "custom",
+              content: "payout-history-table",
+              data: {
+                rows: payoutHistory.data,
+                total: payoutHistory.total,
+                moreUrl: `/admin/isplate/partneri?partnerId=${encodeURIComponent(partner.id)}`,
+              },
+            },
+          ]
+        : []),
       {
         title: "Poslednje provizije",
         type: "table",
@@ -153,11 +167,6 @@ export function preparePartnerDetailsData(partner, balance = null, coupons = [],
               type: "custom",
               content: "payout-record-form",
               data: { earnerType: "partner", earnerId: partner.id, available: formatPrice(balance.available), availableDisplay: formatMoney(balance.available) },
-            },
-            {
-              title: "Sve isplate",
-              type: "table",
-              rows: [{ label: "Istorija isplata", html: `<a href="/admin/isplate?partnerId=${encodeURIComponent(partner.id)}">Pogledaj sve isplate</a>` }],
             },
           ]
         : []),

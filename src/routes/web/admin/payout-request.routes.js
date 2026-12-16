@@ -8,6 +8,8 @@ const router = Router();
 const validateRequestId = mongoIdParamValidator("requestId", "zahteva za isplatu");
 
 router.get("/", PayoutRequestController.listPayoutRequests);
+router.get("/partneri", PayoutRequestController.listPartnerPayouts);
+router.get("/zaposleni", PayoutRequestController.listEmployeePayouts);
 router.get("/detalji/:requestId", validateRequestId, PayoutRequestController.payoutRequestDetails);
 
 router.post("/direktno", validateDirectPayoutRecord, PayoutRequestController.recordPayoutDirectly);

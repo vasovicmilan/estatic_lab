@@ -70,3 +70,26 @@ describe("payout-request.mapper", () => {
     });
   });
 });
+import { mapPayoutRequestForHistory, mapPayoutRequestForAdminDetail as mapDetail } from "../../../src/mappers/payout-request.mapper.js";
+
+describe("payout history mapping", () => {
+  const base = { _id: "64b000000000000000000001", earnerType: "partner", amount: 2500, status: "paid", requestedAt: new Date("2026-12-01T10:00:00Z"), paidAt: new Date("2026-12-03T10:00:00Z"), adminNote: "Gotovina" };
+
+  it("maps a history row with paid date, note and link", () => {
+    const row = mapPayoutRequestForHistory(base);
+    assert.equal(row.statusRaw, "paid");
+    assert.equal(row.url, "/admin/isplate/detalji/64b000000000000000000001");
+    assert.equal(row.napomena, "Gotovina");
+    assert.ok(row.isplaceno);
+  });
+
+  it("has no paid date for an unpaid request", () => {
+    assert.equal(mapPayoutRequestForHistory({ ...base, status: "requested", paidAt: null, adminNote: undefined }).isplaceno, null);
+  });
+
+  it("links the detail view to the partner or employee profile", () => {
+    assert.equal(mapDetail({ ...base, partner: { _id: "64b0000000000000000000aa", userId: { firstName: "A", lastName: "B" } } }).earnerProfileUrl, "/admin/partneri/detalji/64b0000000000000000000aa");
+    assert.equal(mapDetail({ ...base, earnerType: "employee", employee: "64b0000000000000000000bb", employeeSnapshot: { name: "Ime" } }).earnerProfileUrl, "/admin/zaposleni/detalji/64b0000000000000000000bb");
+    assert.equal(mapDetail({ ...base, earnerType: "employee", employee: null, employeeSnapshot: { name: "Ime" } }).earnerProfileUrl, null);
+  });
+});

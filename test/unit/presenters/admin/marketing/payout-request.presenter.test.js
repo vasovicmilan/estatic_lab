@@ -101,3 +101,48 @@ describe("preparePayoutRequestDetailsData - actionsByStatus", () => {
     assert.equal(view.breadcrumbs.at(-1).label, "Ana Anic");
   });
 });
+describe("preparePayoutRequestListData (tabs per earner type)", () => {
+  const empty = { data: [], page: 1, totalPages: 1 };
+  const totals = {
+    requested: { count: 1, sum: 1000 }, approved: { count: 1, sum: 2000 }, paid: { count: 3, sum: 9000 }, rejected: { count: 0, sum: 0 },
+    pending: { count: 2, sum: 3000 },
+  };
+
+  it("offers Svi / Partneri / Zaposleni tabs and marks the current one", () => {
+    const view = preparePayoutRequestListData(empty, {}, { earnerType: "partner", totals });
+    assert.deepEqual(view.tabs.map((t) => [t.label, t.url, t.active]), [
+      ["Svi", "/admin/isplate", false],
+      ["Partneri", "/admin/isplate/partneri", true],
+      ["Zaposleni", "/admin/isplate/zaposleni", false],
+    ]);
+    assert.equal(view.pagination.basePath, "/admin/isplate/partneri");
+  });
+
+  it("a typed tab drops the Tip column and filter and shows the paid date", () => {
+    const view = preparePayoutRequestListData(empty, {}, { earnerType: "employee", totals });
+    const keys = view.columns.map((c) => c.key);
+    assert.ok(!keys.includes("earnerType"));
+    assert.ok(keys.includes("isplaceno"));
+    assert.ok(!view.topbar.filters.some((f) => f.name === "earnerType"));
+  });
+
+  it("the Svi tab keeps the Tip column and filter", () => {
+    const view = preparePayoutRequestListData(empty, {}, { earnerType: null });
+    assert.ok(view.columns.some((c) => c.key === "earnerType"));
+    assert.ok(view.topbar.filters.some((f) => f.name === "earnerType"));
+    assert.equal(view.summary, null);
+  });
+
+  it("shows paid / pending / rejected totals and keeps the profile filters on submit", () => {
+    const view = preparePayoutRequestListData(empty, {}, { earnerType: "partner", totals });
+    assert.equal(view.summary.length, 3);
+    assert.equal(view.summary[1].count, 2);
+    assert.deepEqual(view.topbar.keepParams, ["partnerId", "employeeId"]);
+  });
+
+  it("links the earner name on the details page to the profile", () => {
+    const details = preparePayoutRequestDetailsData(buildMappedRequest({ earnerProfileUrl: "/admin/zaposleni/detalji/abc" }));
+    const row = details.sections[0].rows.find((r) => r.label === "Ime");
+    assert.match(row.html, /href="\/admin\/zaposleni\/detalji\/abc"/);
+  });
+});

@@ -132,3 +132,23 @@ describe("prepareEmployeeFormData", () => {
     assert.equal(editView.formAction, "/admin/zaposleni/e1");
   });
 });
+describe("prepareEmployeeDetailsData (payout history)", () => {
+  const history = { data: [{ id: "p1", url: "/admin/isplate/detalji/p1", iznos: "1.000 RSD", status: "Isplaćeno", statusRaw: "paid", zatrazeno: "01.12.", isplaceno: "02.12.", napomena: null }], total: 14 };
+  const find = (view) => view.sections.find((s) => s.title === "Istorija isplata");
+
+  it("shows the history with a link to the full list", () => {
+    const section = find(prepareEmployeeDetailsData(buildMappedEmployee(), null, history));
+    assert.equal(section.content, "payout-history-table");
+    assert.equal(section.data.rows.length, 1);
+    assert.equal(section.data.moreUrl, "/admin/isplate/zaposleni?employeeId=" + buildMappedEmployee().id);
+  });
+
+  it("is hidden for someone with no payouts and no commission balance", () => {
+    assert.equal(find(prepareEmployeeDetailsData(buildMappedEmployee(), null, { data: [], total: 0 })), undefined);
+    assert.equal(find(prepareEmployeeDetailsData(buildMappedEmployee())), undefined);
+  });
+
+  it("stays visible for a salaried employee who has old payouts", () => {
+    assert.ok(find(prepareEmployeeDetailsData(buildMappedEmployee(), null, history)));
+  });
+});

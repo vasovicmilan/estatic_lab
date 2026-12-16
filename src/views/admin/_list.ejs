@@ -24,13 +24,35 @@
     </div>
   </div>
 
+  <% if (data.tabs && data.tabs.length > 0) { %>
+    <ul class="nav nav-tabs mb-3">
+      <% data.tabs.forEach(function(tab) { %>
+        <li class="nav-item"><a class="nav-link<%= tab.active ? ' active' : '' %>"<%- tab.active ? ' aria-current="page"' : '' %> href="<%= tab.url %>"><%= tab.label %></a></li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <% if (data.summary && data.summary.length > 0) { %>
+    <div class="row g-2 mb-4">
+      <% data.summary.forEach(function(card) { %>
+        <div class="col-12 col-md-4">
+          <div class="border rounded p-3 border-<%= card.tone || 'secondary' %>-subtle">
+            <div class="text-muted small"><%= card.label %></div>
+            <div class="fs-5 fw-bold"><%= card.value %></div>
+            <div class="text-muted small"><%= card.count %> <%= card.count === 1 ? 'zahtev' : 'zahteva' %></div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
   <% if (data.topbar && data.topbar.filters && data.topbar.filters.length > 0) { %>
     <div class="card mb-4">
       <div class="card-body">
         <form method="GET" class="row g-3 align-items-end">
           <% if (data.pagination && data.pagination.query) {
                const filterNames = data.topbar.filters.map(function(f) { return f.name; });
-               ['limit', 'sortBy', 'sortDir'].forEach(function(keep) {
+               ['limit', 'sortBy', 'sortDir'].concat(data.topbar.keepParams || []).forEach(function(keep) {
                  if (data.pagination.query[keep] && !filterNames.includes(keep)) { %>
             <input type="hidden" name="<%= keep %>" value="<%= data.pagination.query[keep] %>">
           <% } }) } %>

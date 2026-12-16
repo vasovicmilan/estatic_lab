@@ -189,3 +189,17 @@ describe("preparePartnerFormData", () => {
     assert.equal(editView.isEdit, true);
   });
 });
+describe("preparePartnerDetailsData (payout history)", () => {
+  it("shows the history section with a link to the partner's payouts", () => {
+    const partner = buildMappedPartner();
+    const view = preparePartnerDetailsData(partner, null, [], [], {}, { data: [], total: 0 });
+    const section = view.sections.find((s) => s.title === "Istorija isplata");
+    assert.equal(section.content, "payout-history-table");
+    assert.equal(section.data.moreUrl, `/admin/isplate/partneri?partnerId=${partner.id}`);
+  });
+
+  it("no longer carries the old link-only 'Sve isplate' box", () => {
+    const view = preparePartnerDetailsData(buildMappedPartner(), { earned: 0, paid: 0, reserved: 0, available: 0 });
+    assert.equal(view.sidebar.find((s) => s.title === "Sve isplate"), undefined);
+  });
+});
