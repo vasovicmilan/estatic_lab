@@ -16,32 +16,48 @@
     }
     var suffix = cfg.valueSuffix || "";
     var pie = cfg.type === "doughnut" || cfg.type === "pie";
+    var horizontal = !!cfg.horizontal;
+    var valueOf = function (item) {
+      return horizontal ? item.parsed.x : item.parsed.y;
+    };
+
+    // value axis: whole numbers only (counts of 0-2 used to get ticks like 0.5 rounded to "1, 1, 0, 0")
+    var valueAxis = { stacked: !!cfg.stacked, beginAtZero: true, ticks: { precision: 0, callback: function (v) { return fmt(v, ""); } } };
+    var categoryAxis = { stacked: !!cfg.stacked };
+
     new Chart(canvas, {
       type: cfg.type,
       data: { labels: cfg.labels, datasets: cfg.datasets },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        indexAxis: cfg.horizontal ? "y" : "x",
-        interaction: { mode: "index", intersect: false },
+        indexAxis: horizontal ? "y" : "x",
+        // bars: hover a whole row/column and see every status; donut: hover the slice itself
+        interaction: pie ? { mode: "nearest", intersect: true } : { mode: "index", axis: horizontal ? "y" : "x", intersect: false },
         plugins: {
           legend: { display: pie || cfg.datasets.length > 1, position: "bottom" },
           tooltip: {
+            // do not list statuses that are 0 for the hovered row (a service with 5 statuses used to show 4 zeros)
+            filter: function (item) {
+              return pie ? true : valueOf(item) !== 0;
+            },
             callbacks: {
-              label: function (ctx) {
-                if (pie) return ctx.label + ": " + fmt(ctx.parsed, suffix);
-                var v = cfg.horizontal ? ctx.parsed.x : ctx.parsed.y;
-                return ctx.dataset.label + ": " + fmt(v, suffix);
+              label: function (item) {
+                if (pie) return item.label + ": " + fmt(item.parsed, suffix);
+                return item.dataset.label + ": " + fmt(valueOf(item), suffix);
+              },
+              // stacked charts: total of the hovered row/column
+              footer: function (items) {
+                if (pie || !cfg.stacked || items.length < 2) return "";
+                var total = items.reduce(function (sum, item) {
+                  return sum + valueOf(item);
+                }, 0);
+                return "Ukupno: " + fmt(total, suffix);
               },
             },
           },
         },
-        scales: pie
-          ? {}
-          : {
-              x: { stacked: !!cfg.stacked, beginAtZero: true, ticks: cfg.horizontal ? { callback: function (v) { return fmt(v, ""); } } : {} },
-              y: { stacked: !!cfg.stacked, beginAtZero: true, ticks: cfg.horizontal ? {} : { callback: function (v) { return fmt(v, ""); } } },
-            },
+        scales: pie ? {} : { x: horizontal ? valueAxis : categoryAxis, y: horizontal ? categoryAxis : valueAxis },
       },
     });
   });
