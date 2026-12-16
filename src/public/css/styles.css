@@ -2002,3 +2002,9 @@ summary.ve-title { cursor: pointer; margin: 0; }
 /* product cards in two columns on phones: price stays on one line, the button moves under it */
 .product-card .price-mono { white-space: nowrap; }
 .product-card .card-body > .border-top { flex-wrap: wrap; }
+
+/* Chart.js canvas wrapper (views/admin/components/chart.ejs): fixed height, chart fills it */
+.admin-chart {
+  position: relative;
+  height: 260px;
+}

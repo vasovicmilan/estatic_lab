@@ -215,6 +215,30 @@ export async function getPayoutTotals(earnerType = null) {
   };
 }
 
+const MONTH_NAMES = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
+
+/**
+ * Paid amounts for the last `months` calendar months (oldest first, empty months = 0), split into
+ * partner / employee series; earnerType narrows it to one of them. Feeds the admin payout chart.
+ */
+export async function getPaidByMonth({ earnerType = null, months = 12, now = new Date() } = {}) {
+  if (earnerType && !["employee", "partner"].includes(earnerType)) validationError("earnerType");
+  const keys = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    keys.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: `${MONTH_NAMES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}` });
+  }
+  const since = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+  since.setDate(since.getDate() - 1); // one day of slack for the Belgrade/UTC offset; months outside `keys` are ignored
+  const rows = await payoutRepo.sumPaidByMonth(since, earnerType);
+  const series = (type) => keys.map(({ key }) => rows.filter((r) => r.month === key && r.earnerType === type).reduce((a, r) => a + r.sum, 0));
+  return {
+    labels: keys.map((k) => k.label),
+    partner: series("partner"),
+    employee: series("employee"),
+  };
+}
+
 /**
  * Payout history shown on an employee's / partner's admin profile: the newest `limit` requests
  * of every status (requested, approved, paid, rejected) with the admin note, plus the total count
@@ -262,6 +286,7 @@ export default {
   listPayoutRequests,
   listPayoutRequestsForEarner,
   getPayoutTotals,
+  getPaidByMonth,
   listPayoutHistoryForAdmin,
   getPayoutRequestById,
 };

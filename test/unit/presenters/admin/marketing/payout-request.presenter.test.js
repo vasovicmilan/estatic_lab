@@ -146,3 +146,27 @@ describe("preparePayoutRequestListData (tabs per earner type)", () => {
     assert.match(row.html, /href="\/admin\/zaposleni\/detalji\/abc"/);
   });
 });
+
+describe("preparePayoutRequestListData (monthly chart)", () => {
+  const empty = { data: [], page: 1, totalPages: 1 };
+  const monthly = { labels: ["nov 26", "dec 26"], partner: [1000, 0], employee: [0, 500] };
+
+  it("stacks partners and employees on the Svi tab", () => {
+    const { chart } = preparePayoutRequestListData(empty, {}, { earnerType: null, monthly });
+    assert.deepEqual(chart.datasets.map((d) => d.label), ["Partneri", "Zaposleni"]);
+    assert.equal(chart.stacked, true);
+    assert.equal(chart.empty, false);
+  });
+
+  it("a typed tab charts only its own series", () => {
+    const { chart } = preparePayoutRequestListData(empty, {}, { earnerType: "employee", monthly });
+    assert.deepEqual(chart.datasets.map((d) => d.label), ["Zaposleni"]);
+    assert.equal(chart.stacked, false);
+  });
+
+  it("flags an all-zero chart as empty and omits the chart without data", () => {
+    const zero = { labels: ["dec 26"], partner: [0], employee: [0] };
+    assert.equal(preparePayoutRequestListData(empty, {}, { monthly: zero }).chart.empty, true);
+    assert.equal(preparePayoutRequestListData(empty, {}, {}).chart, null);
+  });
+});

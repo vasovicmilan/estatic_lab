@@ -17,12 +17,31 @@ function summaryCard(label, bucket, tone) {
   return { label, value: formatMoney(bucket.sum), count: bucket.count, tone };
 }
 
+const CHART_COLORS = { partner: "#0d6efd", employee: "#198754" };
+
+/** Chart.js config (rendered by components/chart.ejs): paid per month, stacked partner/employee on the "Svi" tab. */
+function buildMonthlyChart(monthly, earnerType) {
+  const datasets = [];
+  if (earnerType !== "employee") datasets.push({ label: "Partneri", data: monthly.partner, backgroundColor: CHART_COLORS.partner });
+  if (earnerType !== "partner") datasets.push({ label: "Zaposleni", data: monthly.employee, backgroundColor: CHART_COLORS.employee });
+  const hasData = datasets.some((d) => d.data.some((v) => v > 0));
+  return {
+    title: "Isplaćeno po mesecima (poslednjih 12)",
+    type: "bar",
+    labels: monthly.labels,
+    datasets,
+    stacked: datasets.length > 1,
+    valueSuffix: " RSD",
+    empty: !hasData,
+  };
+}
+
 /**
  * Payout list. `earnerType` ("partner" | "employee" | null = all) is the tab the admin is on: a
  * typed tab drops the "Tip" column and filter (it would be the same on every row), adds the paid
  * date, and shows its own totals. `totals` comes from payoutRequestService.getPayoutTotals.
  */
-export function preparePayoutRequestListData(result, query = {}, { earnerType = null, totals = null } = {}) {
+export function preparePayoutRequestListData(result, query = {}, { earnerType = null, totals = null, monthly = null } = {}) {
   const basePath = LIST_PATHS[earnerType] || "/admin/isplate";
   const tabs = [
     { label: "Svi", url: "/admin/isplate", active: !earnerType },
@@ -77,6 +96,7 @@ export function preparePayoutRequestListData(result, query = {}, { earnerType = 
     actions: [{ type: "view", url: "/admin/isplate/detalji/", icon: "eye" }],
     pagination: buildAdminPagination(result, { basePath, query }),
     tabs,
+    chart: monthly ? buildMonthlyChart(monthly, earnerType) : null,
     summary: totals
       ? [
           summaryCard("Isplaćeno ukupno", totals.paid, "success"),

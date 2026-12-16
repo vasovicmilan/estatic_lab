@@ -51,6 +51,20 @@ export async function sumPayoutTotalsByStatus(earnerType = null, { session } = {
   return totals;
 }
 
+/** Paid amounts per month (by paidAt, Belgrade time) and earner type since `since`: [{ month: "2026-12", earnerType, sum }]. */
+export async function sumPaidByMonth(since, earnerType = null, { session } = {}) {
+  return PayoutRequest.aggregate([
+    { $match: { status: "paid", paidAt: { $gte: since }, ...(earnerType ? { earnerType } : {}) } },
+    {
+      $group: {
+        _id: { month: { $dateToString: { format: "%Y-%m", date: "$paidAt", timezone: "Europe/Belgrade" } }, earnerType: "$earnerType" },
+        sum: { $sum: "$amount" },
+      },
+    },
+    { $project: { _id: 0, month: "$_id.month", earnerType: "$_id.earnerType", sum: 1 } },
+  ]).session(session || null);
+}
+
 // sum of amounts already requested/approved but not yet paid or rejected - needed
 // so a new request can't be made against money that's already spoken for by an
 // earlier pending request
@@ -112,6 +126,7 @@ export default {
   findPayoutRequestById,
   findPayoutRequests,
   sumPayoutTotalsByStatus,
+  sumPaidByMonth,
   sumPendingRequestedAmount,
   sumPaidAmount,
   updatePayoutRequestById,

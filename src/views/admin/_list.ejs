@@ -46,6 +46,10 @@
     </div>
   <% } %>
 
+  <% if (data.chart) { %>
+    <%- include("components/chart", { data: data.chart }) %>
+  <% } %>
+
   <% if (data.topbar && data.topbar.filters && data.topbar.filters.length > 0) { %>
     <div class="card mb-4">
       <div class="card-body">
@@ -179,4 +183,8 @@
   <%- include("../includes/pagination", { pagination: data.pagination }) %>
 </main>
 
+<% if (data.chart && !data.chart.empty) { %>
+<script src="/js/chart.umd.min.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<script src="/js/admin-charts.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<% } %>
 <%- include("../includes/footer") %>

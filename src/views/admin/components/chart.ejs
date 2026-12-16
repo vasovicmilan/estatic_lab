@@ -1,0 +1,14 @@
+<%# Chart.js chart. data: { title, type, labels, datasets, stacked?, valueSuffix?, empty? }; drawn by /js/admin-charts.js (no inline script, CSP-safe) %>
+<% const ch = data; %>
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h6 mb-3"><%= ch.title %></h2>
+    <% if (ch.empty) { %>
+      <p class="text-muted small mb-0">Još nema podataka za prikaz.</p>
+    <% } else { %>
+      <div class="admin-chart">
+        <canvas data-chart="<%= JSON.stringify({ type: ch.type, labels: ch.labels, datasets: ch.datasets, stacked: !!ch.stacked, valueSuffix: ch.valueSuffix || '' }) %>" role="img" aria-label="<%= ch.title %>"></canvas>
+      </div>
+    <% } %>
+  </div>
+</div>

@@ -40,7 +40,8 @@ async function renderPayoutList(req, res, next, fixedType) {
     });
 
     const totals = await payoutRequestService.getPayoutTotals(fixedType);
-    const viewData = preparePayoutRequestListData(result, req.query, { earnerType: fixedType, totals });
+    const monthly = await payoutRequestService.getPaidByMonth({ earnerType: fixedType });
+    const viewData = preparePayoutRequestListData(result, req.query, { earnerType: fixedType, totals, monthly });
     const titles = LIST_TITLES[fixedType || "all"];
 
     return res.render("admin/_list", {

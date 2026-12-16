@@ -8,6 +8,36 @@ import * as payoutService from "../../../src/services/payout-request.service.js"
 import { buildPayoutRequest, id } from "../../helpers/factories.js";
 
 describe("payout-request.service", () => {
+  describe("getPaidByMonth", () => {
+    const now = new Date(2026, 11, 16); // Dec 2026
+
+    it("returns 12 months oldest first, zero-filled, split by earner type", async (t) => {
+      t.mock.method(payoutRepo, "sumPaidByMonth", async () => [
+        { month: "2026-12", earnerType: "partner", sum: 3000 },
+        { month: "2026-12", earnerType: "employee", sum: 500 },
+        { month: "2026-10", earnerType: "partner", sum: 1000 },
+        { month: "2020-01", earnerType: "partner", sum: 99999 }, // outside the window: ignored
+      ]);
+
+      const r = await payoutService.getPaidByMonth({ now });
+
+      assert.equal(r.labels.length, 12);
+      assert.equal(r.labels[0], "jan 26");
+      assert.equal(r.labels[11], "dec 26");
+      assert.equal(r.partner[11], 3000);
+      assert.equal(r.partner[9], 1000);
+      assert.equal(r.employee[11], 500);
+      assert.equal(r.partner.reduce((a, b) => a + b, 0), 4000);
+    });
+
+    it("passes the earner type through and rejects an unknown one", async (t) => {
+      const m = t.mock.method(payoutRepo, "sumPaidByMonth", async () => []);
+      await payoutService.getPaidByMonth({ earnerType: "partner", now });
+      assert.equal(m.mock.calls[0].arguments[1], "partner");
+      await assert.rejects(() => payoutService.getPaidByMonth({ earnerType: "robot", now }), (err) => err.statusCode === 400);
+    });
+  });
+
   describe("getBalance", () => {
     it("rejects an earnerType that isn't 'employee' or 'partner'", async () => {
       await assert.rejects(() => payoutService.getBalance("robot", id().toString()), (err) => err.statusCode === 400);
