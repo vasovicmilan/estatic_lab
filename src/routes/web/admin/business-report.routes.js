@@ -4,6 +4,7 @@ import * as BusinessReportController from "../../../controllers/web/admin/report
 const router = Router();
 
 router.get("/", BusinessReportController.businessReportDashboard);
+router.get("/analitika", BusinessReportController.businessAnalytics);
 router.get("/istorija/:periodType", BusinessReportController.businessReportHistoryList);
 router.get("/istorija/:periodType/:periodKey", BusinessReportController.businessReportDetail);
 router.get("/istorija/:periodType/:periodKey/pdf", BusinessReportController.businessReportDownloadPdf);

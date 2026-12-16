@@ -58,3 +58,18 @@ A voucher is a paid item, not a discount. Therefore:
 - Voucher money is counted **when it is issued** (`amountPaid`, cancelled ones excluded) and enters total revenue as its own "Vouchers" line. An appointment paid with a voucher only carries the client's top-up, so nothing is counted twice.
 - Voucher redemptions are **not** part of the coupons' "discount given" nor of package discounts; packages paid with a voucher get a separate "covered by voucher" amount (`voucherCovered`).
 - The "Vouchers" block shows issued, paid and redeemed value; it appears on the overview, in the email and in the PDF. If the coupons module is off, vouchers are not counted in the total.
+
+## Analytics (live, with charts)
+
+`/admin/poslovni-izvestaji/analitika` (same `view_business_reports` permission as the other reports) is separate from the stored reports: **nothing is persisted**, the numbers are computed live for the chosen period (30 days, 90 days, current month, 6 or 12 months) and each is compared with the equally long period before it (▲/▼ percent; for cancellations a drop is good, so it is green).
+
+The focus is **status** - what was done, what is only booked, what was lost:
+
+- **Appointments and services** - completed / booked (pending + confirmed) / cancelled / rejected / no-show; over time, per service (stacked bars + table with the lost share), lost value at list price, who cancels or rejects (client, admin, therapist, system), calendar load by weekday and hour.
+- **Packages** - active / used up / expired / cancelled, per package with session usage and amount collected excluding cancelled.
+- **Shop and products** - done (completed + delivered) / in progress / cancelled / returned and refunded; per product in units, with revenue of completed orders.
+- **Coupons** - redemptions and discount given over time, where they are used (appointments, packages, orders), origin (manual, wheel, voucher), most used codes, and how many redemptions were given back because of cancellations.
+
+Time boundaries and day/month bucketing use the business timezone. Appointments are counted by appointment day, orders and packages by creation day, coupons by redemption day. Sections of disabled modules (booking, shop, coupons) are neither computed nor shown.
+
+Layers: aggregations in `business-analytics.repository.js`; orchestration, comparison and status grouping in `business-analytics.service.js`; formatting and chart configs in `business-analytics.presenter.js`. Charts use Chart.js (`src/public/js/chart.umd.min.js`) through `views/admin/components/chart.ejs`.

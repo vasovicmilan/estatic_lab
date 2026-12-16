@@ -2008,3 +2008,7 @@ summary.ve-title { cursor: pointer; margin: 0; }
   position: relative;
   height: 260px;
 }
+
+.admin-chart--tall {
+  height: 420px;
+}

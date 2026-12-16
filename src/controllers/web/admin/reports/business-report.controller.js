@@ -1,4 +1,7 @@
 import businessReportService from "../../../../services/business-report.service.js";
+import businessAnalyticsService from "../../../../services/business-analytics.service.js";
+import { FEATURES } from "../../../../config/features.config.js";
+import { prepareBusinessAnalyticsData } from "../../../../presenters/admin/reports/business-analytics.presenter.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import {
   prepareBusinessReportDashboardData,
@@ -34,6 +37,26 @@ export async function businessReportDashboard(req, res, next) {
     });
   } catch (error) {
     logError("[businessReportDashboard] Greška pri učitavanju pregleda poslovnih izveštaja", error, { userId: req.session?.user?.id });
+    next(error);
+  }
+}
+
+/** Live analytics over a chosen window (?period=30d|90d|mesec|6m|12m): charts + status comparison tables. */
+export async function businessAnalytics(req, res, next) {
+  try {
+    const analytics = await businessAnalyticsService.getAnalytics({
+      range: String(req.query.period || ""),
+      modules: { booking: FEATURES.booking, shop: FEATURES.shop, coupons: FEATURES.coupons },
+    });
+    const viewData = prepareBusinessAnalyticsData(analytics);
+
+    return res.render("admin/reports/analytics", {
+      pageTitle: "Poslovna analitika",
+      pageDescription: "Termini, usluge, paketi, prodavnica i kuponi po statusu, uz poređenje sa prethodnim periodom",
+      data: viewData,
+    });
+  } catch (error) {
+    logError("[businessAnalytics] Greška pri učitavanju poslovne analitike", error, { userId: req.session?.user?.id });
     next(error);
   }
 }

@@ -58,3 +58,18 @@ Vaučer je plaćena stvar, ne popust. Zato:
 - Novac od vaučera se računa **u trenutku izdavanja** (polje `amountPaid`, otkazani se ne računaju) i ulazi u ukupan prihod kao poseban red „Vaučeri“. Termin plaćen vaučerom nosi samo doplatu klijenta, pa nema duplog brojanja.
 - Iskorišćenja vaučera **ne ulaze** u „dati popust“ kuponima niti u popuste paketa; paketi plaćeni vaučerom imaju zaseban iznos „pokriveno vaučerom“ (`voucherCovered`).
 - Blok „Vaučeri“ prikazuje izdate, uplaćeno i iskorišćenu vrednost; vidi se u pregledu, emailu i PDF-u. Ako je modul kupona isključen, vaučeri se ne računaju u ukupno.
+
+## Analitika (uživo, sa grafikonima)
+
+Stranica `/admin/poslovni-izvestaji/analitika` (ista dozvola kao ostali izveštaji, `view_business_reports`) je zasebna od sačuvanih izveštaja: **ništa se ne čuva**, brojke se računaju uživo za izabrani period (30 dana, 90 dana, tekući mesec, 6 ili 12 meseci) i svaka je uporedena sa prethodnim periodom iste dužine (▲/▼ procenat; za otkazivanja je pad dobar, pa je zelen).
+
+Fokus je na **statusu**, tj. šta je urađeno, šta je tek zakazano i šta je izgubljeno:
+
+- **Termini i usluge** — završeno / zakazano (na čekanju + potvrđeno) / otkazano / odbijeno / nije došao; kroz vreme, po usluzi (složeni stubići + tabela sa udelom izgubljenih), izgubljena vrednost po cenovniku, ko otkazuje i odbija (klijent, admin, terapeut, sistem), popunjenost po danu u nedelji i po satu.
+- **Paketi** — aktivni / iskorišćeni / istekli / otkazani, po paketu uz iskorišćenost seansi i naplaćeno bez otkazanih.
+- **Prodavnica i artikli** — završeno (završeno + isporučeno) / u toku / otkazano / vraćeno i refundirano; po artiklu u komadima, sa prihodom završenih.
+- **Kuponi** — iskorišćenja i dat popust kroz vreme, gde se koriste (termini, paketi, porudžbine), poreklo (ručni, točak, vaučer), najčešći kodovi i koliko je iskorišćenja vraćeno zbog otkazivanja.
+
+Vremenske granice i grupisanje po danu ili mesecu računaju se u poslovnoj vremenskoj zoni. Termini se broje po danu termina, porudžbine i paketi po danu kreiranja, a kuponi po danu korišćenja. Sekcije isključenih modula (booking, shop, kuponi) se ne računaju i ne prikazuju.
+
+Slojevi: agregacije su u `business-analytics.repository.js`, orkestracija, poređenje i grupisanje statusa u `business-analytics.service.js`, a formatiranje i konfiguracija grafikona u `business-analytics.presenter.js`. Grafikoni koriste Chart.js (`src/public/js/chart.umd.min.js`) preko komponente `views/admin/components/chart.ejs`.

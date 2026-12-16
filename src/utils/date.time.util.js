@@ -16,7 +16,7 @@ export function toDateKey(date) {
 // zonedInputToUtcDate/utcDateToZonedInputValue below. Declared here (not just
 // further down) because formatDateTime needs it too - see that function's comment
 // for what was wrong before this existed.
-const APP_TIMEZONE = process.env.CRON_TIMEZONE || "Europe/Belgrade";
+export const APP_TIMEZONE = process.env.CRON_TIMEZONE || "Europe/Belgrade";
 
 // Formats a stored UTC Date for DISPLAY, converted into APP_TIMEZONE wall-clock
 // time. Previously used d.getDate()/getHours()/etc directly, which return

@@ -22,16 +22,25 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        indexAxis: cfg.horizontal ? "y" : "x",
         interaction: { mode: "index", intersect: false },
         plugins: {
           legend: { display: pie || cfg.datasets.length > 1, position: "bottom" },
-          tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ": " + fmt(ctx.parsed.y != null ? ctx.parsed.y : ctx.parsed, suffix); } } },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                if (pie) return ctx.label + ": " + fmt(ctx.parsed, suffix);
+                var v = cfg.horizontal ? ctx.parsed.x : ctx.parsed.y;
+                return ctx.dataset.label + ": " + fmt(v, suffix);
+              },
+            },
+          },
         },
         scales: pie
           ? {}
           : {
-              x: { stacked: !!cfg.stacked },
-              y: { stacked: !!cfg.stacked, beginAtZero: true, ticks: { callback: function (v) { return fmt(v, ""); } } },
+              x: { stacked: !!cfg.stacked, beginAtZero: true, ticks: cfg.horizontal ? { callback: function (v) { return fmt(v, ""); } } : {} },
+              y: { stacked: !!cfg.stacked, beginAtZero: true, ticks: cfg.horizontal ? {} : { callback: function (v) { return fmt(v, ""); } } },
             },
       },
     });

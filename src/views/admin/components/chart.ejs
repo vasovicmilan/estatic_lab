@@ -6,8 +6,8 @@
     <% if (ch.empty) { %>
       <p class="text-muted small mb-0">Još nema podataka za prikaz.</p>
     <% } else { %>
-      <div class="admin-chart">
-        <canvas data-chart="<%= JSON.stringify({ type: ch.type, labels: ch.labels, datasets: ch.datasets, stacked: !!ch.stacked, valueSuffix: ch.valueSuffix || '' }) %>" role="img" aria-label="<%= ch.title %>"></canvas>
+      <div class="admin-chart<%= ch.size === 'tall' ? ' admin-chart--tall' : '' %>">
+        <canvas data-chart="<%= JSON.stringify({ type: ch.type, labels: ch.labels, datasets: ch.datasets, stacked: !!ch.stacked, horizontal: !!ch.horizontal, valueSuffix: ch.valueSuffix || '' }) %>" role="img" aria-label="<%= ch.title %>"></canvas>
       </div>
     <% } %>
   </div>
