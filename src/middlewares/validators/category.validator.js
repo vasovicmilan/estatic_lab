@@ -35,6 +35,9 @@ export const validateCategoryCreate = [
     .custom(isJsonArrayOrArray).withMessage("Sadržaj nije u ispravnom formatu")
     .custom(contentBlocksHaveSafeUrls).withMessage("Link u sadržaju mora koristiti dozvoljenu šemu (http, https, mailto, tel ili relativnu putanju)"),
 
+  body("seoTitle").optional().isString().withMessage("SEO naslov nije u ispravnom formatu").trim().isLength({ max: 70 }).withMessage("SEO naslov može imati najviše 70 karaktera"),
+  body("seoDescription").optional().isString().withMessage("SEO opis nije u ispravnom formatu").trim().isLength({ max: 170 }).withMessage("SEO opis može imati najviše 170 karaktera"),
+
   booleanishField("isIndexable"),
 
   body("priority")
@@ -74,6 +77,9 @@ export const validateCategoryUpdate = [
     .optional()
     .custom(isJsonArrayOrArray).withMessage("Sadržaj nije u ispravnom formatu")
     .custom(contentBlocksHaveSafeUrls).withMessage("Link u sadržaju mora koristiti dozvoljenu šemu (http, https, mailto, tel ili relativnu putanju)"),
+
+  body("seoTitle").optional().isString().withMessage("SEO naslov nije u ispravnom formatu").trim().isLength({ max: 70 }).withMessage("SEO naslov može imati najviše 70 karaktera"),
+  body("seoDescription").optional().isString().withMessage("SEO opis nije u ispravnom formatu").trim().isLength({ max: 170 }).withMessage("SEO opis može imati najviše 170 karaktera"),
 
   booleanishField("isIndexable"),
 

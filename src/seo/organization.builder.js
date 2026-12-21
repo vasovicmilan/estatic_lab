@@ -38,6 +38,16 @@ async function resolveOpeningHours() {
   return FEATURES.booking ? employeeService.getAggregateBusinessHours() : [];
 }
 
+// Polje "Alternativni naziv" u podešavanjima može da sadrži više naziva odvojenih zarezom
+// (npr. "Beauty Medica, Estetika Lab"): jedan naziv ostaje običan string, više njih postaje niz,
+// što schema.org dozvoljava. Prazno / samo razmaci => null (polje se izostavlja).
+export function alternateNames(value) {
+  if (!value) return null;
+  const names = [...new Set(String(value).split(/[,;]/).map((n) => n.trim()).filter(Boolean))];
+  if (names.length === 0) return null;
+  return names.length === 1 ? names[0] : names;
+}
+
 export async function buildOrganizationJsonLd(req) {
   const base = `${req.protocol}://${req.get("host")}`;
   const hours = await resolveOpeningHours();
@@ -47,7 +57,7 @@ export async function buildOrganizationJsonLd(req) {
     "@type": FEATURES.booking ? "HealthAndBeautyBusiness" : FEATURES.shop ? "Store" : "Organization",
     name: BUSINESS.name,
     legalName: BUSINESS.legalName,
-    ...(BUSINESS.alternateName ? { alternateName: BUSINESS.alternateName } : {}),
+    ...(alternateNames(BUSINESS.alternateName) ? { alternateName: alternateNames(BUSINESS.alternateName) } : {}),
     url: base,
     ...(BUSINESS.email ? { email: BUSINESS.email } : {}),
     ...(BUSINESS.phone ? { telephone: BUSINESS.phone } : {}),

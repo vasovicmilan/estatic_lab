@@ -1,6 +1,7 @@
 import redirectRepo from "../repositories/redirect.repository.js";
 import { validationError } from "../utils/error.util.js";
 import { createTtlCache } from "../utils/ttl-cache.util.js";
+import { STATIC_REDIRECTS } from "../config/static-redirects.config.js";
 
 // This lookup sits on the hot path of every genuinely-unmatched request
 // (see notFoundMiddleware below) - crawler scanners alone generate thousands
@@ -12,6 +13,10 @@ import { createTtlCache } from "../utils/ttl-cache.util.js";
 const cache = createTtlCache(60 * 1000);
 
 export async function resolveRedirect(sourcePath) {
+  // Statička lista iz koda ima prednost: ne troši upit u bazu i radi i kad redirect tabela nije popunjena.
+  const fixed = STATIC_REDIRECTS.get(sourcePath);
+  if (fixed) return { sourcePath, ...fixed };
+
   const cached = cache.get(sourcePath);
   if (cached !== undefined) return cached;
 

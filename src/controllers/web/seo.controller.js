@@ -33,7 +33,7 @@ export function clearSeoCache() {
 // shop/blog-only deployment /zakazivanje doesn't exist and listing it would just
 // advertise a path that 404s.
 export function buildRobotsTxt(base, features = FEATURES) {
-  const lines = ["User-agent: *", "Disallow: /admin", "Disallow: /nalog", "Disallow: /moj-nalog", "Disallow: /newsletter/odjava", "Disallow: /uputstva"];
+  const lines = ["User-agent: *", "Disallow: /admin", "Disallow: /nalog", "Disallow: /moj-nalog", "Disallow: /newsletter/odjava", "Disallow: /uputstva", "Disallow: /cdn-cgi/l/email-protection"];
   if (features.booking) {
     // Booking-flow state pages (/zakazivanje/:slug/podaci, /termin, ...) -
     // per-visit availability/form state, not content: infinite crawlable

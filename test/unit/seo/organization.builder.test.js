@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import employeeService from "../../../src/services/employee.service.js";
 import runtimeSettingsCache from "../../../src/config/runtime-settings.cache.js";
-import { buildOrganizationJsonLd } from "../../../src/seo/organization.builder.js";
+import { buildOrganizationJsonLd, alternateNames } from "../../../src/seo/organization.builder.js";
 
 function fakeReq({ protocol = "https", host = "beautymedica.rs" } = {}) {
   return { protocol, get: (header) => (header === "host" ? host : null) };
@@ -79,5 +79,19 @@ describe("seo/organization.builder Google profile", () => {
     const result = await buildOrganizationJsonLd(fakeReq());
     assert.ok(result.sameAs.some((u) => u.includes("share.google")));
     assert.ok(result.hasMap.includes("share.google"));
+  });
+
+  describe("alternateNames", () => {
+    it("jedan naziv ostaje običan string", () => {
+      assert.equal(alternateNames("Beauty Medica"), "Beauty Medica");
+    });
+    it("više naziva odvojenih zarezom postaje niz bez duplikata i praznih", () => {
+      assert.deepEqual(alternateNames("Beauty Medica, Estetika Lab; Beauty Medica , "), ["Beauty Medica", "Estetika Lab"]);
+    });
+    it("prazno ili samo razmaci vraća null", () => {
+      assert.equal(alternateNames(""), null);
+      assert.equal(alternateNames(" , ; "), null);
+      assert.equal(alternateNames(null), null);
+    });
   });
 });

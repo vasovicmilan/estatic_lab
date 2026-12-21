@@ -21,6 +21,7 @@ import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 import { linkContextMiddleware } from "./middlewares/link-context.middleware.js";
 import routes from "./routes/index.routes.js";
 import healthRoutes from "./routes/health.routes.js";
+import { canonicalHostMiddleware } from "./middlewares/canonical-host.middleware.js";
 import { legacyUrlMiddleware, legacyUrlErrorMiddleware } from "./middlewares/legacy-url.middleware.js";
 import { notFoundHandler, globalErrorHandler } from "./middlewares/error.middleware.js";
 
@@ -34,6 +35,9 @@ setupHelmet(app);
 // well-behaved 30-60s poll could get 429'd during exactly the traffic spike or
 // incident when the monitor matters most.
 app.use(healthRoutes);
+
+// www.<domen> -> <domen> (301), pre svega ostalog: duplirani host ne sme da košta sesiju ni upit u bazu.
+app.use(canonicalHostMiddleware);
 
 setupCors(app);
 setupStatic(app);

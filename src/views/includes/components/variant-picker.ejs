@@ -55,7 +55,7 @@
       </div>
       <div class="<%= !initial.naStanju && madeToOrder ? '' : 'd-none' %>" data-picker-inquiry-box>
         <div class="small text-muted mb-2">Dostupno po narudžbini</div>
-        <a href="<%= inquiryUrl(initial) %>" class="btn btn-primary rounded-pill px-4" data-picker-inquiry>Pošalji upit</a>
+        <a href="<%= inquiryUrl(initial) %>" rel="nofollow" class="btn btn-primary rounded-pill px-4" data-picker-inquiry>Pošalji upit</a>
       </div>
       <div class="<%= !initial.naStanju && !madeToOrder ? '' : 'd-none' %>" data-picker-sold-out>
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" disabled>Nema na stanju</button>

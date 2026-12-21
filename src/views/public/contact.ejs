@@ -15,7 +15,7 @@
       <div class="d-flex flex-wrap gap-2 mb-5 contact-actions">
         <a href="tel:<%= data.contact.phoneHref %>" class="btn btn-primary rounded-pill px-4"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Pozovi</a>
         <% if (features.booking) { %><a href="/usluge" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Zakaži termin</a><% } %>
-        <% if (data.voucherTopic) { %><a href="/kontakt?tema=<%= encodeURIComponent(data.voucherTopic) %>" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-gift me-2" aria-hidden="true"></i>Poklon vaučer</a><% } %>
+        <% if (data.voucherTopic) { %><a href="/kontakt?tema=<%= encodeURIComponent(data.voucherTopic) %>" rel="nofollow" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-gift me-2" aria-hidden="true"></i>Poklon vaučer</a><% } %>
         <% if (typeof googleProfileUrl !== "undefined" && googleProfileUrl) { %>
           <a href="<%= googleProfileUrl %>" class="btn btn-outline-secondary rounded-pill px-4" target="_blank" rel="noopener noreferrer me"><i class="bi bi-google me-2" aria-hidden="true"></i>Google profil i ocene</a>
         <% } %>

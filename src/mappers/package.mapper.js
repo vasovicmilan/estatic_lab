@@ -234,6 +234,8 @@ export function mapPackageForPublicDetail(pkg) {
     videi: pkg.videos || [],
     faq: (pkg.faq || []).map((f) => ({ pitanje: f.question, odgovor: f.answer })),
     seoKeywords: pkg.seoKeywords || [],
+    seoNaslov: pkg.seoTitle || "",
+    seoOpis: pkg.seoDescription || "",
   };
 }
 

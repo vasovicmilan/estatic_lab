@@ -34,7 +34,7 @@
             </div>
           <% }) %>
         </div>
-        <a href="/kontakt?tema=<%= encodeURIComponent('Cena na upit: ' + data.product.naziv) %>" class="btn btn-primary rounded-pill px-4">Kontaktirajte nas za cenu</a>
+        <a href="/kontakt?tema=<%= encodeURIComponent('Cena na upit: ' + data.product.naziv) %>" rel="nofollow" class="btn btn-primary rounded-pill px-4">Kontaktirajte nas za cenu</a>
       <% } else { %>
         <% const hasOptions = data.product.varijante.some(function(v) { return v.velicina || v.boja; }); %>
         <% if (hasOptions) { %>
@@ -68,7 +68,7 @@
                   <% } else if (data.product.poNarudzbini) { %>
                     <div class="mt-auto">
                       <div class="small text-muted mb-2">Dostupno po narudžbini</div>
-                      <a href="/kontakt?tema=<%= encodeURIComponent('Upit: ' + data.product.naziv + ' - ' + variant.naziv) %>" class="btn btn-primary rounded-pill w-100">Pošalji upit</a>
+                      <a href="/kontakt?tema=<%= encodeURIComponent('Upit: ' + data.product.naziv + ' - ' + variant.naziv) %>" rel="nofollow" class="btn btn-primary rounded-pill w-100">Pošalji upit</a>
                     </div>
                   <% } else { %>
                     <button type="button" class="btn btn-outline-secondary rounded-pill mt-auto" disabled>Nema na stanju</button>

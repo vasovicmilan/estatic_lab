@@ -4,8 +4,9 @@ import { renderContentBlocks } from "../../utils/content-blocks.util.js";
 
 export async function buildCategorySeo(category, req, siteConfig = {}) {
   const siteName = siteConfig.siteName || BUSINESS.name;
-  const title = category.name ? `${escape(category.name)} | ${siteName}` : siteName;
-  const description = truncate(category.shortDescription || category.longDescription || siteConfig.defaultDescription || "");
+  // Ručno uneti SEO naslov/opis (admin forma kategorije) imaju prednost nad automatskim.
+  const title = category.seoTitle ? `${escape(category.seoTitle)} | ${siteName}` : category.name ? `${escape(category.name)} | ${siteName}` : siteName;
+  const description = truncate(category.seoDescription || category.shortDescription || category.longDescription || siteConfig.defaultDescription || "");
   // itemCount je opciono polje koje kontroler dopisuje pre poziva generateSeo("category", ...)
   // (broj usluga/proizvoda/objava u toj kategoriji). Ako je eksplicitno 0, kategorija je
   // trenutno prazna - noindex dok se ne popuni, umesto da trajno visi kao thin content.

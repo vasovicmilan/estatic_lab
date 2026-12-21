@@ -250,9 +250,14 @@ export async function updateServiceById(serviceId, data) {
   return getServiceById(updated._id);
 }
 
-export async function updateServiceSeo(serviceId, seoKeywords) {
+// seoMeta ({ seoTitle, seoDescription }) je opcioni; polje koje nije prosleđeno (undefined) ostaje kakvo jeste,
+// a prazan string briše prilagođeni naslov/opis i vraća automatski.
+export async function updateServiceSeo(serviceId, seoKeywords, seoMeta = {}) {
   if (!serviceId) validationError("serviceId");
-  const updated = await serviceRepo.updateServiceById(serviceId, { seoKeywords: seoKeywords || [] });
+  const data = { seoKeywords: seoKeywords || [] };
+  if (seoMeta.seoTitle !== undefined) data.seoTitle = String(seoMeta.seoTitle).trim();
+  if (seoMeta.seoDescription !== undefined) data.seoDescription = String(seoMeta.seoDescription).trim();
+  const updated = await serviceRepo.updateServiceById(serviceId, data);
   if (!updated) notFound("Usluga");
   return getServiceById(updated._id);
 }

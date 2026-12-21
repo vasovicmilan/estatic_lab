@@ -166,6 +166,8 @@ export function mapServiceForAdminDetail(service) {
     povezaniProizvodi: getRelatedProductCards(service),
     povezaniPostovi: getRelatedPostCards(service),
     seoKljucneReci: service.seoKeywords || [],
+    seoNaslov: service.seoTitle || "",
+    seoOpis: service.seoDescription || "",
     aktivna: service.isActive,
     vreme: {
       kreirana: formatDateTime(service.createdAt),

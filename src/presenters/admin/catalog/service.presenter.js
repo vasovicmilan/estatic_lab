@@ -482,6 +482,23 @@ export function prepareServiceSeoFormData(service) {
     isEdit: true,
     fields: [
       {
+        name: "seoTitle",
+        label: "SEO naslov (Google rezultat)",
+        type: "text",
+        width: 12,
+        value: service.seoNaslov || "",
+        help: "Do 70 karaktera. Prazno = koristi se naziv usluge. Npr. \"Laserska epilacija Novi Sad – cene od 1.800 RSD\".",
+      },
+      {
+        name: "seoDescription",
+        label: "SEO opis (Google rezultat)",
+        type: "textarea",
+        rows: 3,
+        width: 12,
+        value: service.seoOpis || "",
+        help: "Do 160 karaktera. Prazno = koristi se kratak opis usluge.",
+      },
+      {
         name: "seoKeywordsCsv",
         label: "Ključne reči (odvojene zarezom)",
         type: "text",

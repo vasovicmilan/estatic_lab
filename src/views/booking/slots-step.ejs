@@ -42,7 +42,7 @@
                     data.variant.id, startTime: start.toISOString(), employeeId: slot.terapeutId || '' , }); %>
                     <div class="col-auto">
                       <a href="/zakazivanje/<%= data.service.slug %>/podaci?<%= params.toString() %>"
-                        class="btn btn-outline-primary mono">
+                        rel="nofollow" class="btn btn-outline-primary mono">
                         <%= slot.vreme %>
                       </a>
                     </div>

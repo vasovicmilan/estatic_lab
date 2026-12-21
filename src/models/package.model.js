@@ -56,6 +56,10 @@ const PackageSchema = new Schema(
     videos: [VideoSchema],
 
     seoKeywords: [String],
+    // Opcioni SEO naslov/opis za Google rezultat. Prazno = naslov se gradi od naziva
+    // ("{naziv} | {sajt}"), opis od kratkog opisa. Postavlja se u admin SEO formi.
+    seoTitle: { type: String, trim: true, maxlength: 70, default: "" },
+    seoDescription: { type: String, trim: true, maxlength: 170, default: "" },
 
     categories: [{ type: Schema.Types.ObjectId, ref: "Category" }],
     tags: [{ type: Schema.Types.ObjectId, ref: "Tag" }],

@@ -610,7 +610,7 @@ export async function updateServiceSeo(req, res, next) {
     const { serviceId } = req.params;
     const keywords = parseSeoKeywords(req.body);
 
-    const updated = await serviceService.updateServiceSeo(serviceId, keywords);
+    const updated = await serviceService.updateServiceSeo(serviceId, keywords, { seoTitle: req.body.seoTitle, seoDescription: req.body.seoDescription });
     logInfo(`[updateServiceSeo] SEO usluge #${serviceId} ažuriran`, { serviceId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,

@@ -17,7 +17,7 @@ function mockAllSources(t, { services = [], packages = [], posts = [], experts =
   t.mock.method(expertService, "listSlugsForSitemap", async () => experts);
   t.mock.method(productService, "listSlugsForSitemap", async () => products);
   t.mock.method(businessPartnerService, "listSlugsForSitemap", async () => partners);
-  t.mock.method(categoryService, "getPublicCategories", async () => categories);
+  t.mock.method(categoryService, "getSitemapCategories", async () => categories);
   t.mock.method(tagService, "getSitemapTags", async () => tags);
 }
 
@@ -87,7 +87,7 @@ describe("sitemap.service", () => {
     t.mock.method(postService, "listSlugsForSitemap", async () => []);
     t.mock.method(expertService, "listSlugsForSitemap", async () => []);
     t.mock.method(productService, "listSlugsForSitemap", async () => [{ slug: "still-works" }]);
-    t.mock.method(categoryService, "getPublicCategories", async () => []);
+    t.mock.method(categoryService, "getSitemapCategories", async () => []);
     t.mock.method(tagService, "getSitemapTags", async () => []);
 
     const urls = await getSitemapUrls("https://beautymedica.rs");

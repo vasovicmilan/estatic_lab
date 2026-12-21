@@ -126,9 +126,12 @@ export async function updatePackageById(packageId, data) {
  * Ažurira samo SEO ključne reči paketa (posebna admin stranica, isto kao
  * updateServiceSeo / updateProductSeo) - ne dira ostala polja paketa.
  */
-export async function updatePackageSeo(packageId, seoKeywords) {
+export async function updatePackageSeo(packageId, seoKeywords, seoMeta = {}) {
   if (!packageId) validationError("packageId");
-  const updated = await packageRepo.updatePackageById(packageId, { seoKeywords: seoKeywords || [] });
+  const data = { seoKeywords: seoKeywords || [] };
+  if (seoMeta.seoTitle !== undefined) data.seoTitle = String(seoMeta.seoTitle).trim();
+  if (seoMeta.seoDescription !== undefined) data.seoDescription = String(seoMeta.seoDescription).trim();
+  const updated = await packageRepo.updatePackageById(packageId, data);
   if (!updated) notFound("Paket");
   logInfo("Package SEO updated", { packageId, count: (seoKeywords || []).length });
   return getPackageById(updated._id);

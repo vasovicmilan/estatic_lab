@@ -65,6 +65,10 @@ const CategorySchema = new Schema(
       imgDesc: { type: String, trim: true },
     },
 
+    // Opcioni SEO naslov/opis za Google rezultat; prazno = naslov od naziva, opis od kratkog opisa.
+    seoTitle: { type: String, trim: true, maxlength: 70, default: "" },
+    seoDescription: { type: String, trim: true, maxlength: 170, default: "" },
+
     // SEO: whether this category's archive page should be indexed
     isIndexable: {
       type: Boolean,

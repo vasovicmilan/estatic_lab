@@ -107,7 +107,7 @@
                     <% if (variant.staraCena) { %><span class="text-muted text-decoration-line-through small price-mono"><%= variant.staraCena %></span><% } %>
                     <%- include("../includes/components/price-eur", { eur: variant.cenaEur, oldEur: variant.staraCenaEur }) %>
                   </div>
-                  <a href="/zakazivanje/<%= data.service.slug %>/termin?servicePackageId=<%= variant.id %>" class="btn btn-primary rounded-pill w-100">Zakaži</a>
+                  <a href="/zakazivanje/<%= data.service.slug %>/termin?servicePackageId=<%= variant.id %>" rel="nofollow" class="btn btn-primary rounded-pill w-100">Zakaži</a>
                 </div>
               </div>
             </div>

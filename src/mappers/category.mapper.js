@@ -93,6 +93,8 @@ export function mapCategoryForEdit(category) {
     content: category.content || [],
     featureImage: category.featureImage || null,
     isIndexable: category.isIndexable,
+    seoTitle: category.seoTitle || "",
+    seoDescription: category.seoDescription || "",
     priority: category.meta?.priority ?? 0,
     isActive: category.meta?.isActive ?? true,
   };

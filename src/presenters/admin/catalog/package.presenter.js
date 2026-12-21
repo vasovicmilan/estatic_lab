@@ -284,6 +284,23 @@ export function preparePackageSeoFormData(pkg) {
     isEdit: true,
     fields: [
       {
+        name: "seoTitle",
+        label: "SEO naslov (Google rezultat)",
+        type: "text",
+        width: 12,
+        value: pkg.seoTitle || "",
+        help: "Do 70 karaktera. Prazno = koristi se naziv paketa.",
+      },
+      {
+        name: "seoDescription",
+        label: "SEO opis (Google rezultat)",
+        type: "textarea",
+        rows: 3,
+        width: 12,
+        value: pkg.seoDescription || "",
+        help: "Do 160 karaktera. Prazno = koristi se kratak opis paketa.",
+      },
+      {
         name: "seoKeywordsCsv",
         label: "Ključne reči (odvojene zarezom)",
         type: "text",

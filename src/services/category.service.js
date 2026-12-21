@@ -48,6 +48,15 @@ export async function getCategoryBySlugAndDomain(slug, domain) {
   return category;
 }
 
+// Kategorije za sitemap: samo aktivne i one koje se indeksiraju. Kategorija sa isIndexable=false
+// dobija <meta robots="noindex">, pa je u sitemap-u samo šum koji Search Console prijavljuje kao
+// "Submitted URL marked noindex". Slug-ovi se vraćaju sirovi (bez mapiranja).
+export async function getSitemapCategories(domain) {
+  ensureValidDomain(domain);
+  const categories = await categoryRepo.findAllCategoriesByDomain(domain, { onlyActive: true });
+  return categories.filter((category) => category.isIndexable !== false);
+}
+
 // unpaginated, active-only - nav menus, filter dropdowns
 export async function getPublicCategories(domain) {
   ensureValidDomain(domain);
@@ -168,6 +177,7 @@ export default {
   getCategoryForEdit,
   getCategoryBySlugAndDomain,
   getPublicCategories,
+  getSitemapCategories,
   getCategoryAndDescendantIds,
   getCategoriesForSelect,
   getCategoriesByIds,

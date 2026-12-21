@@ -412,7 +412,7 @@ export async function updatePackageSeo(req, res, next) {
 
     const keywords = parseSeoKeywords(req.body);
 
-    const updated = await packageService.updatePackageSeo(packageId, keywords);
+    const updated = await packageService.updatePackageSeo(packageId, keywords, { seoTitle: req.body.seoTitle, seoDescription: req.body.seoDescription });
     logInfo(`[updatePackageSeo] SEO paketa #${packageId} ažuriran`, { packageId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,

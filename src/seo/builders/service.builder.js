@@ -51,8 +51,9 @@ function buildServiceJsonLd(service, canonical, imageUrl, siteName) {
 export async function buildServiceSeo(service, req, siteConfig = {}) {
   const siteName = siteConfig.siteName || BUSINESS.name;
   const defaultImage = siteConfig.defaultImage || "/images/site/default-og.webp";
-  const title = service.naziv ? `${escape(service.naziv)} | ${siteName}` : siteName;
-  const description = truncate(service.kratakOpis || service.dugiOpis || siteConfig.defaultDescription || "");
+  // Ručno uneti SEO naslov/opis (admin SEO forma) imaju prednost; inače se grade od naziva i kratkog opisa.
+  const title = service.seoNaslov ? `${escape(service.seoNaslov)} | ${siteName}` : service.naziv ? `${escape(service.naziv)} | ${siteName}` : siteName;
+  const description = truncate(service.seoOpis || service.kratakOpis || service.dugiOpis || siteConfig.defaultDescription || "");
   const robots = service.isIndexable !== false ? "index, follow" : "noindex, follow";
   const canonical = buildCanonical(req, `/usluge/${service.slug}`);
   const imageUrl = service.slika?.url || service.image?.img || defaultImage;

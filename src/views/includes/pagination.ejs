@@ -22,7 +22,7 @@
     <span>Prikazano <%= from %>–<%= to %> od <%= p.total %></span>
     <span class="ms-md-3">Po strani:</span>
     <% sizes.forEach(function(size) { %>
-      <a href="<%= sizeUrl(size) %>" class="filter-pill <%= size === p.limit ? 'active' : '' %>" <%= size === p.limit ? 'aria-current=true' : '' %>><%= size %></a>
+      <a href="<%= sizeUrl(size) %>" rel="nofollow" class="filter-pill <%= size === p.limit ? 'active' : '' %>" <%= size === p.limit ? 'aria-current=true' : '' %>><%= size %></a>
     <% }) %>
   </div>
 <% } %>

@@ -83,6 +83,8 @@ export const validatePackageUpdate = [
 // parsiranje/čišćenje radi utils/seo-keywords.util.js u kontroleru.
 export const validatePackageSeo = [
   body("seoKeywordsCsv").optional().isString().withMessage("Ključne reči nisu u ispravnom formatu").isLength({ max: 500 }).withMessage("Ključne reči mogu imati najviše 500 karaktera"),
+  body("seoTitle").optional().isString().withMessage("SEO naslov nije u ispravnom formatu").trim().isLength({ max: 70 }).withMessage("SEO naslov može imati najviše 70 karaktera"),
+  body("seoDescription").optional().isString().withMessage("SEO opis nije u ispravnom formatu").trim().isLength({ max: 170 }).withMessage("SEO opis može imati najviše 170 karaktera"),
   collectValidationErrors,
 ];
 

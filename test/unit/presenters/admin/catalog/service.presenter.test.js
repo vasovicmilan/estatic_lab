@@ -237,11 +237,13 @@ describe("prepareServiceExtrasStepData (phase 3)", () => {
 });
 
 describe("prepareServiceSeoFormData", () => {
-  it("only exposes the SEO keywords field", () => {
-    const view = prepareServiceSeoFormData({ id: "s1", naziv: "Masaza", seoKljucneReci: ["masaza", "opustanje"] });
+  it("exposes SEO title, SEO description and keywords, prefilled from the service", () => {
+    const view = prepareServiceSeoFormData({ id: "s1", naziv: "Masaza", seoKljucneReci: ["masaza", "opustanje"], seoNaslov: "Masaža Novi Sad", seoOpis: "Opis" });
 
-    assert.equal(view.fields.length, 1);
-    assert.equal(view.fields[0].value, "masaza, opustanje");
+    assert.deepEqual(view.fields.map((f) => f.name), ["seoTitle", "seoDescription", "seoKeywordsCsv"]);
+    assert.equal(view.fields[0].value, "Masaža Novi Sad");
+    assert.equal(view.fields[1].value, "Opis");
+    assert.equal(view.fields[2].value, "masaza, opustanje");
   });
 
   it("cancels back to the service's own detail page, not the list", () => {

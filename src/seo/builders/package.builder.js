@@ -54,8 +54,9 @@ function buildProductJsonLd(pkg, canonical, imageUrl, siteName) {
 export async function buildPackageSeo(pkg, req, siteConfig = {}) {
   const siteName = siteConfig.siteName || BUSINESS.name;
   const defaultImage = siteConfig.defaultImage || "/images/site/default-og.webp";
-  const title = pkg.naziv ? `${escape(pkg.naziv)} | ${siteName}` : siteName;
-  const description = truncate(pkg.kratakOpis || pkg.opis || siteConfig.defaultDescription || "");
+  // Ručno uneti SEO naslov/opis (admin SEO forma) imaju prednost; inače se grade od naziva i kratkog opisa.
+  const title = pkg.seoNaslov ? `${escape(pkg.seoNaslov)} | ${siteName}` : pkg.naziv ? `${escape(pkg.naziv)} | ${siteName}` : siteName;
+  const description = truncate(pkg.seoOpis || pkg.kratakOpis || pkg.opis || siteConfig.defaultDescription || "");
   const canonical = buildCanonical(req, `/paketi/${pkg.slug}`);
   const imageUrl = pkg.slika?.url || defaultImage;
 

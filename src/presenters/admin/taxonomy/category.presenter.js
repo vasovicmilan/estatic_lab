@@ -115,7 +115,7 @@ export function prepareCategoryFormData(category = null, { parentOptions = [] } 
   const isEdit = !!category;
   const values = isEdit
     ? category
-    : { name: "", domain: "service", parent: null, shortDescription: "", longDescription: "", isIndexable: true, priority: 0, isActive: true };
+    : { name: "", domain: "service", parent: null, shortDescription: "", longDescription: "", seoTitle: "", seoDescription: "", isIndexable: true, priority: 0, isActive: true };
 
   const fields = [{ name: "name", label: "Naziv", type: "text", required: true, width: isEdit ? 6 : 12, value: values.name }];
 
@@ -180,6 +180,8 @@ export function prepareCategoryFormData(category = null, { parentOptions = [] } 
       required: true,
       value: values.featureImage?.alt || "",
     },
+    { name: "seoTitle", label: "SEO naslov (Google rezultat)", type: "text", width: 12, value: values.seoTitle || "", help: "Do 70 karaktera. Prazno = koristi se naziv kategorije. Npr. \"Laserska epilacija Novi Sad – cene i paketi\"." },
+    { name: "seoDescription", label: "SEO opis (Google rezultat)", type: "textarea", rows: 3, width: 12, value: values.seoDescription || "", help: "Do 160 karaktera. Prazno = koristi se kratak opis kategorije." },
     { name: "isIndexable", label: "Dozvoli indeksiranje (SEO)", type: "checkbox", width: 6, value: values.isIndexable },
     {
       name: "priority",

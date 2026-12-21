@@ -75,7 +75,7 @@ export async function getSitemapUrls(base) {
     safeList(() => businessPartnerService.listSlugsForSitemap(), "saradnici"),
     Promise.all(
       TAXONOMY_DOMAINS.map((domain) =>
-        FEATURES[TAXONOMY_DOMAIN_FEATURE[domain]] ? safeList(() => categoryService.getPublicCategories(domain), `kategorije (${domain})`) : Promise.resolve([])
+        FEATURES[TAXONOMY_DOMAIN_FEATURE[domain]] ? safeList(() => categoryService.getSitemapCategories(domain), `kategorije (${domain})`) : Promise.resolve([])
       )
     ),
     Promise.all(
