@@ -253,6 +253,8 @@ export function mapServiceForPublicDetail(service) {
       redovi: service.comparisonTable || [],
     },
     faq: (service.faq || []).map((f) => ({ pitanje: f.question, odgovor: f.answer })),
+    seoNaslov: service.seoTitle || "",
+    seoOpis: service.seoDescription || "",
     povezaniProizvodi: getRelatedProductCards(service),
     povezaniPostovi: getRelatedPostCards(service),
     opremaNapomena: service.equipmentNote?.text

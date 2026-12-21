@@ -158,3 +158,11 @@ describe("package.mapper", () => {
     });
   });
 });
+
+describe("package mapper - ručni SEO naslov i opis", () => {
+  it("javni detalj prosleđuje seoTitle/seoDescription kao seoNaslov/seoOpis (čita package.builder)", () => {
+    const mapped = mapPackageForPublicDetail(buildPackage({ seoTitle: "Laser pazuh Novi Sad", seoDescription: "Opis" }));
+    assert.equal(mapped.seoNaslov, "Laser pazuh Novi Sad");
+    assert.equal(mapped.seoOpis, "Opis");
+  });
+});

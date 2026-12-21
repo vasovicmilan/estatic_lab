@@ -34,6 +34,20 @@ describe("service.mapper", () => {
     });
   });
 
+  describe("ručni SEO naslov i opis", () => {
+    it("javni detalj prosleđuje seoTitle/seoDescription kao seoNaslov/seoOpis (čita ih service.builder)", () => {
+      const mapped = mapServiceForPublicDetail(buildService({ seoTitle: "Laserska epilacija Novi Sad", seoDescription: "Opis" }));
+      assert.equal(mapped.seoNaslov, "Laserska epilacija Novi Sad");
+      assert.equal(mapped.seoOpis, "Opis");
+    });
+    it("admin detalj ih takođe prosleđuje (za SEO formu), a prazna polja daju prazan string", () => {
+      const filled = mapServiceForAdminDetail(buildService({ seoTitle: "A", seoDescription: "B" }));
+      assert.equal(filled.seoNaslov, "A");
+      assert.equal(filled.seoOpis, "B");
+      assert.equal(mapServiceForPublicDetail(buildService({})).seoNaslov, "");
+    });
+  });
+
   describe("public detail package/feature filtering - a real inconsistency worth knowing about", () => {
     it("mapFeatures (used by public detail) DOES filter to active-only features", () => {
       const service = buildService({
