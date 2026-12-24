@@ -1,5 +1,6 @@
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 import { renderImage, imagePreviewUrl } from "../../../utils/html.util.js";
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 export const SORT_MAP = {
   naziv: "name",
   istaknuto: "highlight",
@@ -149,6 +150,24 @@ export function prepareServiceDetailsData(service, { employeeCount = 0 } = {}) {
       { label: service.naziv, url: null },
     ],
   };
+}
+
+// Koraci forme za izmenu: redosled polja u svakom koraku je redosled prikaza.
+const EDIT_STEPS = [
+  { title: "Osnovno", names: ["name", "shortDescription", "longDescription", "ctaText"] },
+  { title: "Varijante i cene", names: ["packages", "defaultDuration"] },
+  { title: "Karakteristike i pitanja", names: ["features", "comparisonColumnsCsv", "comparisonTable", "faq"] },
+  { title: "Kategorije i resursi", names: ["categories", "tags", "resources"] },
+  { title: "Povezani sadržaj", names: ["relatedProducts", "relatedPosts", "equipmentNoteText", "equipmentNoteButtonText", "equipmentNoteButtonUrl"] },
+  { title: "Slika i objava", names: ["serviceImage", "imageDesc", "highlight", "isActive"] },
+];
+
+function orderIntoSteps(fields) {
+  const order = EDIT_STEPS.flatMap((step) => step.names);
+  // polje koje nije navedeno ide na kraj, da se nikad ne izgubi iz forme
+  const rank = (name) => (order.includes(name) ? order.indexOf(name) : order.length);
+  const ordered = [...fields].sort((a, b) => rank(a.name) - rank(b.name));
+  return applyFormSteps(ordered, EDIT_STEPS.map(({ title, names }) => ({ title, first: names[0] })));
 }
 
 // ---------------------------------------------------------------------------
@@ -335,11 +354,16 @@ export function prepareServiceFormData(service = null, { categoryOptions = [], t
       ].filter(Boolean)
     : [];
 
+  // Izmena je duga forma, pa je podeljena u korake kao kod artikala, paketa i bloga.
+  // Kreiranje ostaje kako jeste - ono već ima svoje tri faze na serveru.
+  const stepped = isEdit ? orderIntoSteps(fields) : { fields, stepped: false };
+
   return {
     formAction: isEdit ? `/admin/usluge/${service.id}` : "/admin/usluge/dodavanje",
     formEnctype: "multipart/form-data",
     isEdit,
-    fields,
+    fields: stepped.fields,
+    stepped: stepped.stepped,
     relatedSummary,
     phaseInfo: isEdit ? undefined : { label: "Nova usluga", current: 1, total: 3 },
     submitLabel: isEdit ? "Sačuvaj izmene" : "Sačuvaj i nastavi",

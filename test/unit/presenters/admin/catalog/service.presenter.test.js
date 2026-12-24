@@ -251,3 +251,29 @@ describe("prepareServiceSeoFormData", () => {
     assert.equal(view.cancelUrl, "/admin/usluge/detalji/s1");
   });
 });
+describe("prepareServiceFormData - koraci", () => {
+  const service = { id: "svc-1", name: "Masaza", packages: [], isActive: true };
+
+  it("deli izmenu usluge u šest koraka", () => {
+    const view = prepareServiceFormData(service);
+
+    assert.equal(view.stepped, true);
+    assert.deepEqual(view.fields.filter((f) => f.sectionTitle).map((f) => [f.sectionTitle, f.name]), [
+      ["Osnovno", "name"],
+      ["Varijante i cene", "packages"],
+      ["Karakteristike i pitanja", "features"],
+      ["Kategorije i resursi", "categories"],
+      ["Povezani sadržaj", "relatedProducts"],
+      ["Slika i objava", "serviceImage"],
+    ]);
+    assert.equal(view.fields.at(-1).name, "isActive");
+  });
+
+  it("ne menja prvi korak kreiranja", () => {
+    const view = prepareServiceFormData(null);
+
+    assert.equal(view.stepped, false);
+    assert.equal(view.fields.some((f) => f.sectionTitle), false);
+    assert.equal(view.phaseInfo.total, 3);
+  });
+});
