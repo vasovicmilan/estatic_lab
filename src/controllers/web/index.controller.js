@@ -10,6 +10,7 @@ import {
   prepareFaqPageData,
 } from "../../presenters/public/index.presenter.js";
 import { VOUCHER_TOPIC } from "../../utils/voucher-request.util.js";
+import { CLUB_TOPIC, CLUB_INTEREST_OPTIONS, CLUB_TIME_OPTIONS } from "../../utils/club-request.util.js";
 import { FEATURES } from "../../config/features.config.js";
 import { buildWebsiteJsonLd, buildFaqPageJsonLd } from "../../seo/utils.seo.js";
 import { buildPageSeo } from "../../seo/index.js";
@@ -135,6 +136,8 @@ export async function faqPage(req, res, next) {
   }
 }
 
+const clubContactOptions = () => (FEATURES.club ? { topic: CLUB_TOPIC, interests: CLUB_INTEREST_OPTIONS, times: CLUB_TIME_OPTIONS } : null);
+
 export async function contactPage(req, res, next) {
   try {
     const [serviceData, contactContent, voucherServices] = await Promise.all([indexService.getContactPageData(), siteContentService.getContactPage(), indexService.getVoucherServiceOptions()]);
@@ -147,6 +150,7 @@ export async function contactPage(req, res, next) {
         formData: { topic: req.query.tema || "", arrivedWithTema: req.query.tema ? "1" : "", voucherKind: req.query.vrsta === "iznos" ? "amount" : req.query.vrsta === "usluga" ? "service" : "" },
         voucherServices,
         voucherTopic: FEATURES.vouchers ? VOUCHER_TOPIC : null,
+        club: clubContactOptions(),
         errors: {},
         csrfToken: res.locals.csrfToken,
       },
@@ -171,6 +175,7 @@ export async function submitContact(req, res, next) {
           formData: req.body,
           voucherServices,
           voucherTopic: FEATURES.vouchers ? VOUCHER_TOPIC : null,
+          club: clubContactOptions(),
           errors: req.validationErrors,
           csrfToken: res.locals.csrfToken,
         },
@@ -204,6 +209,7 @@ export async function submitContact(req, res, next) {
           formData: req.body,
           voucherServices,
           voucherTopic: FEATURES.vouchers ? VOUCHER_TOPIC : null,
+          club: clubContactOptions(),
           errors: { general: error.message },
           csrfToken: res.locals.csrfToken,
         },

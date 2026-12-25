@@ -1,3 +1,4 @@
+import { FEATURES } from "../../../config/features.config.js";
 import { CAMPAIGN_BLOCK_TYPES } from "../../../models/campaign.model.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -12,6 +13,7 @@ const INTEREST_OPTIONS = [
   { value: "general", label: "Usluge, tretmani i paketi" },
   { value: "products", label: "Kozmetika i proizvodi" },
   { value: "partnership", label: "B2B / partnerstvo" },
+  ...(FEATURES.club ? [{ value: "club", label: "Klub Zdrav Doručak" }] : []),
 ];
 
 export function prepareCampaignListData(result, query = {}) {

@@ -1,4 +1,5 @@
 import { FEATURES } from "../config/features.config.js";
+import { composeClubMessage, isClubTopic } from "./club-request.util.js";
 
 // A "poklon vaučer" request arrives through the regular contact form: the visitor
 // opens /kontakt?tema=Poklon%20vaučer (the existing ?tema= marker) and the form
@@ -61,6 +62,7 @@ export function buildVoucherRequestBlock(body = {}) {
 
 /** Message to store: whatever the visitor wrote plus the voucher block (voucher requests only). */
 export function composeContactMessage(body = {}) {
+  if (isClubTopic(body.topic)) return composeClubMessage(body);
   const text = String(body.message ?? "").trim();
   if (!isVoucherTopic(body.topic)) return text;
   return [text, buildVoucherRequestBlock(body)].filter(Boolean).join("\n\n");

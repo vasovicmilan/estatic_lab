@@ -1,3 +1,4 @@
+import { NEWSLETTER_INTERESTS } from "../../models/news-letter.model.js";
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
 import { isJsonArrayOrArray, isArrayOrString, mongoIdParamValidator, contentBlocksHaveSafeUrls } from "./helpers/common.validator.js";
@@ -7,7 +8,7 @@ import { isJsonArrayOrArray, isArrayOrString, mongoIdParamValidator, contentBloc
 // `new Date(value)`.
 import { zonedInputToUtcDate } from "../../utils/date.time.util.js";
 
-const NEWSLETTER_INTERESTS = ["general", "products", "partnership"];
+
 
 export const validateCampaignCreate = [
   body("title")

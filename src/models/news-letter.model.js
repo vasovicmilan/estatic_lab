@@ -3,7 +3,7 @@ import { Schema, model } from "mongoose";
 // Single source of truth for newsletter segments - imported by campaign.model.js's
 // targetInterests too, so a campaign can only ever target a segment a subscriber
 // could actually be in.
-export const NEWSLETTER_INTERESTS = ["general", "products", "partnership"];
+export const NEWSLETTER_INTERESTS = ["general", "products", "partnership", "club"];
 
 // Where the address came from (which part of the system). "unknown" = signed up before this
 // field existed. Set once, on the first opt-in - see news-letter.service.js's subscribe().

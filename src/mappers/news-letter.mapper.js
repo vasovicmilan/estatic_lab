@@ -14,6 +14,7 @@ const INTEREST_LABELS = {
   general: "Usluge, tretmani i paketi",
   products: "Kozmetika i proizvodi",
   partnership: "B2B / partnerstvo",
+  club: "Klub Zdrav Doručak",
 };
 
 const SOURCE_LABELS = {

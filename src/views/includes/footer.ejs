@@ -116,6 +116,14 @@
               Informacije o partnerskom programu
             </label>
           </div>
+          <% if (typeof features !== 'undefined' && features.club) { %>
+          <div class="form-check">
+            <input type="checkbox" name="interests" value="club" class="form-check-input" id="newsletterInterestClub">
+            <label class="form-check-label text-white text-opacity-75 small" for="newsletterInterestClub">
+              Zdrav doručak, merenja i druženja (klub)
+            </label>
+          </div>
+          <% } %>
           <div class="form-check mt-2">
             <input type="checkbox" name="consent" value="true" class="form-check-input" id="newsletterConsent" required>
             <label class="form-check-label text-white text-opacity-75 small" for="newsletterConsent">

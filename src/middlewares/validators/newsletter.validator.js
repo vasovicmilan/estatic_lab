@@ -1,6 +1,7 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
 import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { NEWSLETTER_INTERESTS } from "../../models/news-letter.model.js";
 
 export const validateNewsletterSubscribe = [
   body("email")
@@ -22,7 +23,7 @@ export const validateNewsletterSubscribe = [
 
   body("interests.*")
     .optional()
-    .isIn(["general", "products", "partnership"]).withMessage("Nepoznato interesovanje"),
+    .isIn(NEWSLETTER_INTERESTS).withMessage("Nepoznato interesovanje"),
 
   collectValidationErrors,
 ];

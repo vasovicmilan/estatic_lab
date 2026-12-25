@@ -2,6 +2,7 @@ import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
 import { mongoIdParamValidator } from "./helpers/common.validator.js";
 import { isVoucherTopic, parseVoucherAmount, VOUCHER_KINDS, VOUCHER_PAYMENTS } from "../../utils/voucher-request.util.js";
+import { isClubTopic, hasClubChoice, CLUB_INTEREST_OPTIONS, CLUB_TIME_OPTIONS } from "../../utils/club-request.util.js";
 
 // the extra poklon-vaučer fields only matter when the contact topic is "Poklon vaučer"
 const whenVoucher = (value, { req }) => isVoucherTopic(req.body?.topic);
@@ -35,15 +36,23 @@ export const validateContactCreate = [
 
   // for a voucher request the details below replace the free-text message, so it is optional there
   body("message")
-    .if((value, { req }) => !isVoucherTopic(req.body?.topic))
+    .if((value, { req }) => !isVoucherTopic(req.body?.topic) && !hasClubChoice(req.body))
     .trim()
     .notEmpty().withMessage("Poruka je obavezna")
     .isLength({ min: 10, max: 5000 }).withMessage("Poruka mora imati između 10 i 5000 karaktera"),
   body("message")
-    .if(whenVoucher)
+    .if((value, { req }) => isVoucherTopic(req.body?.topic) || hasClubChoice(req.body))
     .optional({ values: "falsy" })
     .trim()
     .isLength({ max: 5000 }).withMessage("Poruka može imati najviše 5000 karaktera"),
+  body("clubInterest")
+    .if((value, { req }) => isClubTopic(req.body?.topic))
+    .optional({ values: "falsy" })
+    .isIn(CLUB_INTEREST_OPTIONS.map((o) => o.value)).withMessage("Izaberite šta vas zanima"),
+  body("clubTime")
+    .if((value, { req }) => isClubTopic(req.body?.topic))
+    .optional({ values: "falsy" })
+    .isIn(CLUB_TIME_OPTIONS.map((o) => o.value)).withMessage("Neispravan termin"),
 
   body("voucherKind").if(whenVoucher).isIn(VOUCHER_KINDS).withMessage("Izaberite vrstu vaučera"),
   body("voucherService")

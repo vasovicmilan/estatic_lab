@@ -17,7 +17,7 @@ import { validationError, notFound, conflict, badRequest } from "../utils/error.
 import { logInfo, logWarn, logError } from "../utils/logger.util.js";
 
 // Where each segment lands in the newsletter's existing interests (see news-letter.model.js)
-export const SEGMENT_TO_INTERESTS = { usluge: ["general"], kozmetika: ["products"], dorucak: ["general"], merenje: ["general"], klub: ["general"], b2b: ["partnership"] };
+export const SEGMENT_TO_INTERESTS = { usluge: ["general"], kozmetika: ["products"], dorucak: ["general", "club"], merenje: ["general", "club"], klub: ["general", "club"], b2b: ["partnership"] };
 
 // Names of PRODUCT categories that hold equipment/devices - prizes that include products
 // never discount these (same idea as coupon.productDiscount.excludedCategories).

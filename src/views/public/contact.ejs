@@ -16,6 +16,7 @@
         <a href="tel:<%= data.contact.phoneHref %>" class="btn btn-primary rounded-pill px-4"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Pozovi</a>
         <% if (features.booking) { %><a href="/usluge" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Zakaži termin</a><% } %>
         <% if (data.voucherTopic) { %><a href="/kontakt?tema=<%= encodeURIComponent(data.voucherTopic) %>" rel="nofollow" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-gift me-2" aria-hidden="true"></i>Poklon vaučer</a><% } %>
+        <% if (data.club) { %><a href="/kontakt?tema=<%= encodeURIComponent(data.club.topic) %>" rel="nofollow" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-cup-hot me-2" aria-hidden="true"></i><%= data.club.topic %></a><% } %>
         <% if (typeof googleProfileUrl !== "undefined" && googleProfileUrl) { %>
           <a href="<%= googleProfileUrl %>" class="btn btn-outline-secondary rounded-pill px-4" target="_blank" rel="noopener noreferrer me"><i class="bi bi-google me-2" aria-hidden="true"></i>Google profil i ocene</a>
         <% } %>
@@ -58,11 +59,36 @@
                   </div>
                 </div>
                 <% const vOn = !!data.voucherTopic && String(data.formData.topic || '').trim().toLowerCase() === String(data.voucherTopic).toLowerCase();
+                   const topicNow = String(data.formData.topic || '').trim().toLowerCase();
+                   const cOn = !!data.club && (topicNow === data.club.topic.toLowerCase() || topicNow === 'klub');
                    const vErr = data.errors || {}; %>
                 <div class="mb-3">
                   <label class="form-label" for="contact-topic">Tema</label>
-                  <input type="text" id="contact-topic" name="topic" class="form-control" value="<%= data.formData.topic || '' %>"<% if (data.voucherTopic) { %> data-voucher-topic="<%= data.voucherTopic %>"<% } %>>
+                  <input type="text" id="contact-topic" name="topic" class="form-control" value="<%= data.formData.topic || '' %>"<% if (data.voucherTopic) { %> data-voucher-topic="<%= data.voucherTopic %>"<% } %><% if (data.club) { %> data-club-topic="<%= data.club.topic %>"<% } %>>
                 </div>
+
+                <% if (data.club) { %>
+                <div id="club-fields" class="border rounded-4 p-3 p-md-4 mb-3 bg-light" <%= cOn ? '' : 'hidden' %>>
+                  <p class="section-eyebrow mb-2"><%= data.club.topic %></p>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="club-interest">Šta vas zanima</label>
+                      <select id="club-interest" name="clubInterest" class="form-select">
+                        <option value="">Izaberite…</option>
+                        <% data.club.interests.forEach(function(o) { %><option value="<%= o.value %>" <%= data.formData.clubInterest === o.value ? 'selected' : '' %>><%= o.label %></option><% }) %>
+                      </select>
+                      <% if (vErr.clubInterest) { %><div class="text-danger small mt-1"><%= vErr.clubInterest %></div><% } %>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="club-time">Termin <span class="text-muted small">(nije obavezno)</span></label>
+                      <select id="club-time" name="clubTime" class="form-select">
+                        <option value="">Izaberite…</option>
+                        <% data.club.times.forEach(function(o) { %><option value="<%= o.value %>" <%= data.formData.clubTime === o.value ? 'selected' : '' %>><%= o.label %></option><% }) %>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <% } %>
 
                 <% if (data.voucherTopic) { %>
                 <div id="voucher-fields" class="border rounded-4 p-3 p-md-4 mb-3 bg-light" <%= vOn ? '' : 'hidden' %>>
@@ -126,8 +152,8 @@
                 <% } %>
 
                 <div class="mb-3">
-                  <label class="form-label" for="contact-message">Poruka <span id="contact-message-optional" class="text-muted small" <%= vOn ? '' : 'hidden' %>>(nije obavezno)</span></label>
-                  <textarea id="contact-message" name="message" class="form-control" rows="5" <%= vOn ? '' : 'required' %>><%= data.formData.message || '' %></textarea>
+                  <label class="form-label" for="contact-message">Poruka <span id="contact-message-optional" class="text-muted small" <%= vOn || cOn ? '' : 'hidden' %>>(nije obavezno)</span></label>
+                  <textarea id="contact-message" name="message" class="form-control" rows="5" <%= vOn || cOn ? '' : 'required' %>><%= data.formData.message || '' %></textarea>
                   <% if (data.errors && data.errors.message) { %><div class="text-danger small mt-1"><%= data.errors.message %></div><% } %>
                 </div>
                 <div class="form-check mb-3">
@@ -204,5 +230,5 @@
   </section>
 </main>
 
-<% if (data.voucherTopic) { %><script src="/js/contact-voucher.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script><% } %>
+<% if (data.voucherTopic || data.club) { %><script src="/js/contact-voucher.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>" defer></script><% } %>
 <%- include("../includes/footer") %>
