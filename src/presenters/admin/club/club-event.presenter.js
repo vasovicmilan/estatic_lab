@@ -63,7 +63,11 @@ export function prepareEventFormData({ event = null, categories = [] }, values =
   };
 }
 
-export function prepareEventDetailsData(event, sessions, csrfToken) {
+const fullName = (u) => `${u.firstName || ""} ${u.lastName || ""}`.trim();
+const hostNames = (s) => (s.hosts || []).map(fullName).join(", ") || "-";
+const hostOptions = (users) => users.map((u) => ({ value: String(u._id), label: fullName(u) }));
+
+export function prepareEventDetailsData(event, sessions, csrfToken, hostUsers = []) {
   return {
     backUrl: EVENTS,
     breadcrumbs: crumbs({ label: "Događaji", url: EVENTS }, { label: event.name, url: null }),
@@ -89,7 +93,8 @@ export function prepareEventDetailsData(event, sessions, csrfToken) {
           id: String(event._id),
           csrfToken: csrfToken || "",
           capacity: event.capacity,
-          sessions: sessions.map((s) => ({ id: String(s._id), when: formatDateTime(s.startsAt), host: s.host || "-", places: places(s), cancelled: s.status === "cancelled" })),
+          hostOptions: hostOptions(hostUsers),
+          sessions: sessions.map((s) => ({ id: String(s._id), when: formatDateTime(s.startsAt), hosts: hostNames(s), places: places(s), cancelled: s.status === "cancelled" })),
         },
       },
     ],
@@ -99,12 +104,12 @@ export function prepareEventDetailsData(event, sessions, csrfToken) {
 
 export function prepareSessionListData(sessions) {
   return {
-    items: sessions.filter((s) => s.event).map((s) => ({ id: String(s._id), kada: formatDateTime(s.startsAt), dogadjaj: s.event.name, mesta: places(s), voditelj: s.host || "-" })),
+    items: sessions.filter((s) => s.event).map((s) => ({ id: String(s._id), kada: formatDateTime(s.startsAt), dogadjaj: s.event.name, mesta: places(s), hosts: hostNames(s) })),
     columns: [
       { key: "kada", label: "Kada" },
       { key: "dogadjaj", label: "Događaj" },
       { key: "mesta", label: "Prijavljeno" },
-      { key: "voditelj", label: "Voditelj" },
+      { key: "hosts", label: "Domaćini" },
     ],
     actions: [{ type: "view", url: `${SESSIONS}/`, icon: "eye" }],
     pagination: onePage(sessions, SESSIONS),
@@ -113,19 +118,25 @@ export function prepareSessionListData(sessions) {
   };
 }
 
-export function prepareSessionDetailsData({ session, registrations }, cards, csrfToken) {
+export function prepareSessionDetailsData({ session, registrations }, cards, csrfToken, hostUsers = []) {
   const listed = new Set(registrations.filter((r) => r.active).map((r) => String(r.card)));
   return {
     backUrl: `${EVENTS}/${session.event._id}`,
     breadcrumbs: crumbs({ label: "Termini", url: SESSIONS }, { label: `${session.event.name}, ${formatDate(session.startsAt)}`, url: null }),
     sections: [
       {
+        title: "Domaćini",
+        type: "custom",
+        content: "club-session-hosts",
+        data: { id: String(session._id), csrfToken: csrfToken || "", hostOptions: hostOptions(hostUsers), selected: (session.hosts || []).map((u) => String(u._id)) },
+      },
+      {
         title: "Termin",
         type: "table",
         rows: [
           { label: "Događaj", value: session.event.name },
           { label: "Kada", value: formatDateTime(session.startsAt) },
-          { label: "Voditelj", value: session.host || "-" },
+          { label: "Domaćini", value: hostNames(session) },
           { label: "Prijavljeno", value: places(session) },
           { label: "Status", value: session.status === "cancelled" ? "Otkazan" : "Zakazan" },
         ],

@@ -114,9 +114,9 @@ Dodatno ponašanje po modulima (pored ruta iz spiska iznad):
 
 **Šta bi još vredelo (nije posao koji nedostaje, nego provera):** povremeno proveriti ključne stranice spoljnim alatom za strukturirane podatke posle većih izmena.
 
-## Modul `klub` (članstvo)
+## Modul `club` (članstvo)
 
-Četvrti modul, **isključen dok se ne navede**: `ENABLED_MODULES=blog,shop,booking,klub`. Posle uključivanja pokrenuti `node src/database/seeds/run-roles-seed.js` (dodaje role „klub clan“ i „klub trener“ i tri dozvole), a zatim se ponovo prijaviti.
+Četvrti modul, **isključen dok se ne navede**: `ENABLED_MODULES=blog,shop,booking,club`. Posle uključivanja pokrenuti `node src/database/seeds/run-roles-seed.js` (dodaje role „club member“ i „club trainer“ i tri dozvole), a zatim se ponovo prijaviti.
 
 Prva faza: planovi članstva (`/admin/klub/planovi`), članske kartice, uplate i dolasci (`/admin/klub`), stranica člana (`/nalog/klub`) i domen `club` u kategorijama i tagovima. Podaci o merenjima se ne čuvaju.
 

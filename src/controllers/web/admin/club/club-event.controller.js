@@ -76,7 +76,7 @@ export async function eventDetails(req, res, next) {
   try {
     const event = await clubEventService.getEvent(req.params.eventId);
     const sessions = await clubEventService.listEventSessions(event._id);
-    return res.render("admin/_details", { pageTitle: event.name, pageDescription: "Događaj kluba", data: prepareEventDetailsData(event, sessions, res.locals.csrfToken) });
+    return res.render("admin/_details", { pageTitle: event.name, pageDescription: "Događaj kluba", data: prepareEventDetailsData(event, sessions, res.locals.csrfToken, await clubEventService.listHostCandidates()) });
   } catch (error) {
     return fail("clubEventDetails", req, res, next, error, EVENTS);
   }
@@ -94,6 +94,18 @@ export async function addSessions(req, res, next) {
   }
 }
 
+export async function saveHosts(req, res, next) {
+  const url = `${SESSIONS}/${req.params.sessionId}`;
+  try {
+    if (req.validationErrors) return flashAndRedirect(req, res, "error", Object.values(req.validationErrors)[0], url);
+    await clubEventService.setSessionHosts(req.params.sessionId, req.body.hosts);
+    await audit(req, "CLUB_SESSION_HOSTS_UPDATED", "ClubSession", req.params.sessionId, {});
+    return flashAndRedirect(req, res, "success", "Domaćini su sačuvani.", url);
+  } catch (error) {
+    return fail("saveClubSessionHosts", req, res, next, error, url);
+  }
+}
+
 export async function listSessions(req, res, next) {
   try {
     return res.render("admin/_list", { pageTitle: "Predstojeći termini", pageDescription: "Termini kluba", data: prepareSessionListData(await clubEventService.listUpcomingSessions()) });
@@ -104,11 +116,15 @@ export async function listSessions(req, res, next) {
 
 export async function sessionDetails(req, res, next) {
   try {
-    const [detail, cards] = await Promise.all([clubEventService.getSessionDetail(req.params.sessionId), clubRepo.findCards({ filter: { status: "active" }, limit: 500 })]);
+    const [detail, cards, hostUsers] = await Promise.all([
+      clubEventService.getSessionDetail(req.params.sessionId),
+      clubRepo.findCards({ filter: { status: "active" }, limit: 500 }),
+      clubEventService.listHostCandidates(),
+    ]);
     return res.render("admin/_details", {
       pageTitle: `${detail.session.event.name} - prijave`,
       pageDescription: "Prijave na termin",
-      data: prepareSessionDetailsData(detail, cards.data, res.locals.csrfToken),
+      data: prepareSessionDetailsData(detail, cards.data, res.locals.csrfToken, hostUsers),
     });
   } catch (error) {
     return fail("clubSessionDetails", req, res, next, error, SESSIONS);

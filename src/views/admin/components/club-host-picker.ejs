@@ -1,0 +1,19 @@
+<div class="border rounded p-2" data-multiselect data-multiselect-name="hosts">
+  <div class="input-group input-group-sm mb-2">
+    <select class="form-select" data-multiselect-source aria-label="Domaćini">
+      <option value="">-- Izaberite da dodate --</option>
+      <% options.forEach(function(o) { %><option value="<%= o.value %>"><%= o.label %></option><% }) %>
+    </select>
+    <button type="button" class="btn btn-outline-primary" data-multiselect-add><i class="bi bi-plus-lg" aria-hidden="true"></i> Dodaj</button>
+  </div>
+  <div class="d-flex flex-wrap gap-2" data-multiselect-list>
+    <% options.filter(function(o) { return selected.includes(o.value); }).forEach(function(o) { %>
+      <span class="badge text-bg-light border d-inline-flex align-items-center gap-1 py-2 px-2" data-multiselect-chip data-value="<%= o.value %>">
+        <%= o.label %>
+        <input type="hidden" name="hosts[]" value="<%= o.value %>">
+        <button type="button" class="btn-close fsz-06" aria-label="Ukloni" data-multiselect-remove></button>
+      </span>
+    <% }) %>
+  </div>
+</div>
+<script src="/js/admin-multiselect.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>

@@ -11,25 +11,25 @@
     <label class="form-label small" for="club-capacity">Mesta</label>
     <input id="club-capacity" type="number" name="capacity" min="1" value="<%= d.capacity %>" class="form-control form-control-sm">
   </div>
-  <div class="col-md-3">
-    <label class="form-label small" for="club-host">Voditelj</label>
-    <input id="club-host" type="text" name="host" maxlength="100" class="form-control form-control-sm">
-  </div>
   <div class="col-md-2">
     <label class="form-label small" for="club-weeks">Nedelja zaredom</label>
     <input id="club-weeks" type="number" name="repeatWeeks" min="1" max="26" value="1" class="form-control form-control-sm">
   </div>
-  <div class="col-md-1"><button type="submit" class="btn btn-sm btn-success w-100">Dodaj</button></div>
+  <div class="col-12">
+    <div class="form-label small">Domaćini (može više, nije obavezno)</div>
+    <%- include("club-host-picker", { options: d.hostOptions, selected: [] }) %>
+  </div>
+  <div class="col-12"><button type="submit" class="btn btn-sm btn-success">Dodaj termin</button></div>
 </form>
 
 <div class="table-responsive">
   <table class="table table-sm align-middle">
-    <thead><tr><th>Kada</th><th>Voditelj</th><th>Prijavljeno</th><th></th></tr></thead>
+    <thead><tr><th>Kada</th><th>Domaćini</th><th>Prijavljeno</th><th></th></tr></thead>
     <tbody>
       <% if (!d.sessions.length) { %><tr><td colspan="4" class="text-muted">Nema termina.</td></tr><% } %>
       <% d.sessions.forEach(function(s) { %>
         <tr class="<%= s.cancelled ? 'text-muted text-decoration-line-through' : '' %>">
-          <td><%= s.when %></td><td><%= s.host %></td><td><%= s.places %></td>
+          <td><%= s.when %></td><td><%= s.hosts %></td><td><%= s.places %></td>
           <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/admin/klub/termini/<%= s.id %>">Prijave</a></td>
         </tr>
       <% }) %>

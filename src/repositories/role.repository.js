@@ -15,6 +15,10 @@ export async function findRoleByName(name, { session } = {}) {
   return Role.findOne({ name }).session(session || null).lean();
 }
 
+export async function findRolesByPermission(permission, { session } = {}) {
+  return Role.find({ permissions: permission }).select("_id").session(session || null).lean();
+}
+
 export async function findDefaultRole({ session } = {}) {
   return Role.findOne({ isDefault: true }).session(session || null).lean();
 }

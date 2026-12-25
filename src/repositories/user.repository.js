@@ -91,6 +91,10 @@ export async function findUsers({
   return { data, ...buildPaginationMeta({ total, page, limit }) };
 }
 
+export async function findActiveUsersByRoles(roleIds, { session } = {}) {
+  return User.find({ role: { $in: roleIds }, status: "active" }).select("firstName lastName").sort({ firstName: 1, lastName: 1, _id: 1 }).session(session || null).lean();
+}
+
 export async function updateUserById(id, updateData, { session } = {}) {
   return User.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true, session }).lean();
 }
@@ -334,6 +338,7 @@ export async function clearTwoFactor(userId, { session } = {}) {
 }
 
 export default {
+  findActiveUsersByRoles,
   findTwoFactorState,
   saveTwoFactor,
   advanceTwoFactorStep,

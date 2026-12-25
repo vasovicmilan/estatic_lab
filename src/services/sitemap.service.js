@@ -16,7 +16,7 @@ const STATIC_PAGES = [
   { path: "/usluge", changefreq: "weekly", priority: "0.8", feature: "booking" },
   { path: "/paketi", changefreq: "weekly", priority: "0.8", feature: "booking" },
   { path: "/prodavnica", changefreq: "weekly", priority: "0.8", feature: "shop" },
-  { path: "/klub-zdrav-dorucak", changefreq: "weekly", priority: "0.7", feature: "klub" },
+  { path: "/klub-zdrav-dorucak", changefreq: "weekly", priority: "0.7", feature: "club" },
   { path: "/blog", changefreq: "weekly", priority: "0.7", feature: "blog" },
   { path: "/nas-tim", changefreq: "monthly", priority: "0.6", feature: "team" },
   { path: "/saradnici", changefreq: "monthly", priority: "0.5" },
@@ -113,7 +113,7 @@ export async function getSitemapUrls(base) {
     if (!product?.slug) continue;
     urls.push({ loc: `${base}/prodavnica/${product.slug}`, changefreq: "weekly", priority: "0.7", lastmod: toIso(product.updatedAt) });
   }
-  const clubEvents = FEATURES.klub ? await safeList(() => clubEventService.listSlugsForSitemap(), "klub") : [];
+  const clubEvents = FEATURES.club ? await safeList(() => clubEventService.listSlugsForSitemap(), "club") : [];
   for (const event of clubEvents) {
     if (!event?.slug) continue;
     urls.push({ loc: `${base}/klub-zdrav-dorucak/dogadjaji/${event.slug}`, changefreq: "weekly", priority: "0.5", lastmod: toIso(event.updatedAt) });

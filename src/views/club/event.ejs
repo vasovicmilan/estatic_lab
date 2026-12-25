@@ -28,7 +28,7 @@
           <% Object.keys(err).forEach(function(k) { %><div class="alert alert-danger py-2 small"><%= err[k] %></div><% }) %>
           <% data.sessions.forEach(function(s) { %>
             <div class="card mb-2"><div class="card-body">
-              <p class="mb-1"><strong><%= s.when %></strong><% if (s.host) { %> · <%= s.host %><% } %></p>
+              <p class="mb-1"><strong><%= s.when %></strong><% if (s.hosts) { %> · Domaćini: <%= s.hosts %><% } %></p>
               <p class="small text-muted mb-2"><%= s.free > 0 ? 'Slobodnih mesta: ' + s.free : 'Popunjeno' %></p>
               <% if (s.signed) { %>
                 <p class="mb-0 text-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Prijavljeni ste</p>

@@ -88,7 +88,7 @@ router.put("/site-content/blog-uvod", requirePermission(PERMISSION.MANAGE_SITE_C
 router.put("/site-content/kontakt", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateContactPage);
 router.put("/site-content/seo-stranica", requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updatePageSeo);
 router.put("/site-content/tim-uvod", requireModule("team"), requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateTeamIntro);
-router.put("/site-content/klub", requireModule("klub"), requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateClubPage);
+router.put("/site-content/klub", requireModule("club"), requirePermission(PERMISSION.MANAGE_SITE_CONTENT), AdminOpsController.updateClubPage);
 
 // ---- Admin's own profile (just access_admin_panel, already required by the whole router) ----
 router.get("/profile", AdminOpsController.getProfile);

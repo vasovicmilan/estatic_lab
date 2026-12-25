@@ -34,6 +34,7 @@ router.post("/dogadjaji/:eventId/termini", v.validateEventId, v.validateClubSess
 
 router.get("/termini", Event.listSessions);
 router.get("/termini/:sessionId", v.validateSessionId, Event.sessionDetails);
+router.post("/termini/:sessionId/domacini", v.validateSessionId, v.validateClubHosts, Event.saveHosts);
 router.post("/termini/:sessionId/otkazi", v.validateSessionId, Event.cancelSession);
 router.post("/termini/:sessionId/dodaj", v.validateSessionId, v.validateClubMember, Event.addMember);
 router.post("/termini/:sessionId/prijave/:registrationId/dosao", v.validateSessionId, v.validateRegistrationId, v.validateClubAttendance, Event.markAttended);

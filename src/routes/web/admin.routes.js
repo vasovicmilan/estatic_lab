@@ -80,7 +80,7 @@ router.use("/kontakt", requirePermission(PERMISSION.MANAGE_MARKETING), contactRo
 router.use("/kuponi", requireModule("coupons"), requirePermission(PERMISSION.MANAGE_COUPONS), couponRoutes);
 // vouchers are paid-for money (coupon + what was collected), so they follow the coupon permission
 router.use("/vauceri", requireModule("vouchers"), requirePermission(PERMISSION.MANAGE_COUPONS), voucherRoutes);
-router.use("/klub", requireModule("klub"), requirePermission(PERMISSION.MANAGE_CLUB), clubRoutes);
+router.use("/klub", requireModule("club"), requirePermission(PERMISSION.MANAGE_CLUB), clubRoutes);
 router.use("/tocak", requirePermission(PERMISSION.MANAGE_MARKETING), wheelRoutes);
 router.use("/newsletter", requirePermission(PERMISSION.MANAGE_MARKETING), newsletterRoutes);
 // campaign.routes.js existed and was fully wired (controller/validator/views all

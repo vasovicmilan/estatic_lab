@@ -15,12 +15,16 @@ export const updateEvent = (id, data) => ClubEvent.findByIdAndUpdate(id, data, {
 
 // ---- sessions ----
 
+const withHosts = { path: "hosts", select: "firstName lastName" };
+
 export const createSessions = async (list) => (await ClubSession.create(list, { ordered: true })).map((d) => d.toObject());
-export const findSessionById = (id) => ClubSession.findById(id).populate("event").lean();
+export const findSessionById = (id) => ClubSession.findById(id).populate("event").populate(withHosts).lean();
 export const findSessions = (filter = {}, { sort = { startsAt: 1 }, limit = 100 } = {}) =>
-  ClubSession.find(filter).sort(sort).limit(limit).populate("event").lean();
+  ClubSession.find(filter).sort(sort).limit(limit).populate("event").populate(withHosts).lean();
 
 // takes a place only while one is free - the condition and the increment are a single operation
+export const setSessionHosts = (sessionId, hosts) => ClubSession.findByIdAndUpdate(sessionId, { hosts }, { returnDocument: "after" }).lean();
+
 export const takePlace = (sessionId, now, { session } = {}) =>
   ClubSession.findOneAndUpdate(
     { _id: sessionId, status: "scheduled", startsAt: { $gt: now }, $expr: { $lt: ["$registeredCount", "$capacity"] } },

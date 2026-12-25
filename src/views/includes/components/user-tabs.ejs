@@ -1,7 +1,7 @@
 <%
   const userTabs = [
     { href: "/nalog", label: "Profil", icon: "bi-person" },
-    { href: "/nalog/klub", label: "Moj klub", icon: "bi-people", matchPrefix: "/nalog/klub", feature: features.klub && typeof user !== "undefined" && !!user?.permissions?.includes("access_club") },
+    { href: "/nalog/klub", label: "Moj klub", icon: "bi-people", matchPrefix: "/nalog/klub", feature: features.club && typeof user !== "undefined" && !!user?.permissions?.includes("access_club") },
     { href: "/nalog/termini", label: "Termini", icon: "bi-calendar3", matchPrefix: "/nalog/termini", feature: features.booking },
     { href: "/nalog/paketi", label: "Paketi", icon: "bi-ticket-perforated", matchPrefix: "/nalog/paketi", feature: features.booking },
     { href: "/nalog/porudzbine", label: "Porudžbine", icon: "bi-box-seam", matchPrefix: "/nalog/porudzbine", feature: features.shop },

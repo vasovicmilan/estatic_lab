@@ -1,4 +1,4 @@
-// Public identity of the "klub" module; the code keeps calling it "klub". The texts of the public page
+// Public identity of the "club" module; the code keeps calling it "club". The texts of the public page
 // are edited in the admin (Tekstovi sajta -> Klub), defaults in site-content-defaults.js.
 export const CLUB_PUBLIC_NAME = "Klub Zdrav Doručak";
 export const CLUB_PATH = "/klub-zdrav-dorucak";

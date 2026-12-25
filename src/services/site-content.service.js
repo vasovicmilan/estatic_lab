@@ -108,7 +108,7 @@ function mergePageSeo(stored) {
 
 // Stranice koje pripadaju modulu - kad je modul isključen stranica ne postoji (404), pa se ne
 // nudi ni u adminu ni kroz javni API.
-export const PAGE_MODULES = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners", club: "klub" };
+export const PAGE_MODULES = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners", club: "club" };
 
 export function isPageAvailable(key) {
   const moduleName = PAGE_MODULES[key];

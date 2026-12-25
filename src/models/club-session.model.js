@@ -9,7 +9,7 @@ const ClubSessionSchema = new Schema(
     endsAt: { type: Date, required: true },
     capacity: { type: Number, required: true, min: 1 },
     registeredCount: { type: Number, default: 0, min: 0 },
-    host: { type: String, trim: true, maxlength: 100, default: "" },
+    hosts: [{ type: Schema.Types.ObjectId, ref: "User" }],
     status: { type: String, enum: ["scheduled", "cancelled"], default: "scheduled" },
   },
   { timestamps: true }

@@ -96,8 +96,8 @@ router.post(
   IndexController.submitTestimonial
 );
 
-router.get("/klub", requireModule("klub"), (req, res) => res.redirect(301, CLUB_PATH));
-router.use(CLUB_PATH, requireModule("klub"), clubRoutes);
+router.get("/klub", requireModule("club"), (req, res) => res.redirect(301, CLUB_PATH));
+router.use(CLUB_PATH, requireModule("club"), clubRoutes);
 router.use("/nas-tim", requireModule("team"), teamRoutes);
 // /uputstva - in-app video tutorials; which ones are shown (and streamable) depends on the
 // visitor: guest / user / partner / employee / admin - see tutorial-video.service.js

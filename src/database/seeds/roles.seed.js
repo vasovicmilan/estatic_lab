@@ -111,17 +111,19 @@ export const assistantRoles = [
   },
 ];
 
-// Club roles exist only on installations with the "klub" module. Priorities sit between partner (40)
+// Club roles exist only on installations with the "club" module. Priorities sit between partner (40)
 // and employee (50), so a member or trainer who is also a partner keeps the partner portal (that one
 // follows the Partner profile, not the role) and an employee or admin is never moved down.
 const MEMBER_PERMISSIONS = ["view_dashboard", "manage_own_appointments", "view_own_commissions", "access_club"];
 
 export const clubRoles = [
-  { name: "klub clan", description: "Član kluba", permissions: MEMBER_PERMISSIONS, isDefault: false, priority: 42 },
-  { name: "klub trener", description: "Trener kluba - sopstveni termini i dolasci", permissions: [...MEMBER_PERMISSIONS, "manage_club_schedule"], isDefault: false, priority: 45 },
+  { name: "club member", description: "Član kluba", permissions: MEMBER_PERMISSIONS, isDefault: false, priority: 42 },
+  { name: "club trainer", description: "Trener kluba - sopstveni termini i dolasci", permissions: [...MEMBER_PERMISSIONS, "manage_club_schedule"], isDefault: false, priority: 45 },
 ];
 
-export const allRoles = [...defaultRoles, ...managerRoles, ...assistantRoles, ...(FEATURES.klub ? clubRoles : [])];
+const RENAMED_ROLES = [["klub clan", "club member"], ["klub trener", "club trainer"]];
+
+export const allRoles = [...defaultRoles, ...managerRoles, ...assistantRoles, ...(FEATURES.club ? clubRoles : [])];
 
 /**
  * Idempotent: every role above is created when missing and brought back to the definition
@@ -129,6 +131,11 @@ export const allRoles = [...defaultRoles, ...managerRoles, ...assistantRoles, ..
  * made in Admin > Role) are never touched. Safe to run on every deploy.
  */
 export async function seedRoles() {
+  if (FEATURES.club) {
+    for (const [from, to] of RENAMED_ROLES) {
+      if (!(await Role.findOne({ name: to }).lean())) await Role.updateOne({ name: from }, { name: to });
+    }
+  }
   const existing = new Set((await Role.find({ name: { $in: allRoles.map((r) => r.name) } }).select("name").lean()).map((r) => r.name));
   const results = [];
   const created = [];

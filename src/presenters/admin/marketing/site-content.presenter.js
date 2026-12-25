@@ -158,10 +158,10 @@ const SECTION_MODULE = {
   teamIntro: "team",
   blogIntro: "blog",
   partnership: "partners",
-  clubPage: "klub",
+  clubPage: "club",
 };
 
-const SEO_PAGE_MODULE = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners", club: "klub" };
+const SEO_PAGE_MODULE = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners", club: "club" };
 
 function isSeoPageAvailable(pageKey) {
   const moduleName = SEO_PAGE_MODULE[pageKey];

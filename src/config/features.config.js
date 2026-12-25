@@ -11,7 +11,7 @@
 // Every combination is valid, including all three or just one - see
 // requireModule() in middlewares/feature.middleware.js for how a disabled
 // module's routes respond, and locals.config.js for how this reaches EJS.
-const BASE_MODULES = ["blog", "shop", "booking", "klub"];
+const BASE_MODULES = ["blog", "shop", "booking", "club"];
 // Opt-in modules are never on by default: they run only when listed in ENABLED_MODULES.
 const DEFAULT_MODULES = ["blog", "shop", "booking"];
 
@@ -33,13 +33,13 @@ const enabled = new Set(parseEnabledModules());
 const blog = enabled.has("blog");
 const shop = enabled.has("shop");
 const booking = enabled.has("booking");
-const klub = enabled.has("klub");
+const club = enabled.has("club");
 
 export const FEATURES = {
   blog,
   shop,
   booking,
-  klub,
+  club,
   // Derived, not independently configurable - see the module split Milan laid
   // out: a coupon is meaningless with neither a shop nor a booking flow to
   // apply it to, but exists as soon as either one does. Same reasoning for

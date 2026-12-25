@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import * as service from "../../../src/services/club-event.service.js";
 import { addWeeksToInput } from "../../../src/services/club-event.service.js";
+import Role from "../../../src/models/role.model.js";
+import User from "../../../src/models/user.model.js";
+import ClubSession from "../../../src/models/club-session.model.js";
 import { zonedInputToUtcDate } from "../../../src/utils/date.time.util.js";
 
 describe("club-event.service - weekly repeat", () => {
@@ -15,5 +19,28 @@ describe("club-event.service - weekly repeat", () => {
   });
   it("rejects something that is not a date-time", () => {
     assert.equal(addWeeksToInput("sutra", 1), null);
+  });
+});
+
+describe("term hosts", () => {
+  const trainer = "64b000000000000000000001";
+  const stubHosts = (t) => {
+    t.mock.method(Role, "find", () => ({ select: () => ({ session: () => ({ lean: async () => [{ _id: "r1" }] }) }) }));
+    t.mock.method(User, "find", () => ({ select: () => ({ sort: () => ({ session: () => ({ lean: async () => [{ _id: trainer, firstName: "Ana" }] }) }) }) }));
+    t.mock.method(ClubSession, "findById", () => ({ populate: () => ({ populate: () => ({ lean: async () => ({ _id: "s1", event: { _id: "e1" } }) }) }) }));
+  };
+
+  it("saves several picks once each and an empty pick as no hosts", async (t) => {
+    stubHosts(t);
+    const saved = [];
+    t.mock.method(ClubSession, "findByIdAndUpdate", (id, update) => ({ lean: async () => saved.push(update.hosts) }));
+    await service.setSessionHosts("s1", [trainer, trainer]);
+    await service.setSessionHosts("s1", undefined);
+    assert.deepEqual(saved, [[trainer], []]);
+  });
+
+  it("refuses an account that may not run the schedule", async (t) => {
+    stubHosts(t);
+    await assert.rejects(() => service.setSessionHosts("s1", ["64b0000000000000000000ff"]), (e) => e.statusCode === 400);
   });
 });

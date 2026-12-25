@@ -19,7 +19,7 @@ const card = (event) => ({
   image: formatImage(event.coverImage),
 });
 
-const term = (s) => ({ id: String(s._id), when: formatDateTime(s.startsAt), host: s.host || "", free: Math.max(s.capacity - s.registeredCount, 0) });
+const term = (s) => ({ id: String(s._id), when: formatDateTime(s.startsAt), hosts: (s.hosts || []).map((u) => u.firstName).filter(Boolean).join(", "), free: Math.max(s.capacity - s.registeredCount, 0) });
 
 export function prepareClubPageData({ events, sessions }, content) {
   return {

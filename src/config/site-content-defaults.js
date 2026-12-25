@@ -944,7 +944,7 @@ export const DEFAULT_CONTACT_PAGE = {
     "Ukoliko se registrujete ili prijavite putem Google naloga, sa Google-a primamo samo osnovne podatke vašeg profila - ime, prezime i email adresu. Ove podatke koristimo isključivo za kreiranje i povezivanje vašeg korisničkog naloga na Estetik Lab platformi, kako biste mogli da zakazujete termine i pratite svoje rezervacije. Ne delimo ih sa trećim licima niti ih koristimo u druge svrhe bez vaše saglasnosti.",
 };
 
-// Public page of the "klub" module (/klub-zdrav-dorucak). No prices and no schedule here: terms and
+// Public page of the "club" module (/klub-zdrav-dorucak). No prices and no schedule here: terms and
 // events come from the database. An empty list hides its whole block on the page.
 export const DEFAULT_CLUB_PAGE = {
   eyebrow: "Dobre navike i druženje uz Estetik Lab",

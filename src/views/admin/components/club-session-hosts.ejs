@@ -1,0 +1,5 @@
+<form action="/admin/klub/termini/<%= data.id %>/domacini" method="POST">
+  <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+  <%- include("club-host-picker", { options: data.hostOptions, selected: data.selected }) %>
+  <button type="submit" class="btn btn-sm btn-success mt-2">Sačuvaj domaćine</button>
+</form>

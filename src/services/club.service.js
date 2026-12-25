@@ -30,7 +30,7 @@ export function pickPayment(payments, now = new Date()) {
 
 /**
  * The role follows the card upwards only. Anyone with a higher role keeps it, and so does every
- * back-office role (managers sit below "klub clan" by priority but would lose the admin panel).
+ * back-office role (managers sit below "club member" by priority but would lose the admin panel).
  */
 export function shouldBecomeMember(currentRole, memberRole) {
   if (currentRole?.permissions?.includes("access_admin_panel")) return false;
@@ -78,8 +78,8 @@ export async function issueCard({ userId, notes = "" }, actorId) {
   if (!user) notFound("Korisnik");
   if (await clubRepo.findCardByUser(userId)) conflict("Korisnik već ima člansku karticu");
 
-  const memberRole = await roleService.findRoleByName("klub clan");
-  if (!memberRole) badRequest("Rola „klub clan“ ne postoji - pokrenite seed rola");
+  const memberRole = await roleService.findRoleByName("club member");
+  if (!memberRole) badRequest("Rola „club member“ ne postoji - pokrenite seed rola");
 
   const card = await clubRepo.createCard({
     user: userId,

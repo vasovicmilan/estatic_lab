@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import * as eventRepo from "../repositories/club-event.repository.js";
 import * as clubRepo from "../repositories/club.repository.js";
 import userRepo from "../repositories/user.repository.js";
+import * as roleRepo from "../repositories/role.repository.js";
 import clubService, { visitsLeft, isTicked } from "./club.service.js";
 import emailService from "./email.service.js";
 import { CLUB_EVENT_TYPES, CLUB_EVENT_VISIBILITY } from "../models/club-event.model.js";
@@ -67,9 +68,29 @@ export async function updateEvent(eventId, data, coverImage = null) {
 
 // ---- sessions (admin) ----
 
-export async function addSessions(eventId, { startsAt, capacity, host = "", repeatWeeks = 1 }, now = new Date()) {
+/** Who can be put on a term: active accounts whose role may run the schedule (trainers, employees, admins). */
+export async function listHostCandidates() {
+  const roles = await roleRepo.findRolesByPermission("manage_club_schedule");
+  return userRepo.findActiveUsersByRoles(roles.map((r) => r._id));
+}
+
+async function pickHosts(input) {
+  const ids = [...new Set([input ?? []].flat().map(String).filter(Boolean))];
+  if (!ids.length) return [];
+  const allowed = new Set((await listHostCandidates()).map((u) => String(u._id)));
+  if (ids.some((id) => !allowed.has(id))) badRequest("Izabrana osoba ne može biti domaćin termina");
+  return ids;
+}
+
+export async function setSessionHosts(sessionId, hosts) {
+  await getSession(sessionId);
+  return eventRepo.setSessionHosts(sessionId, await pickHosts(hosts));
+}
+
+export async function addSessions(eventId, { startsAt, capacity, hosts, repeatWeeks = 1 }, now = new Date()) {
   const event = await getEvent(eventId);
   const weeks = Math.min(Math.max(Number(repeatWeeks) || 1, 1), 26);
+  const hostIds = await pickHosts(hosts);
   const list = [];
   for (let i = 0; i < weeks; i += 1) {
     const start = zonedInputToUtcDate(addWeeksToInput(startsAt, i));
@@ -80,7 +101,7 @@ export async function addSessions(eventId, { startsAt, capacity, host = "", repe
       startsAt: start,
       endsAt: new Date(start.getTime() + event.durationMinutes * 60000),
       capacity: Number(capacity) || event.capacity,
-      host: String(host || "").trim(),
+      hosts: hostIds,
     });
   }
   return eventRepo.createSessions(list);

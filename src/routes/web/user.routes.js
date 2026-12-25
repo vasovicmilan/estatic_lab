@@ -19,8 +19,8 @@ router.get("/termini/detalji/:appointmentId", requireModule("booking"), validate
 router.put("/termini/:appointmentId/otkazi", requireModule("booking"), validateAppointmentId, validateAppointmentCancel, UserController.cancelAppointment);
 router.put("/termini/:appointmentId/pomeri", requireModule("booking"), validateAppointmentId, validateAppointmentReschedule, UserController.rescheduleAppointment);
 
-router.get("/klub", requireModule("klub"), UserController.club);
-router.post("/klub/prijave/:registrationId/otkazi", requireModule("klub"), validateRegistrationId, UserController.cancelClubSignUp);
+router.get("/klub", requireModule("club"), UserController.club);
+router.post("/klub/prijave/:registrationId/otkazi", requireModule("club"), validateRegistrationId, UserController.cancelClubSignUp);
 
 router.get("/paketi", requireModule("booking"), UserController.packages);
 router.get("/paketi/detalji/:packagePurchaseId", requireModule("booking"), validatePackagePurchaseId, UserController.packageDetails);
