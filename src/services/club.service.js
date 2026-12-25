@@ -3,7 +3,9 @@ import mongoose from "mongoose";
 import * as clubRepo from "../repositories/club.repository.js";
 import * as eventRepo from "../repositories/club-event.repository.js";
 import userRepo from "../repositories/user.repository.js";
-import roleRepo from "../repositories/role.repository.js";
+import * as roleRepo from "../repositories/role.repository.js";
+import partnerRepo from "../repositories/partner.repository.js";
+import employeeRepo from "../repositories/employee.repository.js";
 import userService from "./user.service.js";
 import eventEmitter from "../events/event.emitter.js";
 import roleService from "./role.service.js";
@@ -278,11 +280,27 @@ export const getCardUserIds = async () => (await clubRepo.findAllCardUserIds()).
 
 const personName = (u) => [u?.firstName, u?.lastName].filter(Boolean).join(" ");
 
-/** Who can be named as the one who brought a member: trainers/staff, then the members themselves. */
+/** Everyone on our side who can bring a person in: admins, trainers, employees and partners. */
+export async function listTeamReferrers() {
+  const [roles, partnerIds, employeeIds] = await Promise.all([
+    roleRepo.findRolesByPermission("manage_club_schedule"),
+    partnerRepo.findActivePartnerUserIds(),
+    employeeRepo.findActiveEmployeeUserIds(),
+  ]);
+  const [staff, profiles] = await Promise.all([
+    userRepo.findActiveUsersByRoles(roles.map((r) => r._id)),
+    userRepo.findNotSuspendedByIds([...partnerIds, ...employeeIds]),
+  ]);
+  const partners = new Set(partnerIds);
+  const seen = new Set();
+  return [...staff, ...profiles]
+    .filter((u) => !seen.has(String(u._id)) && seen.add(String(u._id)))
+    .map((u) => ({ value: String(u._id), label: `${personName(u)} (${partners.has(String(u._id)) ? "partner" : "tim"})` }));
+}
+
+/** The admin's list: the team first, then the members. */
 export async function listReferrerOptions() {
-  const roles = await roleRepo.findRolesByPermission("manage_club_schedule");
-  const [staff, cards] = await Promise.all([userRepo.findActiveUsersByRoles(roles.map((r) => r._id)), clubRepo.findAllCards()]);
-  const options = staff.map((u) => ({ value: String(u._id), label: `${personName(u)} (tim)` }));
+  const [options, cards] = await Promise.all([listTeamReferrers(), clubRepo.findAllCards()]);
   const taken = new Set(options.map((o) => o.value));
   for (const card of cards) {
     if (card.user && !taken.has(String(card.user._id))) options.push({ value: String(card.user._id), label: `${personName(card.user)} (član)` });
@@ -306,8 +324,9 @@ export async function listStaffMembers(staffId) {
 export async function registerMember(staffId, { email, firstName, lastName, phone, planId, method, referredById, notes }) {
   const referrer = referredById || staffId;
   if (String(referrer) !== String(staffId)) {
-    const mine = await clubRepo.findCardsOfStaff(staffId);
-    if (!mine.some((c) => String(c.user?._id) === String(referrer))) badRequest("Možete izabrati sebe ili nekog od svojih članova");
+    const [team, mine] = await Promise.all([listTeamReferrers(), clubRepo.findCardsOfStaff(staffId)]);
+    const allowed = team.some((t) => t.value === String(referrer)) || mine.some((c) => String(c.user?._id) === String(referrer));
+    if (!allowed) badRequest("Možete izabrati sebe, nekog iz tima, partnera ili svog člana");
   }
   // checked before an account is made, so a wrong plan leaves nothing behind
   if (planId && !(await getPlan(planId)).isActive) badRequest("Ovaj plan više nije aktivan");
@@ -338,7 +357,7 @@ export async function renewMember(staffId, cardId, { planId, method }, now = new
 }
 
 export default {
-  listReferrerOptions, listStaffMembers, registerMember, renewMember,
+  listTeamReferrers, listReferrerOptions, listStaffMembers, registerMember, renewMember,
   deletePlan, updateCard, deleteCard, updatePayment,
   listPlans,
   getPlan,

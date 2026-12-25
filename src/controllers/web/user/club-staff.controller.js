@@ -15,8 +15,8 @@ const render = (res, view, title, data, status = 200) =>
   res.status(status).render(view, { pageTitle: title, pageDescription: title, seo: buildPageSeo({ title, description: title, isIndexable: false }), data: { ...data, csrfToken: res.locals.csrfToken } });
 
 async function renderNewMember(req, res, values = {}, errors = {}) {
-  const [cards, plans] = await Promise.all([clubService.listStaffMembers(me(req)), clubService.listPlans({ onlyActive: true })]);
-  return render(res, "user/club-member-new", "Nova članska kartica", prepareStaffMemberFormData(cards, plans, me(req), values, errors), Object.keys(errors).length ? 400 : 200);
+  const [cards, plans, team] = await Promise.all([clubService.listStaffMembers(me(req)), clubService.listPlans({ onlyActive: true }), clubService.listTeamReferrers()]);
+  return render(res, "user/club-member-new", "Nova članska kartica", prepareStaffMemberFormData(cards, plans, me(req), values, errors, team), Object.keys(errors).length ? 400 : 200);
 }
 
 export async function members(req, res, next) {

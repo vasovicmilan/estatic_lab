@@ -337,7 +337,12 @@ export async function clearTwoFactor(userId, { session } = {}) {
   );
 }
 
+export async function findNotSuspendedByIds(ids) {
+  return User.find({ _id: { $in: ids }, status: { $ne: "suspended" } }).select("firstName lastName").sort({ firstName: 1, lastName: 1, _id: 1 }).lean();
+}
+
 export default {
+  findNotSuspendedByIds,
   findActiveUsersByRoles,
   findTwoFactorState,
   saveTwoFactor,

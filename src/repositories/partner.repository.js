@@ -70,7 +70,13 @@ export async function countPartners(filters = {}, { session } = {}) {
   return Partner.countDocuments(buildPartnerFilter(filters)).session(session || null);
 }
 
+export async function findActivePartnerUserIds() {
+  const partners = await Partner.find({ isActive: true }).select("userId").lean();
+  return partners.map((p) => String(p.userId));
+}
+
 export default {
+  findActivePartnerUserIds,
   createPartner,
   findAllPartnerUserIds,
   findPartnerById,

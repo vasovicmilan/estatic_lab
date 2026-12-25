@@ -48,13 +48,16 @@ export function prepareStaffMembersData(cards, plans, staffId) {
   };
 }
 
-export function prepareStaffMemberFormData(cards, plans, staffId, values = {}, errors = {}) {
+export function prepareStaffMemberFormData(cards, plans, staffId, values = {}, errors = {}, team = []) {
+  const others = team.filter((t) => t.value !== String(staffId));
+  const listed = new Set([String(staffId), ...others.map((t) => t.value)]);
   return {
     methods: METHODS,
     plans: planOptions(plans),
     referrers: [
       { value: String(staffId), label: "Ja" },
-      ...cards.filter((c) => c.user && String(c.user._id) !== String(staffId)).map((c) => ({ value: String(c.user._id), label: fullName(c.user) })),
+      ...others,
+      ...cards.filter((c) => c.user && !listed.has(String(c.user._id))).map((c) => ({ value: String(c.user._id), label: `${fullName(c.user)} (član)` })),
     ],
     values,
     errors: Object.values(errors),

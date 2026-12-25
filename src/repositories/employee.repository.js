@@ -122,7 +122,13 @@ export async function findEmployeesWithSredimeIcsUrl() {
   return Employee.find({ sredimeIcsUrl: { $nin: [null, ""] } }, { sredimeIcsUrl: 1 }).lean();
 }
 
+export async function findActiveEmployeeUserIds() {
+  const employees = await Employee.find({ isActive: true }).select("userId").lean();
+  return employees.map((e) => String(e.userId));
+}
+
 export default {
+  findActiveEmployeeUserIds,
   createEmployee,
   findAllEmployeeUserIds,
   findEmployeeById,
