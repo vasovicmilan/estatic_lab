@@ -142,6 +142,7 @@ export function preparePlanFormData(plan = null, values = null) {
       { name: "visits", label: "Broj dolazaka", type: "number", width: 3, min: 1, step: 1, value: v.visits ?? "", required: true },
       { name: "validDays", label: "Važi (dana)", type: "number", width: 3, min: 1, step: 1, value: v.validDays ?? "", help: "Prazno = bez roka." },
       { name: "isActive", label: "Aktivan", type: "checkbox", width: 3, value: [v.isActive].flat().pop() !== "0" && !!v.isActive },
+      { name: "description", label: "Opis (vide ga članovi)", type: "textarea", width: 12, rows: 6, value: v.description || "" },
     ],
     submitLabel: "Sačuvaj plan",
   };

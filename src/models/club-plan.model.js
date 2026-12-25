@@ -4,6 +4,7 @@ import { Schema, model } from "mongoose";
 const ClubPlanSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
+    description: { type: String, default: "", trim: true, maxlength: 1500 },
     price: { type: Number, required: true, min: 0 },
     visits: { type: Number, required: true, min: 1, max: 1000 },
     // null = the visits never expire

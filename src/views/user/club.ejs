@@ -21,6 +21,15 @@
   </ul>
   <p class="mb-4"><a href="/klub-zdrav-dorucak">Pogledaj sledeće termine</a></p>
 
+  <% (data.offers || []).forEach(function(o) { %>
+    <div class="card mxw-500 mb-4">
+      <div class="card-body">
+        <h2 class="h5"><%= o.name %> · <%= o.price %></h2>
+        <% o.description.split("\n").forEach(function(line) { %><% if (line.trim()) { %><p class="small mb-2"><%= line %></p><% } %><% }) %>
+      </div>
+    </div>
+  <% }) %>
+
   <% if (!data.card) { %>
     <p class="text-muted">Još nemate člansku karticu. Javite nam se i učlanićemo vas. <a href="/kontakt?tema=Klub">Pošaljite poruku</a>.</p>
   <% } else { %>

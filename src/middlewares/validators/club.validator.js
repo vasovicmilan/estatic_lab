@@ -22,6 +22,7 @@ export const validateClubStatus = [body("status").isIn(["active", "paused"]).wit
 
 export const validateClubPlan = [
   body("name").trim().notEmpty().withMessage("Naziv je obavezan").isLength({ max: 80 }).withMessage("Naziv može imati najviše 80 karaktera"),
+  body("description").optional().isString().trim().isLength({ max: 1500 }).withMessage("Opis može imati najviše 1500 karaktera"),
   body("price").isFloat({ min: 0, max: 10000000 }).withMessage("Neispravna cena"),
   body("visits").isInt({ min: 1, max: 1000 }).withMessage("Broj dolazaka mora biti od 1 do 1000"),
   body("validDays").optional({ values: "falsy" }).isInt({ min: 1, max: 3650 }).withMessage("Rok mora biti od 1 do 3650 dana"),

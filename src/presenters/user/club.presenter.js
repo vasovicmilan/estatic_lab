@@ -3,11 +3,13 @@ import { formatMoney } from "../../utils/price.util.js";
 
 const STATUS = { active: "aktivna", paused: "pauzirana" };
 
-export function prepareMyClubData(mine, signups = []) {
+export function prepareMyClubData(mine, signups = [], plans = []) {
   const registrations = signups.map(({ session, registration }) => ({ id: String(registration._id), name: session.event.name, when: formatDateTime(session.startsAt) }));
-  if (!mine) return { card: null, payments: [], visits: [], registrations };
+  const offers = plans.filter((p) => p.description).map((p) => ({ name: p.name, price: formatMoney(p.price), description: p.description }));
+  if (!mine) return { card: null, payments: [], visits: [], registrations, offers };
   return {
     registrations,
+    offers,
     card: { number: mine.card.number, status: STATUS[mine.card.status], visitsLeft: mine.visitsLeft },
     payments: mine.payments
       .filter((p) => p.status === "active")

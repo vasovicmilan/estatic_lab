@@ -59,6 +59,7 @@ export const isTicked = (value) => [true, "1", "on", "true"].includes([value].fl
 const planData = (data) => ({
   name: String(data.name || "").trim(),
   price: Number(data.price),
+  description: String(data.description || "").trim(),
   visits: Number(data.visits),
   validDays: data.validDays ? Number(data.validDays) : null,
   isActive: isTicked(data.isActive),
