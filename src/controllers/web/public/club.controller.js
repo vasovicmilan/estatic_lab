@@ -1,4 +1,6 @@
 import clubEventService from "../../../services/club-event.service.js";
+import postService from "../../../services/post.service.js";
+import { FEATURES } from "../../../config/features.config.js";
 import { prepareClubPageData, prepareEventPageData } from "../../../presenters/public/club.presenter.js";
 import { buildPageSeo } from "../../../seo/index.js";
 import siteContentService from "../../../services/site-content.service.js";
@@ -17,7 +19,14 @@ const page = (res, view, { title, description, canonical, isIndexable = true, im
 export async function clubPage(req, res, next) {
   try {
     const [overview, content, seo] = await Promise.all([clubEventService.getPublicOverview(), siteContentService.getClubPage(), siteContentService.getStaticPageSeo("club")]);
-    const data = prepareClubPageData(overview, content);
+    // a problem with the blog must not take the club page down
+    const posts = FEATURES.blog
+      ? await postService.findPublishedByCategorySlugs(content.blogCategories).catch((error) => {
+          logError("[clubPage] Objave iz bloga nisu učitane", error);
+          return [];
+        })
+      : [];
+    const data = { ...prepareClubPageData(overview, content), posts };
     if (content.faq.length) {
       seo.jsonLd = [
         {

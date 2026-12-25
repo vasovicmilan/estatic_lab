@@ -962,6 +962,9 @@ export const DEFAULT_CLUB_PAGE = {
   ],
   sessionsTitle: "Sledeći termini",
   eventsTitle: "Šta organizujemo",
+  blogTitle: "Iz našeg bloga",
+  // slugs of the blog categories whose newest posts are shown at the bottom of the page
+  blogCategories: ["klub-zdrav-dorucak", "dobre-navike-i-dorucak", "merenje-i-analize"],
   faqTitle: "Česta pitanja",
   faq: [
     { pitanje: "Kako se postaje član kluba?", odgovor: "Pošaljite nam poruku preko kontakt forme ili svratite u salon. Napravite nalog na sajtu, a mi vam na njega vezujemo člansku karticu." },

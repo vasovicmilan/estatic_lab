@@ -1,3 +1,4 @@
+import categoryRepo from "../repositories/category.repository.js";
 import postRepo from "../repositories/post.repository.js";
 import {
   mapPostsForAdminList,
@@ -48,6 +49,14 @@ export async function getPostForEdit(postId) {
 export async function findPublishedPosts({ limit = 10, page = 1, filters = {}, search = "", sortBy = "featured" } = {}) {
   const result = await postRepo.findPosts({ search, limit, page, filters: { ...filters, publishedOnly: true }, sortBy, populateFields: populate });
   return { data: mapPostsForCards(result.data), total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages };
+}
+
+/** Newest published posts from any of the blog categories given by slug (unknown slugs are skipped). */
+export async function findPublishedByCategorySlugs(slugs = [], limit = 6) {
+  const categories = (await Promise.all(slugs.map((slug) => categoryRepo.findCategoryBySlug(slug, "post")))).filter(Boolean);
+  if (!categories.length) return [];
+  const { data } = await findPublishedPosts({ limit, filters: { category: { $in: categories.map((c) => c._id) } }, sortBy: "publishedAt" });
+  return data;
 }
 
 // Total published posts, used for the "Sve objave" filter tab count.
@@ -148,6 +157,7 @@ export default {
   getPostById,
   getPostForEdit,
   findPublishedPosts,
+  findPublishedByCategorySlugs,
   countAllPublishedPosts,
   attachPostCountsToCategories,
   getPublicPostBySlug,

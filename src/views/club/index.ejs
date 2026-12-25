@@ -82,6 +82,20 @@
       <h2 class="h4 mb-3"><%= data.faqTitle %></h2>
       <%- include("../includes/components/faq", { faq: data.faq }) %>
     <% } %>
+
+    <% if (data.posts.length) { %>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-5 mb-3">
+        <h2 class="h4 mb-0"><%= data.blogTitle %></h2>
+        <a href="/blog/kategorija/<%= data.blogCategories[0] %>">Sve objave &rarr;</a>
+      </div>
+      <div class="row g-3">
+        <% data.posts.forEach(function(post) { %>
+          <div class="col-md-6 col-lg-4">
+            <%- include("../includes/components/card-post", { post: post }) %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
   </div>
 </main>
 

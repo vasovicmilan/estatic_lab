@@ -340,6 +340,8 @@ SCHEMAS.clubPage = [
   { name: "sessionsTitle", label: "Naslov bloka sa terminima", type: "text", required: true, width: 6 },
   { name: "eventsTitle", label: "Naslov bloka sa događajima", type: "text", required: true, width: 6 },
   { name: "faqTitle", label: "Naslov bloka sa pitanjima", type: "text", required: true },
+  { name: "blogTitle", label: "Naslov bloka sa objavama iz bloga", type: "text", required: true },
+  { name: "blogCategories", label: "Blog kategorije čije se objave prikazuju (slug, jedan po redu; prazno = blok se ne prikazuje)", type: "lines", rows: 4 },
   {
     name: "faq",
     label: "Česta pitanja (idu i u FAQ strukturirane podatke)",

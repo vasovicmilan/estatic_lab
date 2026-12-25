@@ -157,11 +157,12 @@ export function buildSectionPayload(sectionKey, body) {
       };
     case "clubPage":
       return {
-        ...Object.fromEntries(["eyebrow", "title", "lead", "ctaLabel", "ctaUrl", "stepsTitle", "sessionsTitle", "eventsTitle", "faqTitle"].map((k) => [k, str(body[k])])),
+        ...Object.fromEntries(["eyebrow", "title", "lead", "ctaLabel", "ctaUrl", "stepsTitle", "sessionsTitle", "eventsTitle", "faqTitle", "blogTitle"].map((k) => [k, str(body[k])])),
         paragraphs: splitLines(body.paragraphs),
         highlights: cleanItems(body.highlights, ["icon", "title", "text"]),
         steps: cleanItems(body.steps, ["title", "text"]),
         faq: cleanItems(body.faq, ["pitanje", "odgovor"]),
+        blogCategories: splitLines(body.blogCategories),
       };
     case "homeHero":
       return Object.fromEntries(["eyebrow", "title", "subtitle", "ctaLabel", "ctaUrl", "secondaryCtaLabel", "secondaryCtaUrl"].map((k) => [k, str(body[k])]));

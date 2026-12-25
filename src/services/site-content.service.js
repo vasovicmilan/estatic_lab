@@ -535,6 +535,9 @@ export async function updateClubPage(payload = {}) {
     sessionsTitle: text("sessionsTitle"),
     eventsTitle: text("eventsTitle"),
     faqTitle: text("faqTitle"),
+    // optional in the payload, so an older API client does not reset them
+    blogTitle: String(payload.blogTitle || "").trim() || (await getClubPage()).blogTitle,
+    blogCategories: Array.isArray(payload.blogCategories) ? payload.blogCategories.map((c) => String(c).trim().toLowerCase()).filter(Boolean) : (await getClubPage()).blogCategories,
     faq: rows("faq", ["pitanje", "odgovor"]),
   };
   await siteContentRepo.updateSiteContent({ clubPage: normalized });
