@@ -6,6 +6,10 @@
   <h1 class="h3 mb-4">Moj klub</h1>
   <%- include("../includes/components/user-tabs") %>
 
+  <% if (data.canManageMembers) { %>
+    <p class="mb-4"><a class="btn btn-success" href="/nalog/klub/clanovi">Moji članovi</a> <a class="btn btn-outline-success" href="/nalog/klub/clanovi/novi">Nova članska kartica</a></p>
+  <% } %>
+
   <h2 class="h5">Moje prijave</h2>
   <ul class="list-group mb-2">
     <% if (!(data.registrations || []).length) { %><li class="list-group-item text-muted">Nemate prijavljenih termina.</li><% } %>

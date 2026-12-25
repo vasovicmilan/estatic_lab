@@ -17,13 +17,14 @@ const renderForm = (res, pageTitle, form, errors = {}) =>
   res.status(Object.keys(errors).length ? 400 : 200).render("admin/_form", { pageTitle, pageDescription: pageTitle, data: { ...form, errors, csrfToken: res.locals.csrfToken } });
 
 async function renderCardForm(res, values = {}, errors = {}) {
-  const [users, takenIds, plans] = await Promise.all([
+  const [users, takenIds, plans, referrers] = await Promise.all([
     userService.listUsers({ status: "active", limit: 200 }),
     clubService.getCardUserIds(),
     clubService.listPlans({ onlyActive: true }),
+    clubService.listReferrerOptions(),
   ]);
   const taken = new Set(takenIds);
-  return renderForm(res, "Nova članska kartica", prepareCardFormData({ users: users.data.filter((u) => !taken.has(u.id)), plans }, values), errors);
+  return renderForm(res, "Nova članska kartica", prepareCardFormData({ users: users.data.filter((u) => !taken.has(u.id)), plans, referrers }, values), errors);
 }
 
 export async function listCards(req, res, next) {
@@ -202,7 +203,7 @@ export const deleteCard = remove("deleteClubCard", BASE, async (req) => {
 export async function editCardForm(req, res, next) {
   try {
     const { card } = await clubService.getCardDetail(req.params.cardId);
-    return renderForm(res, "Izmena kartice", prepareCardEditFormData(card));
+    return renderForm(res, "Izmena kartice", prepareCardEditFormData(card, null, await clubService.listReferrerOptions()));
   } catch (error) {
     logError("[editClubCardForm] Greška", error, { cardId: req.params.cardId });
     if (error.statusCode === 404) return flashAndRedirect(req, res, "error", error.message, BASE);
@@ -215,7 +216,7 @@ export async function updateCard(req, res, next) {
   try {
     if (req.validationErrors) {
       const { card } = await clubService.getCardDetail(cardId);
-      return renderForm(res, "Izmena kartice", prepareCardEditFormData(card, req.body), req.validationErrors);
+      return renderForm(res, "Izmena kartice", prepareCardEditFormData(card, req.body, await clubService.listReferrerOptions()), req.validationErrors);
     }
     await clubService.updateCard(cardId, req.body);
     await audit(req, "CLUB_CARD_UPDATED", "ClubCard", cardId, { status: req.body.status });

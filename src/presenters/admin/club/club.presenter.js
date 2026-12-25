@@ -23,6 +23,7 @@ export function prepareCardListData(result, query = {}) {
       broj: c.number,
       clan: fullName(c.user),
       email: c.user?.email || "",
+      doveo: c.referredBy ? fullName(c.referredBy) : "-",
       preostalo: String(c.visitsLeft),
       status: CARD_STATUS_LABELS[c.status],
       od: formatDate(c.createdAt),
@@ -31,6 +32,7 @@ export function prepareCardListData(result, query = {}) {
       { key: "broj", label: "Broj kartice" },
       { key: "clan", label: "Član" },
       { key: "email", label: "Email" },
+      { key: "doveo", label: "Doveo" },
       { key: "preostalo", label: "Preostalo dolazaka" },
       { key: "status", label: "Status" },
       { key: "od", label: "Član od" },
@@ -61,7 +63,17 @@ export function prepareCardListData(result, query = {}) {
   };
 }
 
-export function prepareCardFormData({ users = [], plans = [] }, values = {}) {
+const referrerField = (referrers, value, required) => ({
+  name: "referredById",
+  label: "Ko ga je doveo (trener ili član)",
+  type: "select",
+  width: 12,
+  value: value || "",
+  required,
+  options: [{ value: "", label: "Izaberite" }, ...referrers],
+});
+
+export function prepareCardFormData({ users = [], plans = [], referrers = [] }, values = {}) {
   return {
     formAction: `${BASE}/kartice`,
     cancelUrl: BASE,
@@ -78,6 +90,7 @@ export function prepareCardFormData({ users = [], plans = [] }, values = {}) {
         options: [{ value: "", label: "Izaberite korisnika" }, ...users.map((u) => ({ value: u.id, label: `${u.imePrezime} (${u.email})` }))],
         help: "Osoba mora već imati aktivan nalog.",
       },
+      referrerField(referrers, values.referredById, true),
       { name: "planId", label: "Plan (ako je već plaćeno)", type: "select", width: 6, value: values.planId || "", options: [{ value: "", label: "Bez uplate za sada" }, ...plans.map(planOption)] },
       { name: "amountPaid", label: "Uplaćeno (RSD)", type: "number", width: 3, min: 0, step: 1, value: values.amountPaid ?? "", help: "Prazno = cena plana." },
       { name: "method", label: "Način uplate", type: "select", width: 3, value: values.method || "cash", options: methodOptions },
@@ -87,8 +100,9 @@ export function prepareCardFormData({ users = [], plans = [] }, values = {}) {
   };
 }
 
-export function prepareCardEditFormData(card, values = null) {
+export function prepareCardEditFormData(card, values = null, referrers = []) {
   const v = values || card;
+  const referrer = values ? values.referredById : card.referredBy?._id && String(card.referredBy._id);
   return {
     formAction: `${BASE}/kartice/${card._id}`,
     cancelUrl: `${BASE}/kartice/${card._id}`,
@@ -97,6 +111,7 @@ export function prepareCardEditFormData(card, values = null) {
     fields: [
       { name: "status", label: "Status", type: "select", width: 4, value: v.status, options: Object.entries(CARD_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
       { name: "notes", label: "Napomena", type: "text", width: 8, value: v.notes || "", max: 300 },
+      referrerField(referrers, referrer, false),
     ],
     submitLabel: "Sačuvaj karticu",
   };
@@ -162,6 +177,7 @@ export function prepareCardDetailsData({ card, payments, attendances, visitsLeft
           { label: "Email", value: card.user?.email || "-" },
           { label: "Telefon", value: phone || "-" },
           { label: "Status", value: CARD_STATUS_LABELS[card.status] },
+          { label: "Doveo", value: card.referredBy ? fullName(card.referredBy) : "-" },
           { label: "Preostalo dolazaka", value: visitsLeft },
           { label: "Napomena", value: card.notes || "-" },
         ],

@@ -9,8 +9,21 @@ const method = body("method").optional({ values: "falsy" }).isIn(CLUB_PAYMENT_ME
 
 export const validateClubCard = [
   body("userId").isMongoId().withMessage("Izaberite korisnika"),
+  body("referredById").isMongoId().withMessage("Izaberite ko je doveo člana"),
   body("planId").optional({ values: "falsy" }).isMongoId().withMessage("Neispravan plan"),
   amount,
+  method,
+  body("notes").optional({ values: "falsy" }).trim().isLength({ max: 300 }).withMessage("Napomena može imati najviše 300 karaktera"),
+  collectValidationErrors,
+];
+
+export const validateStaffMember = [
+  body("email").trim().notEmpty().withMessage("Email je obavezan").isEmail().withMessage("Neispravan email format"),
+  body("firstName").trim().isLength({ min: 2, max: 50 }).withMessage("Ime mora imati između 2 i 50 karaktera"),
+  body("lastName").trim().isLength({ min: 2, max: 50 }).withMessage("Prezime mora imati između 2 i 50 karaktera"),
+  body("phone").trim().custom((v) => /^\+?[\d\s/().-]{8,20}$/.test(v) && v.replace(/\D/g, "").length >= 8).withMessage("Unesite ispravan broj telefona"),
+  body("referredById").optional({ values: "falsy" }).isMongoId().withMessage("Neispravan izbor"),
+  body("planId").optional({ values: "falsy" }).isMongoId().withMessage("Neispravan plan"),
   method,
   body("notes").optional({ values: "falsy" }).trim().isLength({ max: 300 }).withMessage("Napomena može imati najviše 300 karaktera"),
   collectValidationErrors,
@@ -88,6 +101,7 @@ export const validateCancelToken = [param("token").isHexadecimal().isLength({ mi
 export const validateClubCardEdit = [
   body("notes").optional({ values: "falsy" }).trim().isLength({ max: 300 }).withMessage("Napomena može imati najviše 300 karaktera"),
   body("status").isIn(["active", "paused"]).withMessage("Nepoznat status"),
+  body("referredById").optional({ values: "falsy" }).isMongoId().withMessage("Neispravan izbor"),
   collectValidationErrors,
 ];
 

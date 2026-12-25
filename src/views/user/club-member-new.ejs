@@ -1,0 +1,42 @@
+<%- include("../includes/head") %>
+<%- include("../includes/components/portal-header", { portalHome: "/nalog" }) %>
+
+<main class="container py-4">
+  <%- include("../includes/flash-messages") %>
+  <h1 class="h3 mb-4">Nova članska kartica</h1>
+  <%- include("../includes/components/user-tabs") %>
+
+  <% data.errors.forEach(function(message) { %><div class="alert alert-danger" role="alert"><%= message %></div><% }) %>
+
+  <form action="/nalog/klub/clanovi" method="POST" class="mxw-500">
+    <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+    <label class="form-label" for="m-email">Email</label>
+    <input id="m-email" type="email" name="email" class="form-control mb-1" value="<%= data.values.email || '' %>" required>
+    <p class="small text-muted">Ako nalog ne postoji, pravi se i osoba dobija mejl da postavi lozinku.</p>
+    <div class="row g-2 mb-3">
+      <div class="col-6"><label class="form-label" for="m-first">Ime</label><input id="m-first" name="firstName" class="form-control" value="<%= data.values.firstName || '' %>" required></div>
+      <div class="col-6"><label class="form-label" for="m-last">Prezime</label><input id="m-last" name="lastName" class="form-control" value="<%= data.values.lastName || '' %>" required></div>
+    </div>
+    <label class="form-label" for="m-phone">Telefon</label>
+    <input id="m-phone" type="tel" name="phone" class="form-control mb-3" value="<%= data.values.phone || '' %>" required>
+    <label class="form-label" for="m-referrer">Ko ga je doveo</label>
+    <select id="m-referrer" name="referredById" class="form-select mb-3" required>
+      <% data.referrers.forEach(function(o) { %><option value="<%= o.value %>" <%= data.values.referredById === o.value ? "selected" : "" %>><%= o.label %></option><% }) %>
+    </select>
+    <label class="form-label" for="m-plan">Članarina</label>
+    <select id="m-plan" name="planId" class="form-select mb-3">
+      <option value="">Bez uplate za sada</option>
+      <% data.plans.forEach(function(p) { %><option value="<%= p.value %>" <%= data.values.planId === p.value ? "selected" : "" %>><%= p.label %></option><% }) %>
+    </select>
+    <label class="form-label" for="m-method">Način uplate</label>
+    <select id="m-method" name="method" class="form-select mb-3">
+      <% data.methods.forEach(function(o) { %><option value="<%= o.value %>" <%= data.values.method === o.value ? "selected" : "" %>><%= o.label %></option><% }) %>
+    </select>
+    <label class="form-label" for="m-notes">Napomena</label>
+    <input id="m-notes" name="notes" maxlength="300" class="form-control mb-3" value="<%= data.values.notes || '' %>">
+    <button type="submit" class="btn btn-success">Napravi karticu</button>
+    <a class="btn btn-link" href="/nalog/klub/clanovi">Nazad</a>
+  </form>
+</main>
+
+<%- include("../includes/portal-footer") %>

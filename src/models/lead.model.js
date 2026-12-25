@@ -11,7 +11,21 @@ const LeadPhoneSchema = new Schema(
   { _id: false }
 );
 
-export const LEAD_SEGMENTS = ["usluge", "kozmetika", "b2b"];
+// Everything a wheel can offer under "Šta vas najviše zanima?" - each wheel picks its own subset.
+// To add a new option, add one line here.
+export const LEAD_SEGMENT_OPTIONS = [
+  { value: "usluge", label: "Tretmani i masaže", short: "Tretmani" },
+  { value: "kozmetika", label: "Kozmetika i nega", short: "Kozmetika" },
+  { value: "dorucak", label: "Zdrav doručak", short: "Zdrav doručak" },
+  { value: "merenje", label: "Merenje i analiza kože", short: "Merenje i analiza" },
+  { value: "klub", label: "Članstvo i druženje u klubu", short: "Klub" },
+  { value: "b2b", label: "Saradnja / poslovna ponuda", short: "Saradnja / B2B" },
+];
+
+export const LEAD_SEGMENTS = LEAD_SEGMENT_OPTIONS.map((o) => o.value);
+
+// what a wheel shows when nothing is picked
+export const DEFAULT_WHEEL_SEGMENTS = ["usluge", "kozmetika", "b2b"];
 
 // A contact collected through the prize wheel (/tocak) at a fair/event. Separate from
 // Contact (an inquiry with a message) and NewsLetter (email-only, opt-in): a lead always

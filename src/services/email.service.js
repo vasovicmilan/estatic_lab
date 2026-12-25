@@ -123,13 +123,16 @@ export async function sendWelcomeEmail({ email, firstName }) {
 
 // sent when a guest booking auto-creates a lightweight account - invites them to set a
 // password using the same reset-token flow as "forgot password" (see user.service.js)
-export async function sendClaimAccountEmail({ email, firstName }, resetToken) {
+export async function sendClaimAccountEmail({ email, firstName }, resetToken, { source } = {}) {
+  const isClub = source === "club";
   const html = await renderTemplate("password-reset", {
     firstName,
     resetUrl: buildLink("claimAccount", { token: resetToken }),
     isAccountClaim: true,
+    isClubClaim: isClub,
   });
-  return emailProvider.sendEmail({ to: email, subject: `Vaš termin je zakazan - preuzmite vaš ${siteName()} nalog`, html });
+  const subject = isClub ? `Vaša članska kartica - preuzmite vaš ${siteName()} nalog` : `Vaš termin je zakazan - preuzmite vaš ${siteName()} nalog`;
+  return emailProvider.sendEmail({ to: email, subject, html });
 }
 
 // isPasswordSetup: forgot-password used on a Google-only account (no local password

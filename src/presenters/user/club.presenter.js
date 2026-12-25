@@ -23,3 +23,40 @@ export function prepareMyClubData(mine, signups = [], plans = []) {
     visits: mine.attendances.filter((a) => !a.voidedAt).map((a) => formatDateTime(a.attendedAt)),
   };
 }
+
+const METHODS = [
+  { value: "cash", label: "Gotovina" },
+  { value: "card", label: "Kartica" },
+  { value: "bank", label: "Prenos na račun" },
+];
+const fullName = (u) => (u?.firstName ? `${u.firstName} ${u.lastName}` : "Obrisan korisnik");
+const planOptions = (plans) => plans.map((p) => ({ value: String(p._id), label: `${p.name} - ${p.visits} dolazaka, ${formatMoney(p.price)}` }));
+
+export function prepareStaffMembersData(cards, plans, staffId) {
+  return {
+    methods: METHODS,
+    plans: planOptions(plans),
+    members: cards.map((c) => ({
+      id: String(c._id),
+      name: fullName(c.user),
+      number: c.number,
+      status: STATUS[c.status],
+      visitsLeft: c.visitsLeft,
+      expires: c.expiresAt ? formatDate(c.expiresAt) : "",
+      broughtBy: c.referredBy && String(c.referredBy._id) !== String(staffId) ? fullName(c.referredBy) : "",
+    })),
+  };
+}
+
+export function prepareStaffMemberFormData(cards, plans, staffId, values = {}, errors = {}) {
+  return {
+    methods: METHODS,
+    plans: planOptions(plans),
+    referrers: [
+      { value: String(staffId), label: "Ja" },
+      ...cards.filter((c) => c.user && String(c.user._id) !== String(staffId)).map((c) => ({ value: String(c.user._id), label: fullName(c.user) })),
+    ],
+    values,
+    errors: Object.values(errors),
+  };
+}

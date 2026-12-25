@@ -6,7 +6,10 @@ import { validateChangePassword, validateDeactivateAccount } from "../../middlew
 import { validateAppointmentId, validateAppointmentCancel, validateAppointmentReschedule } from "../../middlewares/validators/appointment.validator.js";
 import { validateOrderId, validateOrderCancel } from "../../middlewares/validators/order.validator.js";
 import { mongoIdParamValidator } from "../../middlewares/validators/helpers/common.validator.js";
-import { validateRegistrationId } from "../../middlewares/validators/club.validator.js";
+import { validateRegistrationId, validateStaffMember, validateCardId, validateClubPayment } from "../../middlewares/validators/club.validator.js";
+import * as ClubStaff from "../../controllers/web/user/club-staff.controller.js";
+import { requirePermission } from "../../middlewares/permission.middleware.js";
+import { PERMISSION } from "../../models/role.model.js";
 import * as AuthController from "../../controllers/web/auth/auth.controller.js";
 
 const validatePackagePurchaseId = mongoIdParamValidator("packagePurchaseId", "paketa");
@@ -20,6 +23,12 @@ router.put("/termini/:appointmentId/otkazi", requireModule("booking"), validateA
 router.put("/termini/:appointmentId/pomeri", requireModule("booking"), validateAppointmentId, validateAppointmentReschedule, UserController.rescheduleAppointment);
 
 router.get("/klub", requireModule("club"), UserController.club);
+// trainers: their own members, new cards and renewals
+const clubStaff = [requireModule("club"), requirePermission(PERMISSION.MANAGE_CLUB_SCHEDULE)];
+router.get("/klub/clanovi", ...clubStaff, ClubStaff.members);
+router.get("/klub/clanovi/novi", ...clubStaff, ClubStaff.newMemberForm);
+router.post("/klub/clanovi", ...clubStaff, validateStaffMember, ClubStaff.createMember);
+router.post("/klub/clanovi/:cardId/uplata", ...clubStaff, validateCardId, validateClubPayment, ClubStaff.renew);
 router.post("/klub/prijave/:registrationId/otkazi", requireModule("club"), validateRegistrationId, UserController.cancelClubSignUp);
 
 router.get("/paketi", requireModule("booking"), UserController.packages);

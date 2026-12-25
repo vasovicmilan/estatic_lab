@@ -3,6 +3,9 @@ import mongoose from "mongoose";
 import * as clubRepo from "../repositories/club.repository.js";
 import * as eventRepo from "../repositories/club-event.repository.js";
 import userRepo from "../repositories/user.repository.js";
+import roleRepo from "../repositories/role.repository.js";
+import userService from "./user.service.js";
+import eventEmitter from "../events/event.emitter.js";
 import roleService from "./role.service.js";
 import { CLUB_PAYMENT_METHODS } from "../models/club-payment.model.js";
 import { badRequest, conflict, notFound } from "../utils/error.util.js";
@@ -80,10 +83,20 @@ export async function deletePlan(planId) {
 
 // ---- cards and payments ----
 
-export async function issueCard({ userId, notes = "" }, actorId) {
+/** The referrer must be a real account and not the new member themselves (staff may bring themselves in). */
+async function requireReferrer(referredById, userId) {
+  if (!referredById) badRequest("Izaberite ko je doveo člana");
+  const referrer = await userRepo.findUserById(referredById);
+  if (!referrer) badRequest("Osoba koja je dovela člana ne postoji");
+  if (String(referredById) === String(userId)) badRequest("Član ne može sam sebe da dovede");
+  return referredById;
+}
+
+export async function issueCard({ userId, notes = "", referredById }, actorId) {
   const user = await userRepo.findUserById(userId, { populateFields: ["role"] });
   if (!user) notFound("Korisnik");
   if (await clubRepo.findCardByUser(userId)) conflict("Korisnik već ima člansku karticu");
+  await requireReferrer(referredById, userId);
 
   const memberRole = await roleService.findRoleByName("club member");
   if (!memberRole) badRequest("Rola „club member“ ne postoji - pokrenite seed rola");
@@ -92,6 +105,7 @@ export async function issueCard({ userId, notes = "" }, actorId) {
     user: userId,
     number: `KL-${crypto.randomBytes(4).toString("hex")}`,
     notes: String(notes || "").trim(),
+    referredBy: referredById,
     createdBy: actorId,
   });
 
@@ -131,10 +145,13 @@ export async function cancelPayment(cardId, paymentId) {
   if (!(await clubRepo.cancelUnusedPayment(paymentId))) conflict("Uplata je već poništena ili su sa nje skinuti dolasci");
 }
 
-export async function updateCard(cardId, { notes = "", status }) {
-  await requireCard(cardId);
+export async function updateCard(cardId, { notes = "", status, referredById }) {
+  const card = await requireCard(cardId);
   if (!["active", "paused"].includes(status)) badRequest("Nepoznat status kartice");
-  return clubRepo.updateCard(cardId, { notes: String(notes || "").trim(), status });
+  const changes = { notes: String(notes || "").trim(), status };
+  // older cards have nobody set, and the form may leave it that way
+  if (referredById) changes.referredBy = await requireReferrer(referredById, card.user?._id);
+  return clubRepo.updateCard(cardId, changes);
 }
 
 /** Only for a card made by mistake: one with payments or visits stays, pause it instead. */
@@ -257,7 +274,71 @@ export async function getMyCard(userId) {
 
 export const getCardUserIds = async () => (await clubRepo.findAllCardUserIds()).map(String);
 
+// ---- staff (trainers) ----
+
+const personName = (u) => [u?.firstName, u?.lastName].filter(Boolean).join(" ");
+
+/** Who can be named as the one who brought a member: trainers/staff, then the members themselves. */
+export async function listReferrerOptions() {
+  const roles = await roleRepo.findRolesByPermission("manage_club_schedule");
+  const [staff, cards] = await Promise.all([userRepo.findActiveUsersByRoles(roles.map((r) => r._id)), clubRepo.findAllCards()]);
+  const options = staff.map((u) => ({ value: String(u._id), label: `${personName(u)} (tim)` }));
+  const taken = new Set(options.map((o) => o.value));
+  for (const card of cards) {
+    if (card.user && !taken.has(String(card.user._id))) options.push({ value: String(card.user._id), label: `${personName(card.user)} (član)` });
+  }
+  return options;
+}
+
+export async function listStaffMembers(staffId) {
+  const cards = await clubRepo.findCardsOfStaff(staffId);
+  const payments = await clubRepo.findPaymentsByCards(cards.map((c) => c._id));
+  return cards.map((card) => {
+    const own = payments.filter((p) => String(p.card) === String(card._id));
+    return { ...card, visitsLeft: visitsLeft(own), expiresAt: pickPayment(own)?.expiresAt || null };
+  });
+}
+
+/**
+ * A trainer signs someone up: an existing account is used as it is, otherwise a guest account is
+ * created (the person sets a password from the email). The amount is always the plan price.
+ */
+export async function registerMember(staffId, { email, firstName, lastName, phone, planId, method, referredById, notes }) {
+  const referrer = referredById || staffId;
+  if (String(referrer) !== String(staffId)) {
+    const mine = await clubRepo.findCardsOfStaff(staffId);
+    if (!mine.some((c) => String(c.user?._id) === String(referrer))) badRequest("Možete izabrati sebe ili nekog od svojih članova");
+  }
+  // checked before an account is made, so a wrong plan leaves nothing behind
+  if (planId && !(await getPlan(planId)).isActive) badRequest("Ovaj plan više nije aktivan");
+
+  const address = String(email || "").toLowerCase().trim();
+  let user = await userRepo.findUserByEmail(address);
+  const isNewAccount = !user;
+  if (user?.status === "suspended") badRequest("Ovaj nalog je suspendovan. Javite se administratoru.");
+  if (!user) user = await userService.createGuestUser({ firstName, lastName, email: address, phone });
+
+  const card = await issueCard({ userId: String(user._id), referredById: String(referrer), notes }, staffId);
+  const payment = planId ? await recordPayment(String(card._id), { planId, method }, staffId) : null;
+  // the 30-day "claim your account" link, the same one guest bookings and orders use
+  if (isNewAccount) eventEmitter.emit("user:guest_created", { email: address, firstName: user.firstName, resetToken: user.resetToken, source: "club" });
+  return { card, payment, isNewAccount };
+}
+
+/** A new membership on a card the trainer brought in or opened. */
+export async function renewMember(staffId, cardId, { planId, method }, now = new Date()) {
+  const card = await requireCard(cardId);
+  const mine = [card.referredBy?._id || card.referredBy, card.createdBy].some((id) => id && String(id) === String(staffId));
+  if (!mine) notFound("Članska kartica");
+  const recent = (await clubRepo.findPaymentsByCards([cardId])).some(
+    (p) => p.status === "active" && String(p.plan) === String(planId) && now - new Date(p.paidAt) < DOUBLE_ENTRY_WINDOW_MS
+  );
+  if (recent) conflict("Ova uplata je upravo evidentirana");
+  return recordPayment(cardId, { planId, method }, staffId, now);
+}
+
 export default {
+  listReferrerOptions, listStaffMembers, registerMember, renewMember,
   deletePlan, updateCard, deleteCard, updatePayment,
   listPlans,
   getPlan,

@@ -5,6 +5,7 @@ import ClubAttendance from "../models/club-attendance.model.js";
 
 const USER_FIELDS = "firstName lastName email phone";
 const withUser = { path: "user", select: USER_FIELDS };
+const withReferrer = { path: "referredBy", select: "firstName lastName" };
 
 export const findPlans = (filter = {}) => ClubPlan.find(filter).sort({ price: 1, _id: 1 }).lean();
 export const findPlanById = (id) => ClubPlan.findById(id).lean();
@@ -12,14 +13,18 @@ export const createPlan = async (data) => (await ClubPlan.create(data)).toObject
 export const updatePlan = (id, data) => ClubPlan.findByIdAndUpdate(id, data, { returnDocument: "after", runValidators: true }).lean();
 
 export const createCard = async (data) => (await ClubCard.create(data)).toObject();
-export const findCardById = (id) => ClubCard.findById(id).populate(withUser).lean();
+export const findCardById = (id) => ClubCard.findById(id).populate(withUser).populate(withReferrer).lean();
+/** Cards a staff member brought in or opened. */
+export const findCardsOfStaff = (staffId) =>
+  ClubCard.find({ $or: [{ referredBy: staffId }, { createdBy: staffId }] }).sort({ createdAt: -1, _id: -1 }).limit(500).populate(withUser).populate(withReferrer).lean();
+export const findAllCards = () => ClubCard.find().populate(withUser).lean();
 export const findCardByUser = (userId) => ClubCard.findOne({ user: userId }).populate(withUser).lean();
 export const findAllCardUserIds = () => ClubCard.distinct("user");
 export const updateCard = (id, data) => ClubCard.findByIdAndUpdate(id, data, { returnDocument: "after", runValidators: true }).lean();
 
 export async function findCards({ filter = {}, limit = 10, page = 1 } = {}) {
   const [data, total] = await Promise.all([
-    ClubCard.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).populate(withUser).lean(),
+    ClubCard.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).populate(withUser).populate(withReferrer).lean(),
     ClubCard.countDocuments(filter),
   ]);
   return { data, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };

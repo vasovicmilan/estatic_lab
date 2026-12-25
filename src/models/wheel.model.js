@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import { LEAD_SEGMENTS } from "./lead.model.js";
 
 // Jedan "točak sreće" (jedna nagradna igra): svaki ima svoj link /tocak/:slug i QR, svoje nagrade i
 // svoje kontakte. Točak sa slugom "tocak" je podrazumevani (otvara se na /tocak) - na njega
@@ -14,6 +15,8 @@ const WheelSchema = new Schema(
     // naslov i uvodni tekst na javnoj strani (prazno = podrazumevani tekst)
     title: { type: String, trim: true, maxlength: 120, default: "" },
     intro: { type: String, trim: true, maxlength: 300, default: "" },
+    // which "what interests you" options the public form offers (empty = the default three)
+    segments: { type: [String], enum: LEAD_SEGMENTS, default: [] },
     isActive: { type: Boolean, default: true, index: true },
     // opciono trajanje igre; van tog perioda javna strana kaže da igra nije aktivna
     validFrom: { type: Date, default: null },

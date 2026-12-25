@@ -116,7 +116,7 @@ export async function club(req, res, next) {
   try {
     const [mine, signups, plans] = await Promise.all([clubService.getMyCard(req.session.user.id), clubEventService.listMyRegistrations(req.session.user.id), clubService.listPlans({ onlyActive: true })]);
     const seo = await userSeo(req, { title: "Moj klub", description: "Članska kartica, uplate i dolasci" });
-    return res.render("user/club", { pageTitle: seo.title, pageDescription: seo.description, seo, data: { ...prepareMyClubData(mine, signups, plans), csrfToken: res.locals.csrfToken } });
+    return res.render("user/club", { pageTitle: seo.title, pageDescription: seo.description, seo, data: { ...prepareMyClubData(mine, signups, plans), canManageMembers: !!req.session.user.permissions?.includes("manage_club_schedule"), csrfToken: res.locals.csrfToken } });
   } catch (error) {
     logError("[club] Greška pri učitavanju članske kartice", error, { userId: req.session?.user?.id });
     next(error);

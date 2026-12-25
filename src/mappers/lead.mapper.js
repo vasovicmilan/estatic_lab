@@ -1,8 +1,9 @@
+import { LEAD_SEGMENT_OPTIONS } from "../models/lead.model.js";
 import { formatDate, formatDateTime } from "../utils/date.time.util.js";
 import { decryptField } from "../utils/encrypted-field.util.js";
 import { decryptPhone } from "../utils/phone.util.js";
 
-export const SEGMENT_LABELS = { usluge: "Tretmani", kozmetika: "Kozmetika", b2b: "Saradnja / B2B" };
+export const SEGMENT_LABELS = Object.fromEntries(LEAD_SEGMENT_OPTIONS.map((o) => [o.value, o.short]));
 
 function redeemed(lead) {
   return (lead.coupon?.usedCount || 0) > 0;

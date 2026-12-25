@@ -10,6 +10,8 @@ const ClubCardSchema = new Schema(
     number: { type: String, required: true, unique: true, uppercase: true, trim: true },
     status: { type: String, enum: CLUB_CARD_STATUSES, default: "active", index: true },
     notes: { type: String, default: "", trim: true, maxlength: 300 },
+    // the trainer or member who brought this person in ("čiji je")
+    referredBy: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
   },
   { timestamps: true }

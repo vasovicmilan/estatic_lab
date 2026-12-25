@@ -11,13 +11,13 @@ import { formatDate } from "../utils/date.time.util.js";
 import { buildPhoneRecord } from "../utils/phone.util.js";
 import { encryptField } from "../utils/encrypted-field.util.js";
 import { pickWeighted, buildSpinPlan, generateWheelCode, secureRandom } from "../utils/wheel.util.js";
-import { LEAD_SEGMENTS } from "../models/lead.model.js";
+import { LEAD_SEGMENTS, LEAD_SEGMENT_OPTIONS, DEFAULT_WHEEL_SEGMENTS } from "../models/lead.model.js";
 import { DEFAULT_WHEEL_SLUG, RESERVED_WHEEL_SLUGS } from "../models/wheel.model.js";
 import { validationError, notFound, conflict, badRequest } from "../utils/error.util.js";
 import { logInfo, logWarn, logError } from "../utils/logger.util.js";
 
 // Where each segment lands in the newsletter's existing interests (see news-letter.model.js)
-export const SEGMENT_TO_INTERESTS = { usluge: ["general"], kozmetika: ["products"], b2b: ["partnership"] };
+export const SEGMENT_TO_INTERESTS = { usluge: ["general"], kozmetika: ["products"], dorucak: ["general"], merenje: ["general"], klub: ["general"], b2b: ["partnership"] };
 
 // Names of PRODUCT categories that hold equipment/devices - prizes that include products
 // never discount these (same idea as coupon.productDiscount.excludedCategories).
@@ -78,6 +78,13 @@ export async function ensureDefaultPrizes() {
 
 // ---------------- točkovi ----------------
 
+// picked options in the catalog's order; nothing picked (or an older wheel) = the default three
+function wheelSegments(picked) {
+  const chosen = [picked || []].flat();
+  const list = LEAD_SEGMENTS.filter((s) => chosen.includes(s));
+  return list.length ? list : [...DEFAULT_WHEEL_SEGMENTS];
+}
+
 function toWheelView(w) {
   return {
     id: w._id.toString(),
@@ -85,6 +92,8 @@ function toWheelView(w) {
     slug: w.slug,
     title: w.title || "",
     intro: w.intro || "",
+    segments: wheelSegments(w.segments),
+    segmentOptions: LEAD_SEGMENT_OPTIONS.filter((o) => wheelSegments(w.segments).includes(o.value)).map(({ value, label }) => ({ value, label })),
     isActive: w.isActive !== false,
     validFrom: w.validFrom || null,
     validUntil: w.validUntil || null,
@@ -220,6 +229,7 @@ export async function spin(data, { ip, userAgent, rng = secureRandom } = {}) {
 
   const wheel = await resolveWheel(data.wheel);
   if (!isWheelOpen(wheel)) conflict("Ova nagradna igra trenutno nije aktivna.");
+  if (!wheelSegments(wheel.segments).includes(data.segment)) badRequest("Izaberite šta vas zanima");
 
   const existing = await leadRepo.findLeadByEmailOrPhoneHash(email, phoneRecord.hash, wheel._id);
   if (existing) conflict("Sa ovim emailom ili brojem telefona je točak već zavrćen. Kod nagrade vam je poslat na email.");
@@ -608,6 +618,7 @@ async function normalizeWheelInput(input, existing = null) {
     slug,
     title: String(input.title ?? "").trim().slice(0, 120),
     intro: String(input.intro ?? "").trim().slice(0, 300),
+    segments: wheelSegments(input.segments),
     isActive: input.isActive !== false,
     validFrom,
     validUntil,

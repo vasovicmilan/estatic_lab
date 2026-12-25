@@ -90,8 +90,8 @@ eventEmitter.on(
 
 eventEmitter.on(
   "user:guest_created",
-  safe("user:guest_created", async ({ email, firstName, resetToken }) => {
-    await emailService.sendClaimAccountEmail({ email, firstName }, resetToken);
+  safe("user:guest_created", async ({ email, firstName, resetToken, source }) => {
+    await emailService.sendClaimAccountEmail({ email, firstName }, resetToken, { source });
   })
 );
 

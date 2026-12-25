@@ -1,0 +1,37 @@
+<%- include("../includes/head") %>
+<%- include("../includes/components/portal-header", { portalHome: "/nalog" }) %>
+
+<main class="container py-4">
+  <%- include("../includes/flash-messages") %>
+  <h1 class="h3 mb-4">Moji članovi</h1>
+  <%- include("../includes/components/user-tabs") %>
+
+  <p class="mb-4"><a class="btn btn-success" href="/nalog/klub/clanovi/novi">Nova članska kartica</a></p>
+
+  <% if (!data.members.length) { %><p class="text-muted">Još nemate članova.</p><% } %>
+  <% data.members.forEach(function(m) { %>
+    <div class="card mxw-500 mb-3">
+      <div class="card-body">
+        <h2 class="h6 mb-1"><%= m.name %></h2>
+        <p class="small text-muted mb-2">Kartica <%= m.number %> · <%= m.status %><% if (m.broughtBy) { %> · doveo: <%= m.broughtBy %><% } %></p>
+        <p class="mb-2">Preostalo dolazaka: <strong><%= m.visitsLeft %></strong><% if (m.expires) { %>, važi do <%= m.expires %><% } %></p>
+        <form action="/nalog/klub/clanovi/<%= m.id %>/uplata" method="POST" class="row g-2" data-confirm="Evidentirati novu članarinu?">
+          <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+          <div class="col-12">
+            <select name="planId" class="form-select form-select-sm" aria-label="Plan" required>
+              <% data.plans.forEach(function(p) { %><option value="<%= p.value %>"><%= p.label %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-7">
+            <select name="method" class="form-select form-select-sm" aria-label="Način uplate">
+              <% data.methods.forEach(function(o) { %><option value="<%= o.value %>"><%= o.label %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-5"><button type="submit" class="btn btn-sm btn-outline-success w-100">Nova članarina</button></div>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</main>
+
+<%- include("../includes/portal-footer") %>

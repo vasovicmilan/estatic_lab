@@ -50,9 +50,9 @@
                 <label class="form-label" for="w-segment">Šta vas najviše zanima?</label>
                 <select id="w-segment" name="segment" class="form-select" required>
                   <option value="" selected disabled>Izaberite</option>
-                  <option value="usluge">Tretmani i masaže</option>
-                  <option value="kozmetika">Kozmetika i nega</option>
-                  <option value="b2b">Saradnja / poslovna ponuda</option>
+                  <% data.wheel.segmentOptions.forEach(function(o) { %>
+                  <option value="<%= o.value %>"><%= o.label %></option>
+                  <% }) %>
                 </select>
                 <div class="text-danger small mt-1" data-error-for="segment"></div>
               </div>
