@@ -3,12 +3,16 @@ import postService from "../../../services/post.service.js";
 import { FEATURES } from "../../../config/features.config.js";
 import { prepareClubPageData, prepareEventPageData } from "../../../presenters/public/club.presenter.js";
 import { buildPageSeo } from "../../../seo/index.js";
+import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "../../../seo/utils.seo.js";
 import siteContentService from "../../../services/site-content.service.js";
 import { CLUB_PATH, CLUB_PUBLIC_NAME } from "../../../config/club.config.js";
 import { BUSINESS } from "../../../config/business.config.js";
 import { formatDateTime } from "../../../utils/date.time.util.js";
 import { flashAndRedirect } from "../../../utils/flash.util.js";
 import { logError } from "../../../utils/logger.util.js";
+
+const crumbsJsonLd = (...rest) =>
+  buildBreadcrumbJsonLd([{ name: "Početna", path: "/" }, { name: CLUB_PUBLIC_NAME, path: CLUB_PATH }, ...rest].map((c) => ({ name: c.name, url: `${BUSINESS.siteUrl}${c.path}` })));
 
 const page = (res, view, { title, description, canonical, isIndexable = true, image, jsonLd }, data) => {
   const seo = buildPageSeo({ title: `${title} | ${BUSINESS.name}`, description, canonical, isIndexable, image });
@@ -18,7 +22,10 @@ const page = (res, view, { title, description, canonical, isIndexable = true, im
 
 export async function clubPage(req, res, next) {
   try {
-    const [overview, content, seo] = await Promise.all([clubEventService.getPublicOverview(), siteContentService.getClubPage(), siteContentService.getStaticPageSeo("club")]);
+    const [overview, content] = await Promise.all([clubEventService.getPublicOverview(), siteContentService.getClubPage()]);
+    // a shared link shows a photo of the club (the first event that has one) instead of the site's generic picture
+    const image = overview.events.find((event) => event.coverImage?.img)?.coverImage.img;
+    const seo = await siteContentService.getStaticPageSeo("club", image ? { image } : {});
     // a problem with the blog must not take the club page down
     const posts = FEATURES.blog
       ? await postService.findPublishedByCategorySlugs(content.blogCategories).catch((error) => {
@@ -27,15 +34,7 @@ export async function clubPage(req, res, next) {
         })
       : [];
     const data = { ...prepareClubPageData(overview, content), posts };
-    if (content.faq.length) {
-      seo.jsonLd = [
-        {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: content.faq.map((f) => ({ "@type": "Question", name: f.pitanje, acceptedAnswer: { "@type": "Answer", text: f.odgovor } })),
-        },
-      ];
-    }
+    seo.jsonLd = [buildFaqPageJsonLd(content.faq), crumbsJsonLd()].filter(Boolean);
     return res.render("club/index", { pageTitle: seo.pageTitle, pageDescription: seo.pageDescription, seo, data: { ...data, csrfToken: res.locals.csrfToken } });
   } catch (error) {
     logError("[clubPage] Greška", error);
@@ -59,7 +58,7 @@ async function renderEvent(req, res, slug, { form = {}, errors = {} } = {}) {
       description: event.shortDescription || lead,
       canonical: `${CLUB_PATH}/dogadjaji/${event.slug}`,
       image: event.coverImage?.img,
-      jsonLd: found.sessions.slice(0, 5).map((s) => ({
+      jsonLd: [crumbsJsonLd({ name: event.name, path: `${CLUB_PATH}/dogadjaji/${event.slug}` }), ...found.sessions.slice(0, 5).map((s) => ({
         "@context": "https://schema.org",
         "@type": "Event",
         name: event.name,
@@ -67,7 +66,7 @@ async function renderEvent(req, res, slug, { form = {}, errors = {} } = {}) {
         endDate: s.endsAt.toISOString(),
         description: event.shortDescription || undefined,
         location: { "@type": "Place", name: BUSINESS.name, address: BUSINESS.address?.streetAddress ? { "@type": "PostalAddress", ...BUSINESS.address } : undefined },
-      })),
+      }))],
     },
     { ...data, slug: event.slug, form, errors }
   );
