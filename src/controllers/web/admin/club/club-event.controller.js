@@ -1,7 +1,7 @@
 import clubEventService from "../../../../services/club-event.service.js";
 import categoryService from "../../../../services/category.service.js";
 import auditLogService from "../../../../services/audit-log.service.js";
-import * as clubRepo from "../../../../repositories/club.repository.js";
+import clubService from "../../../../services/club.service.js";
 import { prepareEventListData, prepareEventFormData, prepareEventDetailsData, prepareSessionListData, prepareSessionDetailsData, prepareSessionFormData } from "../../../../presenters/admin/club/club-event.presenter.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { deleteUploadedFile } from "../../../../utils/file-cleanup.util.js";
@@ -118,13 +118,13 @@ export async function sessionDetails(req, res, next) {
   try {
     const [detail, cards, hostUsers] = await Promise.all([
       clubEventService.getSessionDetail(req.params.sessionId),
-      clubRepo.findCards({ filter: { status: "active" }, limit: 500 }),
+      clubService.listActiveCards(),
       clubEventService.listHostCandidates(),
     ]);
     return res.render("admin/_details", {
       pageTitle: `${detail.session.event.name} - prijave`,
       pageDescription: "Prijave na termin",
-      data: prepareSessionDetailsData(detail, cards.data, res.locals.csrfToken, hostUsers),
+      data: prepareSessionDetailsData(detail, cards, res.locals.csrfToken, hostUsers),
     });
   } catch (error) {
     return fail("clubSessionDetails", req, res, next, error, SESSIONS);

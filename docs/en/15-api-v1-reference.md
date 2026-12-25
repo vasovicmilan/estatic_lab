@@ -7,6 +7,7 @@ The platform has two completely separate "faces": the server-rendered web app (E
 The API uses **JWT (Bearer token)**, not sessions/cookies like the web side. Flow:
 
 1. `POST /api/v1/auth/register` (register) or `POST /api/v1/auth/login` (login) with email/password returns a token in the response body.
+   An account with admin panel access does not get a token from the password alone: `login` returns `{ twoFactorRequired: true, challengeToken }` (valid 5 minutes), and the token comes from `POST /api/v1/auth/2fa/verify` with `{ challengeToken, code }` (the authenticator code or a recovery code). An admin without it enabled gets 403 and turns it on by signing in on the website.
 2. Every following request sends that token in an `Authorization: Bearer <token>` header.
 3. The token is valid for **24 hours** (`crypto.service.js`, `signJwt`), after which re-login is required - there is currently no refresh-token mechanism.
 4. `GET /api/v1/auth/me` returns the currently-authenticated account's data (a useful "who am I" call for client apps rehydrating a saved token).
@@ -194,3 +195,8 @@ Besides the sign-in JWT, `/api/v1/admin/*` also accepts an API token of the form
 
 - **`isEmployee`/`isPartner` are as of sign-in** - role and permissions are refreshed on every request, these two flags are not (see Authentication).
 - **Rate limiting for sign-in and normal users is per IP** - every `/api/v1` request is counted by `apiLimiter` (`RATE_LIMIT_API_MAX`, default 120 per minute), whatever the address ends with; the general `globalLimiter` (`RATE_LIMIT_GLOBAL_MAX`, 100) skips only `/api/v1` and counts everything else under `/api/`. `POST /auth/login` additionally has the stricter `apiAuthLimiter` (10 failed attempts per 15 minutes), and the public forms and booking routes have their own limiters. API tokens (assistant) also have per-token limits (`21-claude-assistant-access.md`).
+
+
+## Club
+
+The `club` module has no API routes except updating the public page texts: `PUT /api/v1/admin/site-content/klub` (permission `manage_site_content`, only when the module is on).

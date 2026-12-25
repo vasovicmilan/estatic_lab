@@ -324,7 +324,7 @@ export async function addMember(sessionId, cardId, now = new Date()) {
     let created;
     await session.withTransaction(async () => {
       // the admin decides about an extra chair, so capacity is not checked here
-      await mongoose.model("ClubSession").updateOne({ _id: sessionId }, { $inc: { registeredCount: 1 } }, { session });
+      await eventRepo.addPlace(sessionId, { session });
       created = await eventRepo.createRegistration(
         {
           session: sessionId,
@@ -440,6 +440,35 @@ export async function reopenRegistration(sessionId, registrationId, actorId) {
   if (!moved) conflict("Nema šta da se poništi");
 }
 
+// ---- a host's (trainer's) own terms ----
+
+const isHost = (found, staffId) => (found.hosts || []).some((h) => String(h?._id || h) === String(staffId));
+
+export const listActiveEvents = () => eventRepo.findEvents({ isActive: true });
+
+export const listHostSessions = (staffId, now = new Date()) =>
+  eventRepo.findSessions({ hosts: staffId, status: "scheduled", endsAt: { $gte: new Date(now.getTime() - 12 * HOUR_MS) } });
+
+/** A term the person hosts, with its sign-ups. Anyone else's term looks like it does not exist. */
+export async function getHostSession(sessionId, staffId) {
+  const detail = await getSessionDetail(sessionId);
+  if (!isHost(detail.session, staffId)) notFound("Termin");
+  return detail;
+}
+
+export async function addHostSessions(staffId, { eventId, startsAt, capacity, repeatWeeks }, now = new Date()) {
+  const event = await getEvent(eventId);
+  if (!event.isActive) badRequest("Ovaj događaj trenutno nije aktivan");
+  return addSessions(eventId, { startsAt, capacity, repeatWeeks, hosts: [String(staffId)] }, now);
+}
+
+/** Only a term nobody signed up for, and only when no one else hosts it. */
+export async function deleteHostSession(sessionId, staffId) {
+  const { session } = await getHostSession(sessionId, staffId);
+  if ((session.hosts || []).length > 1) conflict("Termin vodi više domaćina, pa ga briše administrator");
+  return deleteSession(sessionId);
+}
+
 // ---- public and member reading ----
 
 export async function getPublicOverview(now = new Date()) {
@@ -489,6 +518,11 @@ export default {
   markAttended,
   markNoShow,
   reopenRegistration,
+  listActiveEvents,
+  listHostSessions,
+  getHostSession,
+  addHostSessions,
+  deleteHostSession,
   getPublicOverview,
   getPublicEvent,
   listMyRegistrations,

@@ -7,7 +7,9 @@
 - **The database** - a full `mongodump`, gzip-compressed into a single archive file (`db.gz`). Everything in MongoDB: users, appointments, orders, products, services, settings, the lot.
 - **Uploaded images/videos** - a gzip tarball (`uploads.tar.gz`) of just the `images/` and `videos/` subfolders under `UPLOAD_PUBLIC_PATH` (see `multer.config.js` for the full subfolder list - services, packages, products, categories, posts, testimonials, experts, partners, site, video thumbnails).
 
-**What's deliberately NOT included**: the rest of `src/public/` (compiled CSS, the icon-subset font, any other build output). `DEPLOYMENT.md` already documents that those are regenerated per server via `npm run build:css` / `npm run build:icons` - they aren't data, they're build artifacts, and backing them up would just make every day's backup bigger for no reason.
+- **Downloadable materials** - `materials.tar.gz` (the `storage/materials` folder or `MATERIALS_DIR`, outside `src/public`).
+
+**What's deliberately NOT included**: the video tutorials (`storage/tutorials`, re-recorded with `npm run tutorials:all`) and the rest of `src/public/` (compiled CSS, the icon-subset font, any other build output). `DEPLOYMENT.md` already documents that those are regenerated per server via `npm run build:css` / `npm run build:icons` - they aren't data, they're build artifacts, and backing them up would just make every day's backup bigger for no reason.
 
 ## Running it
 

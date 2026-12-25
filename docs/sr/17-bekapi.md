@@ -7,7 +7,9 @@
 - **Baza podataka** — kompletan `mongodump`, gzip-kompresovan u jedan arhiv fajl (`db.gz`). Sve iz MongoDB-a: korisnici, termini, porudžbine, proizvodi, usluge, podešavanja, sve.
 - **Uploadovane slike/video** — gzip tarball (`uploads.tar.gz`) samo `images/` i `videos/` podfoldera unutar `UPLOAD_PUBLIC_PATH` (videti `multer.config.js` za kompletan spisak podfoldera — usluge, paketi, proizvodi, kategorije, postovi, testimonijali, eksperti, partneri, sajt, video thumbnail-ovi).
 
-**Šta namerno NIJE uključeno**: ostatak `src/public/` foldera (kompajlirani CSS, icon-subset font, bilo koji drugi build output). `DEPLOYMENT.md` već dokumentuje da se to regeneriše po serveru preko `npm run build:css` / `npm run build:icons` — to nisu podaci, to su build artefakti, i bekapovanje toga bi samo svaki dan pravilo veći bekap bez razloga.
+- **Materijali za preuzimanje** — `materials.tar.gz` (folder `storage/materials` ili `MATERIALS_DIR`, van `src/public`).
+
+**Šta namerno NIJE uključeno**: video uputstva (`storage/tutorials`, ponovo se snimaju sa `npm run tutorials:all`) i ostatak `src/public/` foldera (kompajlirani CSS, icon-subset font, bilo koji drugi build output). `DEPLOYMENT.md` već dokumentuje da se to regeneriše po serveru preko `npm run build:css` / `npm run build:icons` — to nisu podaci, to su build artefakti, i bekapovanje toga bi samo svaki dan pravilo veći bekap bez razloga.
 
 ## Pokretanje
 

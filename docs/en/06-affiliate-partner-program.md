@@ -23,7 +23,7 @@ Commission is generated specifically when a referral code that belongs to a part
 Three kinds of purchases can generate partner commission, and each is handled with timing appropriate to how reversible that type of purchase actually is:
 
 - **A booked appointment** — commission becomes payable as soon as the appointment is marked completed. Once a service has actually been delivered, there's nothing left that could still reverse it.
-- **A shop order** — commission starts out reserved rather than immediately payable, for a two-week window that mirrors the customer's standard right to return the item. If the order is returned or cancelled within that window, no commission is paid. If the order instead reaches its own fully-settled completed state before the window closes, the commission becomes payable right away — there's no reason to keep waiting once the order is genuinely final. Otherwise, once the window passes without a return, the commission becomes payable automatically.
+- **A shop order** — commission starts out pending rather than immediately payable, for a two-week window that mirrors the customer's standard right to return the item. If the order is returned or cancelled within that window, no commission is paid. If the order instead reaches its own fully-settled completed state before the window closes, the commission becomes payable right away — there's no reason to keep waiting once the order is genuinely final. Otherwise, once the window passes without a return, the commission becomes payable automatically.
 - **A package purchase** — since a package is paid for and recorded at the time of purchase (not through an online payment that could still be disputed), commission on it becomes payable immediately. If the package purchase is later cancelled, the commission that was already credited for it is properly reversed.
 
 ## Partners and staff commission are independent of each other
@@ -48,7 +48,7 @@ Alongside each of those two rates, a partner can optionally have an **upper cap 
 
 ## Requesting and receiving payment
 
-A partner can see, at any time, their running totals: how much they've earned in total, how much has already been paid out to them, how much is currently reserved (pending the order-return window above), and how much is genuinely available to request right now. They can request a payout for any amount up to what's currently available.
+A partner can see, at any time, their running totals: how much they've earned in total, how much has already been paid out to them, how much is currently reserved (payout requests not yet paid), and how much is genuinely available to request right now. They can request a payout for any amount up to what's currently available.
 
 An administrator reviews payout requests and can approve them, mark them paid, or decline them with an explanation — or record a payout directly without waiting for a request, for cases handled outside the normal request flow (after it is written, the balance is checked again against what is available, so a double click cannot pay out more than was earned). Whichever path is used, the partner is notified by email the moment their payout's status changes, so they always know where things stand without needing to ask.
 

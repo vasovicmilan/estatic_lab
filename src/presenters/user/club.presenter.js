@@ -63,3 +63,47 @@ export function prepareStaffMemberFormData(cards, plans, staffId, values = {}, e
     errors: Object.values(errors),
   };
 }
+
+const SESSION_STATUS = { scheduled: "zakazan", cancelled: "otkazan" };
+const REGISTRATION_STATUS = { registered: "Prijavljen", attended: "Došao", no_show: "Nije došao", cancelled: "Otkazao" };
+const personLabel = (r) => [r.firstName, r.lastName === "-" ? "" : r.lastName].filter(Boolean).join(" ");
+
+export function prepareStaffSessionsData(sessions, events, values = {}, errors = {}) {
+  return {
+    sessions: sessions.map((s) => ({
+      id: String(s._id),
+      name: s.event?.name || "Obrisan događaj",
+      when: formatDateTime(s.startsAt),
+      taken: `${s.registeredCount} / ${s.capacity}`,
+    })),
+    events: events.map((e) => ({ value: String(e._id), label: `${e.name} (${e.durationMinutes} min, ${e.capacity} mesta)` })),
+    values,
+    errors: Object.values(errors),
+  };
+}
+
+export function prepareStaffSessionData({ session, registrations }, members) {
+  const signedCards = new Set(registrations.filter((r) => r.status !== "cancelled").map((r) => String(r.card)));
+  return {
+    session: {
+      id: String(session._id),
+      name: session.event.name,
+      when: formatDateTime(session.startsAt),
+      taken: `${session.registeredCount} / ${session.capacity}`,
+      status: SESSION_STATUS[session.status],
+      open: session.status === "scheduled",
+    },
+    registrations: registrations.map((r) => ({
+      id: String(r._id),
+      name: personLabel(r),
+      phone: r.phone || "",
+      member: Boolean(r.card),
+      status: REGISTRATION_STATUS[r.status],
+      canMark: r.status === "registered",
+      canUndo: r.status === "attended" || r.status === "no_show",
+    })),
+    members: members
+      .filter((c) => c.user && c.status === "active" && !signedCards.has(String(c._id)))
+      .map((c) => ({ value: String(c._id), label: `${fullName(c.user)} (${c.visitsLeft} dolazaka)` })),
+  };
+}

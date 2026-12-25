@@ -53,7 +53,7 @@ Popuni `.env` - videti komentare u samom fajlu za objašnjenje svake promenljive
 - `BASE_URL`, `SITE_NAME` - domen i naziv ovog klijenta
 - `SESSION_SECRET`, `JWT_SECRET` - **generiši sveže** po deployment-u, nikad ponovo koristi (`openssl rand -hex 32`)
 - `AES_SECRET` - ključ za šifrovanje osetljivih polja; mora imati **tačno 32 karaktera** (`openssl rand -hex 16`). Ne menjati posle prvog pokretanja, inače se već šifrovani podaci ne mogu pročitati
-- `ENABLED_MODULES` - koji moduli postoje kod ovog klijenta (podskup `blog,shop,booking`; vidi `docs/sr/16-modularni-feature-flagovi.md`)
+- `ENABLED_MODULES` - koji moduli postoje kod ovog klijenta (podskup `blog,shop,booking,club`; bez vrednosti važe prva tri, `club` se mora navesti; vidi `docs/sr/16-modularni-feature-flagovi.md`)
 - `WHITE_LABEL=true` - za **novog klijenta** (neutralan identitet i početni sadržaj umesto Estetik Lab tekstova); za sam Estetik Lab ostaviti `false`
 - `BIND_HOST=127.0.0.1` i `TRUST_PROXY_HOPS` - vidi odeljak o serveru ispod
 - `BACKUP_DIR` - folder za dnevne bekape (vidi korak 9)
@@ -70,7 +70,7 @@ Ostalo (Google Calendar, Google OAuth, Telegram) je opciono - platforma radi bez
 node src/database/seeds/run-roles-seed.js
 ```
 
-Ovo kreira `admin`/`employee`/`partner`/`user` role sa njihovim dozvolama. Bez ovoga, niko ne može ništa - ovo je jedini **zaista obavezan** seed korak za novi deployment.
+Ovo kreira `admin`/`employee`/`partner`/`user` i pomoćne role (i klupske `club member`/`club trainer`) sa njihovim dozvolama. Seed se ponovo pokreće posle uključivanja novog modula ili kad se dozvole promene. Bez ovoga, niko ne može ništa - ovo je jedini **zaista obavezan** seed korak za novi deployment.
 
 ## 4. Pokreni server
 

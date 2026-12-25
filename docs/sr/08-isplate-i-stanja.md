@@ -8,7 +8,7 @@ U bilo kom trenutku, finansijska pozicija zarade se sastoji od tri broja:
 
 - **Zarađeno** — ukupna provizija koju je akumulirao, kroz sve na šta je zaradio proviziju.
 - **Isplaćeno** — ukupno koje mu je već zaista isplaćeno.
-- **Rezervisano** — provizija koja je odobrena ali još uvek prolazi kroz period pregleda opisan u relevantnom izvoru zarade (na primer, period vraćanja porudžbine kod referirane porudžbine iz prodavnice).
+- **Rezervisano** — iznosi iz zahteva za isplatu koji su poslati ili odobreni, a još nisu isplaćeni, da se isti novac ne bi tražio dvaput. Provizija koja još čeka (na primer period vraćanja porudžbine) uopšte nije u „Zarađeno“.
 
 Njegovo zaista **raspoloživo** stanje — ono što zaista može da zatraži ili mu bude isplaćeno odmah — je ukupno zarađeno, umanjeno za ono što je već isplaćeno, umanjeno za sve što je još uvek rezervisano. Ovaj obračun je uvek zasnovan na stvarnim, trenutnim brojkama umesto na tekućem zbiru koji bi mogao da izgubi sinhronizaciju, tako da tačno odražava pravo stanje njegovog naloga u trenutku provere, uključujući sve isplaćeno od poslednje provere.
 

@@ -196,3 +196,8 @@ Pored JWT-a iz prijave, `/api/v1/admin/*` prihvata i API token oblika `elk_...` 
 
 - **`isEmployee`/`isPartner` iz trenutka prijave** - dozvole i rola se osvežavaju na svakom zahtevu, ove dve oznake ne (videti sekciju Autentikacija).
 - **Rate limiting za prijavu i obične korisnike je po IP adresi** - svaki `/api/v1` zahtev broji `apiLimiter` (`RATE_LIMIT_API_MAX`, podrazumevano 120 u minuti), bez obzira na nastavak adrese; opšti `globalLimiter` (`RATE_LIMIT_GLOBAL_MAX`, 100) preskače samo `/api/v1`, a sve ostalo pod `/api/` broji. `POST /auth/login` ima dodatno stroži `apiAuthLimiter` (10 neuspelih pokušaja na 15 minuta), a javne forme i booking rute svoje limitere. API tokeni (asistent) imaju i limite po tokenu (`21-claude-asistent-pristup.md`).
+
+
+## Klub
+
+Modul `club` nema API rute, osim izmene tekstova javne strane: `PUT /api/v1/admin/site-content/klub` (dozvola `manage_site_content`, samo kad je modul uključen).

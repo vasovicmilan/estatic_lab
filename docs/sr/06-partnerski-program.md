@@ -23,7 +23,7 @@ Provizija se generiše konkretno kada se iskoristi referalni kod koji pripada pa
 Tri vrste kupovina mogu generisati proviziju partneru, i svaka se obrađuje sa tajmingom prilagođenim tome koliko je ta vrsta kupovine zaista povratna:
 
 - **Zakazan termin** — provizija postaje isplativa čim je termin označen kao završen. Kada je usluga zaista pružena, ne postoji ništa što bi to još moglo da poništi.
-- **Porudžbina iz prodavnice** — provizija počinje kao rezervisana umesto odmah isplativa, tokom perioda od dve nedelje koji odražava standardno pravo klijenta da vrati artikal. Ako je porudžbina vraćena ili otkazana u tom periodu, provizija se ne isplaćuje. Ako porudžbina umesto toga dostigne sopstveni potpuno zatvoren status pre nego što period istekne, provizija odmah postaje isplativa — nema razloga da se dalje čeka kada je porudžbina zaista finalna. U suprotnom, kada period prođe bez vraćanja, provizija automatski postaje isplativa.
+- **Porudžbina iz prodavnice** — provizija počinje na čekanju umesto odmah isplativa, tokom perioda od dve nedelje koji odražava standardno pravo klijenta da vrati artikal. Ako je porudžbina vraćena ili otkazana u tom periodu, provizija se ne isplaćuje. Ako porudžbina umesto toga dostigne sopstveni potpuno zatvoren status pre nego što period istekne, provizija odmah postaje isplativa — nema razloga da se dalje čeka kada je porudžbina zaista finalna. U suprotnom, kada period prođe bez vraćanja, provizija automatski postaje isplativa.
 - **Kupovina paketa** — pošto se paket plaća i evidentira u trenutku kupovine (ne kroz onlajn plaćanje koje bi još moglo biti osporeno), provizija na njemu odmah postaje isplativa. Ako je kupovina paketa kasnije otkazana, provizija koja je već odobrena za nju se ispravno poništava.
 
 ## Partneri i provizija zaposlenih su nezavisni jedno od drugog
@@ -48,7 +48,7 @@ Uz svaku od te dve stope, partner opciono može imati i **gornju granicu iznosa 
 
 ## Zahtev i primanje isplate
 
-Partner u bilo kom trenutku može da vidi svoje tekuće brojke: koliko je ukupno zaradio, koliko mu je već isplaćeno, koliko je trenutno rezervisano (čekajući period vraćanja porudžbine iznad), i koliko je zaista raspoloživo da zatraži odmah. Može zatražiti isplatu za bilo koji iznos do onoga što je trenutno raspoloživo.
+Partner u bilo kom trenutku može da vidi svoje tekuće brojke: koliko je ukupno zaradio, koliko mu je već isplaćeno, koliko je trenutno rezervisano (zahtevi za isplatu koji još nisu isplaćeni), i koliko je zaista raspoloživo da zatraži odmah. Može zatražiti isplatu za bilo koji iznos do onoga što je trenutno raspoloživo.
 
 Administrator pregleda zahteve za isplatu i može ih odobriti, označiti kao isplaćene, ili odbiti uz objašnjenje — ili direktno evidentirati isplatu bez čekanja na zahtev, za slučajeve obrađene van uobičajenog toka zahteva (i ona se posle upisa još jednom proverava prema raspoloživom stanju, pa dvostruki klik ne može da isplati više od zarađenog). Bez obzira koji put se koristi, partner biva obavešten putem email-a čim se status njegove isplate promeni, tako da uvek zna gde stvari stoje bez potrebe da pita.
 

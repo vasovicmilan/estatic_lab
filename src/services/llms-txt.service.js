@@ -6,6 +6,7 @@ import siteContentService from "./site-content.service.js";
 import BUSINESS from "../config/business.config.js";
 import { logError } from "../utils/logger.util.js";
 import { FEATURES } from "../config/features.config.js";
+import { CLUB_PUBLIC_NAME, CLUB_PATH } from "../config/club.config.js";
 
 // llms.txt (https://llmstxt.org) is a plain-markdown index aimed at LLM crawlers
 // and answer engines (ChatGPT/Perplexity/Claude-style browsing, Google's AI
@@ -118,6 +119,10 @@ export async function generateLlmsTxt(base) {
       lines.push("");
     }
     lines.push(`Ceo katalog: ${base}/prodavnica`, "");
+  }
+
+  if (FEATURES.club) {
+    lines.push(`## ${CLUB_PUBLIC_NAME}`, "", `- [Doručak, merenje i analiza kože, druženja i članstvo](${base}${CLUB_PATH})`, "");
   }
 
   if (posts.length > 0) {

@@ -11,7 +11,7 @@ A single person can, in principle, be more than one of these at once (an employe
 
 ## Roles
 
-Every User has exactly one **Role**, and a Role is what actually determines what a person can see and do. The seed creates eight roles: four core ones and four auxiliary ones (below).
+Every User has exactly one **Role**, and a Role is what actually determines what a person can see and do. The seed creates ten roles: four core ones, four auxiliary ones (below) and two club ones (`club member` and `club trainer`, see `23-club-membership.md`).
 
 - **Admin** — full operational control of the platform.
 - **Employee** — access to their own calendar, assigned appointments, and (if commission-based) their own earnings.

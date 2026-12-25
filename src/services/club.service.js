@@ -213,7 +213,7 @@ export async function recordVisit(cardId, actorId, now = new Date(), { sessionId
     let visit;
     await session.withTransaction(async () => {
       // writing to the card first makes two simultaneous entries conflict instead of both passing
-      await mongoose.model("ClubCard").updateOne({ _id: cardId }, { $set: { updatedAt: now } }, { session });
+      await clubRepo.touchCard(cardId, now, { session });
       // checked inside the transaction, so a retried second entry sees the first one
       if (await clubRepo.findRecentAttendance(cardId, new Date(now.getTime() - DOUBLE_ENTRY_WINDOW_MS), { session })) {
         conflict("Dolazak je upravo evidentiran. Ako je ovo drugi dolazak, pokušajte ponovo za minut.");
@@ -243,6 +243,9 @@ export async function voidVisit(cardId, attendanceId, actorId) {
 }
 
 // ---- reading ----
+
+/** Members the front desk can put on a term. */
+export const listActiveCards = async () => (await clubRepo.findCards({ filter: { status: "active" }, limit: 500 })).data;
 
 export async function listCards({ search = "", status = "", limit = 10, page = 1 } = {}) {
   const filter = {};
@@ -370,6 +373,7 @@ export default {
   recordVisit,
   voidVisit,
   listCards,
+  listActiveCards,
   getCardDetail,
   getMyCard,
   getCardUserIds,

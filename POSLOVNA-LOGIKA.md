@@ -411,6 +411,18 @@ Detalji: `docs/sr/19-video-uputstva.md` i `e2e-tutorials/README.md`.
 
 ---
 
+## 20. Klub i članstvo
+
+**Poslovni izazov.** Salon želi mesto redovnog okupljanja (zdrav doručak, merenje, druženja) koje dovodi ljude nazad i posle tretmana, bez čuvanja zdravstvenih podataka i bez komplikovane evidencije na pultu.
+
+**Pristup.** Članska kartica na postojećem nalogu, planovi sa brojem dolazaka i rokom, događaji sa terminima i prijavama. Poseban modul `club`, da ostali deployment-i ne nose ništa od toga.
+
+**Zašto ovaj pristup.** Plan je namerno prostiji od paketa usluga (broji samo dolaske). Dolazak se skida kad osoba stvarno dođe, pa otkazivanje ne kažnjava člana. Na članstvo nema partnerske provizije. Za svakog člana se zna ko ga je doveo, a trener vidi i vodi samo svoje članove i svoje termine.
+
+**Kako je rešeno.** Uplate, dolasci, mesta na terminima i prijave rade sa uslovnim upisima, pa dvostruki klik ne skida dva dolaska niti prodaje isto mesto dvaput. Detalji: `docs/sr/23-klub-clanstvo.md`.
+
+---
+
 ## Kako se delovi uklapaju: brz pregled zavisnosti
 
 ```
@@ -435,6 +447,7 @@ Korisnici/Role (1)
 Eksterne integracije (11) <-- nadovezuje se na zivotni ciklus termina (2)
 Notifikacije (12) <-- prate skoro svaki dogadjaj iz (2)-(10)
 Marketing (18) <-- koristi katalog (2)/(5)/(6), kupone (7), notifikacije (12), sadrzaj sajta (13)
+Klub (20) <-- koristi naloge i role (1), notifikacije (12), sadrzaj sajta (13)
 Sadrzaj sajta (13), Admin/Logovi (14), JSON API (15), Bezbednost (16), Testiranje (17), Video uputstva (19): prozimaju sve gore navedeno
 ```
 

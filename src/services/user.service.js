@@ -4,6 +4,8 @@ import appointmentRepo from "../repositories/appointment.repository.js";
 import packagePurchaseRepo from "../repositories/package-purchase.repository.js";
 import employeeRepo from "../repositories/employee.repository.js";
 import partnerRepo from "../repositories/partner.repository.js";
+import * as clubRepo from "../repositories/club.repository.js";
+import clubPrivacyService from "./club-privacy.service.js";
 import roleService from "./role.service.js";
 import productService from "./product.service.js";
 import { mapUser, mapUsersForAdminList, mapUserForAdminDetail, mapUserForProfile, mapUserAddresses, mapUserCart } from "../mappers/user.mapper.js";
@@ -349,6 +351,9 @@ export async function anonymizeUser(userId) {
   const existing = await userRepo.findUserById(userId);
   if (!existing) notFound("Korisnik");
 
+  // first, while the account still carries the e-mail the sign-ups were made with
+  await clubPrivacyService.eraseClubData(userId, existing.email);
+
   await userRepo.updateUserById(userId, {
     $set: {
       status: "deleted",
@@ -449,12 +454,13 @@ export async function deleteUser(userId) {
   const existing = await userRepo.findUserById(userId);
   if (!existing) notFound("Korisnik");
 
-  const [orderCount, appointmentCount, purchaseCount, employee, partner] = await Promise.all([
+  const [orderCount, appointmentCount, purchaseCount, employee, partner, clubCard] = await Promise.all([
     orderRepo.countOrders({ user: userId }),
     appointmentRepo.countAppointments({ userId }),
     packagePurchaseRepo.countPackagePurchases({ user: userId }),
     employeeRepo.findEmployeeByUserId(userId),
     partnerRepo.findPartnerByUserId(userId),
+    clubRepo.findCardByUser(userId),
   ]);
 
   if (orderCount > 0) badRequest("Korisnik ima porudžbine - ne može biti trajno obrisan. Koristite brisanje ličnih podataka umesto toga.");
@@ -463,6 +469,9 @@ export async function deleteUser(userId) {
   if (employee) badRequest("Korisnik je povezan sa profilom zaposlenog - prvo uklonite tu vezu.");
   if (partner) badRequest("Korisnik je povezan sa profilom partnera - prvo uklonite tu vezu.");
 
+  if (clubCard) badRequest("Korisnik ima člansku karticu kluba - prvo obrišite karticu ili koristite brisanje ličnih podataka.");
+
+  await clubPrivacyService.eraseClubData(userId, existing.email);
   await userRepo.deleteUserById(userId);
   logInfo("User deleted", { userId });
   return { success: true };

@@ -1,4 +1,4 @@
-# Modularni Feature Flag-ovi (blog/shop/booking)
+# Modularni Feature Flag-ovi (blog/shop/booking/club)
 
 White-label klijenti ne kupuju uvek ceo sistem — neko hoće samo booking (zakazivanje), neko samo prodavnicu, neko samo blog, ili bilo koju kombinaciju. `ENABLED_MODULES` (u `.env`, videti `.env.example`) određuje koji delovi platforme postoje za dati deployment.
 
@@ -6,13 +6,13 @@ White-label klijenti ne kupuju uvek ceo sistem — neko hoće samo booking (zaka
 
 Namerno je ovo **deploy-time** odluka (u `.env`), ne nešto što admin menja uživo iz panela (za razliku od valute/booking politike/provizije, koje su DB-backed u `runtime-settings.cache.js`). Koji moduli postoje se odlučuje kad se klijentov server podiže (videti `DEPLOYMENT.md` — jedan `pm2` proces po klijentu), a ne menja se svakodnevno — isključivanje booking-a nije "podešavanje", menja koji podaci i dozvole uopšte imaju smisla.
 
-## Tri osnovna modula, plus izvedeni
+## Osnovni moduli, plus izvedeni
 
 ```
 ENABLED_MODULES=blog,shop,booking   # bilo koja kombinacija, uključujući samo jedan
 ```
 
-Sva kombinacija je validna, uključujući sve tri ili samo jedan. Nepoznata vrednost u listi ruši server odmah pri startu, sa jasnom greškom (`src/config/features.config.js`) — bolje da se ne podigne nego da tiho radi pogrešno.
+Svaka kombinacija je validna, uključujući samo jedan modul. Četvrti modul, `club`, nije uključen dok se ne navede (videti kraj dokumenta); tri iznad su podrazumevana. Nepoznata vrednost u listi ruši server odmah pri startu, sa jasnom greškom (`src/config/features.config.js`) — bolje da se ne podigne nego da tiho radi pogrešno.
 
 Tri **izvedena** flag-a se ne podešavaju direktno, računaju se iz osnovna tri:
 
@@ -121,3 +121,6 @@ Dodatno ponašanje po modulima (pored ruta iz spiska iznad):
 Prva faza: planovi članstva (`/admin/klub/planovi`), članske kartice, uplate i dolasci (`/admin/klub`), stranica člana (`/nalog/klub`) i domen `club` u kategorijama i tagovima. Podaci o merenjima se ne čuvaju.
 
 Druga faza: događaji (`/admin/klub/dogadjaji`, redovni troše dolazak, posebni imaju svoju cenu), termini sa ponavljanjem po nedeljama i evidencijom ko je došao (`/admin/klub/termini`), javna strana `/klub-zdrav-dorucak` (`/klub` preusmerava na nju), prijave članova i gostiju, mejl potvrda, podsetnik dan ranije i obaveštenje o otkazivanju. Tekstovi i blokovi javne strane menjaju se u adminu (Tekstovi sajta → Strana kluba), a SEO naslov i opis u „SEO stranica“; obe stavke postoje samo kad je modul uključen. Javni naziv je u `src/config/club.config.js`.
+
+
+Strana trenera za termine i sve ostalo o klubu opisani su u `23-klub-clanstvo.md`.

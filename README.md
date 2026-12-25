@@ -1,6 +1,6 @@
 # Estetik Lab
 
-Wellness studio booking and e-commerce platform: appointments, multi-session packages, shop orders, a full partner/affiliate referral program, and two-way calendar sync with Google Calendar and the SrediMe booking marketplace, built on Node.js/Express, MongoDB, and EJS.
+Wellness studio booking and e-commerce platform: appointments, multi-session packages, shop orders, a club with membership cards and events, a full partner/affiliate referral program, and two-way calendar sync with Google Calendar and the SrediMe booking marketplace, built on Node.js/Express, MongoDB, and EJS.
 
 **Live site:** [beautymedica.rs](https://beautymedica.rs)
 
@@ -37,6 +37,7 @@ Each set covers:
 | 20 | Prize Wheels, Downloadable Materials, Employee Card & EUR Prices |
 | 21 | Claude Assistant Access (API tokens) |
 | 22 | Resilience Against Attacks & Rate Limiting |
+| 23 | Club & Membership (`club` module) |
 
 For a higher-level walkthrough of *why* each part of the system is built the way it is (business challenge, approach, solution, across every domain), see [`BUSINESS-LOGIC.md`](BUSINESS-LOGIC.md) (English) or [`POSLOVNA-LOGIKA.md`](POSLOVNA-LOGIKA.md) (Serbian).
 

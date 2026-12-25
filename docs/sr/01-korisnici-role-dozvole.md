@@ -11,7 +11,7 @@ Jedna osoba, u principu, može biti više od jednog od ovih istovremeno (zaposle
 
 ## Role
 
-Svaki Korisnik ima tačno jednu **Rolu**, i Rola je ono što zapravo određuje šta osoba može da vidi i radi. Seed pravi osam rola: četiri osnovne i četiri pomoćne (ispod).
+Svaki Korisnik ima tačno jednu **Rolu**, i Rola je ono što zapravo određuje šta osoba može da vidi i radi. Seed pravi deset rola: četiri osnovne, četiri pomoćne (ispod) i dve klupske (`club member` i `club trainer`, videti `23-klub-clanstvo.md`).
 
 - **Admin** — puna operativna kontrola nad platformom.
 - **Zaposleni** — pristup sopstvenom kalendaru, dodeljenim terminima, i (ako je na proviziji) sopstvenoj zaradi.

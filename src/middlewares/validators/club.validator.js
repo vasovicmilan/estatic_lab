@@ -75,6 +75,14 @@ export const validateClubSessions = [
   collectValidationErrors,
 ];
 
+export const validateStaffSessions = [
+  body("eventId").isMongoId().withMessage("Izaberite događaj"),
+  body("startsAt").matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).withMessage("Unesite datum i vreme"),
+  body("capacity").optional({ values: "falsy" }).isInt({ min: 1, max: 1000 }).withMessage("Broj mesta mora biti od 1 do 1000"),
+  body("repeatWeeks").optional({ values: "falsy" }).isInt({ min: 1, max: 26 }).withMessage("Ponavljanje je od 1 do 26 nedelja"),
+  collectValidationErrors,
+];
+
 export const validateClubHosts = [...hostRules, collectValidationErrors];
 
 export const validateClubAttendance = [amount, method, collectValidationErrors];

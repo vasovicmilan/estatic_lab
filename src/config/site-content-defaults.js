@@ -969,7 +969,7 @@ export const DEFAULT_CLUB_PAGE = {
   faq: [
     { pitanje: "Kako se postaje član kluba?", odgovor: "Pošaljite nam poruku preko kontakt forme ili svratite u salon. Napravite nalog na sajtu, a mi vam na njega vezujemo člansku karticu." },
     { pitanje: "Mogu li da dođem ako nisam član?", odgovor: "Na javne događaje možete se prijaviti i bez naloga, dovoljni su ime, mejl i telefon. Termini označeni kao „samo za članove“ traže člansku karticu." },
-    { pitanje: "Da li dolasci sa kartice ističu?", odgovor: "Ne, neiskorišćeni dolasci ostaju na kartici." },
+    { pitanje: "Da li dolasci sa kartice ističu?", odgovor: "Zavisi od plana članarine: uz svaki plan piše koliko dana važe dolasci." },
     { pitanje: "Šta ako ne mogu da dođem?", odgovor: "Otkažite prijavu preko linka iz mejla ili na stranici „Moj klub“, da mesto ostane slobodno za nekog drugog." },
   ],
 };

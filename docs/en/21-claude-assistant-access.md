@@ -1,6 +1,6 @@
 # Claude as an Assistant: Access Through API Tokens
 
-**Status: implemented (phases 1 to 4).** Claude works in production as a separate account with its own role, through API tokens that you create and revoke in the panel. Whatever it creates or changes stays a draft until you publish or activate it (site texts are the exception, see below).
+**Status: implemented (phases 1 to 4).** Claude works in production as a separate account with its own role, through API tokens that you create and revoke in the panel. Whatever it creates or changes stays a draft until you publish or activate it (site texts and edits to existing categories and tags are the exception, see below).
 
 ## 1. How it works, in short
 

@@ -1,4 +1,4 @@
-# Module Feature Flags (blog/shop/booking)
+# Module Feature Flags (blog/shop/booking/club)
 
 White-label clients don't always buy the whole system - some want only booking, some only the shop, some only the blog, or any combination. `ENABLED_MODULES` (in `.env`, see `.env.example`) decides which parts of the platform exist for a given deployment.
 
@@ -6,13 +6,13 @@ White-label clients don't always buy the whole system - some want only booking, 
 
 Deliberately a **deploy-time** decision (in `.env`), not something an admin edits live in the panel (unlike currency/booking policy/commission, which are DB-backed in `runtime-settings.cache.js`). Which modules exist is decided when a client's server is set up (see `DEPLOYMENT.md` - one `pm2` process per client), not something that changes day to day - turning booking off isn't a "preference", it changes what data and permissions even make sense.
 
-## Three base modules, plus derived ones
+## Base modules, plus derived ones
 
 ```
 ENABLED_MODULES=blog,shop,booking   # any combination, including just one
 ```
 
-Every combination is valid, including all three or just one. An unrecognized value in the list crashes the server immediately at startup, with a clear error (`src/config/features.config.js`) - better to refuse to start than run quietly wrong.
+Every combination is valid, including a single module. A fourth module, `club`, is off until named (see the end of this document); the three above are the default. An unrecognized value in the list crashes the server immediately at startup, with a clear error (`src/config/features.config.js`) - better to refuse to start than run quietly wrong.
 
 Three **derived** flags aren't set directly, they're computed from the base three:
 
@@ -91,3 +91,10 @@ For a new client set alongside `ENABLED_MODULES` (e.g. `shop,blog`): `WHITE_LABE
 - **Initial content** (`config/site-content-seed.js`): on the FIRST creation of the `SiteContent` singleton, neutral content is written instead of Estetik Lab copy (hero CTAs pointing at enabled modules, empty "why us"/"about", shop-only FAQ, SEO titles with the site name, privacy policy/terms with sections only for enabled modules). Existing databases are untouched. Legal texts are a starting point – have them reviewed.
 - Cron jobs, API list-intro/page-seo/partnership endpoints, the home hero links, admin content cards, site-settings groups, the admin dashboard, account tabs, and the Angular header/footer/home/admin menu + `moduleGuard` all follow the enabled modules. `/business-info` exposes `moduli` and `slogan`.
 - Estetik Lab itself (no `WHITE_LABEL`) is unchanged.
+
+
+## The `club` module (membership)
+
+The fourth module, **off until it is named**: `ENABLED_MODULES=blog,shop,booking,club`. After turning it on run `node src/database/seeds/run-roles-seed.js` (adds the "club member" and "club trainer" roles and three permissions), then sign in again.
+
+It gates `/klub-zdrav-dorucak` (`/klub` redirects to it), `/admin/klub`, `/nalog/klub`, the club page texts and SEO entry, the `club` domain in categories and tags, the club options in the contact form, newsletter and prize wheel, sitemap entries and the reminder job. Details are in `23-club-membership.md`.

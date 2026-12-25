@@ -411,6 +411,18 @@ Full detail: `docs/en/19-video-tutorials.md` and `e2e-tutorials/README.md`.
 
 ---
 
+## 20. Club and Membership
+
+**Business challenge.** The salon wants a regular meeting place (healthy breakfast, measurements, get-togethers) that brings people back beyond treatments, without storing health data and without complicated bookkeeping at the desk.
+
+**Approach.** A membership card on the existing account, plans with a number of visits and a validity period, events with terms and sign-ups. A separate `club` module, so other deployments carry none of it.
+
+**Why this approach.** A plan is deliberately simpler than a service package (it only counts visits). A visit is taken off when the person actually comes, so cancelling does not punish the member. There is no partner commission on membership. Every member has a recorded "brought by", and a trainer sees and runs only their own members and terms.
+
+**How it is solved.** Payments, visits, places on terms and sign-ups use conditional writes, so a double click neither takes two visits nor sells the same place twice. Details: `docs/en/23-club-membership.md`.
+
+---
+
 ## How the Pieces Fit Together: A Quick Dependency Overview
 
 ```
@@ -435,6 +447,7 @@ Users/Roles (1)
 External integrations (11) <-- builds on the appointment lifecycle (2)
 Notifications (12) <-- follow nearly every event from (2)-(10)
 Marketing (18) <-- uses the catalog (2)/(5)/(6), coupons (7), notifications (12), site content (13)
+Club (20) <-- uses accounts and roles (1), notifications (12), site content (13)
 Site content (13), Admin/Logs (14), JSON API (15), Security (16), Testing (17), Video tutorials (19): run through all of the above
 ```
 

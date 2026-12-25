@@ -1,0 +1,42 @@
+<%- include("../includes/head") %>
+<%- include("../includes/components/portal-header", { portalHome: "/nalog" }) %>
+
+<main class="container py-4">
+  <%- include("../includes/flash-messages") %>
+  <h1 class="h3 mb-4">Moji termini kluba</h1>
+  <%- include("../includes/components/user-tabs") %>
+
+  <% data.errors.forEach(function(message) { %><div class="alert alert-danger" role="alert"><%= message %></div><% }) %>
+
+  <ul class="list-group mxw-500 mb-4">
+    <% if (!data.sessions.length) { %><li class="list-group-item text-muted">Nemate predstojećih termina.</li><% } %>
+    <% data.sessions.forEach(function(s) { %>
+      <li class="list-group-item">
+        <a href="/nalog/klub/termini/<%= s.id %>"><%= s.name %></a>
+        <span class="d-block small text-muted"><%= s.when %> · prijavljeno <%= s.taken %></span>
+      </li>
+    <% }) %>
+  </ul>
+
+  <h2 class="h5">Novi termin</h2>
+  <% if (!data.events.length) { %>
+    <p class="text-muted">Trenutno nema aktivnih događaja. Događaje dodaje administrator.</p>
+  <% } else { %>
+    <form action="/nalog/klub/termini" method="POST" class="mxw-500">
+      <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+      <label class="form-label" for="s-event">Događaj</label>
+      <select id="s-event" name="eventId" class="form-select mb-3" required>
+        <% data.events.forEach(function(o) { %><option value="<%= o.value %>" <%= data.values.eventId === o.value ? "selected" : "" %>><%= o.label %></option><% }) %>
+      </select>
+      <label class="form-label" for="s-start">Datum i vreme</label>
+      <input id="s-start" type="datetime-local" name="startsAt" class="form-control mb-3" value="<%= data.values.startsAt || '' %>" required>
+      <div class="row g-2 mb-3">
+        <div class="col-6"><label class="form-label" for="s-capacity">Broj mesta</label><input id="s-capacity" type="number" min="1" max="1000" name="capacity" class="form-control" value="<%= data.values.capacity || '' %>" placeholder="kao događaj"></div>
+        <div class="col-6"><label class="form-label" for="s-repeat">Koliko nedelja</label><input id="s-repeat" type="number" min="1" max="26" name="repeatWeeks" class="form-control" value="<%= data.values.repeatWeeks || 1 %>"></div>
+      </div>
+      <button type="submit" class="btn btn-success">Dodaj</button>
+    </form>
+  <% } %>
+</main>
+
+<%- include("../includes/portal-footer") %>

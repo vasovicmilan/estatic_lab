@@ -248,3 +248,15 @@ The only thing worth mentioning is the cosmetic detail described above
 (`brojUsluga` counts before filtering) - it doesn't affect data correctness,
 only the display of one number in an admin list until the profile is saved
 again. I wouldn't prioritize it.
+
+
+## Club (the `club` module)
+
+| Record | What happens |
+|---|---|
+| User with a club card | Permanent deletion is refused; anonymize, or delete the card first. |
+| User anonymization | Upcoming sign-ups are cancelled (the place is freed), name, e-mail and phone are removed from all sign-ups (guest ones on the same e-mail too), the card is paused and its note cleared. Payments and visits stay. |
+| Card | Deleted only with no active payments, visits or sign-ups; the member role reverts to the default. |
+| Plan with payments | Not deleted, switched off. |
+| Event or term with sign-ups or attendance | Not deleted. |
+| The person who brought a member, or a term host | Soft link (Tier 3): the display survives a deleted account. |

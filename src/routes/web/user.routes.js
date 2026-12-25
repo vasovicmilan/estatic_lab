@@ -6,7 +6,7 @@ import { validateChangePassword, validateDeactivateAccount } from "../../middlew
 import { validateAppointmentId, validateAppointmentCancel, validateAppointmentReschedule } from "../../middlewares/validators/appointment.validator.js";
 import { validateOrderId, validateOrderCancel } from "../../middlewares/validators/order.validator.js";
 import { mongoIdParamValidator } from "../../middlewares/validators/helpers/common.validator.js";
-import { validateRegistrationId, validateStaffMember, validateCardId, validateClubPayment } from "../../middlewares/validators/club.validator.js";
+import { validateRegistrationId, validateStaffMember, validateCardId, validateClubPayment, validateStaffSessions, validateSessionId, validateClubMember } from "../../middlewares/validators/club.validator.js";
 import * as ClubStaff from "../../controllers/web/user/club-staff.controller.js";
 import { requirePermission } from "../../middlewares/permission.middleware.js";
 import { PERMISSION } from "../../models/role.model.js";
@@ -29,6 +29,14 @@ router.get("/klub/clanovi", ...clubStaff, ClubStaff.members);
 router.get("/klub/clanovi/novi", ...clubStaff, ClubStaff.newMemberForm);
 router.post("/klub/clanovi", ...clubStaff, validateStaffMember, ClubStaff.createMember);
 router.post("/klub/clanovi/:cardId/uplata", ...clubStaff, validateCardId, validateClubPayment, ClubStaff.renew);
+router.get("/klub/termini", ...clubStaff, ClubStaff.sessions);
+router.post("/klub/termini", ...clubStaff, validateStaffSessions, ClubStaff.createSessions);
+router.get("/klub/termini/:sessionId", ...clubStaff, validateSessionId, ClubStaff.sessionDetails);
+router.post("/klub/termini/:sessionId/dodaj", ...clubStaff, validateSessionId, validateClubMember, ClubStaff.addMember);
+router.post("/klub/termini/:sessionId/obrisi", ...clubStaff, validateSessionId, ClubStaff.removeSession);
+router.post("/klub/termini/:sessionId/prijave/:registrationId/dosao", ...clubStaff, validateSessionId, validateRegistrationId, ClubStaff.markAttended);
+router.post("/klub/termini/:sessionId/prijave/:registrationId/nije-dosao", ...clubStaff, validateSessionId, validateRegistrationId, ClubStaff.markNoShow);
+router.post("/klub/termini/:sessionId/prijave/:registrationId/vrati", ...clubStaff, validateSessionId, validateRegistrationId, ClubStaff.reopen);
 router.post("/klub/prijave/:registrationId/otkazi", requireModule("club"), validateRegistrationId, UserController.cancelClubSignUp);
 
 router.get("/paketi", requireModule("booking"), UserController.packages);

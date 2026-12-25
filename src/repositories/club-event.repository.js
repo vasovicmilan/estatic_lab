@@ -35,6 +35,9 @@ export const takePlace = (sessionId, now, { session } = {}) =>
 export const freePlace = (sessionId, { session } = {}) =>
   ClubSession.findOneAndUpdate({ _id: sessionId, registeredCount: { $gt: 0 } }, { $inc: { registeredCount: -1 } }, { returnDocument: "after", session }).lean();
 
+// the front desk may add an extra chair, so no capacity condition here
+export const addPlace = (sessionId, { session } = {}) => ClubSession.updateOne({ _id: sessionId }, { $inc: { registeredCount: 1 } }, { session });
+
 export const cancelSession = (sessionId) =>
   ClubSession.findOneAndUpdate({ _id: sessionId, status: "scheduled" }, { status: "cancelled", registeredCount: 0 }, { returnDocument: "after" }).lean();
 
@@ -73,4 +76,8 @@ export const updateSession = (sessionId, data) =>
 export const deleteEmptySession = (sessionId) => ClubSession.findOneAndDelete({ _id: sessionId, registeredCount: 0 }).lean();
 
 export const deleteRegistrations = (filter) => ClubRegistration.deleteMany(filter);
+// removes a person's contact data from their sign-ups (the sign-up itself stays for the counts)
+export const scrubRegistrations = (ids) =>
+  ClubRegistration.updateMany({ _id: { $in: ids } }, { firstName: "Obrisan", lastName: "korisnik", email: "", phone: null });
+
 export const detachCard = (cardId) => ClubRegistration.updateMany({ card: cardId }, { card: null });

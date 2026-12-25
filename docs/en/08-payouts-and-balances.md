@@ -8,7 +8,7 @@ At any moment, an earner's financial position is made up of three numbers:
 
 - **Earned** — the total commission they've accumulated, across everything they've earned commission on.
 - **Paid** — the total that has already actually been paid out to them.
-- **Reserved** — commission that's been credited but is still going through the review timing described in the relevant earning source (for example, the return-window period on a referred shop order).
+- **Reserved** — amounts in payout requests that were sent or approved but not yet paid, so the same money cannot be requested twice. Commission that is still waiting (for example the order return window) is not part of "Earned" at all.
 
 Their genuinely **available** balance — what they can actually request or be paid right now — is their total earned, minus what's already been paid, minus whatever is still reserved. This calculation is always based on real, current figures rather than a running tally that could drift out of sync, so it accurately reflects the true state of their account at the moment it's checked, including anything paid out since the last time it was looked at.
 

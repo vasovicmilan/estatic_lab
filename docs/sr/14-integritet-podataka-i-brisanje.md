@@ -238,3 +238,15 @@ sitnica (`brojUsluga` broji pre filtriranja) - ne utiče na tačnost podataka,
 samo na prikaz jedne brojke u admin listi dok se profil ponovo ne sačuva. Ne
 bih to prioritizovao.
 
+
+
+## Klub (modul `club`)
+
+| Zapis | Šta se dešava |
+|---|---|
+| Korisnik sa članskom karticom | Trajno brisanje se odbija; koristi se anonimizacija ili se prvo briše kartica. |
+| Anonimizacija korisnika | Buduće prijave se otkazuju (mesto se oslobađa), ime, mejl i telefon se uklanjaju sa svih prijava (i gostujućih na isti mejl), kartica se pauzira, napomena briše. Uplate i dolasci ostaju. |
+| Kartica | Briše se samo bez aktivnih uplata, dolazaka i prijava; rola člana se vraća na podrazumevanu. |
+| Plan sa uplatama | Ne briše se, isključuje se. |
+| Događaj ili termin sa prijavama ili dolascima | Ne briše se. |
+| Osoba koja je dovela člana ili domaćin termina | Meka veza (Nivo 3): prikaz preživljava obrisan nalog. |

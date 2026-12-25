@@ -22,6 +22,9 @@ export const findCardByUser = (userId) => ClubCard.findOne({ user: userId }).pop
 export const findAllCardUserIds = () => ClubCard.distinct("user");
 export const updateCard = (id, data) => ClubCard.findByIdAndUpdate(id, data, { returnDocument: "after", runValidators: true }).lean();
 
+// a write to the card makes two simultaneous entries in separate transactions conflict
+export const touchCard = (cardId, now, { session } = {}) => ClubCard.updateOne({ _id: cardId }, { $set: { updatedAt: now } }, { session });
+
 export async function findCards({ filter = {}, limit = 10, page = 1 } = {}) {
   const [data, total] = await Promise.all([
     ClubCard.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).populate(withUser).populate(withReferrer).lean(),

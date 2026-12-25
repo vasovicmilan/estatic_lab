@@ -6,6 +6,8 @@ import appointmentRepo from "../../../src/repositories/appointment.repository.js
 import packagePurchaseRepo from "../../../src/repositories/package-purchase.repository.js";
 import employeeRepo from "../../../src/repositories/employee.repository.js";
 import partnerRepo from "../../../src/repositories/partner.repository.js";
+import ClubCard from "../../../src/models/club-card.model.js";
+import ClubRegistration from "../../../src/models/club-registration.model.js";
 import roleService from "../../../src/services/role.service.js";
 import productService from "../../../src/services/product.service.js";
 import * as userService from "../../../src/services/user.service.js";
@@ -364,7 +366,21 @@ describe("user.service", () => {
       await assert.rejects(() => userService.deleteUser("missing"), (err) => err.statusCode === 404);
     });
 
+    // no club card and no sign-ups
+    function mockNoClubData(t, card = null) {
+      const query = (value) => {
+        const chain = new Proxy(function () {}, {
+          get: (_t, key) => (key === "then" ? (resolve, reject) => Promise.resolve(value).then(resolve, reject) : () => chain),
+        });
+        return chain;
+      };
+      t.mock.method(ClubCard, "findOne", () => query(card));
+      t.mock.method(ClubCard, "findByIdAndUpdate", () => query(card));
+      t.mock.method(ClubRegistration, "find", () => query([]));
+    }
+
     function mockNoUserReferences(t) {
+      mockNoClubData(t);
       t.mock.method(orderRepo, "countOrders", async () => 0);
       t.mock.method(appointmentRepo, "countAppointments", async () => 0);
       t.mock.method(packagePurchaseRepo, "countPackagePurchases", async () => 0);
@@ -409,6 +425,13 @@ describe("user.service", () => {
       await assert.rejects(() => userService.deleteUser(id().toString()), (err) => err.statusCode === 400);
     });
 
+    it("refuses to hard-delete a user with a club card", async (t) => {
+      t.mock.method(userRepo, "findUserById", async () => buildUser());
+      mockNoUserReferences(t);
+      mockNoClubData(t, { _id: id() });
+      await assert.rejects(() => userService.deleteUser(id().toString()), (err) => err.statusCode === 400);
+    });
+
     it("refuses to hard-delete a user linked to a partner profile", async (t) => {
       t.mock.method(userRepo, "findUserById", async () => buildUser());
       mockNoUserReferences(t);
@@ -424,6 +447,8 @@ describe("user.service", () => {
     });
 
     it("scrubs PII and sets status to deleted, keeping the document itself", async (t) => {
+      t.mock.method(ClubCard, "findOne", () => ({ populate: () => ({ lean: async () => null }) }));
+      t.mock.method(ClubRegistration, "find", () => ({ sort: () => ({ lean: async () => [] }) }));
       t.mock.method(userRepo, "findUserById", async () => buildUser());
       let update;
       t.mock.method(userRepo, "updateUserById", async (userId, patch) => {

@@ -1,6 +1,6 @@
 # Claude kao asistent: pristup preko API tokena
 
-**Status: implementirano (faze 1 do 4).** Claude radi u produkciji kao poseban nalog sa sopstvenom rolom, preko API tokena koji ti praviš i opozivaš u panelu. Sve što pravi ili menja ostaje nacrt dok ga ti ne objaviš ili aktiviraš. Plan i obrazloženje su na kraju dokumenta.
+**Status: implementirano (faze 1 do 4).** Claude radi u produkciji kao poseban nalog sa sopstvenom rolom, preko API tokena koji ti praviš i opozivaš u panelu. Sve što pravi ili menja ostaje nacrt dok ga ti ne objaviš ili aktiviraš (izuzetak su tekstovi sajta i izmene postojećih kategorija i tagova, videti niže). Plan i obrazloženje su na kraju dokumenta.
 
 ## 1. Kako to radi, ukratko
 

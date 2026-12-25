@@ -1,0 +1,63 @@
+<%- include("../includes/head") %>
+<%- include("../includes/components/portal-header", { portalHome: "/nalog" }) %>
+
+<main class="container py-4">
+  <%- include("../includes/flash-messages") %>
+  <h1 class="h3 mb-1"><%= data.session.name %></h1>
+  <p class="text-muted mb-4"><%= data.session.when %> · <%= data.session.status %> · prijavljeno <%= data.session.taken %></p>
+  <%- include("../includes/components/user-tabs") %>
+
+  <ul class="list-group mxw-500 mb-4">
+    <% if (!data.registrations.length) { %><li class="list-group-item text-muted">Još nema prijava.</li><% } %>
+    <% data.registrations.forEach(function(r) { %>
+      <li class="list-group-item">
+        <strong><%= r.name %></strong> <% if (r.member) { %><span class="badge text-bg-success">član</span><% } %>
+        <span class="d-block small text-muted"><%= r.status %><% if (r.phone) { %> · <a href="tel:<%= r.phone %>"><%= r.phone %></a><% } %></span>
+        <% if (r.canMark || r.canUndo) { %>
+          <div class="d-flex gap-2 mt-2">
+            <% if (r.canMark) { %>
+              <form action="/nalog/klub/termini/<%= data.session.id %>/prijave/<%= r.id %>/dosao" method="POST">
+                <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-success">Došao</button>
+              </form>
+              <form action="/nalog/klub/termini/<%= data.session.id %>/prijave/<%= r.id %>/nije-dosao" method="POST">
+                <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Nije došao</button>
+              </form>
+            <% } else { %>
+              <form action="/nalog/klub/termini/<%= data.session.id %>/prijave/<%= r.id %>/vrati" method="POST" data-confirm="Poništiti evidenciju?">
+                <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Poništi</button>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+
+  <% if (data.session.open && data.members.length) { %>
+    <form action="/nalog/klub/termini/<%= data.session.id %>/dodaj" method="POST" class="mxw-500 mb-4">
+      <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+      <label class="form-label" for="a-card">Dodaj svog člana</label>
+      <div class="input-group">
+        <select id="a-card" name="cardId" class="form-select">
+          <% data.members.forEach(function(o) { %><option value="<%= o.value %>"><%= o.label %></option><% }) %>
+        </select>
+        <button type="submit" class="btn btn-outline-success">Dodaj</button>
+      </div>
+    </form>
+  <% } %>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-link px-0" href="/nalog/klub/termini">Nazad</a>
+    <% if (!data.registrations.length) { %>
+      <form action="/nalog/klub/termini/<%= data.session.id %>/obrisi" method="POST" data-confirm="Obrisati ovaj termin?">
+        <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+        <button type="submit" class="btn btn-outline-danger">Obriši termin</button>
+      </form>
+    <% } %>
+  </div>
+</main>
+
+<%- include("../includes/portal-footer") %>
