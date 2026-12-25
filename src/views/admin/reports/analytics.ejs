@@ -6,7 +6,15 @@
   <%- include("../../includes/flash-messages") %>
 
   <h1 class="h3 mb-1">Poslovna analitika</h1>
-  <p class="text-muted small mb-3">Uživo, izračunato iz termina, porudžbina, paketa i kupona za izabrani period. Svaka brojka je uporedena sa prethodnim periodom iste dužine. Termini se broje po danu termina, porudžbine i paketi po danu kreiranja, kuponi po danu korišćenja.</p>
+  <p class="text-muted small mb-3">Uživo, izračunato iz termina, porudžbina, paketa, kluba i kupona za izabrani period. Svaka brojka je uporedena sa prethodnim periodom iste dužine. Termini se broje po danu termina, porudžbine i paketi po danu kreiranja, kuponi po danu korišćenja.</p>
+
+  <% if (data.tabs.length > 1) { %>
+    <ul class="nav analytics-tabs flex-nowrap overflow-x-auto border-bottom mb-3">
+      <% data.tabs.forEach(function(t) { %>
+        <li class="nav-item"><a class="nav-link text-nowrap<%= t.active ? ' active' : '' %>"<%- t.active ? ' aria-current="page"' : '' %> href="<%= t.url %>"><%= t.label %></a></li>
+      <% }) %>
+    </ul>
+  <% } %>
 
   <ul class="nav nav-pills mb-4">
     <% data.ranges.forEach(function(r) { %>

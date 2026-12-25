@@ -139,7 +139,7 @@ body:is(:has(.site-footer), :has(.portal-header)) {
     padding-inline: 0.7rem;
   }
 
-  @media (min-width: 992px) {
+  @media (min-width: 1200px) {
     .navbar-light .navbar-nav .nav-link::before {
       left: 0.7rem;
       width: 0;
@@ -612,10 +612,10 @@ body:is(:has(.site-footer), :has(.portal-header)) {
   }
 
   /* ---------- Mobile refinements ---------- */
-  @media (max-width: 991.98px) {
-    .navbar.sticky-top { padding-block: 0.45rem; }
+  @media (max-width: 1199.98px) {
+    .public-nav.navbar.sticky-top { padding-block: 0.45rem; }
 
-    .navbar-collapse {
+    .public-nav .navbar-collapse {
       margin-top: 0.5rem;
       padding: 0.75rem 0.25rem 1rem;
       border-top: 1px solid rgba(35, 44, 32, 0.08);
@@ -772,25 +772,25 @@ body:is(:has(.site-footer), :has(.portal-header)) {
   .table-responsive > .table td form .form-control { min-width: 4.5rem; text-align: center; }
 
   /* ---------- Mobile navigation (public site) ---------- */
-  @media (max-width: 991.98px) {
-    .navbar-toggler {
+  @media (max-width: 1199.98px) {
+    .public-nav .navbar-toggler {
       border: 1px solid rgba(35, 44, 32, 0.12);
       border-radius: 0.8rem;
       padding: 0.45rem 0.65rem;
       transition: background-color 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft);
     }
-    .navbar-toggler:focus { box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color); }
+    .public-nav .navbar-toggler:focus { box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color); }
 
-    .navbar-collapse.show,
-    .navbar-collapse.collapsing {
+    .public-nav .navbar-collapse.show,
+    .public-nav .navbar-collapse.collapsing {
       max-height: calc(100vh - 4.5rem);
       max-height: calc(100dvh - 4.5rem);
       overscroll-behavior: contain;
     }
 
-    .navbar-collapse { padding: 0.5rem 0 1.25rem; border-top: 0; }
+    .public-nav .navbar-collapse { padding: 0.5rem 0 1.25rem; border-top: 0; }
 
-    .navbar-nav { gap: 0.15rem; }
+    .public-nav .navbar-nav { gap: 0.15rem; }
 
     /* big, calm tap rows with a chevron */
     .navbar-light .navbar-nav .nav-link {

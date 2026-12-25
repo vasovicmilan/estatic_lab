@@ -213,7 +213,7 @@ h1, h2, h3, h4, h5, h6,
    used to displace the caret into a stray red dash under the label. */
 /* underline-on-hover instead of a color-only active state - quieter than
    Bootstrap's default and matches the hairline-driven look used elsewhere */
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .navbar-light .navbar-nav .nav-link::before {
     content: "";
     position: absolute;
@@ -231,14 +231,14 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
-/* the mobile menu (below the lg breakpoint, matching navbar-expand-lg) can be
+/* the mobile menu (below the xl breakpoint, matching navbar-expand-xl) can be
    taller than the viewport - since the navbar is sticky-top, its open collapse
    would otherwise depend on the underlying page having enough of its own
    content to scroll into, which fails on short pages. Giving it its own bounded,
    scrollable area fixes this independently of how tall the actual page is. */
-@media (max-width: 991.98px) {
-  .navbar-collapse.show,
-  .navbar-collapse.collapsing {
+@media (max-width: 1199.98px) {
+  .public-nav .navbar-collapse.show,
+  .public-nav .navbar-collapse.collapsing {
     max-height: calc(100vh - 4rem);
     overflow-y: auto;
   }
@@ -248,7 +248,7 @@ h1, h2, h3, h4, h5, h6,
      is (positioned via Popper.js). Forcing it static makes it expand inline
      within the scrollable menu instead of floating, which has no clipping
      issue and is also the more usual pattern for mobile nav dropdowns anyway. */
-  .navbar-collapse .dropdown-menu {
+  .public-nav .navbar-collapse .dropdown-menu {
     position: static !important;
     inset: auto !important;
     transform: none !important;
@@ -259,6 +259,73 @@ h1, h2, h3, h4, h5, h6,
     border: none;
     background-color: rgba(0, 0, 0, 0.03);
   }
+}
+
+/* admin meni se i dalje otvara od lg širine */
+@media (max-width: 991.98px) {
+  .navbar:not(.public-nav) .navbar-collapse.show,
+  .navbar:not(.public-nav) .navbar-collapse.collapsing {
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+  }
+
+  /* overflow-y: auto above clips any absolutely-positioned descendant that
+     would extend beyond it - which is exactly what Bootstrap's dropdown-menu
+     is (positioned via Popper.js). Forcing it static makes it expand inline
+     within the scrollable menu instead of floating, which has no clipping
+     issue and is also the more usual pattern for mobile nav dropdowns anyway. */
+  .navbar:not(.public-nav) .navbar-collapse .dropdown-menu {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    float: none;
+    width: 100%;
+    margin-top: 0;
+    box-shadow: none;
+    border: none;
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+}
+
+/* ---- Javni meni: nijedna stavka se ne lomi u dva reda ---- */
+.public-nav .nav-link,
+.public-nav .navbar-brand,
+.public-nav .btn {
+  white-space: nowrap;
+}
+
+.public-nav .nav-overflow-alt {
+  display: none;
+}
+
+@media (min-width: 1200px) and (max-width: 1539.98px) {
+  .public-nav .nav-overflow {
+    display: none;
+  }
+
+  .public-nav .nav-overflow-alt {
+    display: list-item;
+  }
+
+  .public-nav .nav-link.active-overflow {
+    color: var(--bs-emphasis-color) !important;
+  }
+
+  .public-nav .nav-link.active-overflow::before {
+    width: calc(100% - 1.4rem);
+  }
+}
+
+/* ---- Tabovi analitike: otvoreni tab je podvučen ---- */
+.analytics-tabs .nav-link {
+  border-bottom: 3px solid transparent;
+  color: var(--bs-secondary-color);
+}
+
+.analytics-tabs .nav-link.active {
+  border-bottom-color: var(--bs-primary);
+  color: var(--bs-emphasis-color);
+  font-weight: 600;
 }
 
 /* ---- Badges - soft pill shape, slightly heavier weight ---- */

@@ -1,7 +1,7 @@
 import businessReportService from "../../../../services/business-report.service.js";
 import businessAnalyticsService from "../../../../services/business-analytics.service.js";
 import { FEATURES } from "../../../../config/features.config.js";
-import { prepareBusinessAnalyticsData } from "../../../../presenters/admin/reports/business-analytics.presenter.js";
+import { prepareBusinessAnalyticsData, resolveAnalyticsTab } from "../../../../presenters/admin/reports/business-analytics.presenter.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import {
   prepareBusinessReportDashboardData,
@@ -41,18 +41,24 @@ export async function businessReportDashboard(req, res, next) {
   }
 }
 
-/** Live analytics over a chosen window (?period=30d|90d|mesec|6m|12m): charts + status comparison tables. */
+/** Live analytics over a chosen window (?period=30d|90d|mesec|6m|12m), one tab at a time (?tab=): charts + status comparison tables. */
 export async function businessAnalytics(req, res, next) {
   try {
+    const enabled = { booking: FEATURES.booking, shop: FEATURES.shop, coupons: FEATURES.coupons, club: FEATURES.club };
+    const { tabs, active } = resolveAnalyticsTab(String(req.query.tab || ""), enabled);
+    // only the open tab's numbers are computed
     const analytics = await businessAnalyticsService.getAnalytics({
       range: String(req.query.period || ""),
-      modules: { booking: FEATURES.booking, shop: FEATURES.shop, coupons: FEATURES.coupons },
+      modules: { booking: false, shop: false, coupons: false, club: false, ...(active ? { [active.module]: true } : {}) },
     });
-    const viewData = prepareBusinessAnalyticsData(analytics);
+    // "termini" and "paketi" share the booking module - keep only the one that was asked for
+    if (active?.key === "termini") analytics.packages = null;
+    if (active?.key === "paketi") analytics.appointments = null;
+    const viewData = prepareBusinessAnalyticsData(analytics, { tabs, activeTab: active?.key ?? null });
 
     return res.render("admin/reports/analytics", {
       pageTitle: "Poslovna analitika",
-      pageDescription: "Termini, usluge, paketi, prodavnica i kuponi po statusu, uz poređenje sa prethodnim periodom",
+      pageDescription: "Termini, usluge, paketi, prodavnica, klub i kuponi, uz poređenje sa prethodnim periodom",
       data: viewData,
     });
   } catch (error) {

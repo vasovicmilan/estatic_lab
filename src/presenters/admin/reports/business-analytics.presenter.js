@@ -29,6 +29,30 @@ const PACKAGE_GROUPS = [
   { key: "cancelled", label: "Otkazani", color: COLORS.amber },
 ];
 
+const REGISTRATION_GROUPS = [
+  { key: "attended", label: "Došli", color: COLORS.green },
+  { key: "registered", label: "Prijavljeni", color: COLORS.blue },
+  { key: "noShow", label: "Nisu došli", color: COLORS.red },
+  { key: "cancelled", label: "Otkazali", color: COLORS.amber },
+];
+const METHOD_LABELS = { cash: "Gotovina", card: "Kartica", bank: "Uplata na račun" };
+
+/** Tabs of the page, in display order. `module` is the features.config.js switch the tab depends on. */
+export const ANALYTICS_TABS = [
+  { key: "termini", label: "Termini i usluge", module: "booking" },
+  { key: "paketi", label: "Paketi", module: "booking" },
+  { key: "prodavnica", label: "Prodavnica", module: "shop" },
+  { key: "klub", label: "Klub", module: "club" },
+  { key: "ostalo", label: "Kuponi i ostalo", module: "coupons" },
+];
+
+/** The tabs of the enabled modules and the one to show (unknown or disabled -> the first). */
+export function resolveAnalyticsTab(requested, modules) {
+  const tabs = ANALYTICS_TABS.filter((t) => modules[t.module]);
+  const active = tabs.find((t) => t.key === requested) || tabs[0] || null;
+  return { tabs, active };
+}
+
 const ACTOR_LABELS = {
   "cancelled.user": "Otkazao klijent",
   "cancelled.admin": "Otkazao admin",
@@ -242,17 +266,54 @@ function couponsSection(c) {
   };
 }
 
-export function prepareBusinessAnalyticsData(analytics) {
+function clubSection(c) {
+  const k = c.kpi;
+  const money = (title, data, color) => chart(title, "bar", c.trend.labels, [{ label: title, data, backgroundColor: color }], { valueSuffix: " RSD" });
+  return {
+    id: "klub",
+    title: "Klub",
+    kpis: [
+      kpi("Prihod od članarina", k.membershipRevenue.value, k.membershipRevenue.change, { money: true, hint: "po danu uplate, bez otkazanih" }),
+      kpi("Naplaćeno na događajima", k.eventRevenue.value, k.eventRevenue.change, { money: true, hint: "uplate upisane uz prijavu na termin" }),
+      kpi("Uplaćenih članarina", k.payments.value, k.payments.change),
+      kpi("Dolazaka", k.visits.value, k.visits.change),
+      kpi("Novih kartica", k.newCards.value, k.newCards.change),
+      kpi("Prijava na termine", k.signups.value, k.signups.change, { hint: "bez otkazanih" }),
+      kpi("Nisu došli", k.noShow.value, k.noShow.change, { lowerIsBetter: true }),
+    ],
+    charts: [
+      { wide: true, ...chart("Dolasci kroz vreme", "bar", c.trend.labels, [{ label: "Dolasci", data: c.trend.visits, backgroundColor: COLORS.green }]) },
+      money("Prihod od članarina kroz vreme", c.trend.membershipRevenue, COLORS.blue),
+      money("Naplaćeno na događajima kroz vreme", c.trend.eventRevenue, COLORS.teal),
+      chart("Prodati planovi", "doughnut", c.byPlan.map((p) => p.name), [{ label: "Uplate", data: c.byPlan.map((p) => p.count), backgroundColor: [COLORS.blue, COLORS.green, COLORS.amber, COLORS.purple, COLORS.teal, COLORS.gray] }]),
+      chart("Način plaćanja članarine", "doughnut", c.byMethod.map((m) => METHOD_LABELS[m.name] || m.name), [{ label: "Uplate", data: c.byMethod.map((m) => m.count), backgroundColor: [COLORS.green, COLORS.blue, COLORS.amber] }]),
+      { wide: true, ...entityComparison("Događaji: prijave po statusu (top 10)", c.byEvent, REGISTRATION_GROUPS) },
+    ],
+    tables: [
+      {
+        title: "Poređenje događaja",
+        ...entityTable(c.byEvent, REGISTRATION_GROUPS, "Događaj", { extraColumns: [{ label: "Naplaćeno", value: (r) => formatMoney(Object.values(r.values).reduce((a, b) => a + b, 0)) }] }),
+      },
+      { title: "Planovi članarine", columns: ["Plan", "Uplata", "Prihod"], rows: c.byPlan.map((p) => [p.name, num(p.count), formatMoney(p.amount)]), truncated: 0 },
+    ],
+  };
+}
+
+export function prepareBusinessAnalyticsData(analytics, { tabs = [], activeTab = null } = {}) {
   const sections = [
     analytics.appointments ? appointmentsSection(analytics.appointments) : null,
     analytics.packages ? packagesSection(analytics.packages) : null,
     analytics.orders ? ordersSection(analytics.orders) : null,
+    analytics.club ? clubSection(analytics.club) : null,
     analytics.coupons ? couponsSection(analytics.coupons) : null,
   ].filter(Boolean);
 
+  const url = (period, tab) => `/admin/poslovni-izvestaji/analitika?period=${period}${tab ? `&tab=${tab}` : ""}`;
+
   return {
+    tabs: tabs.map((t) => ({ label: t.label, url: url(analytics.range.key, t.key), active: t.key === activeTab })),
     range: { key: analytics.range.key, label: analytics.range.label },
-    ranges: Object.entries(RANGES).map(([key, cfg]) => ({ key, label: cfg.label, url: `/admin/poslovni-izvestaji/analitika?period=${key}`, active: key === analytics.range.key })),
+    ranges: Object.entries(RANGES).map(([key, cfg]) => ({ key, label: cfg.label, url: url(key, activeTab), active: key === analytics.range.key })),
     sections,
     hasChart: sections.some((s) => s.charts.some((c) => !c.empty)),
     breadcrumbs: [

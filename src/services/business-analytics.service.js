@@ -1,4 +1,5 @@
 import analyticsRepo from "../repositories/business-analytics.repository.js";
+import clubAnalyticsRepo from "../repositories/club-analytics.repository.js";
 import { zonedComponentsToUtcDate, getZonedComponents } from "../utils/date.time.util.js";
 
 /**
@@ -41,6 +42,13 @@ export const PACKAGE_GROUPS = {
   active: ["active"],
   completed: ["completed"],
   expired: ["expired"],
+  cancelled: ["cancelled"],
+};
+
+export const REGISTRATION_GROUPS = {
+  attended: ["attended"],
+  registered: ["registered"],
+  noShow: ["no_show"],
   cancelled: ["cancelled"],
 };
 
@@ -304,23 +312,81 @@ async function couponSection({ range, buckets }) {
   };
 }
 
+async function clubSection({ range, buckets }) {
+  const windows = [range, range.previous];
+  const [[payments, prevPayments], [visits, prevVisits], [cards, prevCards], [signups, prevSignups]] = await Promise.all([
+    Promise.all(windows.map((w) => clubAnalyticsRepo.clubPayments(w.from, w.to, range.bucket))),
+    Promise.all(windows.map((w) => clubAnalyticsRepo.clubVisitsByBucket(w.from, w.to, range.bucket))),
+    Promise.all(windows.map((w) => clubAnalyticsRepo.clubNewCards(w.from, w.to))),
+    Promise.all(windows.map((w) => clubAnalyticsRepo.clubRegistrations(w.from, w.to, range.bucket))),
+  ]);
+
+  const sum = (rows, field) => rows.reduce((a, r) => a + (r[field] || 0), 0);
+  const metric = (current, previous) => ({ value: current, change: percentChange(current, previous) });
+  const current = totalsByGroup(signups, REGISTRATION_GROUPS);
+  const previous = totalsByGroup(prevSignups, REGISTRATION_GROUPS);
+
+  const index = new Map(buckets.map((b, i) => [b.key, i]));
+  const byBucket = (rows, field) => {
+    const out = buckets.map(() => 0);
+    for (const r of rows) {
+      const i = index.get(r.bucket);
+      if (i !== undefined) out[i] += r[field] || 0;
+    }
+    return out;
+  };
+  const groupBy = (rows, key) => {
+    const map = new Map();
+    for (const r of rows) {
+      const entry = map.get(r[key]) || { name: r[key], count: 0, amount: 0 };
+      entry.count += r.count;
+      entry.amount += r.amount;
+      map.set(r[key], entry);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name)));
+  };
+
+  return {
+    kpi: {
+      membershipRevenue: metric(sum(payments, "amount"), sum(prevPayments, "amount")),
+      eventRevenue: metric(sum(signups, "amount"), sum(prevSignups, "amount")),
+      payments: metric(sum(payments, "count"), sum(prevPayments, "count")),
+      visits: metric(sum(visits, "count"), sum(prevVisits, "count")),
+      newCards: metric(cards, prevCards),
+      signups: metric(current.total - current.counts.cancelled, previous.total - previous.counts.cancelled),
+      noShow: metric(current.counts.noShow, previous.counts.noShow),
+    },
+    totals: current,
+    trend: {
+      labels: buckets.map((b) => b.label),
+      visits: byBucket(visits, "count"),
+      membershipRevenue: byBucket(payments, "amount"),
+      eventRevenue: byBucket(signups, "amount"),
+    },
+    byPlan: groupBy(payments, "plan"),
+    byMethod: groupBy(payments, "method"),
+    byEvent: pivotByEntity(signups, REGISTRATION_GROUPS, { idField: "eventId", nameField: "name", valueField: "amount" }),
+  };
+}
+
 /**
- * @param {{ range?: string, now?: Date, modules?: { booking?: boolean, shop?: boolean, coupons?: boolean } }} options
+ * @param {{ range?: string, now?: Date, modules?: { booking?: boolean, shop?: boolean, coupons?: boolean, club?: boolean } }} options
  * Sections of a disabled module are null.
  */
 export async function getAnalytics({ range: rangeKey = DEFAULT_RANGE, now = new Date(), modules = {} } = {}) {
-  const { booking = true, shop = true, coupons = true } = modules;
+  const { booking = true, shop = true, coupons = true, club = false } = modules;
   const range = resolveRange(rangeKey, now);
   const ctx = { range, buckets: buildBuckets(range.from, range.to, range.bucket) };
 
-  const [appointments, orders, packages, couponStats] = await Promise.all([
+  const [appointments, orders, packages, couponStats, clubStats] = await Promise.all([
     booking ? appointmentSection(ctx) : null,
     shop ? orderSection(ctx) : null,
     booking ? packageSection(ctx) : null,
     coupons ? couponSection(ctx) : null,
+    club ? clubSection(ctx) : null,
   ]);
 
-  return { range, appointments, orders, packages, coupons: couponStats };
+  return { range, appointments, orders, packages, coupons: couponStats, club: clubStats };
 }
 
 export default { getAnalytics, resolveRange, buildBuckets, percentChange, RANGES, DEFAULT_RANGE };

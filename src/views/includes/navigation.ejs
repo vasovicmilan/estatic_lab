@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+<nav class="navbar navbar-expand-xl navbar-light public-nav bg-white border-bottom sticky-top">
   <% const currentPath = typeof locals.currentPath !== "undefined" ? locals.currentPath : ""; %>
   <div class="container-fluid">
     <a class="navbar-brand fst-italic d-flex align-items-center gap-2" href="/">
@@ -11,7 +11,7 @@
     </button>
 
     <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+      <ul class="navbar-nav me-auto mb-2 mb-xl-0">
         <li class="nav-item"><a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Početna</a></li>
         <% if (features.booking) { %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/usluge') ? 'active' : '' %>" href="/usluge">Usluge</a></li>
@@ -24,13 +24,13 @@
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/blog') ? 'active' : '' %>" href="/blog">Blog</a></li>
         <% } %>
         <% if (features.team) { %>
-        <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/nas-tim') ? 'active' : '' %>" href="/nas-tim">Naš tim</a></li>
+        <li class="nav-item nav-overflow"><a class="nav-link <%= currentPath?.startsWith('/nas-tim') ? 'active' : '' %>" href="/nas-tim">Naš tim</a></li>
         <% } %>
         <% if (features.partners) { %>
-        <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/partnerski-program') ? 'active' : '' %>" href="/partnerski-program">Partnerski program</a></li>
+        <li class="nav-item nav-overflow"><a class="nav-link <%= currentPath?.startsWith('/partnerski-program') ? 'active' : '' %>" href="/partnerski-program">Partnerski program</a></li>
         <% } %>
         <% if (features.club) { %>
-        <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/klub-zdrav-dorucak') ? 'active' : '' %>" href="/klub-zdrav-dorucak">Zdrav doručak</a></li>
+        <li class="nav-item nav-overflow"><a class="nav-link <%= currentPath?.startsWith('/klub-zdrav-dorucak') ? 'active' : '' %>" href="/klub-zdrav-dorucak">Zdrav doručak</a></li>
         <% } %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/kontakt') ? 'active' : '' %>" href="/kontakt">Kontakt</a></li>
         <%
@@ -44,17 +44,27 @@
             { href: "/uputstva", label: "Uputstva" },
           ];
           const moreActive = moreLinks.some((l) => currentPath?.startsWith(l.href));
+          // Između 1200 i 1539px nema mesta za ceo red u jednoj liniji, pa se ove stavke sele u "Više".
+          const overflowLinks = [
+            features.team && { href: "/nas-tim", label: "Naš tim" },
+            features.partners && { href: "/partnerski-program", label: "Partnerski program" },
+            features.club && { href: "/klub-zdrav-dorucak", label: "Zdrav doručak" },
+          ].filter(Boolean);
+          const overflowActive = overflowLinks.some((l) => currentPath?.startsWith(l.href));
         %>
-        <li class="nav-item dropdown d-none d-lg-block">
-          <a class="nav-link dropdown-toggle <%= moreActive ? 'active' : '' %>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Više</a>
+        <li class="nav-item dropdown d-none d-xl-block">
+          <a class="nav-link dropdown-toggle <%= moreActive ? 'active' : '' %><%= overflowActive ? ' active-overflow' : '' %>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Više</a>
           <ul class="dropdown-menu">
+            <% overflowLinks.forEach(function(l) { %>
+              <li class="nav-overflow-alt"><a class="dropdown-item <%= currentPath?.startsWith(l.href) ? 'active' : '' %>" href="<%= l.href %>"><%= l.label %></a></li>
+            <% }) %>
             <% moreLinks.forEach(function(l) { %>
               <li><a class="dropdown-item <%= currentPath?.startsWith(l.href) ? 'active' : '' %>" href="<%= l.href %>"><%= l.label %></a></li>
             <% }) %>
           </ul>
         </li>
         <% moreLinks.forEach(function(l) { %>
-          <li class="nav-item d-lg-none"><a class="nav-link <%= currentPath?.startsWith(l.href) ? 'active' : '' %>" href="<%= l.href %>"><%= l.label %></a></li>
+          <li class="nav-item d-xl-none"><a class="nav-link <%= currentPath?.startsWith(l.href) ? 'active' : '' %>" href="<%= l.href %>"><%= l.label %></a></li>
         <% }) %>
       </ul>
 
@@ -82,7 +92,7 @@
                rule below (see the .navbar-collapse .dropdown-menu comment in styles.css) -
                that rule is still needed for OTHER dropdowns in a scrollable open mobile
                menu, just not a good fit for a 12-item account menu specifically. -->
-          <div class="dropdown d-none d-lg-block">
+          <div class="dropdown d-none d-xl-block">
             <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
               <i class="bi bi-person-circle"></i> <%= user?.firstName %>
             </button>
@@ -140,7 +150,7 @@
              pretending to be inline - no floating positioning to fight with, and
              grouping the 12 links under a few small headers is easier to scan than one
              undifferentiated list. -->
-        <div class="d-lg-none mobile-account">
+        <div class="d-xl-none mobile-account">
           <div class="mobile-account-user">
             <span class="mobile-account-avatar" aria-hidden="true"><%= (user?.firstName || "?").charAt(0).toUpperCase() %></span>
             <div>
@@ -312,8 +322,14 @@
   }
   // `exact` stavke (npr. /admin/sajt) ne smeju da budu aktivne i na podstranicama
   // koje imaju sopstvenu stavku (/admin/sajt/sadrzaj).
+  // Aktivna je samo NAJPRECIZNIJA stavka: /admin/sajt/sadrzaj/klub pripada stavci "Strana kluba"
+  // (grupa Klub), a ne i "Tekstovi sajta", iako i njen href stoji na početku te putanje.
+  const activeHref = visibleAdminNavGroups
+    .flatMap((group) => group.items)
+    .filter((item) => (item.exact ? currentPath === item.href : currentPath === item.href || currentPath.startsWith(item.href + "/")))
+    .reduce((best, item) => (item.href.length > best.length ? item.href : best), "");
   function isItemActive(item) {
-    return item.exact ? currentPath === item.href : currentPath.startsWith(item.href);
+    return item.href === activeHref;
   }
 %>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
