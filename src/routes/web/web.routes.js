@@ -27,6 +27,8 @@ import employeeRoutes from "./employee.routes.js";
 import partnerRoutes from "./partner.routes.js";
 import productRoutes from "./product.routes.js";
 import shopRoutes from "./shop.routes.js";
+import clubRoutes from "./club.routes.js";
+import { CLUB_PATH } from "../../config/club.config.js";
 import tutorialRoutes from "./tutorial.routes.js";
 
 import { csrfTokenEndpoint } from "../../config/csrf.config.js";
@@ -94,6 +96,8 @@ router.post(
   IndexController.submitTestimonial
 );
 
+router.get("/klub", requireModule("klub"), (req, res) => res.redirect(301, CLUB_PATH));
+router.use(CLUB_PATH, requireModule("klub"), clubRoutes);
 router.use("/nas-tim", requireModule("team"), teamRoutes);
 // /uputstva - in-app video tutorials; which ones are shown (and streamable) depends on the
 // visitor: guest / user / partner / employee / admin - see tutorial-video.service.js

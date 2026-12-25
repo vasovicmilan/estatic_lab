@@ -4,7 +4,7 @@ import packageRepo from "../repositories/package.repository.js";
 import postRepo from "../repositories/post.repository.js";
 import productRepo from "../repositories/product.repository.js";
 import serviceRepo from "../repositories/service.repository.js";
-import { CATEGORY_DOMAINS } from "../models/category.model.js";
+import { ENABLED_CATEGORY_DOMAINS } from "../utils/category-domains.util.js";
 import {
   mapTagsForAdminList,
   mapTagForAdminDetail,
@@ -18,7 +18,7 @@ import { isTagIndexable } from "../utils/tag-indexing.util.js";
 import { logInfo } from "../utils/logger.util.js";
 
 function ensureValidDomain(domain) {
-  if (!CATEGORY_DOMAINS.includes(domain)) badRequest(`Domen mora biti jedan od: ${CATEGORY_DOMAINS.join(", ")}`);
+  if (!ENABLED_CATEGORY_DOMAINS.includes(domain)) badRequest(`Domen mora biti jedan od: ${ENABLED_CATEGORY_DOMAINS.join(", ")}`);
 }
 
 export async function listTags({ search = "", domain, isActive, limit = 10, page = 1, sort = undefined } = {}) {

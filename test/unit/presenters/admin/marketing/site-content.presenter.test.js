@@ -11,9 +11,9 @@ describe("site-content.presenter", () => {
   it("exposes every section (and API slug) of api/v1/admin-ops.routes.js /site-content/*", () => {
     assert.deepEqual(
       SITE_CONTENT_SECTIONS.map((s) => s.slug),
-      ["o-nama", "faq", "politika-privatnosti", "uslovi-koriscenja", "partnerski-program", "pocetna-uvod", "zasto-mi", "tim-uvod", "pocetna-hero", "usluge-uvod", "paketi-uvod", "prodavnica-uvod", "blog-uvod", "kontakt", "seo-stranica"]
+      ["o-nama", "faq", "politika-privatnosti", "uslovi-koriscenja", "partnerski-program", "pocetna-uvod", "zasto-mi", "tim-uvod", "pocetna-hero", "usluge-uvod", "paketi-uvod", "prodavnica-uvod", "blog-uvod", "kontakt", "klub", "seo-stranica"]
     );
-    assert.equal(new Set(SITE_CONTENT_SECTIONS.map((s) => s.key)).size, 15);
+    assert.equal(new Set(SITE_CONTENT_SECTIONS.map((s) => s.key)).size, 16);
   });
 
   it("findSectionBySlug returns null for an unknown slug", () => {

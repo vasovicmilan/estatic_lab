@@ -1,0 +1,22 @@
+<%
+  const texts = {
+    registered: { title: "Prijava je primljena", heading: "Vidimo se!", intro: "Prijavljeni ste na događaj." },
+    reminder: { title: "Podsetnik", heading: "Uskoro se vidimo", intro: "Podsećamo vas na prijavu." },
+    cancelled: { title: "Termin je otkazan", heading: "Termin je otkazan", intro: "Nažalost, moramo da otkažemo termin na koji ste se prijavili. Javite nam se ako vam treba novi." },
+  }[kind];
+  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  let rows = infoRow("Događaj", esc(eventName)) + infoRow("Kada", esc(when));
+  if (kind !== "cancelled" && price !== null) rows += infoRow("Cena", price > 0 ? formatMoney(price) : "Besplatno");
+  if (kind !== "cancelled" && usesVisit) rows += infoRow("Kartica", "1 dolazak (skida se kad dođete)");
+%>
+<%- include("_layout", {
+  title: texts.title,
+  eyebrow: clubName,
+  heading: texts.heading,
+  preheader: `${eventName}, ${when}`,
+  body: `
+    <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">${firstName ? esc(firstName) + ", " : ""}${texts.intro}</p>
+    ${infoTable(rows)}
+    ${kind === "cancelled" ? "" : `<p style="font-size:13px; color:#5b564f; line-height:1.6; margin:0;">Ako ne možete da dođete, <a href="${cancelUrl}" style="color:#7a5c3e;">otkažite prijavu</a> da mesto ostane slobodno.</p>`}
+  `
+}) %>

@@ -6,6 +6,7 @@ import { validateChangePassword, validateDeactivateAccount } from "../../middlew
 import { validateAppointmentId, validateAppointmentCancel, validateAppointmentReschedule } from "../../middlewares/validators/appointment.validator.js";
 import { validateOrderId, validateOrderCancel } from "../../middlewares/validators/order.validator.js";
 import { mongoIdParamValidator } from "../../middlewares/validators/helpers/common.validator.js";
+import { validateRegistrationId } from "../../middlewares/validators/club.validator.js";
 import * as AuthController from "../../controllers/web/auth/auth.controller.js";
 
 const validatePackagePurchaseId = mongoIdParamValidator("packagePurchaseId", "paketa");
@@ -17,6 +18,9 @@ router.get("/termini", requireModule("booking"), UserController.appointments);
 router.get("/termini/detalji/:appointmentId", requireModule("booking"), validateAppointmentId, UserController.appointmentDetails);
 router.put("/termini/:appointmentId/otkazi", requireModule("booking"), validateAppointmentId, validateAppointmentCancel, UserController.cancelAppointment);
 router.put("/termini/:appointmentId/pomeri", requireModule("booking"), validateAppointmentId, validateAppointmentReschedule, UserController.rescheduleAppointment);
+
+router.get("/klub", requireModule("klub"), UserController.club);
+router.post("/klub/prijave/:registrationId/otkazi", requireModule("klub"), validateRegistrationId, UserController.cancelClubSignUp);
 
 router.get("/paketi", requireModule("booking"), UserController.packages);
 router.get("/paketi/detalji/:packagePurchaseId", requireModule("booking"), validatePackagePurchaseId, UserController.packageDetails);

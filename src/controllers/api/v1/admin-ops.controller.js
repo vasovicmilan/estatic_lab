@@ -569,6 +569,7 @@ export const updatePackagesIntro = makeSiteContentUpdateHandler("packagesIntro",
 export const updateShopIntro = makeSiteContentUpdateHandler("shopIntro", siteContentService.updateShopIntro, "SITE_CONTENT_SHOP_INTRO_UPDATED");
 export const updateBlogIntro = makeSiteContentUpdateHandler("blogIntro", siteContentService.updateBlogIntro, "SITE_CONTENT_BLOG_INTRO_UPDATED");
 export const updateContactPage = makeSiteContentUpdateHandler("contactPage", siteContentService.updateContactPage, "SITE_CONTENT_CONTACT_PAGE_UPDATED");
+export const updateClubPage = makeSiteContentUpdateHandler("clubPage", siteContentService.updateClubPage, "SITE_CONTENT_CLUB_PAGE_UPDATED");
 
 // pageSeo: telo je { pages: { home: {title, description}, ... } } - šalju se samo stranice koje se menjaju.
 export async function updatePageSeo(req, res, next) {
@@ -692,6 +693,6 @@ export default {
   getBusinessReportDashboard, listBusinessReports, getBusinessReport, downloadBusinessReportPdf,
   getSiteSettings, updateSiteSettings, updateWorkingHours, updateClosedDates,
   getSiteContent, updateAbout, updateFaq, updatePrivacyPolicy, updateTermsAndConditions, updatePartnership, updateHomeIntro, updateWhyUs, updateTeamIntro, updatePageSeo,
-  updateHomeHero, updateServicesIntro, updatePackagesIntro, updateShopIntro, updateBlogIntro, updateContactPage,
+  updateHomeHero, updateServicesIntro, updatePackagesIntro, updateShopIntro, updateBlogIntro, updateContactPage, updateClubPage,
   getProfile, updateProfile,
 };

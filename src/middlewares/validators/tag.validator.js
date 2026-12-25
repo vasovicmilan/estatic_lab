@@ -1,5 +1,5 @@
 import { body } from "express-validator";
-import { CATEGORY_DOMAINS } from "../../models/category.model.js";
+import { ENABLED_CATEGORY_DOMAINS } from "../../utils/category-domains.util.js";
 import { collectValidationErrors } from "./collect-validation-errors.js";
 import { slugField, booleanishField, mongoIdParamValidator } from "./helpers/common.validator.js";
 
@@ -14,7 +14,7 @@ export const validateTagCreate = [
   body("domain")
     .trim()
     .notEmpty().withMessage("Domen je obavezan")
-    .isIn(CATEGORY_DOMAINS).withMessage(`Domen mora biti jedan od: ${CATEGORY_DOMAINS.join(", ")}`),
+    .isIn(ENABLED_CATEGORY_DOMAINS).withMessage(`Domen mora biti jedan od: ${ENABLED_CATEGORY_DOMAINS.join(", ")}`),
 
   booleanishField("isActive"),
 
@@ -31,7 +31,7 @@ export const validateTagUpdate = [
 
   body("domain")
     .optional()
-    .isIn(CATEGORY_DOMAINS).withMessage(`Domen mora biti jedan od: ${CATEGORY_DOMAINS.join(", ")}`),
+    .isIn(ENABLED_CATEGORY_DOMAINS).withMessage(`Domen mora biti jedan od: ${ENABLED_CATEGORY_DOMAINS.join(", ")}`),
 
   booleanishField("isActive"),
 

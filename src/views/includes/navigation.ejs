@@ -29,6 +29,9 @@
         <% if (features.partners) { %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/partnerski-program') ? 'active' : '' %>" href="/partnerski-program">Partnerski program</a></li>
         <% } %>
+        <% if (features.klub) { %>
+        <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/klub-zdrav-dorucak') ? 'active' : '' %>" href="/klub-zdrav-dorucak">Zdrav doručak</a></li>
+        <% } %>
         <li class="nav-item"><a class="nav-link <%= currentPath?.startsWith('/kontakt') ? 'active' : '' %>" href="/kontakt">Kontakt</a></li>
         <%
           // Secondary pages that used to be reachable only from the footer. On desktop they
@@ -102,6 +105,9 @@
               <% } %>
 
               <li><a class="dropdown-item" href="/nalog">Moj profil</a></li>
+              <% if (features.klub && user?.permissions?.includes("access_club")) { %>
+              <li><a class="dropdown-item" href="/nalog/klub">Moj klub</a></li>
+              <% } %>
               <% if (features.booking) { %>
               <li><a class="dropdown-item" href="/nalog/termini">Moji termini</a></li>
               <% } %>
@@ -161,6 +167,9 @@
           <div class="text-uppercase mobile-account-heading">Nalog</div>
           <div class="mobile-account-group">
             <a class="nav-link" href="/nalog"><i class="bi bi-person" aria-hidden="true"></i>Moj profil</a>
+            <% if (features.klub && user?.permissions?.includes("access_club")) { %>
+            <a class="nav-link" href="/nalog/klub"><i class="bi bi-people" aria-hidden="true"></i>Moj klub</a>
+            <% } %>
             <% if (features.booking) { %>
             <a class="nav-link" href="/nalog/termini"><i class="bi bi-calendar3" aria-hidden="true"></i>Moji termini</a>
             <% } %>
@@ -226,6 +235,16 @@
         { href: "/admin/eksperti", permission: "manage_employees", label: "Eksperti", icon: "bi-award", feature: features.team },
         { href: "/admin/vizitke", permission: "manage_employees", label: "Vizitke", icon: "bi-person-vcard", feature: features.employees },
         { href: "/admin/korisnici", permission: "manage_users", label: "Korisnici", icon: "bi-people" },
+      ],
+    },
+    {
+      label: "Klub", icon: "bi-people",
+      items: [
+        { href: "/admin/klub", permission: "manage_club", label: "Kartice", icon: "bi-person-vcard", feature: features.klub, exact: true },
+        { href: "/admin/klub/planovi", permission: "manage_club", label: "Planovi", icon: "bi-tags", feature: features.klub },
+        { href: "/admin/klub/dogadjaji", permission: "manage_club", label: "Događaji", icon: "bi-calendar-event", feature: features.klub },
+        { href: "/admin/klub/termini", permission: "manage_club", label: "Termini kluba", icon: "bi-calendar-check", feature: features.klub },
+        { href: "/admin/sajt/sadrzaj/klub", permission: "manage_site_content", label: "Strana kluba", icon: "bi-cup-hot", feature: features.klub },
       ],
     },
     {

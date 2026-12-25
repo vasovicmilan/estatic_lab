@@ -26,6 +26,9 @@ export const PERMISSIONS = [
   "view_logs",
   "view_business_reports",
   "view_dashboard",
+  "access_club",
+  "manage_club_schedule",
+  "manage_club",
 ];
 
 // Typo-safe references for route/middleware call sites (e.g. `PERMISSION.MANAGE_PRODUCTS`)

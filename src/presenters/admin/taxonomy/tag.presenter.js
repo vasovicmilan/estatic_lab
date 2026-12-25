@@ -1,4 +1,4 @@
-import { CATEGORY_DOMAINS } from "../../../models/category.model.js";
+import { ENABLED_CATEGORY_DOMAINS } from "../../../utils/category-domains.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   naziv: "name",
@@ -13,10 +13,11 @@ const DOMAIN_LABELS = {
   post: "Blog",
   service: "Usluga",
   product: "Proizvod",
+  club: "Klub",
 };
 
 function getDomainOptions() {
-  return CATEGORY_DOMAINS.map((domain) => ({ value: domain, label: DOMAIN_LABELS[domain] || domain }));
+  return ENABLED_CATEGORY_DOMAINS.map((domain) => ({ value: domain, label: DOMAIN_LABELS[domain] || domain }));
 }
 
 export function prepareTagListData(result, query = {}) {

@@ -1,0 +1,18 @@
+<%- include("../includes/head") %>
+<%- include("../includes/navigation") %>
+
+<main class="container py-5">
+  <%- include("../includes/flash-messages") %>
+  <h1 class="h3 mb-3">Otkazivanje prijave</h1>
+  <p><strong><%= data.name %></strong>, <%= data.when %></p>
+  <% if (data.open) { %>
+    <form action="<%= data.path %>/odjava/<%= data.token %>" method="POST">
+      <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+      <button type="submit" class="btn btn-danger">Otkaži prijavu</button>
+    </form>
+  <% } else { %>
+    <p class="text-muted">Ovu prijavu više nije moguće otkazati. <a href="<%= data.path %>">Nazad na klub</a></p>
+  <% } %>
+</main>
+
+<%- include("../includes/footer") %>

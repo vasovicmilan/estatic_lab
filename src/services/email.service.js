@@ -14,6 +14,7 @@ import { getCurrency } from "../config/runtime-settings.cache.js";
 import { formatMoney } from "../utils/price.util.js";
 import { WELCOME_COUPON_CODE, WELCOME_COUPON_DISCOUNT_VALUE, CART_ABANDONMENT_COUPON_CODE, CART_ABANDONMENT_COUPON_DISCOUNT_VALUE } from "../config/marketing.config.js";
 import { BUSINESS } from "../config/business.config.js";
+import { CLUB_PUBLIC_NAME } from "../config/club.config.js";
 import { buildSiteUrl, buildLink } from "../utils/link.builder.js";
 import { personalizeText } from "../utils/email-personalization.util.js";
 
@@ -471,7 +472,27 @@ export async function sendBusinessReportEmail(periodLabel, dateRangeLabel, summa
   return emailProvider.sendEmail({ to: adminEmail(), subject: adminSubject("POSLOVNI IZVEŠTAJ", `${periodLabel} (${dateRangeLabel})`), html, attachments });
 }
 
+// ==================== CLUB ====================
+
+export async function sendClubRegistrationEmail({ email, firstName }, data) {
+  const html = await renderTemplate("club-session", { kind: "registered", firstName, clubName: CLUB_PUBLIC_NAME, ...data });
+  return emailProvider.sendEmail({ to: email, subject: `Prijava primljena: ${data.eventName} - ${siteName()}`, html });
+}
+
+export async function sendClubReminderEmail({ email, firstName }, data) {
+  const html = await renderTemplate("club-session", { kind: "reminder", firstName, clubName: CLUB_PUBLIC_NAME, ...data });
+  return emailProvider.sendEmail({ to: email, subject: `Podsetnik: ${data.eventName} - ${siteName()}`, html });
+}
+
+export async function sendClubSessionCancelledEmail({ email, firstName }, data) {
+  const html = await renderTemplate("club-session", { kind: "cancelled", firstName, clubName: CLUB_PUBLIC_NAME, ...data });
+  return emailProvider.sendEmail({ to: email, subject: `Termin otkazan: ${data.eventName} - ${siteName()}`, html });
+}
+
 export default {
+  sendClubRegistrationEmail,
+  sendClubReminderEmail,
+  sendClubSessionCancelledEmail,
   sendAccountConfirmationEmail,
   sendWelcomeEmail,
   sendClaimAccountEmail,

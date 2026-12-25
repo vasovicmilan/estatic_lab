@@ -113,3 +113,11 @@ Dodatno ponašanje po modulima (pored ruta iz spiska iznad):
 **robots.txt** — svestan modula (`buildRobotsTxt` u `seo.controller.js`, pokriven testom `test/unit/controllers/robots.test.js`): pravilo `Disallow: /zakazivanje` postoji samo kad je zakazivanje uključeno, jer na instanci bez njega ta putanja ne postoji i nema šta da se zabranjuje. Ostala pravila (`/admin`, `/nalog`, `/moj-nalog`, `/newsletter/odjava`) važe uvek.
 
 **Šta bi još vredelo (nije posao koji nedostaje, nego provera):** povremeno proveriti ključne stranice spoljnim alatom za strukturirane podatke posle većih izmena.
+
+## Modul `klub` (članstvo)
+
+Četvrti modul, **isključen dok se ne navede**: `ENABLED_MODULES=blog,shop,booking,klub`. Posle uključivanja pokrenuti `node src/database/seeds/run-roles-seed.js` (dodaje role „klub clan“ i „klub trener“ i tri dozvole), a zatim se ponovo prijaviti.
+
+Prva faza: planovi članstva (`/admin/klub/planovi`), članske kartice, uplate i dolasci (`/admin/klub`), stranica člana (`/nalog/klub`) i domen `club` u kategorijama i tagovima. Podaci o merenjima se ne čuvaju.
+
+Druga faza: događaji (`/admin/klub/dogadjaji`, redovni troše dolazak, posebni imaju svoju cenu), termini sa ponavljanjem po nedeljama i evidencijom ko je došao (`/admin/klub/termini`), javna strana `/klub-zdrav-dorucak` (`/klub` preusmerava na nju), prijave članova i gostiju, mejl potvrda, podsetnik dan ranije i obaveštenje o otkazivanju. Tekstovi i blokovi javne strane menjaju se u adminu (Tekstovi sajta → Strana kluba), a SEO naslov i opis u „SEO stranica“; obe stavke postoje samo kad je modul uključen. Javni naziv je u `src/config/club.config.js`.

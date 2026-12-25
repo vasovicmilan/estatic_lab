@@ -5,7 +5,7 @@ import serviceRepo from "../repositories/service.repository.js";
 import packageRepo from "../repositories/package.repository.js";
 import postRepo from "../repositories/post.repository.js";
 import couponRepo from "../repositories/coupon.repository.js";
-import { CATEGORY_DOMAINS } from "../models/category.model.js";
+import { ENABLED_CATEGORY_DOMAINS } from "../utils/category-domains.util.js";
 import {
   mapCategoriesForAdminList,
   mapCategoryForAdminDetail,
@@ -18,7 +18,7 @@ import { validationError, notFound, conflict, badRequest } from "../utils/error.
 import { logInfo } from "../utils/logger.util.js";
 
 function ensureValidDomain(domain) {
-  if (!CATEGORY_DOMAINS.includes(domain)) badRequest(`Domen mora biti jedan od: ${CATEGORY_DOMAINS.join(", ")}`);
+  if (!ENABLED_CATEGORY_DOMAINS.includes(domain)) badRequest(`Domen mora biti jedan od: ${ENABLED_CATEGORY_DOMAINS.join(", ")}`);
 }
 
 export async function listCategories({ search = "", domain, parent, isActive, limit = 10, page = 1, sort = undefined } = {}) {

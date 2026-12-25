@@ -1,0 +1,71 @@
+<%- include("../includes/head") %>
+<%- include("../includes/navigation") %>
+
+<main>
+  <%- include("../includes/flash-messages") %>
+  <div class="container py-5">
+    <%- include("../includes/breadcrumbs") %>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <h1 class="h2 mb-2"><%= data.name %></h1>
+        <p class="text-muted"><%= data.duration %> · <%= data.price %><% if (data.membersOnly) { %> · samo za članove<% } %></p>
+        <% if (data.image) { %><img src="<%= data.image.url %>" alt="<%= data.image.alt %>" class="img-fluid rounded-4 mb-3"><% } %>
+        <% if (data.text) { %><p class="lead"><%= data.text %></p><% } %>
+        <% data.paragraphs.forEach(function(p) { %><p><%= p %></p><% }) %>
+      </div>
+
+      <div class="col-lg-5">
+        <h2 class="h5 mb-3">Prijava na termin</h2>
+        <% if (!data.sessions.length) { %>
+          <p class="text-muted">Trenutno nema zakazanih termina.</p>
+        <% } else if (!data.allowed) { %>
+          <p class="text-muted"><%= data.reason %> <a href="/kontakt?tema=Klub">Javite nam se</a>.</p>
+          <ul class="list-group"><% data.sessions.forEach(function(s) { %><li class="list-group-item"><%= s.when %></li><% }) %></ul>
+        <% } else { %>
+          <% const logged = typeof isLoggedIn !== 'undefined' && isLoggedIn; const err = data.errors || {}; const f = data.form || {}; %>
+          <% if (data.usesVisit) { %><p class="small text-muted">Dolazak se skida sa kartice tek kad dođete.</p><% } %>
+          <% Object.keys(err).forEach(function(k) { %><div class="alert alert-danger py-2 small"><%= err[k] %></div><% }) %>
+          <% data.sessions.forEach(function(s) { %>
+            <div class="card mb-2"><div class="card-body">
+              <p class="mb-1"><strong><%= s.when %></strong><% if (s.host) { %> · <%= s.host %><% } %></p>
+              <p class="small text-muted mb-2"><%= s.free > 0 ? 'Slobodnih mesta: ' + s.free : 'Popunjeno' %></p>
+              <% if (s.signed) { %>
+                <p class="mb-0 text-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Prijavljeni ste</p>
+              <% } else if (s.free > 0 && logged) { %>
+                <form action="/klub-zdrav-dorucak/termini/<%= s.id %>/prijava" method="POST">
+                  <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+                  <button type="submit" class="btn btn-primary btn-sm">Prijavi se</button>
+                </form>
+              <% } else if (s.free > 0) { %>
+                <details>
+                  <summary class="btn btn-primary btn-sm">Prijavi se</summary>
+                  <form action="/klub-zdrav-dorucak/termini/<%= s.id %>/prijava" method="POST" class="mt-3">
+                    <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
+                    <input type="text" name="nickname" class="d-none" tabindex="-1" autocomplete="off">
+                    <label class="form-label small" for="fn-<%= s.id %>">Ime</label>
+                    <input id="fn-<%= s.id %>" name="firstName" class="form-control form-control-sm mb-2" autocomplete="given-name" value="<%= f.firstName || '' %>" required>
+                    <label class="form-label small" for="ln-<%= s.id %>">Prezime</label>
+                    <input id="ln-<%= s.id %>" name="lastName" class="form-control form-control-sm mb-2" autocomplete="family-name" value="<%= f.lastName || '' %>" required>
+                    <label class="form-label small" for="em-<%= s.id %>">Email</label>
+                    <input id="em-<%= s.id %>" type="email" name="email" class="form-control form-control-sm mb-2" autocomplete="email" value="<%= f.email || '' %>" required>
+                    <label class="form-label small" for="ph-<%= s.id %>">Telefon</label>
+                    <input id="ph-<%= s.id %>" type="tel" name="phone" class="form-control form-control-sm mb-2" autocomplete="tel" value="<%= f.phone || '' %>" required>
+                    <div class="form-check mb-2">
+                      <input type="checkbox" class="form-check-input" id="ok-<%= s.id %>" name="consent" value="true" required>
+                      <label class="form-check-label small" for="ok-<%= s.id %>">Slažem se sa <a href="/politika-privatnosti">politikom privatnosti</a>.</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Pošalji prijavu</button>
+                  </form>
+                </details>
+              <% } %>
+            </div></div>
+          <% }) %>
+          <% if (!logged) { %><p class="small text-muted mt-2">Imate nalog? <a href="/prijava">Prijavite se</a> da se termin veže za vašu karticu.</p><% } %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../includes/footer") %>

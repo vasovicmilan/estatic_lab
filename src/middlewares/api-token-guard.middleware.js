@@ -50,7 +50,7 @@ const RULES = [
   // Nemaju koncept nacrta: izmena je ODMAH javna (vlasnik je ima u dnevniku revizije sa starom i novom
   // vrednošću). Pravne stranice (politika privatnosti, uslovi korišćenja) nisu na listi namerno.
   { scope: "site", methods: ["GET"], re: /^\/site-content$/ },
-  { scope: "site", methods: ["PUT"], re: /^\/site-content\/(?:o-nama|faq|partnerski-program|pocetna-uvod|zasto-mi|pocetna-hero|usluge-uvod|paketi-uvod|prodavnica-uvod|blog-uvod|kontakt|seo-stranica|tim-uvod)$/ },
+  { scope: "site", methods: ["PUT"], re: /^\/site-content\/(?:o-nama|faq|partnerski-program|pocetna-uvod|zasto-mi|pocetna-hero|usluge-uvod|paketi-uvod|prodavnica-uvod|blog-uvod|kontakt|seo-stranica|tim-uvod|klub)$/ },
 ];
 
 function deny(req, message, reason) {

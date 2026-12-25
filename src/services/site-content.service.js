@@ -3,6 +3,7 @@ import siteContentRepo from "../repositories/site-content.repository.js";
 import { badRequest } from "../utils/error.util.js";
 import { logInfo } from "../utils/logger.util.js";
 import { buildPageSeo } from "../seo/index.js";
+import { isSafeContentUrl } from "../middlewares/validators/helpers/common.validator.js";
 import {
   DEFAULT_PAGE_SEO,
   PAGE_SEO_PAGES,
@@ -14,6 +15,7 @@ import {
   DEFAULT_SHOP_INTRO,
   DEFAULT_SHOP_TRUST,
   DEFAULT_SHOP_FAQ,
+  DEFAULT_CLUB_PAGE,
 } from "../config/site-content-defaults.js";
 
 /**
@@ -65,6 +67,7 @@ export async function getSiteContent() {
     servicesIntro: withDefaults(content.servicesIntro, DEFAULT_SERVICES_INTRO),
     packagesIntro: withDefaults(content.packagesIntro, DEFAULT_PACKAGES_INTRO),
     blogIntro: withDefaults(content.blogIntro, DEFAULT_BLOG_INTRO),
+    clubPage: withDefaults(content.clubPage, DEFAULT_CLUB_PAGE),
     shopIntro: withDefaults(content.shopIntro, { ...DEFAULT_SHOP_INTRO, trust: DEFAULT_SHOP_TRUST, faq: DEFAULT_SHOP_FAQ }),
   };
 }
@@ -105,7 +108,7 @@ function mergePageSeo(stored) {
 
 // Stranice koje pripadaju modulu - kad je modul isključen stranica ne postoji (404), pa se ne
 // nudi ni u adminu ni kroz javni API.
-export const PAGE_MODULES = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners" };
+export const PAGE_MODULES = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners", club: "klub" };
 
 export function isPageAvailable(key) {
   const moduleName = PAGE_MODULES[key];
@@ -506,6 +509,39 @@ export async function updateContactPage(payload = {}) {
   return getContactPage();
 }
 
+export async function getClubPage() {
+  return (await getSiteContent()).clubPage;
+}
+
+export async function updateClubPage(payload = {}) {
+  const text = (name) => requireNonEmptyString(payload[name], name);
+  const rows = (name, fields) => {
+    const list = payload[name] ?? [];
+    requireArray(list, name);
+    return list.map((row) => Object.fromEntries(fields.map((field) => [field, requireNonEmptyString(row?.[field], `${name}: ${field}`)])));
+  };
+  const ctaUrl = text("ctaUrl");
+  if (!isSafeContentUrl(ctaUrl)) badRequest("Link dugmeta mora počinjati sa / ili https://");
+  const normalized = {
+    eyebrow: text("eyebrow"),
+    title: text("title"),
+    lead: text("lead"),
+    ctaLabel: text("ctaLabel"),
+    ctaUrl,
+    paragraphs: (payload.paragraphs ?? []).map((p) => String(p).trim()).filter(Boolean),
+    highlights: rows("highlights", ["title", "text"]).map((row, i) => ({ icon: String(payload.highlights[i].icon || "").trim(), ...row })),
+    stepsTitle: text("stepsTitle"),
+    steps: rows("steps", ["title", "text"]),
+    sessionsTitle: text("sessionsTitle"),
+    eventsTitle: text("eventsTitle"),
+    faqTitle: text("faqTitle"),
+    faq: rows("faq", ["pitanje", "odgovor"]),
+  };
+  await siteContentRepo.updateSiteContent({ clubPage: normalized });
+  logInfo("Strana kluba ažurirana");
+  return getClubPage();
+}
+
 const PAGE_SEO_TITLE_MAX = 120;
 const PAGE_SEO_DESCRIPTION_MAX = 320;
 
@@ -537,6 +573,7 @@ export default {
   getHomeHero, getContactPage, getServicesIntro, getPackagesIntro, getBlogIntro, getShopIntro,
   updateHomeHero, updateContactPage, updateServicesIntro, updatePackagesIntro, updateBlogIntro, updateShopIntro,
   getStaticPageSeo,
+  getClubPage, updateClubPage,
   isPageSeoKey,
   isPageAvailable,
   updatePageSeo,

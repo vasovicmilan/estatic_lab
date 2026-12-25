@@ -91,7 +91,8 @@ describe("page SEO (DB is the single source of truth)", () => {
     const payload = buildSectionPayload("pageSeo", body);
     assert.equal(payload.home.title, "T home");
     const form = prepareSiteContentFormData("pageSeo", payload);
-    assert.equal(form.fields.length, Object.keys(PAGE_SEO_PAGES).length * 2);
+    // a page of a disabled module (e.g. klub) is not offered in the form
+    assert.equal(form.fields.length, Object.keys(PAGE_SEO_PAGES).filter((key) => siteContentService.isPageAvailable(key)).length * 2);
     assert.equal(form.fields.find((f) => f.name === "faq__title").value, "T faq");
     assert.equal(form.fields.find((f) => f.name === "faq__description").value, "D faq");
   });

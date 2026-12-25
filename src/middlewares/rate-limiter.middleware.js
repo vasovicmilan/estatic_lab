@@ -158,6 +158,16 @@ export const wheelLimiter = rateLimit({
   handler: handleRateLimitExceeded("Previše pokušaja sa ove mreže - sačekajte nekoliko minuta ili se javite osoblju na štandu."),
 });
 
+// Club event sign-ups: several people may share one address (the salon's wifi), so looser than contact
+export const clubSignupLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: envInt("RATE_LIMIT_CLUB_SIGNUP_MAX", 15),
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: skipInTest,
+  handler: handleRateLimitExceeded("Previše prijava sa ove mreže - sačekajte nekoliko minuta."),
+});
+
 export const newsletterLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 2,

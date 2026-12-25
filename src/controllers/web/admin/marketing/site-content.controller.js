@@ -30,6 +30,7 @@ const SECTION_ACTIONS = {
   shopIntro: { update: "updateShopIntro", audit: "SITE_CONTENT_SHOP_INTRO_UPDATED" },
   blogIntro: { update: "updateBlogIntro", audit: "SITE_CONTENT_BLOG_INTRO_UPDATED" },
   contactPage: { update: "updateContactPage", audit: "SITE_CONTENT_CONTACT_PAGE_UPDATED" },
+  clubPage: { update: "updateClubPage", audit: "SITE_CONTENT_CLUB_PAGE_UPDATED" },
   pageSeo: { update: "updatePageSeo", audit: "SITE_CONTENT_PAGE_SEO_UPDATED" },
 };
 
@@ -152,6 +153,14 @@ export function buildSectionPayload(sectionKey, body) {
         lead: str(body.lead),
         paragraphs: splitLines(body.paragraphs),
         trust: cleanItems(body.trust, ["icon", "title", "text"]),
+        faq: cleanItems(body.faq, ["pitanje", "odgovor"]),
+      };
+    case "clubPage":
+      return {
+        ...Object.fromEntries(["eyebrow", "title", "lead", "ctaLabel", "ctaUrl", "stepsTitle", "sessionsTitle", "eventsTitle", "faqTitle"].map((k) => [k, str(body[k])])),
+        paragraphs: splitLines(body.paragraphs),
+        highlights: cleanItems(body.highlights, ["icon", "title", "text"]),
+        steps: cleanItems(body.steps, ["title", "text"]),
         faq: cleanItems(body.faq, ["pitanje", "odgovor"]),
       };
     case "homeHero":

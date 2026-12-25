@@ -132,6 +132,14 @@ export const SITE_CONTENT_SECTIONS = [
     description: "Uvod kontakt stranice, adresa i mapa, napomena o Google prijavi.",
   },
   {
+    key: "clubPage",
+    slug: "klub",
+    title: "Strana kluba",
+    icon: "bi-cup-hot",
+    publicUrl: "/klub-zdrav-dorucak",
+    description: "Naslov, uvod, dugme, kartice, koraci i česta pitanja na javnoj strani kluba. Događaji i termini se dodaju u meniju Klub.",
+  },
+  {
     key: "pageSeo",
     slug: "seo-stranica",
     title: "SEO stranica (naslov i opis za Google)",
@@ -150,9 +158,10 @@ const SECTION_MODULE = {
   teamIntro: "team",
   blogIntro: "blog",
   partnership: "partners",
+  clubPage: "klub",
 };
 
-const SEO_PAGE_MODULE = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners" };
+const SEO_PAGE_MODULE = { team: "team", services: "booking", packages: "booking", products: "shop", blog: "blog", partnership: "partners", club: "klub" };
 
 function isSeoPageAvailable(pageKey) {
   const moduleName = SEO_PAGE_MODULE[pageKey];
@@ -314,6 +323,35 @@ SCHEMAS.contactPage = [
   { name: "googleDataNotice", label: "Napomena o Google prijavi", type: "textarea", rows: 4, required: true },
 ];
 
+const TITLE_TEXT_FIELDS = [
+  { name: "title", label: "Naslov", type: "text", required: true },
+  { name: "text", label: "Tekst", type: "textarea", rows: 2, required: true },
+];
+SCHEMAS.clubPage = [
+  { name: "eyebrow", label: "Podnaslov (iznad naslova)", type: "text", required: true, width: 6 },
+  { name: "title", label: "Naslov (H1)", type: "text", required: true, width: 6 },
+  { name: "lead", label: "Uvodni paragraf", type: "textarea", rows: 3, required: true },
+  { name: "ctaLabel", label: "Dugme - tekst", type: "text", required: true, width: 6 },
+  { name: "ctaUrl", label: "Dugme - link", type: "text", required: true, width: 6 },
+  { name: "paragraphs", label: "Dodatni paragrafi (jedan po redu)", type: "lines", rows: 4 },
+  { name: "highlights", label: "Istaknute kartice (prazno = blok se ne prikazuje)", type: "items", addLabel: "Dodaj karticu", itemFields: ICON_ITEM_FIELDS },
+  { name: "stepsTitle", label: "Naslov bloka sa koracima", type: "text", required: true },
+  { name: "steps", label: "Koraci (prazno = blok se ne prikazuje)", type: "items", addLabel: "Dodaj korak", itemFields: TITLE_TEXT_FIELDS },
+  { name: "sessionsTitle", label: "Naslov bloka sa terminima", type: "text", required: true, width: 6 },
+  { name: "eventsTitle", label: "Naslov bloka sa događajima", type: "text", required: true, width: 6 },
+  { name: "faqTitle", label: "Naslov bloka sa pitanjima", type: "text", required: true },
+  {
+    name: "faq",
+    label: "Česta pitanja (idu i u FAQ strukturirane podatke)",
+    type: "items",
+    addLabel: "Dodaj pitanje",
+    itemFields: [
+      { name: "pitanje", label: "Pitanje", type: "text", required: true },
+      { name: "odgovor", label: "Odgovor", type: "textarea", rows: 3, required: true },
+    ],
+  },
+];
+
 // SEO stranica: po dva polja za svaku stranicu iz PAGE_SEO_PAGES. Ime polja je
 // `${stranica}__title|description` (kontroler ih isto tako čita).
 SCHEMAS.pageSeo = Object.entries(PAGE_SEO_PAGES).flatMap(([key, page]) => [
@@ -376,7 +414,7 @@ export function prepareSiteContentIndexData(content) {
       summary = `${Array.isArray(value?.highlights) ? value.highlights.length : 0} istaknutih stavki`;
     } else if (section.key === "shopIntro") {
       summary = `${Array.isArray(value?.trust) ? value.trust.length : 0} kartica · ${Array.isArray(value?.faq) ? value.faq.length : 0} pitanja`;
-    } else if (section.key === "homeHero" || section.key === "contactPage") {
+    } else if (section.key === "homeHero" || section.key === "contactPage" || section.key === "clubPage") {
       summary = value?.title || "";
     } else if (section.key === "pageSeo") {
       summary = `${Object.keys(PAGE_SEO_PAGES).filter(isSeoPageAvailable).length} stranica`;

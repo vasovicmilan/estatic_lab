@@ -1,0 +1,38 @@
+<% const d = data; %>
+<div class="mb-3"><a class="btn btn-outline-secondary btn-sm" href="/admin/klub/dogadjaji/izmena/<%= d.id %>"><i class="bi bi-pencil" aria-hidden="true"></i> Izmeni događaj</a></div>
+
+<form action="/admin/klub/dogadjaji/<%= d.id %>/termini" method="POST" class="row g-2 align-items-end mb-4">
+  <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+  <div class="col-md-4">
+    <label class="form-label small" for="club-starts">Datum i vreme</label>
+    <input id="club-starts" type="datetime-local" name="startsAt" class="form-control form-control-sm" required>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small" for="club-capacity">Mesta</label>
+    <input id="club-capacity" type="number" name="capacity" min="1" value="<%= d.capacity %>" class="form-control form-control-sm">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small" for="club-host">Voditelj</label>
+    <input id="club-host" type="text" name="host" maxlength="100" class="form-control form-control-sm">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small" for="club-weeks">Nedelja zaredom</label>
+    <input id="club-weeks" type="number" name="repeatWeeks" min="1" max="26" value="1" class="form-control form-control-sm">
+  </div>
+  <div class="col-md-1"><button type="submit" class="btn btn-sm btn-success w-100">Dodaj</button></div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Kada</th><th>Voditelj</th><th>Prijavljeno</th><th></th></tr></thead>
+    <tbody>
+      <% if (!d.sessions.length) { %><tr><td colspan="4" class="text-muted">Nema termina.</td></tr><% } %>
+      <% d.sessions.forEach(function(s) { %>
+        <tr class="<%= s.cancelled ? 'text-muted text-decoration-line-through' : '' %>">
+          <td><%= s.when %></td><td><%= s.host %></td><td><%= s.places %></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/admin/klub/termini/<%= s.id %>">Prijave</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

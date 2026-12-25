@@ -9,7 +9,7 @@ import ContentBlogSchema from "./schemas/content.blog.schema.js";
  * this same domain scoping (see tag.model.js) by importing CATEGORY_DOMAINS directly,
  * so adding "product" here is the only change needed for both models.
  */
-export const CATEGORY_DOMAINS = ["post", "service", "product"];
+export const CATEGORY_DOMAINS = ["post", "service", "product", "club"];
 
 const CategorySchema = new Schema(
   {

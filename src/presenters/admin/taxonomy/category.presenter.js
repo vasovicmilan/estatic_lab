@@ -1,6 +1,6 @@
 import { escapeHtml, safeHref, imagePreviewUrl } from "../../../utils/html.util.js";
 import { formatDateTime } from "../../../utils/date.time.util.js";
-import { CATEGORY_DOMAINS } from "../../../models/category.model.js";
+import { ENABLED_CATEGORY_DOMAINS } from "../../../utils/category-domains.util.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -17,10 +17,11 @@ const DOMAIN_LABELS = {
   post: "Blog",
   service: "Usluga",
   product: "Proizvod",
+  club: "Klub",
 };
 
 function getDomainOptions() {
-  return CATEGORY_DOMAINS.map((domain) => ({ value: domain, label: DOMAIN_LABELS[domain] || domain }));
+  return ENABLED_CATEGORY_DOMAINS.map((domain) => ({ value: domain, label: DOMAIN_LABELS[domain] || domain }));
 }
 
 export function prepareCategoryListData(result, query = {}) {

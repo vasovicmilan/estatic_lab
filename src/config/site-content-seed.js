@@ -12,6 +12,7 @@ import {
   DEFAULT_BLOG_INTRO,
   DEFAULT_CONTACT_PAGE,
   PAGE_SEO_PAGES,
+  DEFAULT_CLUB_PAGE,
   DEFAULT_PAGE_SEO,
 } from "./site-content-defaults.js";
 
@@ -190,6 +191,13 @@ export function buildInitialSiteContent() {
       faq: clone(DEFAULT_SHOP_FAQ),
     },
     blogIntro: { eyebrow: DEFAULT_BLOG_INTRO.eyebrow, title: "Novosti i saveti", lead: `Tekstovi i novosti iz ${BUSINESS.name}.`, paragraphs: [], highlights: [] },
+    clubPage: {
+      ...clone(DEFAULT_CLUB_PAGE),
+      eyebrow: BUSINESS.name,
+      title: "Klub",
+      lead: `Okupljanja i događaji koje organizuje ${BUSINESS.name}.`,
+      faq: brandify(clone(DEFAULT_CLUB_PAGE.faq)),
+    },
     pageSeo: pageSeo(),
   };
 }

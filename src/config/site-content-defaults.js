@@ -705,9 +705,14 @@ export const PAGE_SEO_PAGES = {
   privacyPolicy: { path: "/politika-privatnosti", label: "Politika privatnosti" },
   termsAndConditions: { path: "/uslovi-koriscenja", label: "Uslovi korišćenja" },
   partnership: { path: "/partnerski-program", label: "Partnerski program" },
+  club: { path: "/klub-zdrav-dorucak", label: "Klub Zdrav Doručak" },
 };
 
 export const DEFAULT_PAGE_SEO = {
+  club: {
+    title: "Klub Zdrav Doručak Novi Sad | Estetik Lab",
+    description: "Zdrav doručak, dobre navike i druženje u Novom Sadu. Pridružite se klubu salona Estetik Lab uz člansku karticu i zajednička okupljanja.",
+  },
   home: {
     title: "Estetik Lab | Vaš prostor za opuštanje i negu",
     description: "Zakažite termin za masažu, tretmane lica i tela u opuštajućem ambijentu Estetik Lab wellness centra u Novom Sadu.",
@@ -937,4 +942,31 @@ export const DEFAULT_CONTACT_PAGE = {
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2808.909996570131!2d19.843611977018323!3d45.24961274772971!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x475b106c892d2953%3A0x78a7de03d4dbf444!2sMaksima%20Gorkog%206b%2C%20Novi%20Sad%2021120!5e0!3m2!1sen!2srs!4v1784121266023!5m2!1sen!2srs",
   googleDataNotice:
     "Ukoliko se registrujete ili prijavite putem Google naloga, sa Google-a primamo samo osnovne podatke vašeg profila - ime, prezime i email adresu. Ove podatke koristimo isključivo za kreiranje i povezivanje vašeg korisničkog naloga na Estetik Lab platformi, kako biste mogli da zakazujete termine i pratite svoje rezervacije. Ne delimo ih sa trećim licima niti ih koristimo u druge svrhe bez vaše saglasnosti.",
+};
+
+// Public page of the "klub" module (/klub-zdrav-dorucak). No prices and no schedule here: terms and
+// events come from the database. An empty list hides its whole block on the page.
+export const DEFAULT_CLUB_PAGE = {
+  eyebrow: "Dobre navike i druženje uz Estetik Lab",
+  title: "Klub Zdrav Doručak",
+  lead: "Okupljamo se uz zdrav doručak, razgovaramo o svakodnevnim navikama i družimo se. Klub je deo salona Estetik Lab u Novom Sadu.",
+  ctaLabel: "Želim da se učlanim",
+  ctaUrl: "/kontakt?tema=Klub",
+  paragraphs: [],
+  highlights: [],
+  stepsTitle: "Kako funkcioniše",
+  steps: [
+    { title: "Učlanite se", text: "Javite nam se ili svratite u salon. Člansku karticu vezujemo za vaš nalog na sajtu." },
+    { title: "Prijavite termin", text: "Izaberite termin koji vam odgovara. Prijava ne skida dolazak sa kartice." },
+    { title: "Dođite na doručak", text: "Dolazak beležimo kad dođete, a preostale dolaske vidite u svom nalogu." },
+  ],
+  sessionsTitle: "Sledeći termini",
+  eventsTitle: "Šta organizujemo",
+  faqTitle: "Česta pitanja",
+  faq: [
+    { pitanje: "Kako se postaje član kluba?", odgovor: "Pošaljite nam poruku preko kontakt forme ili svratite u salon. Napravite nalog na sajtu, a mi vam na njega vezujemo člansku karticu." },
+    { pitanje: "Mogu li da dođem ako nisam član?", odgovor: "Na javne događaje možete se prijaviti i bez naloga, dovoljni su ime, mejl i telefon. Termini označeni kao „samo za članove“ traže člansku karticu." },
+    { pitanje: "Da li dolasci sa kartice ističu?", odgovor: "Ne, neiskorišćeni dolasci ostaju na kartici." },
+    { pitanje: "Šta ako ne mogu da dođem?", odgovor: "Otkažite prijavu preko linka iz mejla ili na stranici „Moj klub“, da mesto ostane slobodno za nekog drugog." },
+  ],
 };

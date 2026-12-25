@@ -1,0 +1,77 @@
+<% const d = data; const base = "/admin/klub/kartice/" + d.id; %>
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <form action="<%= base %>/dolazak" method="POST" data-confirm="Skinuti jedan dolazak sa kartice?">
+    <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+    <button type="submit" class="btn btn-primary btn-sm" <%= d.visitsLeft < 1 || d.status !== 'active' ? 'disabled' : '' %>><i class="bi bi-check2-circle" aria-hidden="true"></i> Evidentiraj dolazak</button>
+  </form>
+  <form action="<%= base %>/status" method="POST">
+    <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+    <input type="hidden" name="status" value="<%= d.status === 'active' ? 'paused' : 'active' %>">
+    <button type="submit" class="btn btn-outline-secondary btn-sm"><%= d.status === 'active' ? 'Pauziraj karticu' : 'Aktiviraj karticu' %></button>
+  </form>
+</div>
+
+<h3 class="h6">Nova uplata</h3>
+<% if (!d.plans.length) { %>
+  <p class="text-muted">Nema aktivnih planova. <a href="/admin/klub/planovi/novi">Napravite plan</a>.</p>
+<% } else { %>
+  <form action="<%= base %>/uplata" method="POST" class="row g-2 align-items-end mb-4" data-confirm="Evidentirati uplatu?">
+    <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+    <div class="col-md-5">
+      <label class="form-label small" for="club-plan">Plan</label>
+      <select id="club-plan" name="planId" class="form-select form-select-sm" required>
+        <% d.plans.forEach(function(p) { %><option value="<%= p.value %>"><%= p.label %></option><% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small" for="club-amount">Uplaćeno (prazno = cena)</label>
+      <input id="club-amount" type="number" name="amountPaid" min="0" step="1" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small" for="club-method">Način</label>
+      <select id="club-method" name="method" class="form-select form-select-sm">
+        <% d.methods.forEach(function(m) { %><option value="<%= m.value %>"><%= m.label %></option><% }) %>
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-sm btn-success w-100">Sačuvaj</button></div>
+  </form>
+<% } %>
+
+<h3 class="h6">Uplate</h3>
+<div class="table-responsive mb-4">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Datum</th><th>Plan</th><th>Plaćeno</th><th>Način</th><th>Iskorišćeno</th><th>Važi do</th><th></th></tr></thead>
+    <tbody>
+      <% if (!d.payments.length) { %><tr><td colspan="7" class="text-muted">Nema uplata.</td></tr><% } %>
+      <% d.payments.forEach(function(p) { %>
+        <tr class="<%= p.cancelled ? 'text-muted text-decoration-line-through' : '' %>">
+          <td><%= p.date %></td><td><%= p.plan %></td><td><%= p.paid %></td><td><%= p.method %></td><td><%= p.used %></td><td><%= p.expires %></td>
+          <td class="text-end">
+            <% if (p.canCancel) { %>
+              <form action="<%= base %>/uplata/<%= p.id %>/ponisti" method="POST" data-confirm="Poništiti ovu uplatu?">
+                <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Poništi</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<h3 class="h6">Poslednji dolasci</h3>
+<ul class="list-group">
+  <% if (!d.attendances.length) { %><li class="list-group-item text-muted">Još nema dolazaka.</li><% } %>
+  <% d.attendances.forEach(function(a) { %>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span class="<%= a.voided ? 'text-muted text-decoration-line-through' : '' %>"><%= a.date %></span>
+      <% if (!a.voided) { %>
+        <form action="<%= base %>/dolazak/<%= a.id %>/ponisti" method="POST" data-confirm="Poništiti dolazak i vratiti ga na karticu?">
+          <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Poništi</button>
+        </form>
+      <% } else { %><span class="badge text-bg-secondary">poništen</span><% } %>
+    </li>
+  <% }) %>
+</ul>

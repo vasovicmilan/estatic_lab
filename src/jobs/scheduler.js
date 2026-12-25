@@ -20,6 +20,7 @@ import {
   runQuarterlyBusinessReport,
   runYearlyBusinessReport,
 } from "./business-report-jobs.js";
+import { runClubReminders } from "./club-reminder-jobs.js";
 import { logInfo } from "../utils/logger.util.js";
 import { FEATURES } from "../config/features.config.js";
 
@@ -108,6 +109,9 @@ export function startScheduler() {
   // and never silently skipped.
   if (FEATURES.booking) cron.schedule("*/15 * * * *", () => runAppointmentReminders(), { timezone: TIMEZONE });
 
+  // Club event reminders, a day ahead - same 15-minute cadence as the appointment reminders
+  if (FEATURES.klub) cron.schedule("*/15 * * * *", () => runClubReminders(), { timezone: TIMEZONE });
+
   // Employee daily appointment digests - two FIXED clock times, not a rolling
   // window like the customer reminders above, because these are framed
   // relative to a calendar day ("your appointments for tomorrow"/"today"),
@@ -150,7 +154,7 @@ export function startScheduler() {
   cron.schedule("5 1 1 1,4,7,10 *", () => runQuarterlyBusinessReport(), { timezone: TIMEZONE });
   cron.schedule("15 1 1 1 *", () => runYearlyBusinessReport(), { timezone: TIMEZONE });
 
-  logInfo(`[cron] Scheduler started (timezone: ${TIMEZONE}, moduli: ${Object.entries({ blog: FEATURES.blog, shop: FEATURES.shop, booking: FEATURES.booking }).filter(([, on]) => on).map(([k]) => k).join(",")})`);
+  logInfo(`[cron] Scheduler started (timezone: ${TIMEZONE}, moduli: ${Object.entries({ blog: FEATURES.blog, shop: FEATURES.shop, booking: FEATURES.booking, klub: FEATURES.klub }).filter(([, on]) => on).map(([k]) => k).join(",")})`);
 }
 
 export default { startScheduler };

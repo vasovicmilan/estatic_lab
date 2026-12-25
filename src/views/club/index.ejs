@@ -1,0 +1,88 @@
+<%- include("../includes/head") %>
+<%- include("../includes/navigation") %>
+
+<main>
+  <%- include("../includes/flash-messages") %>
+  <div class="container py-5">
+    <%- include("../includes/breadcrumbs") %>
+
+    <p class="section-eyebrow"><%= data.eyebrow %></p>
+    <h1 class="h2 mb-3"><%= data.title %></h1>
+    <p class="lead text-muted mb-4"><%= data.lead %></p>
+    <% data.paragraphs.forEach(function(p) { %><p><%= p %></p><% }) %>
+    <a href="<%= data.ctaUrl %>" class="btn btn-primary rounded-pill px-4 mb-5"><%= data.ctaLabel %></a>
+
+    <% if (data.highlights.length) { %>
+      <div class="row g-3 mb-5">
+        <% data.highlights.forEach(function(h) { %>
+          <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+              <% if (h.icon) { %><p class="h4 text-primary"><i class="bi <%= h.icon %>" aria-hidden="true"></i></p><% } %>
+              <h2 class="h6"><%= h.title %></h2>
+              <p class="small text-muted mb-0"><%= h.text %></p>
+            </div></div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (data.steps.length) { %>
+    <h2 class="h4 mb-3"><%= data.stepsTitle %></h2>
+    <div class="row g-3 mb-5">
+      <% data.steps.forEach(function(step, i) { %>
+        <div class="col-md-4">
+          <div class="card h-100"><div class="card-body">
+            <p class="section-eyebrow mb-2"><%= i + 1 %>. korak</p>
+            <h3 class="h6"><%= step.title %></h3>
+            <p class="small text-muted mb-0"><%= step.text %></p>
+          </div></div>
+        </div>
+      <% }) %>
+    </div>
+    <% } %>
+
+    <h2 class="h4 mb-3"><%= data.sessionsTitle %></h2>
+    <% if (!data.sessions.length) { %>
+      <p class="text-muted mb-5">Novi termini uskoro. <a href="<%= data.ctaUrl %>">Javite nam se</a> i obavestićemo vas.</p>
+    <% } else { %>
+      <ul class="list-group mb-5">
+        <% data.sessions.forEach(function(s) { %>
+          <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+              <strong><%= s.name %></strong>
+              <% if (s.membersOnly) { %><span class="badge text-bg-secondary">samo za članove</span><% } %>
+              <span class="d-block small text-muted"><%= s.when %> · <%= s.free > 0 ? 'slobodnih mesta: ' + s.free : 'popunjeno' %></span>
+            </span>
+            <a href="<%= s.url %>" class="btn btn-sm btn-outline-primary"><%= s.free > 0 ? 'Prijava' : 'Detalji' %></a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <% if (data.events.length) { %>
+      <h2 class="h4 mb-3"><%= data.eventsTitle %></h2>
+      <div class="row g-3 mb-5">
+        <% data.events.forEach(function(e) { %>
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <% if (e.image) { %><img src="<%= e.image.url %>" alt="<%= e.image.alt %>" class="card-img-top" loading="lazy"><% } %>
+              <div class="card-body">
+                <% if (e.category) { %><p class="section-eyebrow mb-1"><%= e.category %></p><% } %>
+                <h3 class="h6"><a href="<%= e.url %>" class="stretched-link text-decoration-none"><%= e.name %></a></h3>
+                <p class="small text-muted mb-2"><%= e.text %></p>
+                <p class="small mb-0"><%= e.duration %> · <%= e.price %></p>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (data.faq.length) { %>
+      <h2 class="h4 mb-3"><%= data.faqTitle %></h2>
+      <%- include("../includes/components/faq", { faq: data.faq }) %>
+    <% } %>
+  </div>
+</main>
+
+<%- include("../includes/footer") %>

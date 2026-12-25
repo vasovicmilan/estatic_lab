@@ -17,6 +17,7 @@ import {
   DEFAULT_SHOP_INTRO,
   DEFAULT_SHOP_TRUST,
   DEFAULT_SHOP_FAQ,
+  DEFAULT_CLUB_PAGE,
 } from "../config/site-content-defaults.js";
 
 // Singleton document (same pattern as SiteSettings - see site-settings.model.js's
@@ -99,6 +100,7 @@ const SiteContentSchema = new Schema(
     contactPage: { type: Schema.Types.Mixed, default: () => ({ ...DEFAULT_CONTACT_PAGE }) },
     servicesIntro: { type: Schema.Types.Mixed, default: () => JSON.parse(JSON.stringify(DEFAULT_SERVICES_INTRO)) },
     packagesIntro: { type: Schema.Types.Mixed, default: () => JSON.parse(JSON.stringify(DEFAULT_PACKAGES_INTRO)) },
+    clubPage: { type: Schema.Types.Mixed, default: () => JSON.parse(JSON.stringify(DEFAULT_CLUB_PAGE)) },
     blogIntro: { type: Schema.Types.Mixed, default: () => JSON.parse(JSON.stringify(DEFAULT_BLOG_INTRO)) },
     shopIntro: {
       type: Schema.Types.Mixed,

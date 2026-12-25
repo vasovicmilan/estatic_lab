@@ -1,0 +1,69 @@
+<% const d = data; const base = "/admin/klub/termini/" + d.id; %>
+<% if (!d.cancelled) { %>
+  <div class="d-flex gap-2 flex-wrap align-items-end mb-4">
+    <form action="<%= base %>/dodaj" method="POST" class="d-flex gap-2 align-items-end">
+      <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+      <div>
+        <label class="form-label small" for="club-member">Dodaj člana</label>
+        <select id="club-member" name="cardId" class="form-select form-select-sm" required>
+          <option value="">Izaberite člana</option>
+          <% d.cards.forEach(function(c) { %><option value="<%= c.value %>"><%= c.label %></option><% }) %>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-sm btn-success">Dodaj</button>
+    </form>
+    <form action="<%= base %>/otkazi" method="POST" data-confirm="Otkazati termin i obavestiti sve prijavljene mejlom?" class="ms-auto">
+      <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+      <button type="submit" class="btn btn-sm btn-outline-danger">Otkaži termin</button>
+    </form>
+  </div>
+<% } %>
+
+<ul class="list-group">
+  <% if (!d.rows.length) { %><li class="list-group-item text-muted">Još nema prijava.</li><% } %>
+  <% d.rows.forEach(function(r) { const action = base + "/prijave/" + r.id; %>
+    <li class="list-group-item">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+          <strong class="<%= r.status === 'cancelled' ? 'text-muted text-decoration-line-through' : '' %>"><%= r.name %></strong>
+          <span class="badge <%= r.member ? 'text-bg-primary' : 'text-bg-light' %>"><%= r.member ? 'član' : 'gost' %></span>
+          <span class="badge text-bg-secondary"><%= r.label %></span>
+          <% if (r.paid) { %><span class="small text-muted">plaćeno <%= r.paid %></span><% } %>
+          <div class="small text-muted"><%= r.email %> · <%= r.phone %></div>
+        </div>
+        <div class="d-flex gap-2 align-items-start flex-wrap">
+          <% if (r.status === 'registered' || r.status === 'no_show') { %>
+            <form action="<%= action %>/dosao" method="POST" class="d-flex gap-1">
+              <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+              <% if (d.special || !r.member) { %>
+                <input type="number" name="amountPaid" min="0" step="1" value="<%= d.special ? d.price : '' %>" aria-label="Uplaćeno (RSD)" class="form-control form-control-sm w-auto">
+                <select name="method" aria-label="Način uplate" class="form-select form-select-sm">
+                  <% d.methods.forEach(function(m) { %><option value="<%= m.value %>"><%= m.label %></option><% }) %>
+                </select>
+              <% } %>
+              <button type="submit" class="btn btn-sm btn-primary">Došao</button>
+            </form>
+          <% } %>
+          <% if (r.status === 'registered') { %>
+            <form action="<%= action %>/nije-dosao" method="POST">
+              <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Nije došao</button>
+            </form>
+          <% } %>
+          <% if (r.status === 'attended' || r.status === 'no_show') { %>
+            <form action="<%= action %>/vrati" method="POST" data-confirm="Poništiti status? Skinut dolazak se vraća na karticu.">
+              <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Poništi</button>
+            </form>
+          <% } %>
+          <% if (r.status === 'registered' || r.status === 'no_show') { %>
+            <form action="<%= action %>/otkazi" method="POST" data-confirm="Otkazati ovu prijavu?">
+              <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Otkaži</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </li>
+  <% }) %>
+</ul>

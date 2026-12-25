@@ -2,6 +2,9 @@ import * as userService from "../../../services/user.service.js";
 import { resolvePortalLimit, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS, ORDER_SORTS } from "../../..//utils/portal-list.util.js";
 import * as appointmentService from "../../../services/appointment.service.js";
 import * as orderService from "../../../services/order.service.js";
+import clubEventService from "../../../services/club-event.service.js";
+import clubService from "../../../services/club.service.js";
+import { prepareMyClubData } from "../../../presenters/user/club.presenter.js";
 import packagePurchaseService from "../../../services/package-purchase.service.js";
 import {
   prepareProfileTabData,
@@ -93,6 +96,29 @@ export async function appointments(req, res, next) {
     });
   } catch (error) {
     logError("[appointments] Greška pri učitavanju termina korisnika", error, { userId: req.session?.user?.id, ...req.query });
+    next(error);
+  }
+}
+
+export async function cancelClubSignUp(req, res, next) {
+  try {
+    if (req.validationErrors) return flashAndRedirect(req, res, "error", "Neispravna prijava", "/nalog/klub");
+    await clubEventService.cancelOwn(req.params.registrationId, req.session.user.id);
+    return flashAndRedirect(req, res, "success", "Prijava je otkazana.", "/nalog/klub");
+  } catch (error) {
+    logError("[cancelClubSignUp] Greška", error, { userId: req.session?.user?.id });
+    if (error.statusCode) return flashAndRedirect(req, res, "error", error.message, "/nalog/klub");
+    next(error);
+  }
+}
+
+export async function club(req, res, next) {
+  try {
+    const [mine, signups] = await Promise.all([clubService.getMyCard(req.session.user.id), clubEventService.listMyRegistrations(req.session.user.id)]);
+    const seo = await userSeo(req, { title: "Moj klub", description: "Članska kartica, uplate i dolasci" });
+    return res.render("user/club", { pageTitle: seo.title, pageDescription: seo.description, seo, data: { ...prepareMyClubData(mine, signups), csrfToken: res.locals.csrfToken } });
+  } catch (error) {
+    logError("[club] Greška pri učitavanju članske kartice", error, { userId: req.session?.user?.id });
     next(error);
   }
 }
@@ -486,4 +512,6 @@ export default {
   addAddress,
   removeAddress,
   setDefaultAddress,
+  club,
+  cancelClubSignUp,
 };

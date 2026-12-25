@@ -30,6 +30,7 @@ import couponRoutes from "./admin/coupon.routes.js";
 import wheelRoutes from "./admin/wheel.routes.js";
 import { requireModule } from "../../middlewares/feature.middleware.js";
 import voucherRoutes from "./admin/voucher.routes.js";
+import clubRoutes from "./admin/club.routes.js";
 import newsletterRoutes from "./admin/news-letter.routes.js";
 import campaignRoutes from "./admin/campaign.routes.js";
 import materialRoutes from "./admin/material.routes.js";
@@ -79,6 +80,7 @@ router.use("/kontakt", requirePermission(PERMISSION.MANAGE_MARKETING), contactRo
 router.use("/kuponi", requireModule("coupons"), requirePermission(PERMISSION.MANAGE_COUPONS), couponRoutes);
 // vouchers are paid-for money (coupon + what was collected), so they follow the coupon permission
 router.use("/vauceri", requireModule("vouchers"), requirePermission(PERMISSION.MANAGE_COUPONS), voucherRoutes);
+router.use("/klub", requireModule("klub"), requirePermission(PERMISSION.MANAGE_CLUB), clubRoutes);
 router.use("/tocak", requirePermission(PERMISSION.MANAGE_MARKETING), wheelRoutes);
 router.use("/newsletter", requirePermission(PERMISSION.MANAGE_MARKETING), newsletterRoutes);
 // campaign.routes.js existed and was fully wired (controller/validator/views all
