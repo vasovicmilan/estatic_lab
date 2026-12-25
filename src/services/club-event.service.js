@@ -467,7 +467,7 @@ export async function listMyRegistrations(userId, now = new Date()) {
 export const listSlugsForSitemap = async () => eventRepo.findEvents({ isActive: true });
 
 export default {
-  deleteEvent, updateSession, deleteSession, deleteRegistration,
+  deleteEvent, updateSession, deleteSession, deleteRegistration, listHostCandidates, setSessionHosts,
   listEvents,
   getEvent,
   createEvent,
