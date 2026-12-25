@@ -55,3 +55,13 @@ export const findRecentAttendance = (cardId, since, { session } = {}) =>
 
 export const voidAttendance = (id, cardId, actorId, { session } = {}) =>
   ClubAttendance.findOneAndUpdate({ _id: id, card: cardId, voidedAt: null }, { voidedAt: new Date(), voidedBy: actorId }, { returnDocument: "after", session }).lean();
+
+export const deletePlan = (id) => ClubPlan.findByIdAndDelete(id).lean();
+export const countPaymentsByPlan = (planId) => ClubPayment.countDocuments({ plan: planId });
+export const updateActivePayment = (id, data) => ClubPayment.findOneAndUpdate({ _id: id, status: "active" }, data, { returnDocument: "after", runValidators: true }).lean();
+
+/** A card with its cancelled payments and voided visits (the service refuses one that has real history). */
+export async function deleteCardWithTrail(cardId) {
+  await Promise.all([ClubPayment.deleteMany({ card: cardId, status: "cancelled" }), ClubAttendance.deleteMany({ card: cardId, voidedAt: { $ne: null } })]);
+  return ClubCard.findByIdAndDelete(cardId).lean();
+}

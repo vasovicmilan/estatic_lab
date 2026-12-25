@@ -56,6 +56,13 @@
               <button type="submit" class="btn btn-sm btn-outline-secondary">Poništi</button>
             </form>
           <% } %>
+          <% if (r.status === 'cancelled') { %>
+            <form action="<%= action %>" method="POST" data-confirm="Trajno obrisati ovu prijavu?">
+              <input type="hidden" name="_method" value="DELETE">
+              <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Obriši</button>
+            </form>
+          <% } %>
           <% if (r.status === 'registered' || r.status === 'no_show') { %>
             <form action="<%= action %>/otkazi" method="POST" data-confirm="Otkazati ovu prijavu?">
               <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">

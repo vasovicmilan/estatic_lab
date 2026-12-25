@@ -71,6 +71,12 @@ export async function updatePlan(planId, data) {
   return clubRepo.updatePlan(planId, planData(data));
 }
 
+export async function deletePlan(planId) {
+  await getPlan(planId);
+  if (await clubRepo.countPaymentsByPlan(planId)) conflict("Po ovom planu postoje uplate, pa se ne može obrisati. Isključite „Aktivan“ da se više ne nudi.");
+  await clubRepo.deletePlan(planId);
+}
+
 // ---- cards and payments ----
 
 export async function issueCard({ userId, notes = "" }, actorId) {
@@ -122,6 +128,50 @@ export async function cancelPayment(cardId, paymentId) {
   const payment = await clubRepo.findPaymentById(paymentId);
   if (!payment || String(payment.card) !== String(cardId)) notFound("Uplata");
   if (!(await clubRepo.cancelUnusedPayment(paymentId))) conflict("Uplata je već poništena ili su sa nje skinuti dolasci");
+}
+
+export async function updateCard(cardId, { notes = "", status }) {
+  await requireCard(cardId);
+  if (!["active", "paused"].includes(status)) badRequest("Nepoznat status kartice");
+  return clubRepo.updateCard(cardId, { notes: String(notes || "").trim(), status });
+}
+
+/** Only for a card made by mistake: one with payments or visits stays, pause it instead. */
+export async function deleteCard(cardId) {
+  const card = await requireCard(cardId);
+  const [payments, attendances, registrations] = await Promise.all([
+    clubRepo.findPaymentsByCards([cardId]),
+    clubRepo.findAttendances(cardId, 1000),
+    eventRepo.findRegistrations({ card: cardId, status: { $ne: "cancelled" } }),
+  ]);
+  if (payments.some((p) => p.status === "active")) conflict("Kartica ima uplate. Prvo ih poništite ili karticu samo pauzirajte.");
+  if (attendances.some((a) => !a.voidedAt)) conflict("Kartica ima evidentirane dolaske, pa se ne briše. Možete je pauzirati.");
+  if (registrations.length) conflict("Na kartici postoje prijave za termine. Prvo ih otkažite ili karticu pauzirajte.");
+
+  await eventRepo.detachCard(cardId);
+  await clubRepo.deleteCardWithTrail(cardId);
+
+  // the member role came with the card, so it leaves with it
+  const userId = card.user?._id;
+  if (userId) {
+    const user = await userRepo.findUserById(userId, { populateFields: ["role"] });
+    if (user?.role?.name === "club member") {
+      const defaultRole = await roleService.findDefaultRole();
+      if (defaultRole) await userRepo.updateUserById(userId, { role: defaultRole._id, tokenValidAfter: new Date() });
+    }
+  }
+  return card;
+}
+
+/** Fixes a wrongly typed amount or method. The plan and the visits it bought stay as they were. */
+export async function updatePayment(cardId, paymentId, { amountPaid, method }) {
+  const payment = await clubRepo.findPaymentById(paymentId);
+  if (!payment || String(payment.card) !== String(cardId)) notFound("Uplata");
+  const amount = Number(amountPaid);
+  if (amountPaid === "" || amountPaid === undefined || !Number.isFinite(amount) || amount < 0) badRequest("Neispravan uplaćeni iznos");
+  if (!CLUB_PAYMENT_METHODS.includes(method)) badRequest("Nepoznat način uplate");
+  if (!(await clubRepo.updateActivePayment(paymentId, { amountPaid: amount, method }))) conflict("Poništena uplata se ne menja");
+  return { before: { amountPaid: payment.amountPaid, method: payment.method }, after: { amountPaid: amount, method } };
 }
 
 export async function setCardStatus(cardId, status) {
@@ -207,6 +257,7 @@ export async function getMyCard(userId) {
 export const getCardUserIds = async () => (await clubRepo.findAllCardUserIds()).map(String);
 
 export default {
+  deletePlan, updateCard, deleteCard, updatePayment,
   listPlans,
   getPlan,
   createPlan,

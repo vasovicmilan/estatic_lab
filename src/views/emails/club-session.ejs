@@ -2,6 +2,7 @@
   const texts = {
     registered: { title: "Prijava je primljena", heading: "Vidimo se!", intro: "Prijavljeni ste na događaj." },
     reminder: { title: "Podsetnik", heading: "Uskoro se vidimo", intro: "Podsećamo vas na prijavu." },
+    changed: { title: "Termin je pomeren", heading: "Novo vreme", intro: "Termin na koji ste se prijavili je pomeren. Novo vreme je ispod." },
     cancelled: { title: "Termin je otkazan", heading: "Termin je otkazan", intro: "Nažalost, moramo da otkažemo termin na koji ste se prijavili. Javite nam se ako vam treba novi." },
   }[kind];
   const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

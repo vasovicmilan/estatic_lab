@@ -2,7 +2,7 @@ import clubEventService from "../../../../services/club-event.service.js";
 import categoryService from "../../../../services/category.service.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 import * as clubRepo from "../../../../repositories/club.repository.js";
-import { prepareEventListData, prepareEventFormData, prepareEventDetailsData, prepareSessionListData, prepareSessionDetailsData } from "../../../../presenters/admin/club/club-event.presenter.js";
+import { prepareEventListData, prepareEventFormData, prepareEventDetailsData, prepareSessionListData, prepareSessionDetailsData, prepareSessionFormData } from "../../../../presenters/admin/club/club-event.presenter.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { deleteUploadedFile } from "../../../../utils/file-cleanup.util.js";
 import { logError } from "../../../../utils/logger.util.js";
@@ -172,3 +172,62 @@ export const cancelRegistration = sessionAction("cancelClubRegistration", "CLUB_
   await clubEventService.cancelByAdmin(req.params.sessionId, req.params.registrationId);
   return "Prijava je otkazana.";
 });
+
+const flashAction = (name, run) => async (req, res, next) => {
+  const fallback = req.params.sessionId ? `${SESSIONS}/${req.params.sessionId}` : EVENTS;
+  try {
+    if (req.validationErrors) return flashAndRedirect(req, res, "error", Object.values(req.validationErrors)[0], fallback);
+    const [message, url] = await run(req);
+    return flashAndRedirect(req, res, "success", message, url);
+  } catch (error) {
+    // a refused delete keeps the page it was about
+    return fail(name, req, res, next, error, req.params.eventId ? `${EVENTS}/${req.params.eventId}` : fallback);
+  }
+};
+
+export const deleteEvent = flashAction("deleteClubEvent", async (req) => {
+  const event = await clubEventService.deleteEvent(req.params.eventId);
+  await audit(req, "CLUB_EVENT_DELETED", "ClubEvent", req.params.eventId, { name: event.name });
+  return ["Događaj je obrisan.", EVENTS];
+});
+
+export const deleteSession = flashAction("deleteClubSession", async (req) => {
+  const session = await clubEventService.deleteSession(req.params.sessionId);
+  await audit(req, "CLUB_SESSION_DELETED", "ClubSession", req.params.sessionId);
+  return ["Termin je obrisan.", `${EVENTS}/${session.event._id}`];
+});
+
+export const deleteRegistration = flashAction("deleteClubRegistration", async (req) => {
+  await clubEventService.deleteRegistration(req.params.sessionId, req.params.registrationId);
+  await audit(req, "CLUB_REGISTRATION_DELETED", "ClubRegistration", req.params.registrationId);
+  return ["Prijava je obrisana.", `${SESSIONS}/${req.params.sessionId}`];
+});
+
+const sessionForm = async (res, sessionId, values = null, errors = {}) => {
+  const [{ session }, hostUsers] = await Promise.all([clubEventService.getSessionDetail(sessionId), clubEventService.listHostCandidates()]);
+  return res.status(Object.keys(errors).length ? 400 : 200).render("admin/_form", {
+    pageTitle: "Izmena termina",
+    pageDescription: "Izmena termina",
+    data: { ...prepareSessionFormData(session, hostUsers, values), errors, csrfToken: res.locals.csrfToken },
+  });
+};
+
+export async function editSessionForm(req, res, next) {
+  try {
+    return await sessionForm(res, req.params.sessionId);
+  } catch (error) {
+    return fail("editClubSessionForm", req, res, next, error, SESSIONS);
+  }
+}
+
+export async function updateSession(req, res, next) {
+  const { sessionId } = req.params;
+  try {
+    if (req.validationErrors) return await sessionForm(res, sessionId, req.body, req.validationErrors);
+    const { moved, notified } = await clubEventService.updateSession(sessionId, req.body);
+    await audit(req, "CLUB_SESSION_UPDATED", "ClubSession", sessionId, { moved, notified });
+    return flashAndRedirect(req, res, "success", moved && notified ? `Termin je sačuvan. Obavešteno mejlom: ${notified}.` : "Termin je sačuvan.", `${SESSIONS}/${sessionId}`);
+  } catch (error) {
+    return fail("updateClubSession", req, res, next, error, `${SESSIONS}/${sessionId}`);
+  }
+}

@@ -47,7 +47,9 @@ export const validateClubEvent = [
 ];
 
 const hostRules = [
-  body("hosts").optional().isArray({ max: 20 }).withMessage("Neispravan izbor domaćina"),
+  // the multiselect also posts an empty "hosts" value, dropped here
+  body("hosts").customSanitizer((value) => [value ?? []].flat().filter(Boolean)),
+  body("hosts").isArray({ max: 20 }).withMessage("Neispravan izbor domaćina"),
   body("hosts.*").isMongoId().withMessage("Neispravan domaćin"),
 ];
 
@@ -81,3 +83,22 @@ export const validateEventId = mongoIdParamValidator("eventId", "događaja");
 export const validateSessionId = mongoIdParamValidator("sessionId", "termina");
 export const validateRegistrationId = mongoIdParamValidator("registrationId", "prijave");
 export const validateCancelToken = [param("token").isHexadecimal().isLength({ min: 48, max: 48 }).withMessage("Neispravan link"), collectValidationErrors];
+
+export const validateClubCardEdit = [
+  body("notes").optional({ values: "falsy" }).trim().isLength({ max: 300 }).withMessage("Napomena može imati najviše 300 karaktera"),
+  body("status").isIn(["active", "paused"]).withMessage("Nepoznat status"),
+  collectValidationErrors,
+];
+
+export const validateClubPaymentEdit = [
+  body("amountPaid").isFloat({ min: 0, max: 10000000 }).withMessage("Neispravan uplaćeni iznos"),
+  body("method").isIn(CLUB_PAYMENT_METHODS).withMessage("Nepoznat način uplate"),
+  collectValidationErrors,
+];
+
+export const validateClubSessionEdit = [
+  body("startsAt").matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).withMessage("Unesite datum i vreme"),
+  body("capacity").isInt({ min: 1, max: 1000 }).withMessage("Broj mesta mora biti od 1 do 1000"),
+  ...hostRules,
+  collectValidationErrors,
+];

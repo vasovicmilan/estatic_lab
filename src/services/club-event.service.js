@@ -66,6 +66,21 @@ export async function updateEvent(eventId, data, coverImage = null) {
   return updated;
 }
 
+export async function deleteEvent(eventId) {
+  const event = await getEvent(eventId);
+  const sessions = await eventRepo.findSessions({ event: eventId }, { limit: 1000 });
+  const ids = sessions.map((s) => s._id);
+  const history = await eventRepo.findRegistrations({ session: { $in: ids }, status: { $ne: "cancelled" } });
+  if (history.length) conflict("Na terminima ovog događaja postoje prijave ili dolasci. Isključite „Aktivan“ da se sakrije sa sajta.");
+  for (const id of ids) {
+    if (!(await eventRepo.deleteEmptySession(id))) conflict("Neko se upravo prijavio, pokušajte ponovo");
+    await eventRepo.deleteRegistrations({ session: id });
+  }
+  await eventRepo.deleteEvent(eventId);
+  if (event.coverImage?.img) await deleteUploadedFile(event.coverImage.img);
+  return event;
+}
+
 // ---- sessions (admin) ----
 
 /** Who can be put on a term: active accounts whose role may run the schedule (trainers, employees, admins). */
@@ -85,6 +100,55 @@ async function pickHosts(input) {
 export async function setSessionHosts(sessionId, hosts) {
   await getSession(sessionId);
   return eventRepo.setSessionHosts(sessionId, await pickHosts(hosts));
+}
+
+/** Changes one term. People already signed up get a mail when the time moves. */
+export async function updateSession(sessionId, { startsAt, capacity, hosts }, now = new Date()) {
+  const found = await getSession(sessionId);
+  if (found.status === "cancelled") conflict("Otkazan termin se ne menja");
+  const start = zonedInputToUtcDate(startsAt);
+  if (!start || Number.isNaN(start.getTime())) badRequest("Neispravan datum i vreme");
+  const moved = start.getTime() !== new Date(found.startsAt).getTime();
+  if (moved && start <= now) badRequest("Novo vreme mora biti u budućnosti");
+  const places = Number(capacity);
+  if (!Number.isInteger(places) || places < 1) badRequest("Neispravan broj mesta");
+  if (places < found.registeredCount) conflict(`Već je prijavljeno ${found.registeredCount}, broj mesta ne može biti manji`);
+
+  const updated = await eventRepo.updateSession(sessionId, {
+    startsAt: start,
+    endsAt: new Date(start.getTime() + found.event.durationMinutes * 60000),
+    capacity: places,
+    hosts: await pickHosts(hosts),
+  });
+  if (!updated) conflict("Broj prijavljenih se upravo promenio, pokušajte ponovo");
+
+  let notified = 0;
+  if (moved) {
+    const registrations = await eventRepo.findRegistrations({ session: sessionId, status: "registered" });
+    for (const registration of registrations) {
+      await eventRepo.updateRegistration(registration._id, { reminderSentAt: null });
+      if (await safeMail("sendClubSessionChangedEmail", registration, { ...found, startsAt: start })) notified += 1;
+    }
+  }
+  return { moved, notified };
+}
+
+export async function deleteSession(sessionId) {
+  const found = await getSession(sessionId);
+  const history = await eventRepo.findRegistrations({ session: sessionId, status: { $ne: "cancelled" } });
+  if (history.some((r) => r.status === "registered")) conflict("Na terminu ima prijavljenih. Prvo ga otkažite (dobijaju mejl), pa onda obrišite.");
+  if (history.length) conflict("Termin ima evidentirane dolaske ili izostanke, pa ostaje u istoriji.");
+  // a cancelled term already holds no places
+  if (!(await eventRepo.deleteEmptySession(sessionId))) conflict("Neko se upravo prijavio, pokušajte ponovo");
+  await eventRepo.deleteRegistrations({ session: sessionId });
+  return found;
+}
+
+export async function deleteRegistration(sessionId, registrationId) {
+  const registration = await eventRepo.findRegistrationById(registrationId);
+  if (!registration || String(registration.session) !== String(sessionId)) notFound("Prijava");
+  if (registration.status !== "cancelled") conflict("Briše se samo otkazana prijava. Prvo je otkažite.");
+  await eventRepo.deleteRegistrations({ _id: registrationId, status: "cancelled" });
 }
 
 export async function addSessions(eventId, { startsAt, capacity, hosts, repeatWeeks = 1 }, now = new Date()) {
@@ -403,6 +467,7 @@ export async function listMyRegistrations(userId, now = new Date()) {
 export const listSlugsForSitemap = async () => eventRepo.findEvents({ isActive: true });
 
 export default {
+  deleteEvent, updateSession, deleteSession, deleteRegistration,
   listEvents,
   getEvent,
   createEvent,

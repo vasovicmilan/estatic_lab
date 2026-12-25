@@ -47,8 +47,21 @@
         <tr class="<%= p.cancelled ? 'text-muted text-decoration-line-through' : '' %>">
           <td><%= p.date %></td><td><%= p.plan %></td><td><%= p.paid %></td><td><%= p.method %></td><td><%= p.used %></td><td><%= p.expires %></td>
           <td class="text-end">
+            <% if (!p.cancelled) { %>
+              <details class="d-inline-block text-start me-2">
+                <summary class="btn btn-sm btn-outline-warning">Izmeni</summary>
+                <form action="<%= base %>/uplata/<%= p.id %>" method="POST" class="d-flex gap-1 mt-2">
+                  <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
+                  <input type="number" name="amountPaid" min="0" step="1" value="<%= p.amount %>" aria-label="Uplaćeno (RSD)" class="form-control form-control-sm w-auto" required>
+                  <select name="method" aria-label="Način uplate" class="form-select form-select-sm w-auto">
+                    <% d.methods.forEach(function(m) { %><option value="<%= m.value %>" <%= m.value === p.methodValue ? 'selected' : '' %>><%= m.label %></option><% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-success">Sačuvaj</button>
+                </form>
+              </details>
+            <% } %>
             <% if (p.canCancel) { %>
-              <form action="<%= base %>/uplata/<%= p.id %>/ponisti" method="POST" data-confirm="Poništiti ovu uplatu?">
+              <form action="<%= base %>/uplata/<%= p.id %>/ponisti" method="POST" class="d-inline" data-confirm="Poništiti ovu uplatu?">
                 <input type="hidden" name="CSRFToken" value="<%= d.csrfToken %>">
                 <button type="submit" class="btn btn-sm btn-outline-danger">Poništi</button>
               </form>

@@ -7,6 +7,8 @@ const BASE = "/admin/klub";
 const PLANS = `${BASE}/planovi`;
 
 export const CARD_STATUS_LABELS = { active: "Aktivna", paused: "Pauzirana" };
+export const recordActions = (data) => ({ title: "Radnje", type: "custom", content: "club-record-actions", data: { ...data, csrfToken: data.csrfToken || "" } });
+
 export const METHOD_LABELS = { cash: "Gotovina", card: "Kartica", bank: "Prenos na račun" };
 
 const fullName = (user) => (user?.firstName ? `${user.firstName} ${user.lastName}` : "Obrisan korisnik");
@@ -33,7 +35,11 @@ export function prepareCardListData(result, query = {}) {
       { key: "status", label: "Status" },
       { key: "od", label: "Član od" },
     ],
-    actions: [{ type: "view", url: `${BASE}/kartice/`, icon: "eye" }],
+    actions: [
+      { type: "view", url: `${BASE}/kartice/`, icon: "eye" },
+      { type: "edit", url: `${BASE}/kartice/izmena/`, icon: "pencil" },
+      { type: "delete", url: `${BASE}/kartice/`, icon: "trash" },
+    ],
     pagination: buildAdminPagination(result, { basePath: BASE, query }),
     breadcrumbs: [{ label: "Admin", url: "/admin" }, { label: "Klub", url: null }],
     topbar: {
@@ -81,6 +87,21 @@ export function prepareCardFormData({ users = [], plans = [] }, values = {}) {
   };
 }
 
+export function prepareCardEditFormData(card, values = null) {
+  const v = values || card;
+  return {
+    formAction: `${BASE}/kartice/${card._id}`,
+    cancelUrl: `${BASE}/kartice/${card._id}`,
+    isEdit: false,
+    breadcrumbs: crumbs({ label: card.number, url: `${BASE}/kartice/${card._id}` }, { label: "Izmena", url: null }),
+    fields: [
+      { name: "status", label: "Status", type: "select", width: 4, value: v.status, options: Object.entries(CARD_STATUS_LABELS).map(([value, label]) => ({ value, label })) },
+      { name: "notes", label: "Napomena", type: "text", width: 8, value: v.notes || "", max: 300 },
+    ],
+    submitLabel: "Sačuvaj karticu",
+  };
+}
+
 export function preparePlanListData(plans) {
   return {
     items: plans.map((p) => ({
@@ -98,7 +119,10 @@ export function preparePlanListData(plans) {
       { key: "vazi", label: "Važi" },
       { key: "status", label: "Status" },
     ],
-    actions: [{ type: "edit", url: `${PLANS}/izmena/`, icon: "pencil" }],
+    actions: [
+      { type: "edit", url: `${PLANS}/izmena/`, icon: "pencil" },
+      { type: "delete", url: `${PLANS}/`, icon: "trash" },
+    ],
     pagination: buildAdminPagination({ page: 1, totalPages: 1, limit: plans.length, total: plans.length }, { basePath: PLANS, query: {} }),
     breadcrumbs: crumbs({ label: "Planovi", url: null }),
     topbar: { createUrl: `${PLANS}/novi`, createLabel: "Novi plan", extraLinks: [{ url: BASE, label: "Kartice" }] },
@@ -156,6 +180,8 @@ export function prepareCardDetailsData({ card, payments, attendances, visitsLeft
             id: String(p._id),
             plan: p.planName,
             paid: formatMoney(p.amountPaid),
+            amount: p.amountPaid,
+            methodValue: p.method,
             method: METHOD_LABELS[p.method],
             date: formatDateTime(p.paidAt),
             used: `${p.visitsUsed} / ${p.visitsTotal}`,
@@ -167,6 +193,15 @@ export function prepareCardDetailsData({ card, payments, attendances, visitsLeft
         },
       },
     ],
-    sidebar: [],
+    sidebar: [
+      recordActions({
+        csrfToken,
+        editUrl: `${BASE}/kartice/izmena/${card._id}`,
+        editLabel: "Izmeni karticu",
+        deleteUrl: `${BASE}/kartice/${card._id}`,
+        deleteLabel: "Obriši karticu",
+        confirm: "Obrisati karticu? Briše se samo kartica bez uplata i dolazaka.",
+      }),
+    ],
   };
 }

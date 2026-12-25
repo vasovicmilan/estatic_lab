@@ -2,7 +2,8 @@ import { formatDate, formatDateTime } from "../../../utils/date.time.util.js";
 import { formatMoney } from "../../../utils/price.util.js";
 import { buildAdminPagination } from "../../../utils/admin-list.util.js";
 import { EVENT_TYPE_LABELS, EVENT_VISIBILITY_LABELS, REGISTRATION_STATUS_LABELS, CLUB_PATH } from "../../../config/club.config.js";
-import { METHOD_LABELS } from "./club.presenter.js";
+import { utcDateToZonedInputValue } from "../../../utils/date.time.util.js";
+import { METHOD_LABELS, recordActions } from "./club.presenter.js";
 
 const BASE = "/admin/klub";
 const EVENTS = `${BASE}/dogadjaji`;
@@ -29,7 +30,11 @@ export function prepareEventListData(events) {
       { key: "kategorija", label: "Kategorija" },
       { key: "status", label: "Status" },
     ],
-    actions: [{ type: "view", url: `${EVENTS}/`, icon: "eye" }],
+    actions: [
+      { type: "view", url: `${EVENTS}/`, icon: "eye" },
+      { type: "edit", url: `${EVENTS}/izmena/`, icon: "pencil" },
+      { type: "delete", url: `${EVENTS}/`, icon: "trash" },
+    ],
     pagination: onePage(events, EVENTS),
     breadcrumbs: crumbs({ label: "Događaji", url: null }),
     topbar: { createUrl: `${EVENTS}/novi`, createLabel: "Novi događaj", extraLinks: [{ url: SESSIONS, label: "Termini" }] },
@@ -98,7 +103,16 @@ export function prepareEventDetailsData(event, sessions, csrfToken, hostUsers = 
         },
       },
     ],
-    sidebar: [],
+    sidebar: [
+      recordActions({
+        csrfToken,
+        editUrl: `${EVENTS}/izmena/${event._id}`,
+        editLabel: "Izmeni događaj",
+        deleteUrl: `${EVENTS}/${event._id}`,
+        deleteLabel: "Obriši događaj",
+        confirm: "Obrisati događaj i sve njegove prazne termine?",
+      }),
+    ],
   };
 }
 
@@ -111,7 +125,11 @@ export function prepareSessionListData(sessions) {
       { key: "mesta", label: "Prijavljeno" },
       { key: "hosts", label: "Domaćini" },
     ],
-    actions: [{ type: "view", url: `${SESSIONS}/`, icon: "eye" }],
+    actions: [
+      { type: "view", url: `${SESSIONS}/`, icon: "eye" },
+      { type: "edit", url: `${SESSIONS}/izmena/`, icon: "pencil" },
+      { type: "delete", url: `${SESSIONS}/`, icon: "trash" },
+    ],
     pagination: onePage(sessions, SESSIONS),
     breadcrumbs: crumbs({ label: "Termini", url: null }),
     topbar: { extraLinks: [{ url: EVENTS, label: "Događaji" }] },
@@ -166,6 +184,32 @@ export function prepareSessionDetailsData({ session, registrations }, cards, csr
         },
       },
     ],
-    sidebar: [],
+    sidebar: [
+      recordActions({
+        csrfToken,
+        editUrl: session.status === "cancelled" ? "" : `${SESSIONS}/izmena/${session._id}`,
+        editLabel: "Izmeni termin",
+        deleteUrl: `${SESSIONS}/${session._id}`,
+        deleteLabel: "Obriši termin",
+        confirm: "Obrisati ovaj termin?",
+      }),
+    ],
+  };
+}
+
+export function prepareSessionFormData(session, hostUsers = [], values = null) {
+  const v = values || { startsAt: utcDateToZonedInputValue(session.startsAt), capacity: session.capacity, hosts: (session.hosts || []).map((u) => String(u._id)) };
+  const back = `${SESSIONS}/${session._id}`;
+  return {
+    formAction: back,
+    cancelUrl: back,
+    isEdit: false,
+    breadcrumbs: crumbs({ label: "Termini", url: SESSIONS }, { label: `${session.event.name}, ${formatDate(session.startsAt)}`, url: back }, { label: "Izmena", url: null }),
+    fields: [
+      { name: "startsAt", label: "Datum i vreme", type: "datetime-local", width: 6, value: v.startsAt, required: true, help: "Ako pomerite vreme, prijavljeni dobijaju mejl." },
+      { name: "capacity", label: "Broj mesta", type: "number", width: 3, min: 1, step: 1, value: v.capacity, required: true },
+      { name: "hosts", label: "Domaćini", type: "multiselect", width: 12, value: [v.hosts ?? []].flat().filter(Boolean), options: hostOptions(hostUsers) },
+    ],
+    submitLabel: "Sačuvaj termin",
   };
 }

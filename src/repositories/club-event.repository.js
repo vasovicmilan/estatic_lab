@@ -60,3 +60,17 @@ export const reopenByAttendance = (attendanceId) =>
 
 export const cancelSessionRegistrations = (sessionId) =>
   ClubRegistration.updateMany({ session: sessionId, status: "registered" }, { status: "cancelled", active: false });
+
+// ---- editing and removing ----
+
+export const deleteEvent = (id) => ClubEvent.findByIdAndDelete(id).lean();
+
+/** The new capacity is accepted only while it still covers everyone signed up. */
+export const updateSession = (sessionId, data) =>
+  ClubSession.findOneAndUpdate({ _id: sessionId, status: "scheduled", registeredCount: { $lte: data.capacity } }, data, { returnDocument: "after", runValidators: true }).lean();
+
+// only a term nobody holds a place on - a sign-up that lands in between keeps it
+export const deleteEmptySession = (sessionId) => ClubSession.findOneAndDelete({ _id: sessionId, registeredCount: 0 }).lean();
+
+export const deleteRegistrations = (filter) => ClubRegistration.deleteMany(filter);
+export const detachCard = (cardId) => ClubRegistration.updateMany({ card: cardId }, { card: null });

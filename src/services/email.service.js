@@ -484,6 +484,11 @@ export async function sendClubReminderEmail({ email, firstName }, data) {
   return emailProvider.sendEmail({ to: email, subject: `Podsetnik: ${data.eventName} - ${siteName()}`, html });
 }
 
+export async function sendClubSessionChangedEmail({ email, firstName }, data) {
+  const html = await renderTemplate("club-session", { kind: "changed", firstName, clubName: CLUB_PUBLIC_NAME, ...data });
+  return emailProvider.sendEmail({ to: email, subject: `Termin pomeren: ${data.eventName} - ${siteName()}`, html });
+}
+
 export async function sendClubSessionCancelledEmail({ email, firstName }, data) {
   const html = await renderTemplate("club-session", { kind: "cancelled", firstName, clubName: CLUB_PUBLIC_NAME, ...data });
   return emailProvider.sendEmail({ to: email, subject: `Termin otkazan: ${data.eventName} - ${siteName()}`, html });
@@ -493,6 +498,7 @@ export default {
   sendClubRegistrationEmail,
   sendClubReminderEmail,
   sendClubSessionCancelledEmail,
+  sendClubSessionChangedEmail,
   sendAccountConfirmationEmail,
   sendWelcomeEmail,
   sendClaimAccountEmail,

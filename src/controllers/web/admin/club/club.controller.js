@@ -1,7 +1,7 @@
 import clubService from "../../../../services/club.service.js";
 import userService from "../../../../services/user.service.js";
 import auditLogService from "../../../../services/audit-log.service.js";
-import { prepareCardListData, prepareCardFormData, prepareCardDetailsData, preparePlanListData, preparePlanFormData } from "../../../../presenters/admin/club/club.presenter.js";
+import { prepareCardListData, prepareCardFormData, prepareCardDetailsData, preparePlanListData, preparePlanFormData, prepareCardEditFormData } from "../../../../presenters/admin/club/club.presenter.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { logError } from "../../../../utils/logger.util.js";
@@ -126,6 +126,12 @@ export const voidVisit = cardAction("voidClubVisit", async (req) => {
   return "Dolazak je poništen i vraćen na karticu.";
 });
 
+export const updatePayment = cardAction("updateClubPayment", async (req) => {
+  const changes = await clubService.updatePayment(req.params.cardId, req.params.paymentId, req.body);
+  await audit(req, "CLUB_PAYMENT_UPDATED", "ClubPayment", req.params.paymentId, changes);
+  return "Uplata je izmenjena.";
+});
+
 export const changeStatus = cardAction("changeClubCardStatus", async (req) => {
   await clubService.setCardStatus(req.params.cardId, req.body.status);
   await audit(req, "CLUB_CARD_STATUS_CHANGED", "ClubCard", req.params.cardId, { status: req.body.status });
@@ -165,6 +171,58 @@ export async function savePlan(req, res, next) {
     return flashAndRedirect(req, res, "success", "Plan je sačuvan.", `${BASE}/planovi`);
   } catch (error) {
     logError("[saveClubPlan] Greška", error, { planId, userId: actorId(req) });
+    next(error);
+  }
+}
+
+// delete buttons answer with a flash on the list they came from
+const remove = (name, url, run) => async (req, res, next) => {
+  try {
+    if (req.validationErrors) return flashAndRedirect(req, res, "error", Object.values(req.validationErrors)[0], url);
+    return flashAndRedirect(req, res, "success", await run(req), url);
+  } catch (error) {
+    logError(`[${name}] Greška`, error, { ...req.params, userId: actorId(req) });
+    if (error.statusCode) return flashAndRedirect(req, res, "error", error.message, url);
+    next(error);
+  }
+};
+
+export const deletePlan = remove("deleteClubPlan", `${BASE}/planovi`, async (req) => {
+  await clubService.deletePlan(req.params.planId);
+  await audit(req, "CLUB_PLAN_DELETED", "ClubPlan", req.params.planId);
+  return "Plan je obrisan.";
+});
+
+export const deleteCard = remove("deleteClubCard", BASE, async (req) => {
+  const card = await clubService.deleteCard(req.params.cardId);
+  await audit(req, "CLUB_CARD_DELETED", "ClubCard", req.params.cardId, { number: card.number });
+  return `Kartica ${card.number} je obrisana.`;
+});
+
+export async function editCardForm(req, res, next) {
+  try {
+    const { card } = await clubService.getCardDetail(req.params.cardId);
+    return renderForm(res, "Izmena kartice", prepareCardEditFormData(card));
+  } catch (error) {
+    logError("[editClubCardForm] Greška", error, { cardId: req.params.cardId });
+    if (error.statusCode === 404) return flashAndRedirect(req, res, "error", error.message, BASE);
+    next(error);
+  }
+}
+
+export async function updateCard(req, res, next) {
+  const { cardId } = req.params;
+  try {
+    if (req.validationErrors) {
+      const { card } = await clubService.getCardDetail(cardId);
+      return renderForm(res, "Izmena kartice", prepareCardEditFormData(card, req.body), req.validationErrors);
+    }
+    await clubService.updateCard(cardId, req.body);
+    await audit(req, "CLUB_CARD_UPDATED", "ClubCard", cardId, { status: req.body.status });
+    return flashAndRedirect(req, res, "success", "Kartica je sačuvana.", cardUrl(cardId));
+  } catch (error) {
+    logError("[updateClubCard] Greška", error, { cardId, userId: actorId(req) });
+    if (error.statusCode) return flashAndRedirect(req, res, "error", error.message, BASE);
     next(error);
   }
 }
