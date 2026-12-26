@@ -1,0 +1,11 @@
+{
+  "extends": "klub-clanarine",
+  "title": {
+    "sr": "Klub: planovi, članske kartice i uplate (telefon)",
+    "en": "Club: plans, membership cards and payments (phone)"
+  },
+  "intro": {
+    "sr": "Kako se pravi plan članarine, otvara kartica, evidentira uplata i dolazak i ispravlja greška. Snimljeno na telefonu (390x844).",
+    "en": "How to make a membership plan, open a card, record a payment and a visit, and fix a mistake. Recorded on a phone (390x844)."
+  }
+}

@@ -44,7 +44,7 @@ Every kind of content (service, package, product, blog post, category, tag, expe
 
 **One source of truth for the site address.** Static pages used to have a canonical without `www` while service pages had it with `www`, depending on which address the visitor arrived on, so search saw duplicate pages. Both paths now use `BUSINESS.siteUrl` (`business.config.js`), so the canonical always has the same address.
 
-**Static pages are edited from the admin panel.** For 13 pages (home, services, packages, shop, blog, our team, partners, contact, about, FAQ, privacy policy, terms, partner program) an admin changes the title, description and "do not index" without a code change. Only pages of enabled modules are shown.
+**Static pages are edited from the admin panel.** For 14 pages (home, services, packages, shop, blog, our team, partners, contact, about, FAQ, privacy policy, terms, partner program, club) an admin changes the title, description and "do not index" without a code change. Only pages of enabled modules are shown.
 
 ### `sitemap.xml` and `robots.txt`
 
@@ -89,7 +89,7 @@ The blog is the `blog` module and has three roles: regular content search engine
 
 ### Subscribing, consent and unsubscribing
 
-- A visitor subscribes through the form in the footer or through the JSON API, choosing **interests**: general (`general`), products (`products`) and partnership (`partnership`). A subscription with no choice gets `general`.
+- A visitor subscribes through the form in the footer or through the JSON API, choosing **interests**: general (`general`), products (`products`), partnership (`partnership`) and the club (`club`, shown in the form only when the module is on). A subscription with no choice gets `general`.
 - **Proof of consent.** `consentedAt` is written once, at the first subscription, and never overwritten. It is the durable answer to "when did this person first agree", the question a data-protection request would ask. `subscribedAt`, in contrast, changes on every re-subscription.
 - A repeat subscription **merges** interests rather than overwriting them, so adding "products" does not drop an earlier choice.
 - Every email contains an **unsubscribe link with a unique token** (`/newsletter/odjava/:token`). An unsubscribed person is not deleted but gets the status `unsubscribed`, so it is visible that they must not receive a campaign. Unsubscribing does not require signing in.

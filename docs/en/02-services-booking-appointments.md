@@ -9,7 +9,7 @@ A **Service** is a treatment the business offers (a type of massage, a facial, a
 Booking is a guided, three-step process:
 
 1. **Choose a variant** of the service the customer wants.
-2. **Choose a time slot** — either with a specific staff member, or letting the system pick the first available person qualified for that service.
+2. **Choose a time slot** — either with a specific staff member, or without choosing one (see below how such an appointment is assigned).
 3. **Confirm contact details**, and optionally apply a discount code at this point.
 
 Slot availability is calculated from each staff member's working hours, minus whatever appointments they already have booked, with a 30-minute buffer built in on both sides of each existing appointment so back-to-back bookings don't run into each other without any breathing room for cleanup or prep. This same calculation also accounts for any bookings that came in through SrediMe, an external booking marketplace the business also lists on — see `11-external-integrations.md` for how that sync works.
@@ -31,7 +31,7 @@ Every value below is edited in `/admin/sajt` (**Booking Policy** section), takes
 
 The notice is an instant comparison, so it does not depend on the time zone or on daylight-saving changes. The same check runs in two places - when the slot list is built and when the booking is written - so a stale open page or a hand-made request cannot book a slot that is too soon.
 
-When a customer doesn't request a specific staff member, the system assigns the first genuinely available person for that service at the moment of booking — checked at the exact instant the appointment is created, so two customers booking the same slot at the same time can't both succeed and end up double-booked. If more than one staff member is genuinely free, the appointment is deliberately left unassigned rather than picked arbitrarily, so an administrator makes that call instead.
+When a customer doesn't request a specific staff member, the system checks who is genuinely free for that service at the moment of booking and assigns the appointment only if that is exactly one person — checked at the exact instant the appointment is created, so two customers booking the same slot at the same time can't both succeed and end up double-booked. If more than one staff member is genuinely free, the appointment is deliberately left unassigned rather than picked arbitrarily, so an administrator makes that call instead.
 
 ## What a booking costs
 
@@ -98,7 +98,7 @@ These checks apply to **every actor, including the administrator**: they protect
 
 ## Staff-created appointments
 
-Besides a customer booking themselves through the public booking flow, an administrator (and an employee) can create an appointment directly from the admin panel (`/admin/termini/rucno-kreiranje`) — for walk-in customers who show up without a prior reservation, giveaway/contest prizes, and similar cases where the appointment isn't the result of the customer's own booking.
+Besides a customer booking themselves through the public booking flow, an administrator (and any role with admin-panel access and the right to manage appointments; the plain `employee` role does not have that access) can create an appointment directly from the admin panel (`/admin/termini/rucno-kreiranje`) — for walk-in customers who show up without a prior reservation, giveaway/contest prizes, and similar cases where the appointment isn't the result of the customer's own booking.
 
 This flow reuses exactly the same mechanics as public booking (the transactional availability, resource, and overlap checking, automatic/manual staff assignment) — the only differences are where the request comes from, and two additional options public booking doesn't have:
 
@@ -107,7 +107,7 @@ This flow reuses exactly the same mechanics as public booking (the transactional
 - **Existing customer or walk-in** — an admin can pick an existing registered customer (their contact info is pulled from their account automatically, unless explicitly typed over), or enter a new customer's details who has no account - in that case a guest account is created, exactly like a public guest booking.
 - Unlike public booking, staff-created appointments **allow a past date** (at the catalog price, from a package or with a manual price) - useful for logging something that already happened after the fact (e.g. a walk-in that's already been completed). The no-past rule and the minimum notice apply only to customers' self-service booking.
 - **Status is set immediately** (if the appointment has a therapist): a future appointment becomes "confirmed" and one that has already ended (end in the past) becomes "completed", with the usual consequences of "completed" (employee commission, package session consumed). An appointment whose therapist is still unassigned stays "pending".
-- **Notifications**: instead of a series of emails (received → confirmed …) there is one. The customer gets a "confirmed" email (the "Notify customer by email" option in the form, which is switched off automatically for past dates because a message about a treatment from two weeks ago only confuses). The therapist is notified about the new appointment, except when they entered it themselves or the appointment is already in the past. The admin gets nothing, since they entered it. Telegram and Google Calendar are not triggered for such appointments (the calendar is not filled for past ones either).
+- **Notifications**: instead of a series of emails (received → confirmed …) there is one. The customer gets a "confirmed" email (the "Notify customer by email" option in the form, which is switched off automatically for past dates because a message about a treatment from two weeks ago only confuses). The therapist is notified about the new appointment, except when they entered it themselves or the appointment is already in the past. The admin gets nothing, since they entered it. Telegram is not triggered for such appointments. A future appointment with an assigned therapist **is written to their Google Calendar**; past ones (entered afterwards) are not.
 - The date/time field is always interpreted as the local (Belgrade) wall-clock time the admin actually entered/picked, regardless of which timezone the server process itself runs in - the same rule scheduled blog posts follow (`zonedInputToUtcDate`, see `src/utils/date.time.util.js`).
 
 ## Pre-appointment reminders

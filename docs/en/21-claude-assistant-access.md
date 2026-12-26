@@ -19,12 +19,13 @@ Three independent layers; each of them has to let a request through.
 
 | Scope | Allowed | Forced |
 |---|---|---|
-| `blog` | reading posts, creating and editing a post, image upload (`/uploads/posts`, `/gallery`), reading, creating and editing categories and tags | `status = draft`, no scheduling. Editing a published post takes it off the site and back to draft |
-| `catalog` | reading, creating and editing services, packages and products; image and gallery upload; reading resources; reading, creating and editing categories and tags | `isActive = false`. Editing an active item takes it off the site until you activate it |
+| `blog` | reading posts, creating and editing a post, image and video upload (`/uploads/posts`, `/gallery`, `/video`), reading, creating and editing categories and tags | `status = draft`, no scheduling. Editing a published post takes it off the site and back to draft |
+| `catalog` | reading, creating and editing services, packages and products; image, gallery and video upload; reading resources; reading, creating and editing categories and tags | `isActive = false`. Editing an active item takes it off the site until you activate it |
 | `materials` | reading, uploading and editing materials (PDF, catalogs, brochures up to 25 MB) | `isActive = false` |
-| `site` | reading and editing site texts: home (hero and intro), about, FAQ, partnership program, why us, the intros for services, packages, shop, blog and team, the contact page and the **SEO titles and descriptions of pages** (`seo-stranica`) | **Nothing: the change is public immediately** (there is no draft). The old and new value stay in the audit log |
+| `newsletter` | reading email campaigns, creating and editing drafts (sending, deleting and subscribers are not available) | `status = draft`, no scheduling |
+| `site` | reading and editing site texts: home (hero and intro), about, FAQ, partnership program, why us, the intros for services, packages, shop, blog and team, the contact page, the club page (`klub`, only when the module is on) and the **SEO titles and descriptions of pages** (`seo-stranica`) | **Nothing: the change is public immediately** (there is no draft). The old and new value stay in the audit log |
 
-**Never, whatever the role:** legal pages (privacy policy, terms), deleting anything, publishing or changing a post's status, SEO fields of individual products, services and posts (the `/seo` routes), activation, creating or sending newsletters, coupons, users, roles, orders, appointments, payouts, contact messages, logs, reports, site settings and texts not listed in the table, creating other tokens. A token works only on `/api/v1/admin/*` (not on `/me`, `/employee`, `/partner` or the cart).
+**Never, whatever the role:** legal pages (privacy policy, terms), deleting anything, publishing or changing a post's status, SEO fields of individual products, services and posts (the `/seo` routes), activation, sending or deleting email campaigns, the subscriber list, coupons, users, roles, orders, appointments, payouts, contact messages, logs, reports, site settings and texts not listed in the table, creating other tokens. A token works only on `/api/v1/admin/*` (not on `/me`, `/employee`, `/partner` or the cart).
 
 Categories and tags: a new category or tag is created **inactive** (you activate it). Editing an existing one cannot change its active state, priority, domain or parent, so it is not taken off the site or moved in the structure; the other fields (name, description, content, SEO) change immediately and are visible in the audit log. Deleting is for the admin only. By default the assistant sees only active categories, and sees its own drafts when it asks for `?isActive=false`. Reading customers' personal data is not on the allowlist: text in fields that anyone on the internet can write must not reach the assistant as an instruction.
 
@@ -65,6 +66,6 @@ Review the drafts and publish or activate them: blog in `/admin/blog`, services,
 ## 8. Known limitations
 
 - Editing an active service, package or product takes it off the site until you restore it (by design: you confirm everything Claude touches). For a tiny fix that means a short outage; if that matters, make the fix yourself.
-- Site texts (`site` scope) have no draft: when Claude changes a text, it is public immediately. Legal pages, site settings, campaigns, coupons and the SEO fields of individual items are out of scope. Because the `site` scope includes the pages' SEO titles, grant it only when needed.
+- Site texts (`site` scope) have no draft: when Claude changes a text, it is public immediately. Legal pages, site settings, sending campaigns, coupons and the SEO fields of individual items are out of scope. Because the `site` scope includes the pages' SEO titles, grant it only when needed.
 - The limit counters live in process memory; a `pm2` restart clears them.
 - A token does not replace review: Claude can write wrong content, which is why things are drafts.

@@ -74,7 +74,8 @@ tar -xzf /var/backups/estatic-lab/2026-09-19/uploads.tar.gz -C "$UPLOAD_PUBLIC_P
 
 Restoring onto a different server (a fresh migration, not just recovering the same box) works the same way - the tarball's paths start at `images/...`/`videos/...`, not the original server's absolute path, so it drops cleanly into any `UPLOAD_PUBLIC_PATH`.
 
-## What's still missing (Phase 2, not built yet)
+## Offsite copies and restore test
 
-- **Offsite copies**: today, a backup living on the same disk as the database it backs up doesn't protect against that disk/server failing entirely. Syncing `BACKUP_DIR` to a second location (another machine, a mounted USB drive, `rclone` to Google Drive, etc.) is the natural next step, once Phase 1 has been observed running successfully for a few days.
-- **Restore drills**: nothing here has been exercised against a real production database yet (this doc's restore commands are correct MongoDB Database Tools usage, but "the commands are correct" and "we've actually done this once" are different levels of confidence) - worth doing a real restore-to-a-throwaway-database dry run before relying on this in an actual emergency.
+On 2026-12-25 a nightly upload of the backups to Google Drive through `rclone`, encrypted, was set up on production; Drive keeps 30 days and a failure sends a Telegram message. The upload script lives only on the server and is **not in this repository**, so a new server needs it set up again. Keep `.env` and the decryption passwords off the server.
+
+A restore test was done the same day: the database and `uploads` archives were downloaded from Drive and the database was restored into a temporary `mongod` without errors. The materials archive (`materials.tar.gz`) was not checked separately then. The test is worth repeating from time to time and after larger changes.

@@ -50,12 +50,14 @@ All jobs live in `src/jobs/scheduler.js`, run in the `CRON_TIMEZONE` time zone (
 | 00:45 / 00:50 on the 1st | Monthly log report / business report | always |
 | 01:00 Jan 1 / 01:05 Jan, Apr, Jul, Oct 1st / 01:15 Jan 1 | Yearly log report / quarterly business report / yearly business report | always |
 | every hour (:00) | Expired temporary-order cleanup | `shop` |
+| 01:45 daily | Missing-commission check (records what an event handler dropped) | `shop` or `booking` |
 | 02:00 daily | Commission grace-period sweep (`commission-grace-period-sweep`) | `shop` or `booking` |
 | 07:30 / 07:40 daily | Abandoned-cart reminder, stage 1 and 2 (stage 2 carries a coupon) | `shop` |
 | every 5 min | Publish scheduled blog posts | `blog` |
 | every 5 min | Send scheduled newsletter campaigns | always |
 | every 15 min | SrediMe busy-time sync | `booking` |
 | every 15 min | Appointment reminders (24 h and 4 h before) | `booking` |
+| every 15 min | Club event reminders (a day ahead) | `club` |
 | 08:00 / 19:00 daily | Employee morning / evening appointment digest | `employees` |
 
 The database backup is not in this table - it is a system cron (`17-backups.md`).

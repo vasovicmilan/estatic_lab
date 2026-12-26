@@ -1,0 +1,204 @@
+{
+  "title": {
+    "sr": "Klub: događaji, termini i prijave",
+    "en": "Club: events, terms and sign-ups"
+  },
+  "intro": {
+    "sr": "Od novog događaja sa slikom, preko termina i domaćina, do evidencije ko je došao i tekstova na strani kluba.",
+    "en": "From a new event with a picture, through terms and hosts, to marking who came and the club page texts."
+  },
+  "steps": {
+    "admin-dogadjaji-otvara-meni": {
+      "heading": {
+        "sr": "Meni „Klub“",
+        "en": "“Klub” menu"
+      },
+      "sr": "Otvaramo grupu „Klub“.",
+      "en": "We open the “Klub” group."
+    },
+    "admin-dogadjaji-bira-stavku": {
+      "heading": {
+        "sr": "Događaji",
+        "en": "Događaji"
+      },
+      "sr": "Biramo „Događaji“.",
+      "en": "We choose “Događaji”."
+    },
+    "admin-termini-otvara-meni": {
+      "heading": {
+        "sr": "Meni „Klub“",
+        "en": "“Klub” menu"
+      },
+      "sr": "Otvaramo grupu „Klub“.",
+      "en": "We open the “Klub” group."
+    },
+    "admin-termini-bira-stavku": {
+      "heading": {
+        "sr": "Termini kluba",
+        "en": "Termini kluba"
+      },
+      "sr": "Biramo „Termini kluba“.",
+      "en": "We choose “Termini kluba”."
+    },
+    "admin-strana-otvara-meni": {
+      "heading": {
+        "sr": "Meni „Klub“",
+        "en": "“Klub” menu"
+      },
+      "sr": "Otvaramo grupu „Klub“.",
+      "en": "We open the “Klub” group."
+    },
+    "admin-strana-bira-stavku": {
+      "heading": {
+        "sr": "Strana kluba",
+        "en": "Strana kluba"
+      },
+      "sr": "Biramo „Strana kluba“.",
+      "en": "We choose “Strana kluba”."
+    },
+    "dogadjaji-lista": {
+      "heading": {
+        "sr": "Događaji",
+        "en": "Events"
+      },
+      "sr": "Događaj je opis onoga što organizujemo. Termini su konkretni datumi.",
+      "en": "An event describes what we organise. Terms are the actual dates."
+    },
+    "dogadjaj-novi-klik-na-dodaj": {
+      "heading": {
+        "sr": "Novi događaj",
+        "en": "New event"
+      },
+      "sr": "{Kliknemo} „Novi događaj“.",
+      "en": "We {click} “Novi događaj”."
+    },
+    "dogadjaj-osnovno": {
+      "heading": {
+        "sr": "Naziv i tip",
+        "en": "Name and type"
+      },
+      "sr": "Redovni događaj troši dolazak sa kartice, a poseban ima svoju cenu. Biramo i ko sme da se prijavi.",
+      "en": "A regular event uses a visit from the card, a special one has its own price. We also choose who may sign up."
+    },
+    "dogadjaj-mesta-cena": {
+      "heading": {
+        "sr": "Trajanje, mesta, cena",
+        "en": "Duration, places, price"
+      },
+      "sr": "Upisujemo trajanje, broj mesta i cenu.",
+      "en": "We enter the duration, number of places and price."
+    },
+    "dogadjaj-opis-slika": {
+      "heading": {
+        "sr": "Opis i slika",
+        "en": "Description and picture"
+      },
+      "sr": "Kratak opis i naslovna slika se vide na strani kluba i pri deljenju linka.",
+      "en": "The short description and cover picture show on the club page and in shared links."
+    },
+    "dogadjaj-cuva": {
+      "heading": {
+        "sr": "Čuvanje",
+        "en": "Saving"
+      },
+      "sr": "Čuvamo i otvara se stranica događaja.",
+      "en": "We save and the event page opens."
+    },
+    "termin-forma": {
+      "heading": {
+        "sr": "Datum termina",
+        "en": "Term date"
+      },
+      "sr": "Upisujemo datum i vreme, a po potrebi i koliko nedelja zaredom.",
+      "en": "We enter the date and time and, if needed, for how many weeks in a row."
+    },
+    "termin-domacin": {
+      "heading": {
+        "sr": "Domaćini",
+        "en": "Hosts"
+      },
+      "sr": "Biramo domaćina i {kliknemo} „Dodaj“. Može ih biti više.",
+      "en": "We pick a host and {click} “Dodaj”. There can be several."
+    },
+    "termin-dodaje": {
+      "heading": {
+        "sr": "Dodavanje termina",
+        "en": "Adding the term"
+      },
+      "sr": "{Kliknemo} „Dodaj termin“.",
+      "en": "We {click} “Dodaj termin”."
+    },
+    "termin-otvara-prijave": {
+      "heading": {
+        "sr": "Spisak prijava",
+        "en": "Sign-up list"
+      },
+      "sr": "Dugme „Prijave“ otvara spisak za taj termin.",
+      "en": "The “Prijave” button opens the list for that term."
+    },
+    "termin-dodaje-clana": {
+      "heading": {
+        "sr": "Upis člana",
+        "en": "Adding a member"
+      },
+      "sr": "Člana upisujemo i sami, sa njegove kartice.",
+      "en": "We can add a member ourselves, from their card."
+    },
+    "termin-placanje": {
+      "heading": {
+        "sr": "Naplata",
+        "en": "Payment"
+      },
+      "sr": "Kod posebnog događaja se uz dolazak upisuje koliko je plaćeno i kako.",
+      "en": "For a special event we record how much was paid and how, together with attendance."
+    },
+    "termin-dosao": {
+      "heading": {
+        "sr": "Došao",
+        "en": "Attended"
+      },
+      "sr": "{Kliknemo} „Došao“.",
+      "en": "We {click} “Došao”."
+    },
+    "termin-ponisti": {
+      "heading": {
+        "sr": "Ispravka",
+        "en": "Fixing a mistake"
+      },
+      "sr": "Status se može poništiti, uz potvrdu.",
+      "en": "The status can be undone, after a confirmation."
+    },
+    "termin-otkazivanje": {
+      "heading": {
+        "sr": "Otkazivanje termina",
+        "en": "Cancelling a term"
+      },
+      "sr": "Ako se termin otkaže, svi prijavljeni dobijaju mejl.",
+      "en": "If the term is cancelled, everyone signed up gets an e-mail."
+    },
+    "termini-lista": {
+      "heading": {
+        "sr": "Svi termini",
+        "en": "All terms"
+      },
+      "sr": "Svi termini na jednom mestu, sa popunjenošću i domaćinima.",
+      "en": "All terms in one place, with how full they are and their hosts."
+    },
+    "strana-tekstovi": {
+      "heading": {
+        "sr": "Tekstovi strane kluba",
+        "en": "Club page texts"
+      },
+      "sr": "Naslov, uvod, koraci i pitanja na javnoj strani menjaju se ovde.",
+      "en": "The title, introduction, steps and questions of the public page are edited here."
+    },
+    "strana-kategorije": {
+      "heading": {
+        "sr": "Objave na strani",
+        "en": "Posts on the page"
+      },
+      "sr": "Ovde se bira iz kojih kategorija bloga se prikazuju objave na dnu strane.",
+      "en": "Here we choose which blog categories supply the posts at the bottom of the page."
+    }
+  }
+}

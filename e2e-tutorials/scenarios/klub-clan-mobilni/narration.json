@@ -1,0 +1,11 @@
+{
+  "extends": "klub-clan",
+  "title": {
+    "sr": "Moj klub: kartica, dolasci i prijave (telefon)",
+    "en": "My club: card, visits and sign-ups (phone)"
+  },
+  "intro": {
+    "sr": "Šta član vidi na svom nalogu: preostale dolaske, uplate i istoriju, i kako se jednim klikom prijavljuje na termin. Snimljeno na telefonu (390x844).",
+    "en": "What a member sees in the account: visits left, payments and history, and how to sign up for a term with one click. Recorded on a phone (390x844)."
+  }
+}

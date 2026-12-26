@@ -43,7 +43,7 @@ e2e-tutorials/
 ## Brend i moduli (svaka instalacija je za sebe)
 
 - **`brand.json`** - brend ove instalacije za pipeline: naziv, boje korica (poster) videa i tekstovi koji se kucaju u formulare tokom snimanja. Nijedan skript ni tok ne sme da ima ugrađen naziv firme ili boju - menja se samo ovaj fajl.
-- **`audience.json` -> `modules`** - uz svaki scenario može da se upiše modul sajta o kome je uputstvo (`booking`, `shop`, `blog`, `partners`, `coupons`, ...; više njih odvojeno sa `|` znači "bilo koji"). Snimaju se i objavljuju **svi** scenariji, a aplikacija (`tutorial-video.service.js`) **prikazuje i šalje samo** uputstva čiji je modul uključen u `ENABLED_MODULES` te instalacije. Scenario bez unosa u `modules` vidi se uvek. Direktan link na video isključenog modula daje 404.
+- **`audience.json` -> `modules`** - uz svaki scenario može da se upiše modul sajta o kome je uputstvo (`booking`, `shop`, `blog`, `partners`, `coupons`, `club`, ...; više njih odvojeno sa `|` znači "bilo koji"). Snimaju se i objavljuju **svi** scenariji, a aplikacija (`tutorial-video.service.js`) **prikazuje i šalje samo** uputstva čiji je modul uključen u `ENABLED_MODULES` te instalacije. Scenario bez unosa u `modules` vidi se uvek. Direktan link na video isključenog modula daje 404.
 - Snimanje se uvek radi sa svim modulima (`.env.test` ima `ENABLED_MODULES=blog,shop,booking`), bez obzira na to šta je uključeno na produkciji.
 
 ## Titlovi i spojen video
@@ -170,7 +170,7 @@ To su, redom, ovi koraci (svaki se može pokrenuti i zasebno):
 
 Koraci 6 puni folder `storage/tutorials` (ili `TUTORIALS_DIR` iz `.env`, isti folder čita i aplikacija). Folder je **namerno van `src/public`**: `express.static` bi svaki fajl dao svakome ko pogodi adresu. Zato se videi šalju samo kroz rute `/uputstva/video/...` i `/uputstva/poster/...` koje za svaki fajl proveravaju ko gleda (`src/services/tutorial-video.service.js`).
 
-Ko šta vidi određuje `e2e-tutorials/audience.json` (ime scenarija -> `public | user | partner | employee | admin`):
+Ko šta vidi određuje `e2e-tutorials/audience.json` (ime scenarija -> `public | user | partner | employee | trainer | admin`):
 
 | Posetilac | Vidi |
 |-----------|------|
@@ -178,6 +178,7 @@ Ko šta vidi određuje `e2e-tutorials/audience.json` (ime scenarija -> `public |
 | prijavljen korisnik | `public` + `user` |
 | partner | `public` + `user` + `partner` |
 | zaposleni | `public` + `user` + `employee` |
+| trener kluba | `public` + `user` + `trainer` (dozvola `manage_club_schedule`) |
 | administrator (`access_admin_panel`) | sve |
 
 Scenario koji nije naveden u `audience.json` objavi se kao `admin` (najstrože) uz upozorenje. Novi scenario = jedan red u tom fajlu. Na produkciji `TUTORIALS_DIR` treba da pokazuje na trajni disk koji preživljava deploy; videe generišeš lokalno i preneseš taj folder.
@@ -315,3 +316,7 @@ Svi primaju `mobile` i na telefonu sami otvore burger meni (korak `nav-otvara-me
 `manifest.json` i `screenshots/` su generisani i **ignorisani u git-u** (dodato u
 `.gitignore`). `generated/*.md` se **committuje** - to je isporučeni tutorijal.
 `scenario.spec.js` i `narration.json` se committuju kao izvor.
+
+## Klub (`klub-*`)
+
+Pet priča, svaka i za telefon: `klub-posetilac`, `klub-clan`, `klub-trener`, `klub-clanarine`, `klub-dogadjaji`. Demo podatke pravi `flows/klub.seed.js` kroz prave servise, i pri svakom snimanju kreće od praznog kluba, pa redosled scenarija nije bitan. Slike kluba su `fixtures/images/klub-*.jpg`; crtaju se komandom `node e2e-tutorials/scripts/build-demo-images.mjs klub-`. Ime u uglu snimka bira scenario (`tutorialActor`).

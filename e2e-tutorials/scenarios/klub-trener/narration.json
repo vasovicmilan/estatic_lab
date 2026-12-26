@@ -1,0 +1,164 @@
+{
+  "title": {
+    "sr": "Trener kluba: nove kartice, termini i dolasci",
+    "en": "Club trainer: new cards, terms and attendance"
+  },
+  "intro": {
+    "sr": "Trener sam otvara karticu novom gostu, evidentira članarinu, dodaje svoje termine i beleži ko je došao.",
+    "en": "The trainer opens a card for a new guest, records the membership, adds their own terms and marks who came."
+  },
+  "steps": {
+    "trener-klub-otvara-meni": {
+      "heading": {
+        "sr": "Meni naloga",
+        "en": "Account menu"
+      },
+      "sr": "Otvaramo meni svog naloga.",
+      "en": "We open our account menu."
+    },
+    "trener-klub-bira-stavku": {
+      "heading": {
+        "sr": "Moj klub",
+        "en": "Moj klub"
+      },
+      "sr": "Biramo „Moj klub“.",
+      "en": "We choose “Moj klub”."
+    },
+    "trener-dugmad": {
+      "heading": {
+        "sr": "Alati trenera",
+        "en": "Trainer tools"
+      },
+      "sr": "Trener ovde ima tri dugmeta: svoje termine, svoje članove i novu karticu.",
+      "en": "Here the trainer has three buttons: own terms, own members and a new card."
+    },
+    "trener-nova-kartica": {
+      "heading": {
+        "sr": "Nova kartica",
+        "en": "New card"
+      },
+      "sr": "{Kliknemo} „Nova članska kartica“.",
+      "en": "We {click} “Nova članska kartica”."
+    },
+    "trener-kartica-podaci": {
+      "heading": {
+        "sr": "Podaci o gostu",
+        "en": "Guest details"
+      },
+      "sr": "Upisujemo email, ime, prezime i telefon. Ako nalog ne postoji, pravi se sam i gost dobija mejl da postavi lozinku.",
+      "en": "We enter e-mail, name, surname and phone. If there is no account, it is created and the guest gets an e-mail to set a password."
+    },
+    "trener-kartica-doveo": {
+      "heading": {
+        "sr": "Ko ga je doveo",
+        "en": "Who brought them"
+      },
+      "sr": "Obavezno se beleži ko je doveo gosta: trener, neko iz tima, partner ili član.",
+      "en": "Who brought the guest is always recorded: the trainer, someone on the team, a partner or a member."
+    },
+    "trener-kartica-clanarina": {
+      "heading": {
+        "sr": "Članarina i uplata",
+        "en": "Plan and payment"
+      },
+      "sr": "Ako je gost već platio, biramo članarinu i način uplate. Može i bez uplate.",
+      "en": "If the guest has already paid, we choose the plan and payment method. It can also be left without a payment."
+    },
+    "trener-kartica-cuva": {
+      "heading": {
+        "sr": "Čuvanje",
+        "en": "Saving"
+      },
+      "sr": "{Kliknemo} „Napravi karticu“.",
+      "en": "We {click} “Napravi karticu”."
+    },
+    "trener-clanovi": {
+      "heading": {
+        "sr": "Moji članovi",
+        "en": "My members"
+      },
+      "sr": "Nova kartica je na spisku, sa brojem preostalih dolazaka i rokom.",
+      "en": "The new card is on the list, with the visits left and the expiry."
+    },
+    "trener-obnova": {
+      "heading": {
+        "sr": "Obnova članarine",
+        "en": "Renewing"
+      },
+      "sr": "Kad istekne, nova članarina se evidentira ovde, sa potvrdom.",
+      "en": "When it runs out, a new membership is recorded here, after a confirmation."
+    },
+    "trener-tab-klub": {
+      "heading": {
+        "sr": "Nazad na klub",
+        "en": "Back to the club"
+      },
+      "sr": "Karticom „Moj klub“ se vraćamo.",
+      "en": "The “Moj klub” tab takes us back."
+    },
+    "trener-termini": {
+      "heading": {
+        "sr": "Moji termini",
+        "en": "My terms"
+      },
+      "sr": "Otvaramo „Moji termini kluba“.",
+      "en": "We open “Moji termini kluba”."
+    },
+    "trener-novi-termin": {
+      "heading": {
+        "sr": "Novi termin",
+        "en": "New term"
+      },
+      "sr": "Biramo događaj, datum i vreme i koliko nedelja zaredom da se ponovi.",
+      "en": "We choose the event, date and time, and for how many weeks in a row to repeat it."
+    },
+    "trener-termin-dodaje": {
+      "heading": {
+        "sr": "Dodavanje termina",
+        "en": "Adding terms"
+      },
+      "sr": "{Kliknemo} „Dodaj“ i sva tri termina su upisana, sa trenerom kao domaćinom.",
+      "en": "We {click} “Dodaj” and all three terms are saved, with the trainer as host."
+    },
+    "trener-otvara-termin": {
+      "heading": {
+        "sr": "Otvaranje termina",
+        "en": "Opening a term"
+      },
+      "sr": "Otvaramo prvi termin da vidimo prijave.",
+      "en": "We open the first term to see the sign-ups."
+    },
+    "trener-dodaje-clana": {
+      "heading": {
+        "sr": "Dodavanje člana",
+        "en": "Adding a member"
+      },
+      "sr": "Člana koji se javio telefonom trener sam upisuje na spisak.",
+      "en": "A member who called is added to the list by the trainer."
+    },
+    "trener-dosao": {
+      "heading": {
+        "sr": "Došao",
+        "en": "Attended"
+      },
+      "sr": "Na vratima {kliknemo} „Došao“ i dolazak se skida sa kartice.",
+      "en": "At the door we {click} “Došao” and the visit is taken from the card."
+    },
+    "trener-ponisti": {
+      "heading": {
+        "sr": "Ispravka",
+        "en": "Fixing a mistake"
+      },
+      "sr": "Pogrešan klik se vraća dugmetom „Poništi“.",
+      "en": "A wrong click is undone with “Poništi”."
+    },
+    "trener-ponisti-potvrda": {
+      "heading": {
+        "sr": "Potvrda",
+        "en": "Confirming"
+      },
+      "sr": "Posle potvrde dolazak se vraća na karticu.",
+      "en": "After confirming, the visit returns to the card."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # 22. Otpornost na botnet napade i nepotrebne sesije
 
-Nastalo posle incidenta 25.11.2026 (sajt nedostupan oko 5 h, vidi izveštaj o incidentu). Cloudflare je zaustavio 96,5% napada, ali je ostatak išao pravo na aplikaciju koja je za svaki zahtev pravila sesiju u MongoDB-u. Ovo je spisak onoga što je u kodu promenjeno i kako to proveriti.
+Nastalo posle incidenta 25.11.2026 (sajt nedostupan oko 5 h). Cloudflare je zaustavio 96,5% napada, ali je ostatak išao pravo na aplikaciju koja je za svaki zahtev pravila sesiju u MongoDB-u. Ovo je spisak onoga što je u kodu promenjeno i kako to proveriti.
 
 ## Šta je promenjeno
 

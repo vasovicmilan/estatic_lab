@@ -72,6 +72,8 @@ system refuses the delete and states exactly why, instead of silently
 | **Role** | flagged as default (`isDefault`) | - |
 | **Role** | is a reserved name (`admin`/`employee`/`user`) | "used by name in multiple places in the system" |
 | **Campaign** | it's already been sent | - |
+| **Wheel** | it is the default one (`/tocak`) or has at least one contact | Switch it off instead |
+| **Wheel prize** | it is the fallback one or has already been awarded | Switch it off instead |
 
 **Package is the strictest of all** - unlike a Service (whose Appointment
 carries its own snapshot of name/price/duration, so it survives the service
@@ -111,9 +113,7 @@ committed** - not even the delete itself.
 An important distinction from **Tag**: Category has structure (Tier 0 above)
 and can still be blocked if it has children, while Tag **has no hierarchy**
 and **never blocks** - it always deletes and quietly removes itself from
-everything referencing it. That's exactly what we relied on earlier when
-merging 7 duplicate blog tags - safe by construction, since the system cleans
-the reference itself, no risk of a "forgotten" reference.
+everything referencing it.
 
 ---
 
@@ -130,7 +130,7 @@ exists).
 | `Employee.expert` | ...an **Expert** | `employee.mapper.js`: `if (!employee.expert) return null` |
 | `Product.relatedPosts[]`, `Service.relatedPosts[]` | ...a **Post** | `product.mapper.js`: `.filter((p) => p && typeof p === "object" && p.title)` - a deleted post is quietly dropped from the related-posts list |
 | `Expert.services[]` | ...a **Service** | `expert.mapper.js`: `.filter((svc) => svc && typeof svc === "object" && svc.name)` - same pattern |
-| `Testimonial.service`, `Testimonial.product` | ...a **Service** or **Product** | `testimonial.mapper.js`: `if (!testimonial.service) return null` - the testimonial stays, just without that link |
+| `Testimonial.service`, `Testimonial.product`, `Testimonial.package` | ...a **Service**, **Product** or **Package** | `testimonial.mapper.js`: `if (!testimonial.service) return null` - the testimonial stays, just without that link |
 
 This is NOT an oversight - I checked every one of these cases directly in the
 mapper layer, and every single one has an explicit null-safe fallback. The
@@ -197,14 +197,18 @@ for financial/tax reasons).
 | User | - | ✅ orders/appointments/packages/links | - | - |
 | Resource | - | ✅ used by a Service | - | - |
 | Role | - | ✅ default/reserved name | - | - |
+| Wheel / wheel prize | - | ✅ contacts, awards | ✅ the wheel's prizes | - |
+| Material | - | - | ✅ the file on disk | - |
 | Campaign | - | ✅ already sent | - | - |
 | Appointment | - | - | (side effect: releases session + deletes Calendar event) | - |
 | Coupon | - | - | - | ✅ Order/Appointment/PackagePurchase/TemporaryOrder |
 | Expert | - | - | - | ✅ Employee.expert |
 | Post | - | - | - | ✅ Product/Service.relatedPosts |
 | Service (as Tier-3 target) | - | - | - | ✅ Expert.services[] |
-| Service/Product (as Tier-3 target) | - | - | - | ✅ Testimonial.service / Testimonial.product |
+| Service/Product/Package (as Tier-3 target) | - | - | - | ✅ Testimonial.service / .product / .package |
 | Testimonial, BusinessPartner, Subscriber, PackagePurchase, TemporaryOrder | - | - | - | (no references - plain delete) |
+
+Vouchers are never deleted, only cancelled.
 
 ---
 

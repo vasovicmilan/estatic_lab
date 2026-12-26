@@ -8,6 +8,9 @@ import { VIDEO_SIZE } from "./e2e-tutorials/scripts/tutorial.fixture.js";
 dotenv.config({ path: ".env.test" });
 // seed helpers (test/e2e/helpers) use readable names and demo pictures in tutorial runs
 process.env.TUTORIAL_DEMO = "1";
+// Videos are recorded with every module on (the app later hides those a site does not use). Set here, not in
+// .env.test: the unit tests run on the installation default. Both the web server and the specs inherit it.
+process.env.ENABLED_MODULES = process.env.TUTORIAL_MODULES || "blog,shop,booking,club";
 
 const PORT = process.env.E2E_TUTORIAL_PORT || 4200;
 const BASE_URL = `http://localhost:${PORT}`;

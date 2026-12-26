@@ -1,0 +1,124 @@
+{
+  "title": {
+    "sr": "Moj klub: kartica, dolasci i prijave",
+    "en": "My club: card, visits and sign-ups"
+  },
+  "intro": {
+    "sr": "Šta član vidi na svom nalogu: preostale dolaske, uplate i istoriju, i kako se jednim klikom prijavljuje na termin.",
+    "en": "What a member sees in the account: visits left, payments and history, and how to sign up for a term with one click."
+  },
+  "steps": {
+    "clan-klub-otvara-meni": {
+      "heading": {
+        "sr": "Meni naloga",
+        "en": "Account menu"
+      },
+      "sr": "Otvaramo meni svog naloga.",
+      "en": "We open our account menu."
+    },
+    "clan-klub-bira-stavku": {
+      "heading": {
+        "sr": "Moj klub",
+        "en": "Moj klub"
+      },
+      "sr": "Biramo „Moj klub“.",
+      "en": "We choose “Moj klub”."
+    },
+    "clan-povratak-otvara-meni": {
+      "heading": {
+        "sr": "Meni naloga",
+        "en": "Account menu"
+      },
+      "sr": "Otvaramo meni svog naloga.",
+      "en": "We open our account menu."
+    },
+    "clan-povratak-bira-stavku": {
+      "heading": {
+        "sr": "Moj klub",
+        "en": "Moj klub"
+      },
+      "sr": "Biramo „Moj klub“.",
+      "en": "We choose “Moj klub”."
+    },
+    "clan-kartica": {
+      "heading": {
+        "sr": "Članska kartica",
+        "en": "Membership card"
+      },
+      "sr": "Veliki broj pokazuje koliko je dolazaka ostalo na kartici.",
+      "en": "The large number shows how many visits are left on the card."
+    },
+    "clan-clanarina": {
+      "heading": {
+        "sr": "Članarina",
+        "en": "Membership plan"
+      },
+      "sr": "Iznad kartice je ponuda članarine sa cenom i opisom.",
+      "en": "Above the card is the membership offer with its price and description."
+    },
+    "clan-uplate": {
+      "heading": {
+        "sr": "Uplate",
+        "en": "Payments"
+      },
+      "sr": "Spisak uplata: plan, datum, rok važenja i koliko je iskorišćeno.",
+      "en": "The list of payments: plan, date, expiry and how much was used."
+    },
+    "clan-dolasci": {
+      "heading": {
+        "sr": "Dolasci",
+        "en": "Visits"
+      },
+      "sr": "Istorija dolazaka po datumima.",
+      "en": "The history of visits by date."
+    },
+    "clan-termini-link": {
+      "heading": {
+        "sr": "Sledeći termini",
+        "en": "Next terms"
+      },
+      "sr": "{Kliknemo} „Pogledaj sledeće termine“.",
+      "en": "We {click} “Pogledaj sledeće termine”."
+    },
+    "clan-bira-termin": {
+      "heading": {
+        "sr": "Izbor termina",
+        "en": "Choosing a term"
+      },
+      "sr": "Biramo doručak iz spiska termina.",
+      "en": "We pick a breakfast from the list of terms."
+    },
+    "clan-prijava": {
+      "heading": {
+        "sr": "Prijava jednim klikom",
+        "en": "One-click sign-up"
+      },
+      "sr": "Pošto smo prijavljeni, dovoljan je jedan klik. Dolazak se skida sa kartice tek kad dođemo.",
+      "en": "Because we are logged in, one click is enough. A visit is taken from the card only when we attend."
+    },
+    "clan-moje-prijave": {
+      "heading": {
+        "sr": "Moje prijave",
+        "en": "My sign-ups"
+      },
+      "sr": "Novi termin se odmah vidi među prijavama.",
+      "en": "The new term appears among the sign-ups right away."
+    },
+    "clan-otkazi": {
+      "heading": {
+        "sr": "Otkazivanje",
+        "en": "Cancelling"
+      },
+      "sr": "Ako ne možemo da dođemo, {kliknemo} „Otkaži“. Sajt traži potvrdu.",
+      "en": "If we cannot come, we {click} “Otkaži”. The site asks for confirmation."
+    },
+    "clan-otkazi-potvrda": {
+      "heading": {
+        "sr": "Potvrda",
+        "en": "Confirming"
+      },
+      "sr": "Potvrđujemo i prijava nestaje sa spiska.",
+      "en": "We confirm and the sign-up leaves the list."
+    }
+  }
+}

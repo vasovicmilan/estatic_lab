@@ -48,7 +48,7 @@ Podrazumevana podešavanja (procenat, vrednost, kod) se mogu promeniti u svakom 
 
 ## Kupon za napuštenu korpu
 
-Drugi podsetnik za napuštenu korpu (vidi `10-logovi-i-revizija.md`) nosi kod **VRATISE10** (10% popusta). Kupon se pravi automatski, lenjo, pri prvom slanju (`ensureCartAbandonmentCoupon`). Zajednički je za sve korisnike, `maxUsesPerUser` je 1, a pošto ima i blok `productDiscount`, važi i za artikle iz prodavnice, ne samo za usluge i pakete. Kod i procenat su u `src/config/marketing.config.js`.
+Drugi podsetnik za napuštenu korpu (vidi `18-marketing-seo-blog-newsletter.md`) nosi kod **VRATISE10** (10% popusta). Kupon se pravi automatski, lenjo, pri prvom slanju (`ensureCartAbandonmentCoupon`). Zajednički je za sve korisnike, `maxUsesPerUser` je 1, a pošto ima i blok `productDiscount`, važi i za artikle iz prodavnice, ne samo za usluge i pakete. Kod i procenat su u `src/config/marketing.config.js`.
 
 ## Kod zaposlenog na vizitki
 

@@ -1,0 +1,11 @@
+{
+  "extends": "klub-trener",
+  "title": {
+    "sr": "Trener kluba: nove kartice, termini i dolasci (telefon)",
+    "en": "Club trainer: new cards, terms and attendance (phone)"
+  },
+  "intro": {
+    "sr": "Trener sam otvara karticu novom gostu, evidentira članarinu, dodaje svoje termine i beleži ko je došao. Snimljeno na telefonu (390x844).",
+    "en": "The trainer opens a card for a new guest, records the membership, adds their own terms and marks who came. Recorded on a phone (390x844)."
+  }
+}

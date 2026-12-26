@@ -1,0 +1,11 @@
+{
+  "extends": "klub-dogadjaji",
+  "title": {
+    "sr": "Klub: događaji, termini i prijave (telefon)",
+    "en": "Club: events, terms and sign-ups (phone)"
+  },
+  "intro": {
+    "sr": "Od novog događaja sa slikom, preko termina i domaćina, do evidencije ko je došao i tekstova na strani kluba. Snimljeno na telefonu (390x844).",
+    "en": "From a new event with a picture, through terms and hosts, to marking who came and the club page texts. Recorded on a phone (390x844)."
+  }
+}

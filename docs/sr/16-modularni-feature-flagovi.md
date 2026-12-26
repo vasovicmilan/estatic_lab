@@ -14,13 +14,15 @@ ENABLED_MODULES=blog,shop,booking   # bilo koja kombinacija, uključujući samo 
 
 Svaka kombinacija je validna, uključujući samo jedan modul. Četvrti modul, `club`, nije uključen dok se ne navede (videti kraj dokumenta); tri iznad su podrazumevana. Nepoznata vrednost u listi ruši server odmah pri startu, sa jasnom greškom (`src/config/features.config.js`) — bolje da se ne podigne nego da tiho radi pogrešno.
 
-Tri **izvedena** flag-a se ne podešavaju direktno, računaju se iz osnovna tri:
+Pet **izvedenih** flag-ova se ne podešava direktno, računaju se iz osnovnih modula:
 
 | Flag | Uključen kada | Zašto |
 |---|---|---|
 | `coupons` | `shop` ILI `booking` | Kupon nema smisla bez bar jednog kanala na koji se primenjuje; postoji čim postoji bilo koji od ta dva |
 | `partners` (afilijativni/referalni program, `/moj-partner-nalog`) | `shop` ILI `booking` | Partner zarađuje proviziju na porudžbine i/ili termine — treba mu bar jedno od to dvoje da bi imao smisla |
 | `employees` (`/moj-nalog`) | `booking` | Zaposleni ispunjava termine — nema koncept zaposlenog bez booking-a |
+| `vouchers` (poklon vaučeri) | `booking` | Vaučer se troši na termine i pakete; kuponi za prodavnicu rade i bez njega |
+| `team` (`/nas-tim`, eksperti) | `booking` | „Naš tim“ predstavlja ljude koji izvode usluge; samoj prodavnici ili blogu ne treba |
 
 Paketi (`/paketi`) se odnose isključivo na usluge (potvrđeno), pa su deo `booking` modula, nemaju sopstveni flag.
 
@@ -40,10 +42,10 @@ Dva oblika, u zavisnosti od toga da li fajl služi jednom modulu ili više:
 ## Šta JE gejtovano danas
 
 **Navigacija i sadržaj** (`src/views/includes/navigation.ejs`, `home.ejs`):
-- Javni nav — linkovi ka Uslugama/Paketima (booking), Prodavnici (shop), Blogu (blog), Partnerskom programu (partners) se sakrivaju; "Naš tim" ostaje uvek vidljiv (Expert, namerno nezavisan)
+- Javni nav — linkovi ka Uslugama/Paketima (booking), Prodavnici (shop), Blogu (blog), Partnerskom programu (partners) i "Naš tim" (team) se sakrivaju
 - Dugme "Zakažite termin" → booking; ikonica korpe → shop
 - Account dropdown (desktop i mobilni) — "Moji termini" → booking; "Moje porudžbine"/"Moje adrese"/"Korpa" → shop
-- Admin bočni meni — data-driven (`adminNavGroups`), svaka stavka ima opciono `feature` polje; stavka bez njega je uvek vidljiva (opšti sadržaj — role, kategorije/tagovi, korisnici, eksperti, newsletter, itd.). Prazna grupa (npr. "Zakazivanje" kad je booking isključen) se ne prikazuje uopšte. "Isplate" je vidljivo čim postoji bar jedna od (zaposleni, partneri), pošto pokriva proviziju za oboje
+- Admin bočni meni — data-driven (`adminNavGroups`), svaka stavka ima opciono `feature` polje; stavka bez njega je uvek vidljiva (opšti sadržaj — role, kategorije/tagovi, korisnici, newsletter, itd.). Prazna grupa (npr. "Zakazivanje" kad je booking isključen) se ne prikazuje uopšte. "Isplate" je vidljivo čim postoji bar jedna od (zaposleni, partneri), pošto pokriva proviziju za oboje
 - Početna strana (`index.service.js`'s `getLandingPageData()`) — za isključen modul se **ni ne šalje upit ka bazi** (ne samo sakrije rezultat); `home.ejs` već proverava `data.X.length > 0` po sekciji, pa prazan rezultat automatski uklanja tu sekciju bez ijedne izmene template-a
 - Footer (`footer.ejs`) — isti moduli-specifični linkovi sakriveni kao u header nav-u
 - Sitemap (`sitemap.service.js`) — i statični unosi za landing stranice (`/usluge`, `/prodavnica`, `/blog`) i pojedinačni unosi (usluge/proizvodi/postovi, plus njihove kategorije/tagovi) se preskaču za isključen modul — ovo pokriva i klijenta koji je ranije imao uključen modul: stari zapisi u bazi ne ostavljaju mrtve, 404 unose u sitemap-u
@@ -55,7 +57,8 @@ Web strana (`web.routes.js`), na nivou mount-a — svaki router je jedna nadlež
 - `/prodavnica`, `/korpa` → `shop`
 - `/kupon/*` → `coupons`
 - `/moj-partner-nalog`, `/partnerski-program` → `partners`
-- `/nas-tim` **namerno NIJE gejtovano** — to je Expert (javni "naš tim" profil), namerno nezavisan od booking-a (videti `expert.model.js`-ov sopstveni komentar: radi i bez ijednog naloga za prijavu iza sebe)
+- `/nas-tim` → `team`
+- `/klub-zdrav-dorucak` (i preusmerenje sa `/klub`) → `club`
 
 API v1 (`index.routes.js`), na nivou mount-a tamo gde je fajl već jednonadležan:
 - `/api/v1/booking` → `booking`
@@ -66,11 +69,11 @@ API v1 (`index.routes.js`), na nivou mount-a tamo gde je fajl već jednonadleža
 - `/api/v1/admin/orders`, `/api/v1/cart` → `shop`
 
 API v1, **po pojedinačnoj ruti** unutar fajlova koji mešaju module:
-- `catalog.routes.js` (javni) — `/services`, `/packages` → `booking`; `/products` → `shop`; `/blog/posts` → `blog`; `/team`, `/business-partners` NISU gejtovani (Expert i saradnici, oba namerno nezavisna)
+- `catalog.routes.js` (javni) — `/services`, `/packages` → `booking`; `/products` → `shop`; `/blog/posts` → `blog`; `/team`, `/team/intro`, `/team/:slug` → `team`; `/business-partners` NIJE gejtovan (saradnici su namerno nezavisni)
 - `admin-catalog.routes.js` — usluge/pakete → `booking`, proizvodi → `shop`
 - `admin-marketing.routes.js` — postovi → `blog`, kuponi → `coupons`; newsletter/testimonijali/saradnici/kontakt/kampanje NISU gejtovani (opšti marketing sadržaj, ne vezan ni za jedan modul)
 - `admin-taxonomy.routes.js` — resursi → `booking`; role/kategorije/tagovi NISU gejtovani (role postoje uvek, kategorije/tagovi su polimorfni preko domena)
-- `admin-people.routes.js` — zaposleni → `employees`, partneri → `partners`; korisnici i eksperti NISU gejtovani (korisnici su opšti, eksperti su namerno nezavisni od booking-a, isto kao `/nas-tim`)
+- `admin-people.routes.js` — zaposleni → `employees`, partneri → `partners`; eksperti → `team`; korisnici NISU gejtovani
 - `admin-uploads.routes.js` — gejtovano po `:type` iz URL-a: `services`/`packages` → `booking`, `products` → `shop`, `posts` → `blog`, `partners` → `partners`; ostali tipovi NISU gejtovani
 
 ## Nova klijentska instanca (npr. samo prodavnica + blog): `WHITE_LABEL=true`

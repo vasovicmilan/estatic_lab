@@ -9,7 +9,7 @@
 Zakazivanje je vođen proces u tri koraka:
 
 1. **Izbor varijante** usluge koju klijent želi.
-2. **Izbor termina** — bilo sa konkretnim zaposlenim, ili prepuštajući sistemu da izabere prvog dostupnog kvalifikovanog za tu uslugu.
+2. **Izbor termina** — bilo sa konkretnim zaposlenim, ili bez izbora (kako se takav termin dodeljuje, videti niže).
 3. **Potvrda kontakt podataka**, i opciono primena koda za popust u ovom trenutku.
 
 Dostupnost termina se računa na osnovu radnog vremena svakog zaposlenog, umanjeno za termine koje već ima zakazane, sa ugrađenim razmakom od 30 minuta sa obe strane svakog postojećeg termina, tako da zakazivanja jedno za drugim ne kolidiraju bez prostora za pripremu ili čišćenje. Isti ovaj proračun uzima u obzir i termine koji stižu preko SrediMe-a, eksterne pijace za zakazivanje na kojoj je poslovanje takođe prisutno — pogledajte `11-eksterne-integracije.md` za detalje te sinhronizacije.
@@ -31,7 +31,7 @@ Sve vrednosti ispod se menjaju u `/admin/sajt` (sekcija **Politika zakazivanja**
 
 Minimalna najava je računanje sa trenutkom (instant), pa ne zavisi od vremenske zone ni od prelaska na letnje/zimsko računanje vremena. Ista provera se radi na dva mesta — pri izradi liste slobodnih termina i pri samom upisu — da stara otvorena stranica ili ručno sastavljen zahtev ne bi mogli da zakažu prekasan termin.
 
-Kada klijent ne zahteva konkretnog zaposlenog, sistem dodeljuje prvu zaista dostupnu osobu za tu uslugu u trenutku zakazivanja — proveravano u tačnom trenutku kreiranja termina, tako da dva klijenta koja zakazuju isti termin u isto vreme ne mogu oba uspeti i završiti sa duplim zakazivanjem. Ako je dostupno više od jednog zaposlenog, termin se namerno ostavlja nedodeljen umesto da se nasumično bira, tako da tu odluku donosi administrator.
+Kada klijent ne zahteva konkretnog zaposlenog, sistem proverava ko je za tu uslugu zaista slobodan u trenutku zakazivanja i dodeljuje termin samo ako je to tačno jedna osoba — proveravano u tačnom trenutku kreiranja termina, tako da dva klijenta koja zakazuju isti termin u isto vreme ne mogu oba uspeti i završiti sa duplim zakazivanjem. Ako je dostupno više od jednog zaposlenog, termin se namerno ostavlja nedodeljen umesto da se nasumično bira, tako da tu odluku donosi administrator.
 
 ## Šta zakazivanje košta
 
@@ -98,7 +98,7 @@ Ove provere važe za **sve aktere, uključujući administratora**: štite isprav
 
 ## Ručno kreiranje termina od strane osoblja
 
-Osim što klijent sam zakazuje termin kroz javni tok zakazivanja, administrator (i zaposleni) mogu direktno kreirati termin iz admin panela (`/admin/termini/rucno-kreiranje`) — za walk-in klijente koji dođu bez prethodne rezervacije, poklone, nagrade sa nagradnih igara, i slične slučajeve gde termin nije rezultat klijentovog sopstvenog zakazivanja.
+Osim što klijent sam zakazuje termin kroz javni tok zakazivanja, administrator (i svaka rola sa pristupom admin panelu i pravom upravljanja terminima; obična rola `employee` taj pristup nema) može direktno kreirati termin iz admin panela (`/admin/termini/rucno-kreiranje`) — za walk-in klijente koji dođu bez prethodne rezervacije, poklone, nagrade sa nagradnih igara, i slične slučajeve gde termin nije rezultat klijentovog sopstvenog zakazivanja.
 
 Ovaj tok koristi potpuno istu mehaniku kao i javno zakazivanje (transakciona provera dostupnosti, resursa, i sudara termina, automatsko/ručno dodeljivanje zaposlenog) — jedina razlika je odakle dolazi zahtev, i dve dodatne opcije koje javno zakazivanje nema:
 
@@ -107,7 +107,7 @@ Ovaj tok koristi potpuno istu mehaniku kao i javno zakazivanje (transakciona pro
 - **Postojeći korisnik ili walk-in** — administrator može izabrati postojećeg registrovanog korisnika (kontakt podaci se automatski preuzimaju sa njegovog naloga, osim ako se izričito unesu drugačiji), ili uneti podatke novog klijenta koji nema nalog — u tom slučaju se kreira gostinski nalog, isto kao i kod javnog zakazivanja bez prijave.
 - Za razliku od javnog zakazivanja, ručno kreiranje termina **dozvoljava datum u prošlosti** (po katalogskoj ceni, iz paketa ili sa ručnom cenom) — korisno za naknadno evidentiranje nečega što se već desilo (npr. walk-in koji je već obavljen). Zabrana prošlosti i minimalna najava važe samo za samostalno zakazivanje korisnika.
 - **Status se postavlja odmah** (ako termin ima terapeuta): budući termin postaje „potvrđen“, a termin koji je već završen (kraj u prošlosti) „završen“ — sa uobičajenim posledicama „završenog“ termina (provizija zaposlenom, potrošena seansa iz paketa). Termin čiji je terapeut ostao nedodeljen ostaje „na čekanju“ kao i ranije.
-- **Obaveštenja**: umesto niza mejlova (primljen → potvrđen …) stiže po jedan. Klijent dobija mejl „potvrđen“ (opcija „Obavesti klijenta mejlom“ u formi; za prošle termine se automatski isključuje, jer poruka o tretmanu od pre dve nedelje samo zbunjuje); terapeut dobija obaveštenje o novom terminu, osim kad termin unosi sam za sebe ili je termin već prošao; administrator ne dobija ništa, jer je termin sam uneo. Telegram i Google kalendar se za ovakve termine ne šalju (kalendar se ne puni ni za prošle termine).
+- **Obaveštenja**: umesto niza mejlova (primljen → potvrđen …) stiže po jedan. Klijent dobija mejl „potvrđen“ (opcija „Obavesti klijenta mejlom“ u formi; za prošle termine se automatski isključuje, jer poruka o tretmanu od pre dve nedelje samo zbunjuje); terapeut dobija obaveštenje o novom terminu, osim kad termin unosi sam za sebe ili je termin već prošao; administrator ne dobija ništa, jer je termin sam uneo. Telegram se za ovakve termine ne šalje. Budući termin sa dodeljenim terapeutom **upisuje se u njegov Google kalendar**; prošli (naknadno uneti) se ne upisuju.
 - Polje za datum i vreme se uvek tumači kao lokalno (Beograd) zidno vreme koje je admin uneo/izabrao, bez obzira na to u kojoj vremenskoj zoni radi sam server — isto pravilo koje važi za zakazivanje objave na blogu (`zonedInputToUtcDate`, pogledajte `src/utils/date.time.util.js`).
 
 ## Podsetnici pre termina

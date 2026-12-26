@@ -1,6 +1,6 @@
 // Crta demo slike za tutorijale (usluge, proizvodi, paket, blog, kategorija, ekspert, saradnik)
 // u bojama iz brand.json i snima ih u e2e-tutorials/fixtures/images/*.jpg.
-// Pokretanje: node e2e-tutorials/scripts/build-demo-images.mjs
+// Pokretanje: node e2e-tutorials/scripts/build-demo-images.mjs [početak imena, npr. klub-]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,6 +76,31 @@ const face = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
   ${circle(62, 48, 30, P.clay, 'opacity="0.28"')}
 </g>`;
 
+// ---------- klub: čaša šejka, činija, čovek za stolom ----------
+const glass = (x, y, s, drink = P.sand) => `<g transform="translate(${x} ${y}) scale(${s})">
+  ${shadow(0, 132, 90)}
+  ${pathD("M16 -190L58 -268", "none", stroke(P.dark, 14))}
+  ${pathD("M-70 -150H70L52 118C50 132 40 138 26 138H-26C-40 138 -50 132 -52 118Z", P.white, `stroke="${P.line}" stroke-width="5"`)}
+  ${pathD("M-62 -92C-30 -112 28 -74 62 -94L49 112C48 124 40 128 28 128H-28C-40 128 -48 124 -49 112Z", drink)}
+  ${rect(-48, -80, 14, 180, 7, P.white, 'opacity="0.35"')}
+  ${rect(-78, -166, 156, 22, 10, P.dark)}
+</g>`;
+const bowl = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+  ${shadow(0, 98, 180)}
+  ${pathD("M-170 -10H170C165 66 100 100 0 100C-100 100 -165 66 -170 -10Z", P.white, `stroke="${P.line}" stroke-width="5"`)}
+  <ellipse cx="0" cy="-12" rx="170" ry="34" fill="${P.sand}"/>
+  ${[[-95, -22, P.clay], [-40, -34, P.leaf], [12, -18, P.deep], [62, -36, P.sage], [104, -18, P.clay], [-6, -46, P.clay], [42, -14, P.sage]].map(([px, py, f]) => circle(px, py, 24, f)).join("")}
+  ${leafShape(-30, -52, 90, -38)}
+</g>`;
+const person = (x, y, s, top, hair) => `<g transform="translate(${x} ${y}) scale(${s})">
+  ${pathD("M-120 190C-112 60 -62 15 0 15C62 15 112 60 120 190Z", top)}
+  ${circle(0, -62, 70, "#e8bea6")}
+  ${pathD("M-72 -62C-82 -150 -20 -148 0 -146C62 -150 84 -110 72 -58C46 -96 18 -106 -8 -112C-22 -82 -48 -68 -72 -62Z", hair)}
+  ${pathD("M-30 -52q14 10 28 0M14 -52q14 10 28 0", "none", stroke(P.ink, 6))}
+  ${pathD("M-18 -20q24 18 46 0", "none", stroke(P.deep, 7))}
+</g>`;
+const tableTop = (y) => `${rect(90, y, 1020, 42, 18, P.white, `stroke="${P.line}" stroke-width="3"`)}${rect(190, y + 42, 26, 900 - y - 42, 10, P.dark)}${rect(984, y + 42, 26, 900 - y - 42, 10, P.dark)}`;
+
 // ---------- scene (platno W×H, motiv u sredini da preživi isecanje na karticama) ----------
 const scenes = {
   // pozadina naslovne strane: sajt je zatamni i preko leve strane ispiše beli tekst,
@@ -115,6 +140,14 @@ const scenes = {
     `${circle(450, 470, 330, P.blush)}${pathD("M120 1100C130 840 270 750 450 750C630 750 770 840 780 1100Z", P.leaf)}${pathD("M345 765L450 905L555 765L520 740H380Z", P.white)}${rect(396, 600, 108, 170, 50, "#dcae95")}${circle(450, 250, 90, P.deep)}${pathD("M255 500C250 330 330 250 450 250C570 250 650 330 645 500C648 600 625 660 590 690H310C275 660 252 600 255 500Z", P.deep)}<ellipse cx="450" cy="500" rx="140" ry="172" fill="#e8bea6"/>${pathD("M308 470C310 350 385 318 470 318C545 322 592 380 592 462C505 458 440 425 408 372C390 420 355 455 308 470Z", P.deep)}${pathD("M377 500q20 14 42 0M481 500q20 14 42 0", "none", stroke(P.ink, 7))}${pathD("M410 590q40 30 80 0", "none", stroke(P.deep, 9))}${circle(368, 560, 24, P.clay, 'opacity="0.28"')}${circle(532, 560, 24, P.clay, 'opacity="0.28"')}${spark(600, 900, 22, P.white)}`],
   saradnik: [1200, 900, () =>
     `${circle(600, 430, 340, P.blush)}${rect(190, 720, 820, 52, 16, P.white)}<g transform="translate(450 500)">${pathD("M-45 -250H45V-110L160 160C180 205 150 220 110 220H-110C-150 220 -180 205 -160 160L-45 -110Z", P.white, `stroke="${P.dark}" stroke-width="10" stroke-linejoin="round"`)}${pathD("M-108 45C-40 10 40 85 108 45L148 160C160 195 140 205 105 205H-105C-140 205 -160 195 -148 160Z", P.clay)}${rect(-60, -272, 120, 30, 10, P.dark)}${circle(-20, 110, 18, P.white, 'opacity="0.7"')}${circle(40, 150, 11, P.white, 'opacity="0.7"')}</g><g transform="translate(720 560)">${rect(-55, -180, 110, 340, 54, P.white, `stroke="${P.dark}" stroke-width="10"`)}${rect(-44, -20, 88, 168, 42, P.sage)}${rect(-72, -200, 144, 30, 10, P.dark)}</g>${sprig(880, 720, 1.35, 18)}${spark(300, 240, 34)}`],
+  "klub-dorucak": [1200, 900, () =>
+    `${circle(600, 420, 340, P.blush)}${person(340, 430, 1.05, P.leaf, P.deep)}${person(860, 430, 1.05, P.clay, P.dark)}${person(600, 400, 1.15, P.sage, P.clay)}${tableTop(610)}${bowl(600, 540, 0.72)}${glass(468, 534, 0.5, P.clay)}${glass(724, 534, 0.5, P.sage)}${sprig(150, 610, 0.95, -18)}${spark(960, 190, 32)}${spark(245, 225, 18, P.sage)}`],
+  "klub-merenje": [1200, 900, () =>
+    `${circle(600, 420, 340, P.blush)}${shadow(600, 775, 360)}${rect(300, 660, 600, 100, 44, P.white, `stroke="${P.line}" stroke-width="5"`)}${rect(380, 682, 170, 56, 28, P.sand)}${rect(650, 682, 170, 56, 28, P.sand)}${rect(568, 300, 64, 362, 22, P.dark)}${rect(430, 180, 340, 190, 34, P.dark)}${rect(456, 204, 288, 142, 20, P.cream)}${pathD("M484 320L540 290L590 302L640 250L716 232", "none", stroke(P.clay, 12))}${[484, 540, 590, 640, 716].map((px, i) => circle(px, [320, 290, 302, 250, 232][i], 10, P.deep)).join("")}${sprig(225, 760, 1.25, -18)}<g transform="translate(940 640)">${circle(0, 0, 92, P.clay)}${circle(0, 0, 34, P.cream)}${pathD("M70 58L150 150", "none", stroke(P.sand, 26))}${[0, 1, 2, 3].map((i) => pathD(`M${88 + i * 18} ${80 + i * 20}l12 -11`, "none", stroke(P.deep, 4))).join("")}</g>${spark(300, 260, 30)}`],
+  "klub-skin-party": [1200, 900, () =>
+    `${circle(600, 420, 340, P.blush)}${person(390, 450, 1.2, P.clay, P.deep)}${person(810, 450, 1.2, P.sage, P.dark)}${[364, 416, 784, 836].map((px) => pathD(`M${px - 19} 402Q${px} 424 ${px + 19} 402Q${px} 412 ${px - 19} 402Z`, P.white, `stroke="${P.line}" stroke-width="2"`)).join("")}${rect(540, 150, 120, 150, 60, P.white, `stroke="${P.clay}" stroke-width="10"`)}${rect(590, 300, 20, 70, 8, P.clay)}${tableTop(640)}${jar(560, 570, 0.5, P.white)}${dropper(690, 540, 0.42)}${jar(330, 585, 0.36, P.blush)}${towel(890, 590, 0.55)}${spark(230, 230, 34)}${spark(955, 270, 22, P.sage)}${spark(905, 190, 14)}`],
+  "klub-sejk-party": [1200, 900, () =>
+    `${circle(600, 430, 340, P.blush)}${tableTop(660)}${glass(430, 520, 1.0, P.clay)}${glass(620, 505, 1.12, P.sage)}${glass(800, 520, 1.0, P.blush)}${bowl(250, 590, 0.5)}${circle(940, 625, 36, P.clay)}${circle(1000, 632, 30, P.deep)}${leafShape(940, 590, 74, -50)}${sprig(1060, 650, 0.9, 24)}${[[250, 250, 30, P.clay], [330, 160, 18, P.sage], [900, 180, 34, P.clay], [975, 290, 16, P.sage], [600, 160, 24, P.clay]].map(([a, b, k, f]) => spark(a, b, k, f)).join("")}`],
   naslovna: [1200, 630, () =>
     `${circle(600, 315, 250, P.blush)}${sprig(190, 600, 1.2, -16)}${sprig(1010, 600, 1.2, 18)}${spark(600, 220, 52)}<text x="600" y="395" text-anchor="middle" font-family="Brand, Georgia, serif" font-style="italic" font-size="108" fill="${P.ink}">${brand.name}</text>`],
 };
@@ -133,7 +166,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
 const browser = await chromium.launch({ executablePath });
 const page = await browser.newPage();
-for (const name of Object.keys(scenes)) {
+// Imena iz komandne linije (ili njihovi počeci, npr. "klub-") prave samo te slike.
+const only = process.argv.slice(2);
+const names = Object.keys(scenes).filter((name) => !only.length || only.some((prefix) => name.startsWith(prefix)));
+for (const name of names) {
   const { W, H, markup } = svg(name);
   await page.setViewportSize({ width: W, height: H });
   await page.setContent(`<style>${fontCss}html,body{margin:0}svg{display:block}</style>${markup}`);
@@ -141,4 +177,4 @@ for (const name of Object.keys(scenes)) {
   await page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: "jpeg", quality: 88 });
 }
 await browser.close();
-console.log(`Snimljeno ${Object.keys(scenes).length} slika u ${OUT}`);
+console.log(`Snimljeno ${names.length} slika u ${OUT}`);

@@ -215,6 +215,8 @@ export const test = base.extend({
   // "desktop" (default, 1920x1080) or "mobile" (390x844 touch device) - set per
   // scenario file with `test.use({ tutorialDevice: "mobile" })`.
   tutorialDevice: ["desktop", { option: true }],
+  // the name on the corner badge: who is using the site in this scenario
+  tutorialActor: ["Klijent", { option: true }],
 
   // Overrides Playwright's built-in `context` fixture (not composed with it - the
   // default context has no video recording, and video can only be turned on at
@@ -222,7 +224,7 @@ export const test = base.extend({
   // scenario's default `page` fixture - which is built ON TOP of `context` - is
   // automatically video-recorded with zero changes needed in scenario.spec.js
   // files themselves.
-  context: async ({ browser, tutorialDevice }, use, testInfo) => {
+  context: async ({ browser, tutorialDevice, tutorialActor }, use, testInfo) => {
     const scenarioId = path.basename(path.dirname(testInfo.file));
     const tmpDir = path.join(TUTORIALS_ROOT, ".video-tmp", `${scenarioId}-${Date.now()}`);
     await fs.ensureDir(tmpDir);
@@ -233,9 +235,9 @@ export const test = base.extend({
       recordVideo: { ...deviceOptions.recordVideo, dir: tmpDir },
     });
     await context.addInitScript({ content: CURSOR_INIT_SCRIPT });
-    await context.addInitScript({ content: actorBadgeInitScript("Klijent", tutorialDevice) });
+    await context.addInitScript({ content: actorBadgeInitScript(tutorialActor, tutorialDevice) });
     await preAcceptCookieConsent(context, BASE_URL);
-    forwardPageDiagnostics(context, "Klijent");
+    forwardPageDiagnostics(context, tutorialActor);
 
     // recording effectively begins at newContext() - stashed on testInfo (shared
     // across every fixture for THIS test, not a global) so the `tut` fixture below

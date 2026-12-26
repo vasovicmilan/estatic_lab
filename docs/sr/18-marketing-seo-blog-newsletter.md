@@ -44,7 +44,7 @@ Za svaku vrstu sadržaja (usluga, paket, proizvod, blog objava, kategorija, tag,
 
 **Jedan izvor istine za adresu sajta.** Ranije su statične stranice imale canonical bez `www`, a stranice usluga sa `www`, zavisno od toga na koju adresu je posetilac stigao, pa je pretraga videla duplirane stranice. Sada obe putanje koriste `BUSINESS.siteUrl` (`business.config.js`), pa canonical uvek ima istu adresu.
 
-**Statične stranice se uređuju iz admin panela.** Za 13 stranica (početna, usluge, paketi, prodavnica, blog, naš tim, saradnici, kontakt, o nama, FAQ, politika privatnosti, uslovi korišćenja, partnerski program) admin menja naslov, opis i "ne indeksiraj" bez izmene koda. Prikazuju se samo stranice uključenih modula.
+**Statične stranice se uređuju iz admin panela.** Za 14 stranica (početna, usluge, paketi, prodavnica, blog, naš tim, saradnici, kontakt, o nama, FAQ, politika privatnosti, uslovi korišćenja, partnerski program, klub) admin menja naslov, opis i "ne indeksiraj" bez izmene koda. Prikazuju se samo stranice uključenih modula.
 
 ### `sitemap.xml` i `robots.txt`
 
@@ -89,7 +89,7 @@ Blog je modul `blog` i ima tri uloge: redovan sadržaj koji pretraga voli, odgov
 
 ### Prijava, pristanak i odjava
 
-- Posetilac se prijavljuje formom u podnožju ili preko JSON API-ja, sa izborom **interesovanja**: opšte (`general`), proizvodi (`products`) i partnerstvo (`partnership`). Prijava bez izbora dobija `general`.
+- Posetilac se prijavljuje formom u podnožju ili preko JSON API-ja, sa izborom **interesovanja**: opšte (`general`), proizvodi (`products`), partnerstvo (`partnership`) i klub (`club`, u formi samo kad je modul uključen). Prijava bez izbora dobija `general`.
 - **Dokaz pristanka.** `consentedAt` se upisuje jednom, pri prvoj prijavi, i nikad se ne prepisuje. To je trajan odgovor na pitanje "kad je ova osoba prvi put pristala", koje bi postavio zahtev vezan za zaštitu podataka. `subscribedAt` se, za razliku od njega, menja pri svakoj ponovnoj prijavi.
 - Ponovna prijava **spaja** interesovanja, ne prepisuje ih, pa dodavanje "proizvoda" ne briše raniji izbor.
 - Svaki mejl sadrži **link za odjavu sa jedinstvenim tokenom** (`/newsletter/odjava/:token`). Odjavljeni pretplatnik se ne briše, nego dobija status `unsubscribed`, tako da se vidi da ne sme da dobije kampanju. Odjava ne traži prijavu.

@@ -218,7 +218,7 @@ const NAV_ACTION_TIMEOUT = 10_000; // short and explicit on purpose - see commen
  * here, not by teleporting into `/admin`.
  *
  * Locates by the exact wrapping structure from navigation.ejs
- * (`.dropdown.d-none.d-lg-block`), not by button text - the button's text IS the
+ * (`.dropdown.d-none.d-xl-block`), not by button text - the button's text IS the
  * logged-in user's first name (varies per seeded account), and "Admin panel"
  * text also appears a SECOND time in the mobile nav's duplicate copy of this
  * same menu (hidden on desktop, but still in the DOM) - scoping to the specific
@@ -227,13 +227,13 @@ const NAV_ACTION_TIMEOUT = 10_000; // short and explicit on purpose - see commen
  */
 export async function enterAdminPanel(adminPage, tut, video, { stepIdPrefix, mobile = false }) {
   // mobile: the same "Admin panel" entry lives in the burger menu's flat account
-  // section (navigation.ejs, `d-lg-none` block) instead of the desktop dropdown
+  // section (navigation.ejs, `d-xl-none` block) instead of the desktop dropdown
   const accountToggle = mobile
     ? adminPage.locator('.navbar-toggler[data-bs-target="#mainNav"]')
-    : adminPage.locator(".dropdown.d-none.d-lg-block > button.dropdown-toggle");
+    : adminPage.locator(".dropdown.d-none.d-xl-block > button.dropdown-toggle");
   const adminPanelLink = mobile
     ? adminPage.locator('#mainNav a.nav-link[href="/admin"]')
-    : adminPage.locator(".dropdown.d-none.d-lg-block a.dropdown-item[href=\"/admin\"]");
+    : adminPage.locator(".dropdown.d-none.d-xl-block a.dropdown-item[href=\"/admin\"]");
 
   await tut.step(`${stepIdPrefix}-otvara-nalog-meni`, async () => {
     await accountToggle.click({ timeout: NAV_ACTION_TIMEOUT });
@@ -416,10 +416,10 @@ export async function goToLoginViaNav(page, tut, { mobile = false, stepIdPrefix 
 export async function openAccountMenuItem(page, tut, { mobile = false, href, stepIdPrefix = "portal" }) {
   const toggle = mobile
     ? page.locator('.navbar-toggler[data-bs-target="#mainNav"]')
-    : page.locator(".dropdown.d-none.d-lg-block > button.dropdown-toggle");
+    : page.locator(".dropdown.d-none.d-xl-block > button.dropdown-toggle");
   const item = mobile
-    ? page.locator(`#mainNav .d-lg-none a[href="${href}"]`) // "Odjava" is .mobile-account-logout (not .nav-link) since the account block redesign
-    : page.locator(`.dropdown.d-none.d-lg-block a.dropdown-item[href="${href}"]`);
+    ? page.locator(`#mainNav .d-xl-none a[href="${href}"]`) // "Odjava" is .mobile-account-logout (not .nav-link) since the account block redesign
+    : page.locator(`.dropdown.d-none.d-xl-block a.dropdown-item[href="${href}"]`);
 
   await tut.step(`${stepIdPrefix}-otvara-meni`, async () => {
     await toggle.click({ timeout: NAV_ACTION_TIMEOUT });
@@ -524,8 +524,8 @@ export async function clickMainNavLink(page, tut, { mobile = false, href, id }) 
  */
 export async function openMoreMenuLink(page, tut, { mobile = false, href, id }) {
   if (mobile) return clickMainNavLink(page, tut, { mobile, href, id });
-  const toggle = page.locator("#mainNav .dropdown.d-none.d-lg-block > a.dropdown-toggle");
-  const item = page.locator(`#mainNav .dropdown.d-none.d-lg-block a.dropdown-item[href="${href}"]`);
+  const toggle = page.locator("#mainNav .dropdown.d-none.d-xl-block > a.dropdown-toggle");
+  const item = page.locator(`#mainNav .dropdown.d-none.d-xl-block a.dropdown-item[href="${href}"]`);
   await tut.step("nav-vise-otvara", async () => {
     await toggle.click({ timeout: NAV_ACTION_TIMEOUT });
     await expect(item).toBeVisible({ timeout: NAV_ACTION_TIMEOUT });

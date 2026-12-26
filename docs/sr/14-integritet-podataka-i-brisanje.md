@@ -69,6 +69,8 @@ kaže tačno zašto, umesto da nešto tiho "popravi" umesto tebe.
 | **Role** | je označena kao podrazumevana (`isDefault`) | - |
 | **Role** | je rezervisano ime (`admin`/`employee`/`user`) | "koristi se po nazivu na više mesta u sistemu" |
 | **Campaign** | je već poslata | - |
+| **Točak** | je podrazumevani (`/tocak`) ili ima makar jedan kontakt | Isključiti umesto brisanja |
+| **Nagrada točka** | je rezervna ili je već dodeljena | Isključiti umesto brisanja |
 
 **Najstroži od svih je Package** - za razliku od Usluge (čiji Appointment ima
 sopstveni snapshot naziva/cene/trajanja, pa preživi brisanje usluge), kupovina
@@ -105,9 +107,7 @@ MongoDB transakciji (`session.withTransaction`), pa ako bilo koji korak
 
 Bitna razlika prema **Tag**-u: Category ima strukturu (Nivo 0 iznad) pa i dalje
 može biti blokirana ako ima decu, dok Tag **nema hijerarhiju** i **nikad se ne
-blokira** - uvek se briše i tiho izbriše iz svega što ga referencira. Tačno to
-smo iskoristili maločas kad smo spajali 7 dupliranih blog tagova - sigurno je
-raditi jer sistem sam čisti referencu, nema rizika od "zaboravljene" reference.
+blokira** - uvek se briše i tiho izbriše iz svega što ga referencira.
 
 ---
 
@@ -123,7 +123,7 @@ posle populate-a (tj. da referencirani zapis više ne postoji).
 | `Employee.expert` | ...**Expert**-a | `employee.mapper.js`: `if (!employee.expert) return null` |
 | `Product.relatedPosts[]`, `Service.relatedPosts[]` | ...**Post**-a | `product.mapper.js`: `.filter((p) => p && typeof p === "object" && p.title)` - obrisan post se tiho izbaci iz liste povezanih objava |
 | `Expert.services[]` | ...**Service**-a | `expert.mapper.js`: `.filter((svc) => svc && typeof svc === "object" && svc.name)` - isti obrazac |
-| `Testimonial.service`, `Testimonial.product` | ...**Service**-a ili **Product**-a | `testimonial.mapper.js`: `if (!testimonial.service) return null` - testimonijal ostaje, samo bez te veze |
+| `Testimonial.service`, `Testimonial.product`, `Testimonial.package` | ...**Service**-a, **Product**-a ili **Package**-a | `testimonial.mapper.js`: `if (!testimonial.service) return null` - testimonijal ostaje, samo bez te veze |
 
 Ovo NIJE propust - proverio sam svaki od ovih slučajeva direktno u mapper
 sloju i svuda postoji eksplicitan null-safe fallback. Sistem je svesno odlučio
@@ -188,14 +188,18 @@ poreskih razloga).
 | User | - | ✅ porudžbine/termini/pakovi/veze | - | - |
 | Resource | - | ✅ koristi ga Service | - | - |
 | Role | - | ✅ default/rezervisano ime | - | - |
+| Točak / nagrada točka | - | ✅ kontakti, dodele | ✅ nagrade točka | - |
+| Materijal | - | - | ✅ fajl na disku | - |
 | Campaign | - | ✅ već poslata | - | - |
 | Appointment | - | - | (sporedni efekat: oslobađa sesiju + briše Calendar event) | - |
 | Coupon | - | - | - | ✅ Order/Appointment/Package Purchase/TemporaryOrder |
 | Expert | - | - | - | ✅ Employee.expert |
 | Post | - | - | - | ✅ Product/Service.relatedPosts |
 | Service (kao Nivo-3 meta) | - | - | - | ✅ Expert.services[] |
-| Service/Product (kao Nivo-3 meta) | - | - | - | ✅ Testimonial.service / Testimonial.product |
+| Service/Product/Package (kao Nivo-3 meta) | - | - | - | ✅ Testimonial.service / .product / .package |
 | Testimonial, BusinessPartner, Subscriber, PackagePurchase, TemporaryOrder | - | - | - | (nema referenci - prost delete) |
+
+Vaučeri se ne brišu, samo se otkazuju.
 
 ---
 

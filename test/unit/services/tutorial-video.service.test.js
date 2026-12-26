@@ -54,6 +54,14 @@ describe("tutorial-video.service", () => {
   it("employee sees public + user + employee", async () => assert.deepEqual(await ids(employee), ["a-public", "b-user", "d-employee"]));
   it("admin sees everything", async () => assert.equal((await ids(admin)).length, 5));
 
+  it("trainer tutorials: whoever runs club sessions sees them, others do not", () => {
+    const trainer = { permissions: ["manage_club_schedule"] };
+    assert.equal(svc.canView(trainer, "trainer"), true);
+    assert.equal(svc.canView(user, "trainer"), false);
+    assert.equal(svc.canView(employee, "trainer"), false);
+    assert.equal(svc.canView(admin, "trainer"), true);
+  });
+
   it("canView follows the same rules", () => {
     assert.equal(svc.canView(guest, "user"), false);
     assert.equal(svc.canView(user, "partner"), false);

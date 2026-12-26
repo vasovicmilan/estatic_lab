@@ -19,10 +19,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  *   user     - logged-in users
  *   partner  - partners (isPartner)
  *   employee - employees (isEmployee)
+ *   trainer  - club trainers and everyone else who runs club sessions (permission "manage_club_schedule")
  *   admin    - administrators (permission "access_admin_panel", same rule as adminMiddleware)
  * A logged-in user always also sees "public" + "user"; an administrator sees everything.
  */
-export const AUDIENCES = ["public", "user", "partner", "employee", "admin"];
+export const AUDIENCES = ["public", "user", "partner", "employee", "trainer", "admin"];
 export const DEVICES = ["desktop", "mobile"];
 export const LANGS = ["sr", "en"];
 
@@ -31,6 +32,7 @@ export const AUDIENCE_LABELS = {
   user: "Za prijavljene korisnike",
   partner: "Za partnere",
   employee: "Za zaposlene",
+  trainer: "Za trenere kluba",
   admin: "Za administratore",
 };
 
@@ -45,6 +47,7 @@ export function audiencesForUser(user) {
   allowed.add("user");
   if (user.isPartner) allowed.add("partner");
   if (user.isEmployee) allowed.add("employee");
+  if ((user.permissions || []).includes("manage_club_schedule")) allowed.add("trainer");
   if ((user.permissions || []).includes("access_admin_panel")) AUDIENCES.forEach((a) => allowed.add(a));
   return allowed;
 }

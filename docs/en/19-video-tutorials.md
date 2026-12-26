@@ -10,6 +10,7 @@ The platform explains itself: **short videos show, step by step, exactly where t
 | Logged-in user | `public` + logged-in users (`user`) |
 | Partner | `public` + `user` + partners (`partner`) |
 | Employee | `public` + `user` + employees (`employee`) |
+| Club trainer | `public` + `user` + trainers (`trainer`: anyone who runs club sessions, permission `manage_club_schedule`, so employees too) |
 | Administrator (permission `access_admin_panel`) | everything, including `admin` |
 
 Who a tutorial is for is set in `e2e-tutorials/audience.json` (scenario name → audience). A scenario not listed there is published as `admin` (the strictest), with a warning at publish time. A new scenario is one line in that file.
@@ -49,7 +50,7 @@ The detailed description of each step, of writing scenarios and narration is in 
 
 ## What is covered
 
-There are **48 stories** (6 public, 9 for users, 5 for partners, 3 for employees, 25 for administrators), each recorded for computer and phone: 96 scenario folders in `e2e-tutorials/scenarios`. Every administrator menu item has at least one tutorial. A new scenario is recorded with `npm run tutorials:all -- --scenario <folder>` (repeatable for several folders) and must be listed in `e2e-tutorials/audience.json`. Catalog search was not recorded because the site has no search.
+There are **53 stories** (7 public, 10 for users, 5 for partners, 3 for employees, 1 for club trainers, 27 for administrators), each recorded for computer and phone: 106 scenario folders in `e2e-tutorials/scenarios`. Every administrator menu item has at least one tutorial. A new scenario is recorded with `npm run tutorials:all -- --scenario <folder>` (repeatable for several folders) and must be listed in `e2e-tutorials/audience.json`. Catalog search was not recorded because the site has no search. The club tutorials (`klub-*`: visitor, member, trainer, memberships, events) have `modules: club`, so they show only where the club is switched on; recording switches every module on for itself (`playwright.tutorials.config.js`, variable `TUTORIAL_MODULES`) and leaves `.env.test` as it is.
 
 ## Setting it up on the server
 

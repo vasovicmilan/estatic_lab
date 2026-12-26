@@ -10,6 +10,7 @@ Platforma sama sebe objašnjava: **kratki video snimci pokazuju korak po korak g
 | Prijavljen korisnik | `public` + prijavljene korisnike (`user`) |
 | Partner | `public` + `user` + partnere (`partner`) |
 | Zaposleni | `public` + `user` + zaposlene (`employee`) |
+| Trener kluba | `public` + `user` + trenere (`trainer`: svako ko vodi termine kluba, dozvola `manage_club_schedule`, dakle i zaposleni) |
 | Administrator (dozvola `access_admin_panel`) | sve, uključujući `admin` |
 
 Ko je za koje uputstvo određuje `e2e-tutorials/audience.json` (ime scenarija → publika). Scenario koji tu nije naveden objavljuje se kao `admin` (najstrože), uz upozorenje pri objavi. Novi scenario je jedan red u tom fajlu.
@@ -49,7 +50,7 @@ Detaljan opis svakog koraka, pisanja scenarija i naracije je u `e2e-tutorials/RE
 
 ## Šta je pokriveno
 
-Postoji **48 priča** (6 javnih, 9 za korisnike, 5 za partnere, 3 za zaposlene, 25 za administratore), svaka snimljena za računar i za telefon: 96 foldera scenarija u `e2e-tutorials/scenarios`. Svaka stavka administratorskog menija ima bar jedno uputstvo. Novi scenario se snima komandom `npm run tutorials:all -- --scenario <folder>` (može se ponoviti za više foldera), a mora biti upisan u `e2e-tutorials/audience.json`. Pretraga kataloga nije snimana jer na sajtu ne postoji pretraga.
+Postoji **53 priče** (7 javnih, 10 za korisnike, 5 za partnere, 3 za zaposlene, 1 za trenere kluba, 27 za administratore), svaka snimljena za računar i za telefon: 106 foldera scenarija u `e2e-tutorials/scenarios`. Svaka stavka administratorskog menija ima bar jedno uputstvo. Novi scenario se snima komandom `npm run tutorials:all -- --scenario <folder>` (može se ponoviti za više foldera), a mora biti upisan u `e2e-tutorials/audience.json`. Pretraga kataloga nije snimana jer na sajtu ne postoji pretraga. Uputstva za klub (`klub-*`: posetilac, član, trener, članarine, događaji) imaju `modules: club`, pa se vide samo gde je klub uključen; snimanje uključuje sve module samo za sebe (`playwright.tutorials.config.js`, promenljiva `TUTORIAL_MODULES`), a `.env.test` ostaje kakav je.
 
 ## Postavljanje na server
 

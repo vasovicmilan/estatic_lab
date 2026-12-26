@@ -19,7 +19,7 @@ This documentation is split into focused files, each covering one area of the bu
 | `13-business-reports.md` | Business reports (bookings, shop, packages, commissions, coupons) — live current period vs. saved history, automatic and manual generation, email and PDF |
 | `14-data-integrity-and-deletion.md` | What happens when any record gets deleted — when it's blocked, when it's auto-cleaned from related records, and when it's deliberately left alone because the display layer already tolerates a deleted reference |
 | `15-api-v1-reference.md` | The JSON API (`/api/v1`) — authentication (JWT), authorization, response shape, and the full route list per resource with the permission each one requires |
-| `16-module-feature-flags.md` | The `ENABLED_MODULES` env var — how blog/shop/booking can be independently turned on/off per client, derived flags (coupons/partners/employees), and what's not gated yet |
+| `16-module-feature-flags.md` | The `ENABLED_MODULES` env var — how blog/shop/booking/club can be independently turned on/off per client, derived flags (coupons/partners/employees/vouchers/team), and what's not gated yet |
 | `17-backups.md` | Daily local backup of the database and uploaded images/videos — what's covered, server setup (`mongodump`/cron), restore instructions, and what's still missing (offsite copies) |
 | `18-marketing-seo-blog-newsletter.md` | Marketing: SEO (meta, structured data, sitemap, robots), AI optimization (`llms.txt`), blog and newsletter campaigns, automatic emails, limits |
 | `19-video-tutorials.md` | Video tutorials on `/uputstva`: recording, subtitles, publishing, role-based access, `npm run tutorials:all` |

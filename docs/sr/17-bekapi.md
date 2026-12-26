@@ -74,7 +74,8 @@ tar -xzf /var/backups/estatic-lab/2026-09-19/uploads.tar.gz -C "$UPLOAD_PUBLIC_P
 
 Vraćanje na drugi server (prava migracija, ne samo oporavak istog servera) radi na isti način — putanje unutar tarball-a počinju sa `images/...`/`videos/...`, ne apsolutnom putanjom originalnog servera, pa se čisto raspakuje u bilo koji `UPLOAD_PUBLIC_PATH`.
 
-## Šta još nedostaje (Faza 2, još nije napravljena)
+## Kopije van servera (offsite) i probno vraćanje
 
-- **Kopije van servera (offsite)**: danas, bekap koji živi na istom disku kao baza koju bekapuje ne štiti od toga da taj disk/server potpuno otkaže. Sinhronizacija `BACKUP_DIR`-a na drugu lokaciju (drugi računar, montiran USB disk, `rclone` ka Google Drive-u, itd.) je prirodan sledeći korak, čim se Faza 1 potvrdi da radi ispravno nekoliko dana.
-- **Vežbe vraćanja (restore drill)**: ništa od ovoga još nije isprobano na pravoj produkcijskoj bazi (komande za restore u ovom dokumentu su ispravna upotreba MongoDB Database Tools-a, ali "komande su ispravne" i "stvarno smo ovo jednom uradili" nisu isti nivo sigurnosti) — vredi uraditi pravu probu vraćanja u baciti-posle bazu pre nego što se na ovo osloni u pravoj hitnoj situaciji.
+Na produkciji je 25.12.2026. postavljeno noćno slanje bekapa na Google Drive preko `rclone`, sa šifrovanjem; na Drive-u se čuva 30 dana, a neuspeh javlja Telegram poruka. Skripta za slanje živi samo na serveru i **nije u ovom repozitorijumu**, pa je na novom serveru treba ponovo postaviti. `.env` i lozinke za dešifrovanje čuvati van servera.
+
+Istog dana urađena je proba vraćanja: baza i fajlovi iz `uploads` skinuti su sa Drive-a i baza je vraćena u privremeni `mongod` bez grešaka. Arhiva materijala (`materials.tar.gz`) tada nije posebno proverena. Probu vredi ponavljati povremeno i posle većih promena.

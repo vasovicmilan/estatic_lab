@@ -1,0 +1,132 @@
+{
+  "title": {
+    "sr": "Klub Zdrav Doručak: prijava bez naloga",
+    "en": "Breakfast club: signing up without an account"
+  },
+  "intro": {
+    "sr": "Kako posetilac nalazi klub, bira termin, prijavljuje se bez naloga i po potrebi otkazuje preko linka iz mejla.",
+    "en": "How a visitor finds the club, picks a term, signs up without an account and cancels through the link in the e-mail."
+  },
+  "steps": {
+    "nav-klub": {
+      "heading": {
+        "sr": "Zdrav doručak",
+        "en": "Zdrav doručak"
+      },
+      "sr": "U glavnom meniju {kliknemo} „Zdrav doručak“.",
+      "en": "In the main menu we {click} “Zdrav doručak”."
+    },
+    "klub-uvod": {
+      "heading": {
+        "sr": "Šta je klub",
+        "en": "What the club is"
+      },
+      "sr": "Na vrhu strane je ukratko objašnjeno šta je klub i dugme za javljanje.",
+      "en": "The top of the page explains what the club is, with a button to get in touch."
+    },
+    "klub-koraci": {
+      "heading": {
+        "sr": "Kako se postaje član",
+        "en": "How to become a member"
+      },
+      "sr": "Tri koraka pokazuju put od prvog dolaska do članstva.",
+      "en": "Three steps show the way from the first visit to membership."
+    },
+    "klub-termini": {
+      "heading": {
+        "sr": "Sledeći termini",
+        "en": "Upcoming terms"
+      },
+      "sr": "Ovde su sledeći termini, sa vremenom i brojem slobodnih mesta.",
+      "en": "Here are the upcoming terms, with the time and the number of free places."
+    },
+    "klub-dogadjaji": {
+      "heading": {
+        "sr": "Događaji",
+        "en": "Events"
+      },
+      "sr": "Kartice događaja: doručak, skin party i druga druženja, sa trajanjem i cenom.",
+      "en": "Event cards: breakfast, skin party and other gatherings, with duration and price."
+    },
+    "klub-pitanja": {
+      "heading": {
+        "sr": "Česta pitanja",
+        "en": "Questions"
+      },
+      "sr": "Odgovori na najčešća pitanja o klubu.",
+      "en": "Answers to the most common questions about the club."
+    },
+    "klub-objave": {
+      "heading": {
+        "sr": "Objave sa bloga",
+        "en": "Blog posts"
+      },
+      "sr": "Na dnu su članci sa bloga na temu kluba.",
+      "en": "At the bottom are blog articles about the club."
+    },
+    "klub-otvara-dogadjaj": {
+      "heading": {
+        "sr": "Otvaranje događaja",
+        "en": "Opening an event"
+      },
+      "sr": "{Kliknemo} na „Zdrav doručak“ da vidimo opis i termine.",
+      "en": "We {click} “Zdrav doručak” to see the description and the terms."
+    },
+    "klub-bira-termin": {
+      "heading": {
+        "sr": "Izbor termina",
+        "en": "Choosing a term"
+      },
+      "sr": "Uz željeni termin {kliknemo} „Prijavi se“ i otvara se kratka forma.",
+      "en": "Next to the term we want we {click} “Prijavi se” and a short form opens."
+    },
+    "klub-prijava-podaci": {
+      "heading": {
+        "sr": "Podaci gosta",
+        "en": "Guest details"
+      },
+      "sr": "Upisujemo ime, prezime, email i telefon i prihvatamo politiku privatnosti. Nalog nije potreban.",
+      "en": "We enter the name, surname, e-mail and phone and accept the privacy policy. No account is needed."
+    },
+    "klub-prijava-salje": {
+      "heading": {
+        "sr": "Slanje prijave",
+        "en": "Sending"
+      },
+      "sr": "Šaljemo prijavu. Potvrda stiže mejlom.",
+      "en": "We send the sign-up. The confirmation arrives by e-mail."
+    },
+    "klub-link-iz-mejla": {
+      "heading": {
+        "sr": "Link iz mejla",
+        "en": "Link from the e-mail"
+      },
+      "sr": "U mejlu je link za otkazivanje. Ovde ga otvaramo, kao što bi gost uradio.",
+      "en": "The e-mail has a cancellation link. We open it here, as the guest would."
+    },
+    "klub-otkazivanje": {
+      "heading": {
+        "sr": "Otkazivanje",
+        "en": "Cancelling"
+      },
+      "sr": "{Kliknemo} „Otkaži prijavu“ i mesto se oslobađa za nekog drugog.",
+      "en": "We {click} “Otkaži prijavu” and the place is free for someone else."
+    },
+    "klub-javite-se": {
+      "heading": {
+        "sr": "Pitanje za klub",
+        "en": "Asking about the club"
+      },
+      "sr": "Ko želi više informacija, sa strane događaja ili kluba može da nam piše.",
+      "en": "Anyone who wants to know more can write to us from the club or event page."
+    },
+    "klub-kontakt-forma": {
+      "heading": {
+        "sr": "Kontakt forma",
+        "en": "Contact form"
+      },
+      "sr": "Tema „Klub“ je već izabrana, pa poruka odmah stiže kao pitanje o klubu.",
+      "en": "The “Klub” topic is already chosen, so the message arrives as a question about the club."
+    }
+  }
+}

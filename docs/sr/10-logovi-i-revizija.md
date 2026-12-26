@@ -50,12 +50,14 @@ Svi poslovi su u `src/jobs/scheduler.js`, rade u vremenskoj zoni `CRON_TIMEZONE`
 | 00:45 prvog u mesecu / 00:50 prvog u mesecu | Mesečni izveštaj o logovima / poslovni izveštaj | uvek |
 | 01:00 1. jan / 01:05 1. jan, apr, jul, okt / 01:15 1. jan | Godišnji log izveštaj / kvartalni poslovni izveštaj / godišnji poslovni izveštaj | uvek |
 | svakog sata (:00) | Čišćenje isteklih privremenih porudžbina | `shop` |
+| 01:45 svaki dan | Provera propuštenih provizija (upisuje ono što je događaj propustio) | `shop` ili `booking` |
 | 02:00 svaki dan | Provera provizija nakon roka za odustanak (`commission-grace-period-sweep`) | `shop` ili `booking` |
 | 07:30 / 07:40 svaki dan | Podsetnik za napuštenu korpu, 1. i 2. stepen (2. nosi kupon) | `shop` |
 | svakih 5 min | Objavljivanje zakazanih blog postova | `blog` |
 | svakih 5 min | Slanje zakazanih newsletter kampanja | uvek |
 | svakih 15 min | SrediMe sinhronizacija zauzetosti | `booking` |
 | svakih 15 min | Podsetnici za termine (24 h i 4 h pre) | `booking` |
+| svakih 15 min | Podsetnici za događaje kluba (dan ranije) | `club` |
 | 08:00 / 19:00 svaki dan | Jutarnji / večernji pregled termina za zaposlene | `employees` |
 
 Bekap baze nije u ovoj tabeli — to je sistemski cron (`17-bekapi.md`).

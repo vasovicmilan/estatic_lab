@@ -145,6 +145,21 @@
     },
     "tocak-srece-admin": {
       "icon": "gift"
+    },
+    "klub-posetilac": {
+      "icon": "cup-hot"
+    },
+    "klub-clan": {
+      "icon": "person-vcard"
+    },
+    "klub-trener": {
+      "icon": "people"
+    },
+    "klub-clanarine": {
+      "icon": "tags"
+    },
+    "klub-dogadjaji": {
+      "icon": "calendar-event"
     }
   }
 }

@@ -44,7 +44,7 @@ The admin panel (Content & Marketing > Site Settings, `/admin/sajt`) edits every
 
 Changes here take effect immediately, without a server restart - the app keeps the current values in memory (`runtime-settings.cache.js`) and refreshes them the moment a change is saved.
 
-This is deliberately separate from `business.config.js`, which stays a static, code-defined source of truth for the business's identity (name, address, hours...) — `SiteSettings` is editable content that changes without a deploy, and is meant to grow later (e.g. an "about us" page content block).
+This is deliberately separate from `business.config.js`, which stays a static, code-defined place for the default values of the business's identity (name, address, contact...), which values from the admin panel override. Working hours are edited in the admin (`/admin/site-settings/radno-vreme`), and texts such as the "about us" page live in `SiteContent` (see below).
 
 ### Site texts
 
@@ -55,7 +55,7 @@ The texts on the public pages (Content & Marketing > Site Texts, `/admin/sajt/sa
 - **Partnership program** — intro, steps (the step number is assigned from the order) and highlights.
 - **Home intro**, **Why us**, **Team page intro** — the texts and cards on the home page and the team page.
 - **Home hero**, **Services / Packages / Blog page intro**, **Shop intro** (intro + trust cards + FAQ), **Contact page & location** (intro, address, Google Maps embed, Google sign-in notice) — stored in the database and exposed through the public API (`GET /api/v1/home`, `/contact-page`, `/list-intro/:page`, `/testimonials`, `/blog/archive/:type/:slug`), so the EJS site and Angular show the same thing.
-- **Page SEO** (`/admin/sajt/sadrzaj/seo-stranica`) — SEO title and description for all 13 static/listing pages (home, services, packages, shop, blog, team, partners, contact, About, FAQ, privacy, terms, partnership). The backend is the single source of truth: the EJS site and the public API `GET /api/v1/page-seo/:page` (title, description, canonical, robots, OG/Twitter, JSON-LD; home also carries Organization JSON-LD) read the same data, and the Angular frontend only applies it.
+- **Page SEO** (`/admin/sajt/sadrzaj/seo-stranica`) — SEO title and description for all 14 static/listing pages (home, services, packages, shop, blog, team, partners, contact, About, FAQ, privacy, terms, partnership, club). The backend is the single source of truth: the EJS site and the public API `GET /api/v1/page-seo/:page` (title, description, canonical, robots, OG/Twitter, JSON-LD; home also carries Organization JSON-LD) read the same data, and the Angular frontend only applies it.
 
 A change is visible on the site immediately, and every save is written to the audit log (`SITE_CONTENT_*_UPDATED`). Requires the `manage_site_content` permission.
 
@@ -73,3 +73,7 @@ Administrators have access to operational reporting and an accountability trail 
 - **Page size.** Every list has a "Po strani" (per page) choice: admin tables (`ADMIN_PAGE_SIZES`), public catalogues (`PUBLIC_PAGE_SIZES`), and the user, employee and partner portals 10 / 20 / 50 (`portal-list.util.js`). `?limit=` only accepts the offered values; anything else falls back to the default.
 - **Sorting.** Admin tables: click a column header (`?sortBy=&sortDir=`, whitelisted columns only). Portals: a "Sortiranje" dropdown (`?sort=`): newest/oldest and highest/lowest amount for commissions, payouts and orders; appointments are ordered naturally by time (split above). An unknown value falls back to the default order. Commission tables now also have a **Datum** (date) column.
 - **Logs.** Audit and user activity offer "newest/oldest first".
+
+## Telegram notifications
+
+A Telegram group gets a short message for: a new, changed, cancelled or reassigned appointment, a package purchase, a new or changed order, low or zero stock, a new contact message, a new testimonial, a new registration and server errors. No "new appointment" message is sent for a manually entered one. It is set up with `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and the optional topics (`TELEGRAM_*_THREAD`) in `.env`; without them nothing is sent, and a failed send does not stop the action that triggered it.

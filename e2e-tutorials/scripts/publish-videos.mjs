@@ -16,7 +16,7 @@ const REPO = path.resolve(ROOT, "..");
 const SCENARIOS_DIR = path.join(ROOT, "scenarios");
 const VIDEOS_DIR = path.join(ROOT, "videos");
 const LANGS = ["sr", "en"];
-const AUDIENCES = ["public", "user", "partner", "employee", "admin"];
+const AUDIENCES = ["public", "user", "partner", "employee", "trainer", "admin"];
 
 /**
  * Last step of the pipeline: copies ONLY the finished videos (captions burned into the pixels,

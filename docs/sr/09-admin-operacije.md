@@ -46,7 +46,7 @@ Iz admin panela (Sadržaj i marketing → Podešavanja sajta, `/admin/sajt`) se 
 
 Izmene ovde su odmah aktivne, bez restart-a servera — sistem drži trenutne vrednosti u memoriji (`runtime-settings.cache.js`) i osvežava ih čim se sačuva izmena.
 
-Ovo je namerno odvojeno od `business.config.js`, koji ostaje statičan, kod-definisan izvor istine za identitet biznisa (naziv, adresa, radno vreme...) — `SiteSettings` je uređivan sadržaj koji se menja bez deploy-a, spreman da se u budućnosti proširi (npr. sadržaj stranice "O nama").
+Ovo je namerno odvojeno od `business.config.js`, koji ostaje statičan, kod-definisan mesto sa podrazumevanim vrednostima za identitet biznisa (naziv, adresa, kontakt...), koje vrednosti iz admin panela nadjačavaju. Radno vreme se uređuje u adminu (`/admin/site-settings/radno-vreme`), a tekstovi poput stranice "O nama" u `SiteContent` (videti ispod).
 
 ### Tekstovi sajta
 
@@ -57,7 +57,7 @@ Tekstovi na javnim stranicama (Sadržaj i marketing → Tekstovi sajta, `/admin/
 - **Partnerski program** — uvod, koraci (redni broj se dodeljuje po redosledu) i prednosti.
 - **Uvod na početnoj**, **Zašto mi**, **Uvod stranice Naš tim** — tekstovi i kartice na početnoj strani i strani tima.
 - **Hero početne**, **Uvod stranice Usluge / Paketi / Blog**, **Uvod prodavnice** (uvod + „zašto kod nas“ kartice + česta pitanja), **Kontakt stranica i lokacija** (uvod, adresa, Google Maps embed, napomena o Google prijavi) — čuva se u bazi i izlaže kroz javni API (`GET /api/v1/home`, `/contact-page`, `/list-intro/:page`, `/testimonials`, `/blog/archive/:type/:slug`), pa EJS i Angular prikazuju isto.
-- **SEO stranica** (`/admin/sajt/sadrzaj/seo-stranica`) — SEO naslov i opis svih 13 statičkih/listing stranica (početna, usluge, paketi, prodavnica, blog, tim, saradnici, kontakt, O nama, FAQ, politika, uslovi, partnerski program). Backend je jedini izvor: isti podatak koristi EJS sajt i javni API `GET /api/v1/page-seo/:page` (title, description, canonical, robots, OG/Twitter, JSON-LD; početna nosi i Organization JSON-LD), a Angular frontend ga samo primenjuje.
+- **SEO stranica** (`/admin/sajt/sadrzaj/seo-stranica`) — SEO naslov i opis svih 14 statičkih/listing stranica (početna, usluge, paketi, prodavnica, blog, tim, saradnici, kontakt, O nama, FAQ, politika, uslovi, partnerski program, klub). Backend je jedini izvor: isti podatak koristi EJS sajt i javni API `GET /api/v1/page-seo/:page` (title, description, canonical, robots, OG/Twitter, JSON-LD; početna nosi i Organization JSON-LD), a Angular frontend ga samo primenjuje.
 
 Izmena je odmah vidljiva na sajtu, a svako čuvanje ulazi u audit log (`SITE_CONTENT_*_UPDATED`). Potrebna je dozvola `manage_site_content`.
 
@@ -75,3 +75,7 @@ Administratori imaju pristup operativnom izveštavanju i tragu odgovornosti koji
 - **Veličina strane.** Sve liste imaju izbor "Po strani": admin tabele (`ADMIN_PAGE_SIZES`), javni katalozi (`PUBLIC_PAGE_SIZES`), a nalozi korisnika, zaposlenog i partnera 10 / 20 / 50 (`portal-list.util.js`). `?limit=` prihvata samo ponuđene vrednosti; sve ostalo se vraća na podrazumevanu.
 - **Sortiranje.** Admin tabele: klik na zaglavlje kolone (`?sortBy=&sortDir=`, samo kolone sa liste dozvoljenih). Nalozi: padajući meni "Sortiranje" (`?sort=`): najnovije/najstarije i najveći/najmanji iznos za provizije, isplate i porudžbine; termini su sortirani prirodno po vremenu (podela iznad). Nepoznata vrednost vraća podrazumevani redosled. Tabele provizija sada imaju i kolonu **Datum**.
 - **Logovi.** Audit i aktivnost korisnika imaju izbor "Najnovije/Najstarije prvo".
+
+## Telegram obaveštenja
+
+Telegram grupa dobija kratku poruku za: nov, izmenjen, otkazan i prebačen termin, kupovinu paketa, novu i izmenjenu porudžbinu, nisko ili potrošeno stanje artikla, nov kontakt upit, nov utisak, novu registraciju i greške servera. Za ručno unet termin poruka o novom terminu se ne šalje. Podešava se kroz `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` i opcione teme (`TELEGRAM_*_THREAD`) u `.env`; bez toga se ništa ne šalje, a neuspelo slanje ne zaustavlja radnju koja ga je pokrenula.

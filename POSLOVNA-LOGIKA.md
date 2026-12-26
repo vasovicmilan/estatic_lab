@@ -60,7 +60,7 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 - Termin kreiran ovako je označen (`manualBooking: true` u bazi) radi transparentnosti i izveštavanja, vidljivo na stranici detalja termina.
 - Administrator može izabrati postojećeg registrovanog korisnika (kontakt podaci se automatski preuzimaju sa naloga) ili uneti podatke novog klijenta (kreira se gostinski nalog, isto kao kod javnog zakazivanja bez prijave).
 - Za razliku od javnog zakazivanja, ovde je dozvoljen datum u prošlosti, za naknadno evidentiranje nečega što se već desilo.
-- Status se postavlja odmah (ako termin ima terapeuta): budući termin je „potvrđen“, prošli „završen“. Umesto niza mejlova stiže jedan: klijent dobija „potvrđen“ (opcija u formi, isključena za prošle termine), terapeut dobija obaveštenje o novom terminu osim kad ga je uneo sam ili je termin prošao, a administrator ne dobija ništa. Telegram i Google kalendar se ne pokreću.
+- Status se postavlja odmah (ako termin ima terapeuta): budući termin je „potvrđen“, prošli „završen“. Umesto niza mejlova stiže jedan: klijent dobija „potvrđen“ (opcija u formi, isključena za prošle termine), terapeut dobija obaveštenje o novom terminu osim kad ga je uneo sam ili je termin prošao, a administrator ne dobija ništa. Telegram se ne pokreće. Budući termin sa terapeutom upisuje se u njegov Google kalendar, prošli se ne upisuju.
 - Trenutno ograničeno na administratora u praksi: zaposleni nemaju pristup `/admin` panelu uopšte (imaju svoj odvojeni portal), iako je servisni sloj već spreman za `actorRole: "employee"` ako se ikad odluči da im se ovo otvori.
 
 ---
@@ -175,7 +175,7 @@ Ovo zaslužuje poseban, precizan opis, jer je lako pomisliti da se provizija ra�
 
 **Partnerova provizija se uvek računa na iznos koji je klijent stvarno platio, nakon popusta, ne na cenu pre popusta.** Kad se paket kupi preko referalnog koda koji nosi popust, sistem prvo primeni popust (npr. 10% od kuponskog koda) na cenu paketa, i tek na taj **stvarno naplaćen** iznos se primenjuje partnerova stopa provizije. Ovo je namerno: partner zarađuje procenat od onoga što je biznis zaista primio, ne procenat od cene koja nikad nije naplaćena. Da se provizija računala na cenu pre popusta, biznis bi partneru isplatio više nego što je stopa provizije trebalo da predstavlja u odnosu na stvarni prihod.
 
-Detalj implementacije: `PackagePurchase.pricePaid` (originalna cena paketa umanjena za popust kupona) je baš ta stvarno naplaćena vrednost, i to je tačno polje na koje se primenjuje partnerova stopa provizije (`commission.service.js`'s `recordPackagePurchaseCommission`). Ovo je proverено i tačno.
+Detalj implementacije: `PackagePurchase.pricePaid` (originalna cena paketa umanjena za popust kupona) je baš ta stvarno naplaćena vrednost, i to je tačno polje na koje se primenjuje partnerova stopa provizije (`commission.service.js`'s `recordPackagePurchaseCommission`). Ovo je provereno i tačno.
 
 Ostaje, međutim, drugo pitanje: kad zaposleni na proviziji kasnije obavi seansu iz tog istog paketa, na osnovu čega se *njegova* provizija računa? Ovo je razrađeno u celosti u sledećoj sekciji, jer zaslužuje poseban prostor: tu je tokom rada na dokumentaciji otkrivena i ispravljena stvarna greška u obračunu.
 
@@ -233,7 +233,7 @@ Partnerska provizija i provizija zaposlenog na istom paketu ostaju potpuno nezav
 
 - **Zarađeno**: ukupna akumulirana provizija.
 - **Isplaćeno**: ukupno stvarno isplaćeno.
-- **Rezervisano**: provizija odobrena ali još u periodu pregleda (npr. rok vraćanja porudžbine, videti sekciju 8).
+- **Rezervisano**: iznosi iz zahteva za isplatu koji su poslati ili odobreni, a još nisu isplaćeni, da se isti novac ne bi tražio dvaput. Provizija koja još čeka (npr. rok vraćanja porudžbine, videti sekciju 8) uopšte nije u „Zarađeno“.
 - **Raspoloživo** = Zarađeno − Isplaćeno − Rezervisano.
 
 **Zašto ovaj pristup.** Izračunavanje iz stvarnih podataka, umesto održavanja posebnog "trenutnog stanja" polja koje se ažurira pri svakoj transakciji, eliminiše čitavu klasu bagova gde bi stanje moglo da izgubi sinhronizaciju sa stvarnim zapisima zbog propuštenog ažuriranja negde u kodu.
@@ -280,7 +280,7 @@ Periodična provera (umesto trenutne notifikacije od SrediMe-a) je namerni kompr
 - Isplate: promena statusa zahteva (partner i zaposleni).
 - Newsletter: dobrodošlica pri prijavi, kampanje pretplatnicima.
 
-**Kako je rešeno, email notifikacije administratoru:** nov termin, otkazan termin, sa direktnim linkom ka detaljima u admin panelu, i temom prefiksovanom kategorijom (npr. "[TERMIN] ...") za lako filtriranje i pretraživanje inboksa.
+**Kako je rešeno, email notifikacije administratoru:** nov termin, otkazan termin, nova porudžbina, otkazana porudžbina, nov kontakt upit i nov utisak, sa direktnim linkom ka detaljima u admin panelu, i temom prefiksovanom kategorijom (npr. "[TERMIN] ...") za lako filtriranje i pretraživanje inboksa.
 
 **Kako je rešeno, Telegram operativna obaveštenja:** nov termin, otkazan termin, promena statusa termina, preraspodela, nova porudžbina, otkazana porudžbina, promena statusa porudžbine, **nisko stanje zaliha** (po pragu specifičnom za varijaciju proizvoda), nov kontakt upit, nov testimonijal, novi korisnik, nova kupovina paketa, plus poseban kanal za **alarme o greškama** (sistemski izuzeci sa throttling-om protiv spam-a istom greškom).
 
@@ -304,7 +304,7 @@ Periodična provera (umesto trenutne notifikacije od SrediMe-a) je namerni kompr
 - **Politika provizije**: minimalna provizija po seansi (vidi sekciju 9).
 - **Podaci o firmi**: naziv, pun naziv, kontakt, PIB, matični broj, adresa, društvene mreže.
 - **Politika prodavnice**: podrazumevana cena dostave i rok čekanja provizije na porudžbinama.
-- **Tekstovi sajta** (drugi singleton, `SiteContent`, na `/admin/sajt/sadrzaj`): O nama, FAQ, politika privatnosti, uslovi, partnerski program, hero i uvod početne, kontakt stranica, uvodi stranica i SEO naslov/opis za 13 stranica (vidi sekciju 18).
+- **Tekstovi sajta** (drugi singleton, `SiteContent`, na `/admin/sajt/sadrzaj`): O nama, FAQ, politika privatnosti, uslovi, partnerski program, hero i uvod početne, kontakt stranica, uvodi stranica i SEO naslov/opis za 14 stranica (vidi sekciju 18).
 
 Izmene su odmah aktivne. Sistem drži trenutne vrednosti u memoriji (`runtime-settings.cache.js`) i osvežava ih čim se sačuva izmena, umesto da čita bazu na svaki pojedinačni zahtev.
 
@@ -372,7 +372,7 @@ Izmene su odmah aktivne. Sistem drži trenutne vrednosti u memoriji (`runtime-se
 **Zašto sva tri, ne samo jedan.** Jedinični test dokazuje da obračun provizije daje tačan broj. Integracioni dokazuje da HTTP zahtev sa pogrešnim podacima vrati tačan status kod (a ne 500 gde treba 400, ili obrnuto, tiho progutana greška). E2E dokazuje da klijent *stvarno može* da završi kupovinu od početka do kraja kroz pravu formu, uključujući stvari koje samo pregledač radi (skrivena polja, JS vidžeti, sesijski kolačići).
 
 **Trenutno stanje:**
-- **3604 od 3605** jediničnih i integracionih testova prolazi (1196 grupa, stanje od 26.11.2026); jedini pad na svežem klonu je test za `favicon.ico`, koji nije u git-u. Finansijski najosetljiviji servisi (`commission.service.js`, `payout-request.service.js`, `resource.service.js`) bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju; ukupna pokrivenost linija tada je bila oko 82% (`npm run test:coverage` daje tačan trenutni broj).
+- **4014 od 4015** jediničnih i integracionih testova prolazi (1312 grupa, stanje od 26.12.2026); jedini pad na svežem klonu je test za `favicon.ico`, koji nije u git-u. Finansijski najosetljiviji servisi (`commission.service.js`, `payout-request.service.js`, `resource.service.js`) bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju; ukupna pokrivenost linija pri merenju od 26.11.2026. bila je oko 82% (`npm run test:coverage` daje tačan trenutni broj).
 - **E2E testova ima 25** (poslednji zabeleženi prolaz: 25 od 25), po jedan ili više po ključnom poslovnom toku od početka do kraja: zakazivanje sa provizijom, kupon sa posebnim popustom za artikle, otkazivanje sa vraćanjem zaliha, kompletan ciklus isplate, i (dodato posle otkrivanja bag-a iz sekcije 9) provizija zaposlenog na paketu, sa i bez partnerskog referalnog koda, i tako dalje.
 
 ---

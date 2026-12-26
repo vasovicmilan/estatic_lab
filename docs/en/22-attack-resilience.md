@@ -1,6 +1,6 @@
 # 22. Resilience Against Botnet Attacks and Unnecessary Sessions
 
-Written after the incident of 2026-11-25 (the site was unavailable for about 5 h, see the incident report). Cloudflare stopped 96.5% of the attack, but the rest went straight to the application, which created a MongoDB session for every request. This lists what changed in the code and how to check it.
+Written after the incident of 2026-11-25 (the site was unavailable for about 5 h). Cloudflare stopped 96.5% of the attack, but the rest went straight to the application, which created a MongoDB session for every request. This lists what changed in the code and how to check it.
 
 ## What changed
 

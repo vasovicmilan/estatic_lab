@@ -1,0 +1,11 @@
+{
+  "extends": "klub-posetilac",
+  "title": {
+    "sr": "Klub Zdrav Doručak: prijava bez naloga (telefon)",
+    "en": "Breakfast club: signing up without an account (phone)"
+  },
+  "intro": {
+    "sr": "Kako posetilac nalazi klub, bira termin, prijavljuje se bez naloga i po potrebi otkazuje preko linka iz mejla. Snimljeno na telefonu (390x844).",
+    "en": "How a visitor finds the club, picks a term, signs up without an account and cancels through the link in the e-mail. Recorded on a phone (390x844)."
+  }
+}

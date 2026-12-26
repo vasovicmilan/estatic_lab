@@ -48,7 +48,7 @@ The default settings (percentage, value, code) can be changed at any time direct
 
 ## Cart-abandonment coupon
 
-The second abandoned-cart reminder (see `10-logs-and-audit-trail.md`) carries the code **VRATISE10** (10% off). The coupon is created automatically and lazily on first send (`ensureCartAbandonmentCoupon`). It is shared by all users, `maxUsesPerUser` is 1, and since it also has a `productDiscount` block it applies to shop products as well as services and packages. The code and percentage live in `src/config/marketing.config.js`.
+The second abandoned-cart reminder (see `18-marketing-seo-blog-newsletter.md`) carries the code **VRATISE10** (10% off). The coupon is created automatically and lazily on first send (`ensureCartAbandonmentCoupon`). It is shared by all users, `maxUsesPerUser` is 1, and since it also has a `productDiscount` block it applies to shop products as well as services and packages. The code and percentage live in `src/config/marketing.config.js`.
 
 ## Employee business-card code
 

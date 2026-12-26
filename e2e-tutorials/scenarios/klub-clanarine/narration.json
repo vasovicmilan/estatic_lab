@@ -1,0 +1,180 @@
+{
+  "title": {
+    "sr": "Klub: planovi, članske kartice i uplate",
+    "en": "Club: plans, membership cards and payments"
+  },
+  "intro": {
+    "sr": "Kako se pravi plan članarine, otvara kartica, evidentira uplata i dolazak i ispravlja greška.",
+    "en": "How to make a membership plan, open a card, record a payment and a visit, and fix a mistake."
+  },
+  "steps": {
+    "admin-planovi-otvara-meni": {
+      "heading": {
+        "sr": "Meni „Klub“",
+        "en": "“Klub” menu"
+      },
+      "sr": "Otvaramo grupu „Klub“.",
+      "en": "We open the “Klub” group."
+    },
+    "admin-planovi-bira-stavku": {
+      "heading": {
+        "sr": "Planovi",
+        "en": "Planovi"
+      },
+      "sr": "Biramo „Planovi“.",
+      "en": "We choose “Planovi”."
+    },
+    "admin-kartice-otvara-meni": {
+      "heading": {
+        "sr": "Meni „Klub“",
+        "en": "“Klub” menu"
+      },
+      "sr": "Otvaramo grupu „Klub“.",
+      "en": "We open the “Klub” group."
+    },
+    "admin-kartice-bira-stavku": {
+      "heading": {
+        "sr": "Kartice",
+        "en": "Kartice"
+      },
+      "sr": "Biramo „Kartice“.",
+      "en": "We choose “Kartice”."
+    },
+    "plan-lista": {
+      "heading": {
+        "sr": "Planovi članstva",
+        "en": "Membership plans"
+      },
+      "sr": "Plan određuje cenu, broj dolazaka i koliko dana važi.",
+      "en": "A plan sets the price, the number of visits and how many days it is valid."
+    },
+    "plan-novi-klik-na-dodaj": {
+      "heading": {
+        "sr": "Novi plan",
+        "en": "New plan"
+      },
+      "sr": "{Kliknemo} „Novi plan“.",
+      "en": "We {click} “Novi plan”."
+    },
+    "plan-forma": {
+      "heading": {
+        "sr": "Podaci o planu",
+        "en": "Plan details"
+      },
+      "sr": "Upisujemo naziv, cenu, broj dolazaka i rok. Aktivan plan vide i članovi.",
+      "en": "We enter the name, price, visits and validity. Members also see an active plan."
+    },
+    "plan-cuva": {
+      "heading": {
+        "sr": "Čuvanje plana",
+        "en": "Saving the plan"
+      },
+      "sr": "Čuvamo i plan je na spisku.",
+      "en": "We save and the plan is on the list."
+    },
+    "kartice-lista": {
+      "heading": {
+        "sr": "Članske kartice",
+        "en": "Membership cards"
+      },
+      "sr": "Za svakog člana: ko ga je doveo, koliko dolazaka ima i status.",
+      "en": "For each member: who brought them, how many visits they have and the status."
+    },
+    "kartica-nova-klik-na-dodaj": {
+      "heading": {
+        "sr": "Nova kartica",
+        "en": "New card"
+      },
+      "sr": "{Kliknemo} „Nova kartica“.",
+      "en": "We {click} “Nova kartica”."
+    },
+    "kartica-korisnik": {
+      "heading": {
+        "sr": "Korisnik",
+        "en": "User"
+      },
+      "sr": "Biramo postojeći nalog.",
+      "en": "We choose an existing account."
+    },
+    "kartica-doveo": {
+      "heading": {
+        "sr": "Ko ga je doveo",
+        "en": "Who brought them"
+      },
+      "sr": "Obavezno polje: trener ili član koji je doveo osobu.",
+      "en": "A required field: the trainer or member who brought the person."
+    },
+    "kartica-uplata": {
+      "heading": {
+        "sr": "Uplata",
+        "en": "Payment"
+      },
+      "sr": "Ako je već plaćeno, biramo plan i način uplate. Prazan iznos znači punu cenu plana.",
+      "en": "If it is already paid, we pick the plan and method. An empty amount means the plan's full price."
+    },
+    "kartica-cuva": {
+      "heading": {
+        "sr": "Čuvanje",
+        "en": "Saving"
+      },
+      "sr": "Čuvamo karticu. Korisnik dobija rolu člana kluba.",
+      "en": "We save the card. The user gets the club member role."
+    },
+    "kartica-detalji": {
+      "heading": {
+        "sr": "Stranica kartice",
+        "en": "Card page"
+      },
+      "sr": "Podaci o članu i koliko mu je dolazaka ostalo.",
+      "en": "The member's details and how many visits are left."
+    },
+    "kartica-nova-uplata": {
+      "heading": {
+        "sr": "Nova uplata",
+        "en": "New payment"
+      },
+      "sr": "Obnova članarine se upisuje ovde. Uplate se mogu izmeniti, a neiskorišćene poništiti.",
+      "en": "Renewals are recorded here. Payments can be edited, and unused ones cancelled."
+    },
+    "kartica-dolazak": {
+      "heading": {
+        "sr": "Dolazak",
+        "en": "A visit"
+      },
+      "sr": "{Kliknemo} „Evidentiraj dolazak“.",
+      "en": "We {click} “Evidentiraj dolazak”."
+    },
+    "kartica-dolazak-potvrda": {
+      "heading": {
+        "sr": "Potvrda",
+        "en": "Confirming"
+      },
+      "sr": "Potvrđujemo i sa kartice se skida jedan dolazak.",
+      "en": "We confirm and one visit is taken from the card."
+    },
+    "kartica-dolasci": {
+      "heading": {
+        "sr": "Istorija dolazaka",
+        "en": "Visit history"
+      },
+      "sr": "Na dnu su poslednji dolasci.",
+      "en": "The latest visits are at the bottom."
+    },
+    "kartica-ponisti-dolazak": {
+      "heading": {
+        "sr": "Poništavanje",
+        "en": "Undoing"
+      },
+      "sr": "Greškom upisan dolazak se poništava i vraća na karticu.",
+      "en": "A visit entered by mistake is cancelled and returned to the card."
+    },
+    "kartica-status": {
+      "heading": {
+        "sr": "Pauziranje",
+        "en": "Pausing"
+      },
+      "sr": "Kartica sa istorijom se ne briše, nego pauzira.",
+      "en": "A card with history is not deleted but paused."
+    }
+  }
+}

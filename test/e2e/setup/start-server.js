@@ -63,7 +63,7 @@ async function start() {
     await fs.writeFile(mongoUriFile, mongoServer.getUri());
 
     const uploadTempDir = await fs.mkdtemp(path.join(os.tmpdir(), "estetik-lab-e2e-uploads-"));
-    for (const sub of ["services", "packages", "categories", "posts", "testimonials", "experts", "site", "videos/thumbnails", "products"]) {
+    for (const sub of ["services", "packages", "categories", "posts", "testimonials", "experts", "site", "videos/thumbnails", "products", "club"]) {
       await fs.ensureDir(path.join(uploadTempDir, "images", sub));
     }
     await fs.ensureDir(path.join(uploadTempDir, "videos", "thumbnails"));

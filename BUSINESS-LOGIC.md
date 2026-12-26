@@ -60,7 +60,7 @@ The order follows the natural flow of the business: first who's allowed to do wh
 - An appointment created this way is flagged (`manualBooking: true` in the database) for transparency and reporting, visible on the appointment's detail page.
 - An administrator can pick an existing registered customer (their contact info is pulled from their account automatically) or enter a new customer's details (a guest account is created, same as public booking without an account).
 - Unlike public booking, a past date is allowed here, for logging something that already happened after the fact.
-- The status is set immediately (if the appointment has a therapist): a future appointment is "confirmed", a past one "completed". Instead of a series of emails there is one: the customer gets "confirmed" (a form option, off for past dates), the therapist is notified about the new appointment unless they entered it themselves or it is already past, and the admin gets nothing. Telegram and Google Calendar are not triggered.
+- The status is set immediately (if the appointment has a therapist): a future appointment is "confirmed", a past one "completed". Instead of a series of emails there is one: the customer gets "confirmed" (a form option, off for past dates), the therapist is notified about the new appointment unless they entered it themselves or it is already past, and the admin gets nothing. Telegram is not triggered. A future appointment with a therapist is written to their Google Calendar, past ones are not.
 - Currently admin-only in practice: employees don't have access to the `/admin` panel at all (they have their own separate portal), though the service layer is already built to support `actorRole: "employee"` too, if that's ever opened up.
 
 ---
@@ -233,7 +233,7 @@ Partner commission and employee commission on the same package stay completely i
 
 - **Earned**: total accumulated commission.
 - **Paid**: total actually paid out.
-- **Reserved**: commission approved but still within its review period (e.g. an order's return window, see section 8).
+- **Reserved**: amounts of payout requests that are sent or approved but not yet paid, so the same money cannot be requested twice. Commission that is still pending (e.g. an order's return window, see section 8) is not part of "Earned" at all.
 - **Available** = Earned − Paid − Reserved.
 
 **Why this approach.** Calculating from real data, rather than maintaining a separate "current balance" field updated on every transaction, eliminates an entire class of bugs where a balance could drift out of sync with the actual records because of a missed update somewhere in the code.
@@ -280,7 +280,7 @@ Periodic checking (instead of an instant notification from SrediMe) is a deliber
 - Payouts: request status change (partner and employee).
 - Newsletter: subscription welcome, campaigns to subscribers.
 
-**How it was solved, email notifications to the administrator:** new appointment, cancelled appointment, with a direct link to the details in the admin panel, and a subject line prefixed by category (e.g. "[TERMIN] ...") for easy inbox filtering and searching.
+**How it was solved, email notifications to the administrator:** new appointment, cancelled appointment, new order, cancelled order, new contact message and new testimonial, with a direct link to the details in the admin panel, and a subject line prefixed by category (e.g. "[TERMIN] ...") for easy inbox filtering and searching.
 
 **How it was solved, Telegram operational alerts:** new appointment, cancelled appointment, appointment status change, reassignment, new order, cancelled order, order status change, **low stock** (per a threshold specific to each product variation), new contact inquiry, new testimonial, new customer, new package purchase, plus a separate channel for **error alerts** (system exceptions with throttling against spamming the same error).
 
@@ -304,7 +304,7 @@ Periodic checking (instead of an instant notification from SrediMe) is a deliber
 - **Commission policy**: the minimum commission per session (see section 9).
 - **Business data**: name, legal name, contact, tax id, registration number, address, social links.
 - **Shop policy**: the default shipping price and the commission grace period on orders.
-- **Site texts** (a second singleton, `SiteContent`, at `/admin/sajt/sadrzaj`): about, FAQ, privacy policy, terms, partner program, home hero and intro, contact page, page intros, and the SEO title/description of 13 pages (see section 18).
+- **Site texts** (a second singleton, `SiteContent`, at `/admin/sajt/sadrzaj`): about, FAQ, privacy policy, terms, partner program, home hero and intro, contact page, page intros, and the SEO title/description of 14 pages (see section 18).
 
 Changes take effect immediately. The system keeps the current values in memory (`runtime-settings.cache.js`) and refreshes them the moment a change is saved, instead of reading the database on every single request.
 
@@ -372,7 +372,7 @@ Changes take effect immediately. The system keeps the current values in memory (
 **Why all three, not just one.** A unit test proves a commission calculation produces the right number. An integration test proves an HTTP request with bad data returns the right status code (not a 500 where a 400 belongs, or the reverse, a silently swallowed error). An E2E test proves a customer *can actually* complete a purchase start to finish through the real form, including things only a browser does (hidden fields, JS widgets, session cookies).
 
 **Current state:**
-- **3,604 of 3,605** unit and integration tests pass (1,196 suites, state as of 2026-11-26); the only failure on a fresh clone is the test for `favicon.ico`, which is not in git. The most financially sensitive services (`commission.service.js`, `payout-request.service.js`, `resource.service.js`) were at 100% line and function coverage at the last measurement; overall line coverage was then about 82% (`npm run test:coverage` gives the exact current figure).
+- **4,014 of 4,015** unit and integration tests pass (1,312 suites, state as of 2026-12-26); the only failure on a fresh clone is the test for `favicon.ico`, which is not in git. The most financially sensitive services (`commission.service.js`, `payout-request.service.js`, `resource.service.js`) were at 100% line and function coverage at the last measurement; overall line coverage at the 2026-11-26 measurement was about 82% (`npm run test:coverage` gives the exact current figure).
 - **There are 25 E2E tests** (last recorded run: 25 of 25), one or more per key business flow start to finish: booking with commission, a coupon with a distinct discount for items, cancellation with stock restored, a full payout cycle, and (added after the section 9 bug was found) an employee's commission on a package, both with and without a partner referral code, and so on.
 
 ---
