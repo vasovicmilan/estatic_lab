@@ -1231,7 +1231,12 @@ export async function markEmployeeDigestSent(appointmentIds, sentAtField) {
   return appointmentRepo.markAppointmentsDigestSent(appointmentIds, sentAtField);
 }
 
+export async function getEmployeeCompletedStatsByMonth(employeeId) {
+  return appointmentRepo.sumCompletedByMonthForEmployee(employeeId);
+}
+
 export default {
+  getEmployeeCompletedStatsByMonth,
   findAppointments,
   getAppointmentById,
   getAppointmentForCommission,

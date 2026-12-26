@@ -1,0 +1,35 @@
+<%# Earnings block on an employee's admin profile. data: { note?, kpis[], chart?, table } %>
+<% const e = data; %>
+<% if (e.note) { %><p class="text-muted small"><%= e.note %></p><% } %>
+<div class="row g-2 mb-3">
+  <% e.kpis.forEach(function(k) { %>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="border rounded p-2 h-100">
+        <p class="text-muted small mb-1"><%= k.label %></p>
+        <p class="h5 mb-0 text-nowrap"><%= k.value %></p>
+        <% if (k.hint) { %><p class="text-muted small mb-0"><%= k.hint %></p><% } %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<% if (e.chart) { %><%- include("chart", { data: e.chart }) %><% } %>
+<h3 class="h6"><%= e.table.title %></h3>
+<% if (!e.table.rows.length) { %>
+  <p class="text-muted small mb-0"><%= e.table.empty %></p>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-1">
+      <thead><tr><% e.table.columns.forEach(function(col) { %><th><%= col %></th><% }) %></tr></thead>
+      <tbody>
+        <% e.table.rows.forEach(function(row) { %>
+          <tr>
+            <% row.forEach(function(cell) { %>
+              <td class="text-nowrap"><% if (cell && typeof cell === 'object') { %><a href="<%= cell.url %>"><%= cell.text %></a><% } else { %><%= cell %><% } %></td>
+            <% }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (e.table.footnote) { %><p class="text-muted small mb-0"><%= e.table.footnote %></p><% } %>
+<% } %>

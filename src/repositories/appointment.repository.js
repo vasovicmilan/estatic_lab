@@ -1,8 +1,10 @@
+import { Types } from "mongoose";
 import Appointment from "../models/appointment.model.js";
 import SchedulingLock from "../models/scheduling-lock.model.js";
 import { buildAppointmentFilter } from "./filters/appointment.filter.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 import { getBookingPolicy } from "../config/runtime-settings.cache.js";
+import { APP_TIMEZONE } from "../utils/date.time.util.js";
 
 // statuses that actually hold a slot busy - cancelled/rejected appointments free the slot back up
 const BLOCKING_STATUSES = ["pending", "confirmed"];
@@ -284,6 +286,7 @@ export async function markAppointmentsDigestSent(appointmentIds, sentAtField, { 
 }
 
 export default {
+  sumCompletedByMonthForEmployee,
   findCompletedAppointmentIdsSince,
   createAppointment,
   lockSchedules,
@@ -301,6 +304,24 @@ export default {
   findAppointmentsDueForReminder,
   findAppointmentsForEmployeeDigest,
   markAppointmentsDigestSent,
+}
+
+// completed appointments one employee performed, summed per calendar month of the appointment itself.
+// `charged` is what the customer paid at the appointment; package-covered visits have finalPrice 0 (the
+// money came in when the package was sold), so they are counted separately in `fromPackage`.
+export async function sumCompletedByMonthForEmployee(employeeId, { session } = {}) {
+  return Appointment.aggregate([
+    { $match: { employee: new Types.ObjectId(employeeId), status: "completed" } },
+    {
+      $group: {
+        _id: { $dateToString: { format: "%Y-%m", date: "$startTime", timezone: APP_TIMEZONE } },
+        count: { $sum: 1 },
+        charged: { $sum: { $ifNull: ["$finalPrice", 0] } },
+        fromPackage: { $sum: { $cond: [{ $ifNull: ["$packagePurchase", false] }, 1, 0] } },
+      },
+    },
+    { $project: { _id: 0, month: "$_id", count: 1, charged: 1, fromPackage: 1 } },
+  ]).session(session || null);
 }
 
 // commission safety net (see commission.service.js recordMissingCommissions): completed appointments that

@@ -215,4 +215,8 @@
   </div>
 </main>
 
+<% if (data.hasCharts) { %>
+  <script src="/js/chart.umd.min.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+  <script src="/js/admin-charts.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<% } %>
 <%- include("../includes/footer") %>

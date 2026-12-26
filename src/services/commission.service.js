@@ -450,6 +450,10 @@ export async function getEarnedTotal({ employee = null, partner = null }) {
   return commissionRepo.sumEarnedAmount({ employee, partner });
 }
 
+export async function getEmployeeEarnedByMonth(employeeId) {
+  return commissionRepo.sumEmployeeEarnedByMonth(employeeId);
+}
+
 /**
  * Paginated commission history for one earner - used by the partner admin
  * detail page and the partner's own dashboard, so neither has to import
@@ -468,5 +472,6 @@ export default {
   processGracePeriodCommissions,
   recordMissingCommissions,
   getEarnedTotal,
+  getEmployeeEarnedByMonth,
   listCommissionsForEarner,
 };

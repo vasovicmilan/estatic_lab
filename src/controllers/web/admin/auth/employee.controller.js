@@ -4,6 +4,7 @@ import * as userService from "../../../../services/user.service.js";
 import * as serviceService from "../../../../services/service.service.js";
 import * as expertService from "../../../../services/expert.service.js";
 import payoutRequestService from "../../../../services/payout-request.service.js";
+import employeeEarningsService from "../../../../services/employee-earnings.service.js";
 import { prepareEmployeeListData, prepareEmployeeDetailsData, prepareEmployeeFormData } from "../../../../presenters/admin/auth/employee.presenter.js";
 import { SORT_MAP } from "../../../../presenters/admin/auth/employee.presenter.js";
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
@@ -62,9 +63,14 @@ export async function employeeDetails(req, res, next) {
   try {
     const { employeeId } = req.params;
     const employee = await employeeService.getEmployeeById(employeeId, "admin", "detail");
-    const balance = employee.nacinIsplate === "Provizija" ? await payoutRequestService.getBalance("employee", employeeId) : null;
-    const payoutHistory = await payoutRequestService.listPayoutHistoryForAdmin({ employee: employeeId, limit: 10 });
-    const viewData = prepareEmployeeDetailsData(employee, balance, payoutHistory);
+    const [payoutHistory, earnings] = await Promise.all([
+      payoutRequestService.listPayoutHistoryForAdmin({ employee: employeeId, limit: 10 }),
+      employeeEarningsService.getEmployeeEarnings(employeeId),
+    ]);
+    // someone moved to a salary keeps the overview of commission they earned earlier
+    const hasCommission = employee.nacinIsplate === "Provizija" || earnings.recentTotal > 0;
+    const balance = hasCommission ? await payoutRequestService.getBalance("employee", employeeId) : null;
+    const viewData = prepareEmployeeDetailsData(employee, balance, payoutHistory, earnings);
 
     return res.render("admin/_details", {
       pageTitle: `Zaposleni - ${employee.korisnik.imePrezime}`,

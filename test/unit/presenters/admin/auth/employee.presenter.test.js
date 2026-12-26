@@ -152,3 +152,35 @@ describe("prepareEmployeeDetailsData (payout history)", () => {
     assert.ok(find(prepareEmployeeDetailsData(buildMappedEmployee(), null, history)));
   });
 });
+
+describe("prepareEmployeeDetailsData - zarada i prihod", () => {
+  const month = (label, charged, commission = 0) => ({ label, count: charged ? 1 : 0, fromPackage: 0, charged, commission });
+  const earnings = {
+    months: [month("nov 26", 2000, 200), month("dec 26", 0)],
+    period: { count: 1, charged: 2000, commission: 200 },
+    allTime: { count: 1, charged: 2000, commission: 200 },
+    recent: [{ sourceType: "appointment", appointment: "a1", baseValue: 2000, rate: 10, amount: 200, status: "earned", createdAt: new Date() }],
+    recentTotal: 1,
+  };
+  const balance = { earned: 200, paid: 0, reserved: 0, available: 200 };
+
+  it("shows commission and revenue for an employee on commission", () => {
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), balance, null, earnings);
+    const commission = view.sections.find((s) => s.title === "Zarada od provizije");
+    const revenue = view.sections.find((s) => s.title === "Prihod od termina");
+
+    assert.equal(view.hasCharts, true);
+    assert.equal(commission.data.table.rows[0][1].url, "/admin/termini/detalji/a1");
+    assert.deepEqual(revenue.data.table.columns, ["Mesec", "Termina", "Iz paketa", "Prihod", "Provizija"]);
+    assert.equal(revenue.data.table.rows.length, 1);
+  });
+
+  it("shows only revenue for a salaried employee without commission history", () => {
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), null, null, earnings);
+
+    assert.equal(view.sections.some((s) => s.title === "Zarada od provizije"), false);
+    const revenue = view.sections.find((s) => s.title === "Prihod od termina");
+    assert.equal(revenue.data.table.columns.includes("Provizija"), false);
+    assert.equal(revenue.data.chart.datasets.length, 1);
+  });
+});

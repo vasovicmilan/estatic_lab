@@ -6,6 +6,9 @@ import { getCsrfToken } from "../../helpers/csrf.js";
 import { registerAndLogin, ensureRole } from "../../helpers/session.js";
 import employeeRepo from "../../../src/repositories/employee.repository.js";
 import userRepo from "../../../src/repositories/user.repository.js";
+import mongoose from "mongoose";
+import Appointment from "../../../src/models/appointment.model.js";
+import CommissionEntry from "../../../src/models/commission-entry.model.js";
 
 describe("admin employee CRUD (HTTP)", () => {
   let app;
@@ -44,6 +47,42 @@ describe("admin employee CRUD (HTTP)", () => {
     const promotedUser = await userRepo.findUserById(targetUser._id);
     const employeeRole = await ensureRole("employee");
     assert.equal(String(promotedUser.role), String(employeeRole._id));
+  });
+
+  it("shows commission and appointment revenue on the employee's profile", async () => {
+    const agent = request.agent(app);
+    await registerAndLogin(agent, { email: "admin@example.com", roleName: "admin" });
+    await ensureRole("employee");
+    const targetUser = await registerAndLogin(request.agent(app), { email: "zarada@example.com", roleName: "user" });
+    const { token } = await getCsrfToken(agent, "/admin/zaposleni/dodavanje");
+    await agent.post("/admin/zaposleni").type("form").send({ CSRFToken: token, userId: targetUser._id.toString(), payType: "commission", commissionRate: 20 });
+    const employee = await employeeRepo.findEmployeeByUserId(targetUser._id);
+
+    const id = () => new mongoose.Types.ObjectId();
+    const appointmentId = id();
+    const startTime = new Date();
+    await Appointment.create({
+      _id: appointmentId,
+      user: id(),
+      service: id(),
+      employee: employee._id,
+      variant: { name: "Standard", duration: 30, price: 4000 },
+      startTime,
+      endTime: new Date(startTime.getTime() + 30 * 60000),
+      status: "completed",
+      discountApplied: 0,
+    });
+    await CommissionEntry.create({ earnerType: "employee", employee: employee._id, sourceType: "appointment", appointment: appointmentId, baseValue: 4000, rate: 20, amount: 800, status: "earned", earnedAt: startTime });
+
+    const res = await agent.get(`/admin/zaposleni/detalji/${employee._id}`);
+
+    assert.equal(res.status, 200);
+    assert.match(res.text, /Zarada od provizije/);
+    assert.match(res.text, /Prihod od termina/);
+    assert.match(res.text, /800 RSD/);
+    assert.match(res.text, /4000 RSD/);
+    assert.match(res.text, /admin-charts\.js/);
+    if (process.env.DUMP_HTML) (await import("node:fs")).writeFileSync(process.env.DUMP_HTML, res.text);
   });
 
   it("rejects creating a second employee profile for the same user", async () => {

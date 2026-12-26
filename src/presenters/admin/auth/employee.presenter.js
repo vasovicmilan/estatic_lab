@@ -1,4 +1,6 @@
 import { formatPrice, formatMoney } from "../../../utils/price.util.js";
+import { formatDateTime } from "../../../utils/date.time.util.js";
+import { translateCommissionSourceType, translateCommissionStatus } from "../../../utils/commission-display.util.js";
 import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -64,10 +66,91 @@ export function prepareEmployeeListData(result, query = {}) {
   };
 }
 
-export function prepareEmployeeDetailsData(employee, balance = null, payoutHistory = null) {
+// "Zarada" (commission) - only for someone on commission or with commission earned earlier
+function buildCommissionSection(balance, earnings) {
+  if (!balance) return null;
+  const thisMonth = earnings.months.at(-1);
+  const lastMonth = earnings.months.at(-2);
+
+  return {
+    title: "Zarada od provizije",
+    type: "custom",
+    content: "employee-earnings",
+    data: {
+      kpis: [
+        { label: "Ukupno zarađeno", value: formatMoney(balance.earned) },
+        { label: "Ovaj mesec", value: formatMoney(thisMonth?.commission) },
+        { label: "Prošli mesec", value: formatMoney(lastMonth?.commission) },
+        { label: "Isplaćeno", value: formatMoney(balance.paid) },
+        { label: "Čeka isplatu", value: formatMoney(balance.reserved), hint: "zatraženo ili odobreno" },
+        { label: "Raspoloživo za isplatu", value: formatMoney(balance.available) },
+      ],
+      table: {
+        title: "Poslednje provizije",
+        columns: ["Datum", "Izvor", "Osnovica", "Procenat", "Iznos", "Status"],
+        rows: earnings.recent.map((c) => [
+          formatDateTime(c.earnedAt || c.createdAt),
+          c.appointment
+            ? { text: translateCommissionSourceType(c.sourceType), url: `/admin/termini/detalji/${c.appointment}` }
+            : translateCommissionSourceType(c.sourceType),
+          formatMoney(c.baseValue),
+          `${c.rate}%`,
+          formatMoney(c.amount),
+          translateCommissionStatus(c.status),
+        ]),
+        empty: "Još nema evidentiranih provizija.",
+        footnote: earnings.recentTotal > earnings.recent.length ? `Prikazano poslednjih ${earnings.recent.length} od ${earnings.recentTotal}.` : "",
+      },
+    },
+  };
+}
+
+// what the employee's completed appointments brought in - shown for every pay type
+function buildRevenueSection(earnings, withCommission) {
+  const { months, period, allTime } = earnings;
+  const thisMonth = months.at(-1);
+  const lastMonth = months.at(-2);
+  const kpi = (label, row) => ({ label, value: formatMoney(row?.charged), hint: `termina: ${row?.count || 0}` });
+
+  return {
+    title: "Prihod od termina",
+    type: "custom",
+    content: "employee-earnings",
+    data: {
+      note: "Zbir naplaćenog na završenim terminima ovog zaposlenog. Termini iz paketa se broje, ali nemaju iznos jer je paket naplaćen pri prodaji.",
+      kpis: [kpi("Ovaj mesec", thisMonth), kpi("Prošli mesec", lastMonth), kpi("Poslednjih 12 meseci", period), kpi("Od početka", allTime)],
+      chart: {
+        title: "Po mesecima",
+        type: "bar",
+        labels: months.map((m) => m.label),
+        datasets: [
+          { label: "Prihod", data: months.map((m) => m.charged), backgroundColor: "#0d6efd" },
+          ...(withCommission ? [{ label: "Provizija", data: months.map((m) => m.commission), backgroundColor: "#198754" }] : []),
+        ],
+        valueSuffix: "",
+        empty: period.charged === 0 && period.commission === 0,
+      },
+      table: {
+        title: "Mesečni pregled",
+        columns: ["Mesec", "Termina", "Iz paketa", "Prihod", ...(withCommission ? ["Provizija"] : [])],
+        // newest first; months with nothing to show are left out
+        rows: [...months]
+          .reverse()
+          .filter((m) => m.count > 0 || m.commission > 0)
+          .map((m) => [m.label, m.count, m.fromPackage, formatMoney(m.charged), ...(withCommission ? [formatMoney(m.commission)] : [])]),
+        empty: "Nema završenih termina u poslednjih 12 meseci.",
+      },
+    },
+  };
+}
+
+export function prepareEmployeeDetailsData(employee, balance = null, payoutHistory = null, earnings = null) {
+  const earningsSections = earnings ? [buildCommissionSection(balance, earnings), buildRevenueSection(earnings, Boolean(balance))].filter(Boolean) : [];
+
   return {
     backUrl: "/admin/zaposleni",
     editUrl: `/admin/zaposleni/izmena/${employee.id}`,
+    hasCharts: earningsSections.length > 0,
     sections: [
       {
         title: "Podaci o korisniku",
@@ -79,6 +162,7 @@ export function prepareEmployeeDetailsData(employee, balance = null, payoutHisto
           { label: "Povezan ekspert profil", value: employee.povezaniEkspert?.imePrezime || "Nije povezan" },
         ],
       },
+      ...earningsSections,
       {
         title: "Usluge",
         type: "list",

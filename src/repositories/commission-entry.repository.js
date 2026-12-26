@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import CommissionEntry from "../models/commission-entry.model.js";
 import { buildCommissionEntryFilter } from "./filters/commission-entry.filter.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
+import { APP_TIMEZONE } from "../utils/date.time.util.js";
 
 // Returns null (instead of throwing) when the unique (source, earner) index says this commission
 // already exists - a duplicate "completed" event must be a no-op, never a second payout.
@@ -81,6 +82,20 @@ export async function sumEarnedAmount({ employee = null, partner = null }, { ses
   return result?.total || 0;
 }
 
+// one employee's earned (not reversed) commission per calendar month in which it was earned
+export async function sumEmployeeEarnedByMonth(employeeId, { session } = {}) {
+  return CommissionEntry.aggregate([
+    { $match: { employee: new Types.ObjectId(employeeId), status: "earned" } },
+    {
+      $group: {
+        _id: { $dateToString: { format: "%Y-%m", date: { $ifNull: ["$earnedAt", "$createdAt"] }, timezone: APP_TIMEZONE } },
+        sum: { $sum: "$amount" },
+      },
+    },
+    { $project: { _id: 0, month: "$_id", sum: 1 } },
+  ]).session(session || null);
+}
+
 export async function updateCommissionEntryById(id, updateData, { session } = {}) {
   return CommissionEntry.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true, session }).lean();
 }
@@ -100,6 +115,7 @@ export default {
   findEarnedCommissionByPackagePurchase,
   findCommissionEntries,
   sumEarnedAmount,
+  sumEmployeeEarnedByMonth,
   updateCommissionEntryById,
   countCommissionEntries,
   findRecordedSourceIds,
