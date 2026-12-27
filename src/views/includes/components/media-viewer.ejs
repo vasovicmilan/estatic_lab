@@ -30,9 +30,10 @@
             </button>
           <% } else if (item.type === 'video') { %>
             <%# #t=0.1 shows the clip's own first frame, in its real proportions %>
-            <video controls playsinline preload="metadata" src="<%= item.url %>#t=0.1" aria-label="<%= item.title %>">Vaš browser ne podržava prikaz videa.</video>
+            <video controls playsinline preload="metadata" src="<%= item.url %>#t=0.1" aria-label="<%= item.title %>"
+                   data-lightbox-video="<%= item.url %>" data-full-alt="<%= item.title %>">Vaš browser ne podržava prikaz videa.</video>
           <% } else { %>
-            <div class="ratio ratio-16x9"><iframe src="<%= item.url %>" title="<%= item.title %>" allowfullscreen loading="lazy"></iframe></div>
+            <div class="ratio ratio-16x9" data-lightbox-embed="<%= item.url %>" data-full-alt="<%= item.title %>"><iframe src="<%= item.url %>" title="<%= item.title %>" allowfullscreen loading="lazy"></iframe></div>
           <% } %>
         </div>
       <% }) %>

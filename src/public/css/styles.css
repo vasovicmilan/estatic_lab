@@ -1882,7 +1882,13 @@ h1, h2, h3, h4, h5, h6,
      large/tall originals from overflowing and forcing the modal to scroll */
   max-width: min(96vw, 1100px);
 }
-#imageLightboxModal .modal-body img {
+/* darker than the default backdrop, so the caption and counter stay readable
+   over page text */
+#imageLightboxModal {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+#imageLightboxModal .modal-body img,
+#imageLightboxModal .modal-body video {
   display: block;
   margin: 0 auto;
   width: auto;
@@ -1893,8 +1899,13 @@ h1, h2, h3, h4, h5, h6,
   max-height: calc(100dvh - 8.5rem);
   object-fit: contain;
 }
+/* a video has no size until it loads - give the player a steady width */
+#imageLightboxModal .modal-body video {
+  width: min(100%, 800px);
+}
 @media (max-width: 575.98px) {
-  #imageLightboxModal .modal-body img {
+  #imageLightboxModal .modal-body img,
+  #imageLightboxModal .modal-body video {
     max-height: calc(100vh - 10rem);
     max-height: calc(100dvh - 10rem);
   }

@@ -333,16 +333,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isNaN(percent)) bar.style.width = `${percent}%`;
   });
 
-  // image lightbox - click any .img-clickable[data-full-src] to view it full-size
-  // in the shared #imageLightboxModal (see includes/footer.ejs). Every
-  // .img-clickable currently on the page (in DOM order) forms one gallery -
-  // main product/service/package image first, then gallery-video.ejs's grid -
-  // so prev/next and the arrow keys cycle through all of them, not just the
-  // ones inside a single <img> element's own container.
+  // lightbox - click any .img-clickable[data-full-src] to view it full-size in the
+  // shared #imageLightboxModal (see includes/footer.ejs). Everything viewable on the
+  // page forms one gallery, in DOM order: the pictures and then the videos of
+  // media-viewer.ejs, followed by the photos inside the description - so prev/next,
+  // swipe and the arrow keys walk through all of them.
   if (typeof bootstrap !== "undefined") {
     const lightboxEl = document.getElementById("imageLightboxModal");
     if (lightboxEl) {
       const img = document.getElementById("imageLightboxImg");
+      const video = document.getElementById("imageLightboxVideo");
+      const embed = document.getElementById("imageLightboxEmbed");
+      const frame = embed.querySelector("iframe");
       const caption = document.getElementById("imageLightboxCaption");
       const counter = document.getElementById("imageLightboxCounter");
       const prevBtn = document.getElementById("lightboxPrevBtn");
@@ -350,15 +352,40 @@ document.addEventListener("DOMContentLoaded", () => {
       let galleryItems = [];
       let currentIndex = 0;
 
-      function showImageAt(index) {
+      // stops playback and drops the source, so nothing keeps playing or loading
+      function clearPlayers() {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        frame.removeAttribute("src");
+      }
+
+      function showItemAt(index) {
         if (galleryItems.length === 0) return;
-        // wraps around both ends - a gallery of N images cycling continuously
-        // reads more naturally than disabled buttons at the first/last photo
+        // wraps around both ends - a gallery of N items cycling continuously
+        // reads more naturally than disabled buttons at the first/last one
         currentIndex = (index + galleryItems.length) % galleryItems.length;
         const item = galleryItems[currentIndex];
-        img.src = item.dataset.fullSrc || item.src || "";
-        img.alt = item.dataset.fullAlt || item.alt || "";
+        const videoSrc = item.dataset.lightboxVideo;
+        const embedSrc = item.dataset.lightboxEmbed;
+
+        clearPlayers();
+        img.classList.toggle("d-none", Boolean(videoSrc || embedSrc));
+        video.classList.toggle("d-none", !videoSrc);
+        embed.classList.toggle("d-none", !embedSrc);
+
         const altText = item.dataset.fullAlt || item.alt || "";
+        if (videoSrc) {
+          // #t=0.1 shows the clip's own first frame before it is played
+          video.src = `${videoSrc}#t=0.1`;
+          video.setAttribute("aria-label", altText);
+        } else if (embedSrc) {
+          frame.src = embedSrc;
+        } else {
+          img.src = item.dataset.fullSrc || item.src || "";
+          img.alt = altText;
+        }
+
         caption.textContent = altText;
         caption.classList.toggle("d-none", !altText);
         const showNav = galleryItems.length > 1;
@@ -370,31 +397,41 @@ document.addEventListener("DOMContentLoaded", () => {
       lightboxEl.addEventListener("show.bs.modal", (event) => {
         const trigger = event.relatedTarget;
         if (!trigger) return;
-        galleryItems = Array.from(document.querySelectorAll(".img-clickable[data-full-src]"));
+        // a video already playing on the page must not play on under the overlay
+        document.querySelectorAll("video").forEach((el) => { if (el !== video) el.pause(); });
+        galleryItems = Array.from(
+          document.querySelectorAll(".img-clickable[data-full-src], [data-lightbox-video], [data-lightbox-embed]")
+        );
         const clickedIndex = galleryItems.indexOf(trigger);
-        showImageAt(clickedIndex >= 0 ? clickedIndex : 0);
+        showItemAt(clickedIndex >= 0 ? clickedIndex : 0);
       });
+      lightboxEl.addEventListener("hidden.bs.modal", clearPlayers);
 
-      prevBtn.addEventListener("click", () => showImageAt(currentIndex - 1));
-      nextBtn.addEventListener("click", () => showImageAt(currentIndex + 1));
+      prevBtn.addEventListener("click", () => showItemAt(currentIndex - 1));
+      nextBtn.addEventListener("click", () => showItemAt(currentIndex + 1));
 
       // swipe left/right on touch screens
       let touchX = null;
       lightboxEl.addEventListener("touchstart", (event) => {
-        touchX = event.touches.length === 1 ? event.touches[0].clientX : null;
+        // dragging along a video's lower edge is seeking, not swiping
+        const onControls = event.target === video &&
+          event.touches[0].clientY > video.getBoundingClientRect().bottom - 80;
+        touchX = event.touches.length === 1 && !onControls ? event.touches[0].clientX : null;
       }, { passive: true });
       lightboxEl.addEventListener("touchend", (event) => {
         if (touchX === null || galleryItems.length < 2) return;
         const delta = event.changedTouches[0].clientX - touchX;
         touchX = null;
-        if (Math.abs(delta) > 50) showImageAt(currentIndex + (delta < 0 ? 1 : -1));
+        if (Math.abs(delta) > 50) showItemAt(currentIndex + (delta < 0 ? 1 : -1));
       }, { passive: true });
 
       // only listens while the lightbox is actually open, so the arrow keys
       // don't hijack normal page scrolling/navigation the rest of the time
       lightboxEl.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowLeft") showImageAt(currentIndex - 1);
-        else if (event.key === "ArrowRight") showImageAt(currentIndex + 1);
+        // inside the player the arrows seek
+        if (event.target === video) return;
+        if (event.key === "ArrowLeft") showItemAt(currentIndex - 1);
+        else if (event.key === "ArrowRight") showItemAt(currentIndex + 1);
       });
     }
   }
