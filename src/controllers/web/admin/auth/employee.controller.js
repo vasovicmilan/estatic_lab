@@ -1,11 +1,13 @@
 import * as employeeService from "../../../../services/employee.service.js";
-import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
+import { resolveAdminLimit, resolvePage } from "../../../../utils/pagination.util.js";
 import * as userService from "../../../../services/user.service.js";
 import * as serviceService from "../../../../services/service.service.js";
 import * as expertService from "../../../../services/expert.service.js";
 import payoutRequestService from "../../../../services/payout-request.service.js";
+import commissionService from "../../../../services/commission.service.js";
 import employeeEarningsService from "../../../../services/employee-earnings.service.js";
-import { prepareEmployeeListData, prepareEmployeeDetailsData, prepareEmployeeFormData } from "../../../../presenters/admin/auth/employee.presenter.js";
+import { resolveProfileTab } from "../../../../presenters/admin/profile-earnings.presenter.js";
+import { employeeProfileTabs, prepareEmployeeListData, prepareEmployeeDetailsData, prepareEmployeeFormData } from "../../../../presenters/admin/auth/employee.presenter.js";
 import { SORT_MAP } from "../../../../presenters/admin/auth/employee.presenter.js";
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
@@ -63,14 +65,23 @@ export async function employeeDetails(req, res, next) {
   try {
     const { employeeId } = req.params;
     const employee = await employeeService.getEmployeeById(employeeId, "admin", "detail");
-    const [payoutHistory, earnings] = await Promise.all([
-      payoutRequestService.listPayoutHistoryForAdmin({ employee: employeeId, limit: 10 }),
-      employeeEarningsService.getEmployeeEarnings(employeeId),
+    const [commissionCount, payoutCount] = await Promise.all([
+      commissionService.countCommissionsForEarner({ employee: employeeId }),
+      payoutRequestService.listPayoutHistoryForAdmin({ employee: employeeId, limit: 1 }).then((r) => r.total),
     ]);
     // someone moved to a salary keeps the overview of commission they earned earlier
-    const hasCommission = employee.nacinIsplate === "Provizija" || earnings.recentTotal > 0;
-    const balance = hasCommission ? await payoutRequestService.getBalance("employee", employeeId) : null;
-    const viewData = prepareEmployeeDetailsData(employee, balance, payoutHistory, earnings);
+    const hasCommission = employee.nacinIsplate === "Provizija" || commissionCount > 0;
+    const tabs = employeeProfileTabs({ hasCommission, hasPayouts: payoutCount > 0 });
+    const tab = resolveProfileTab(req.query.tab, tabs);
+    const paging = { page: resolvePage(req.query.page), limit: resolveAdminLimit(req.query.limit) };
+
+    const [balance, earnings, commissions, payouts] = await Promise.all([
+      hasCommission && (tab === "zarada" || tab === "isplate") ? payoutRequestService.getBalance("employee", employeeId) : null,
+      tab === "zarada" ? employeeEarningsService.getEmployeeEarnings(employeeId) : null,
+      tab === "provizije" ? commissionService.listCommissionsForEarner({ employee: employeeId, ...paging }) : null,
+      tab === "isplate" ? payoutRequestService.listPayoutHistoryForAdmin({ employee: employeeId, ...paging }) : null,
+    ]);
+    const viewData = prepareEmployeeDetailsData(employee, { tab, tabs, query: req.query, balance, earnings, commissions, payouts });
 
     return res.render("admin/_details", {
       pageTitle: `Zaposleni - ${employee.korisnik.imePrezime}`,

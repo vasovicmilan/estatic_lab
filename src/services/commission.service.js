@@ -6,6 +6,8 @@ import { getShopPolicy } from "../config/runtime-settings.cache.js";
 import runtimeSettingsCache from "../config/runtime-settings.cache.js";
 import { logInfo, logError } from "../utils/logger.util.js";
 import { roundMoney } from "../utils/money.util.js";
+import { lastMonths } from "../utils/month-buckets.util.js";
+import { validationError } from "../utils/error.util.js";
 
 const ORDER_TERMINAL_NO_COMMISSION_STATUSES = ["cancelled", "returned", "refunded"];
 
@@ -450,8 +452,37 @@ export async function getEarnedTotal({ employee = null, partner = null }) {
   return commissionRepo.sumEarnedAmount({ employee, partner });
 }
 
-export async function getEmployeeEarnedByMonth(employeeId) {
-  return commissionRepo.sumEmployeeEarnedByMonth(employeeId);
+export async function getEarnedByMonth({ employee = null, partner = null }) {
+  if (!employee && !partner) validationError("earner");
+  return commissionRepo.sumEarnedByMonth({ employee, partner });
+}
+
+export async function countCommissionsForEarner({ employee = null, partner = null }) {
+  if (!employee && !partner) validationError("earner");
+  return commissionRepo.countCommissionEntries({ employee, partner });
+}
+
+/**
+ * A partner's earned commission and the sales behind it: the last `months` months (oldest first,
+ * empty months = 0) and all-time totals.
+ */
+export async function getPartnerEarnings(partnerId, { months = 12, now = new Date() } = {}) {
+  const earned = await getEarnedByMonth({ partner: partnerId });
+  const byMonth = new Map(earned.map((r) => [r.month, r]));
+  const rows = lastMonths(months, now).map(({ key, label }) => ({
+    key,
+    label,
+    count: byMonth.get(key)?.count || 0,
+    base: roundMoney(byMonth.get(key)?.base || 0),
+    commission: roundMoney(byMonth.get(key)?.sum || 0),
+  }));
+  const total = (list, field) => roundMoney(list.reduce((a, r) => a + r[field], 0));
+
+  return {
+    months: rows,
+    period: { base: total(rows, "base"), commission: total(rows, "commission") },
+    allTime: { base: total(earned, "base"), commission: total(earned, "sum") },
+  };
 }
 
 /**
@@ -472,6 +503,8 @@ export default {
   processGracePeriodCommissions,
   recordMissingCommissions,
   getEarnedTotal,
-  getEmployeeEarnedByMonth,
+  getEarnedByMonth,
+  countCommissionsForEarner,
+  getPartnerEarnings,
   listCommissionsForEarner,
 };

@@ -82,17 +82,24 @@ export async function sumEarnedAmount({ employee = null, partner = null }, { ses
   return result?.total || 0;
 }
 
-// one employee's earned (not reversed) commission per calendar month in which it was earned
-export async function sumEmployeeEarnedByMonth(employeeId, { session } = {}) {
+// one earner's earned (not reversed) commission per calendar month in which it was earned:
+// `sum` is the commission, `base` the sales value it was calculated from
+export async function sumEarnedByMonth({ employee = null, partner = null }, { session } = {}) {
+  const match = { status: "earned" };
+  if (employee) match.employee = new Types.ObjectId(employee);
+  else match.partner = new Types.ObjectId(partner);
+
   return CommissionEntry.aggregate([
-    { $match: { employee: new Types.ObjectId(employeeId), status: "earned" } },
+    { $match: match },
     {
       $group: {
         _id: { $dateToString: { format: "%Y-%m", date: { $ifNull: ["$earnedAt", "$createdAt"] }, timezone: APP_TIMEZONE } },
         sum: { $sum: "$amount" },
+        base: { $sum: "$baseValue" },
+        count: { $sum: 1 },
       },
     },
-    { $project: { _id: 0, month: "$_id", sum: 1 } },
+    { $project: { _id: 0, month: "$_id", sum: 1, base: 1, count: 1 } },
   ]).session(session || null);
 }
 
@@ -115,7 +122,7 @@ export default {
   findEarnedCommissionByPackagePurchase,
   findCommissionEntries,
   sumEarnedAmount,
-  sumEmployeeEarnedByMonth,
+  sumEarnedByMonth,
   updateCommissionEntryById,
   countCommissionEntries,
   findRecordedSourceIds,

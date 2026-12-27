@@ -69,7 +69,7 @@ describe("preparePartnerDetailsData", () => {
 
   it("shows the balance breakdown and a payout-record form when a balance is passed", () => {
     const balance = { earned: 5000, paid: 2000, reserved: 500, available: 2500 };
-    const view = preparePartnerDetailsData(buildMappedPartner(), balance);
+    const view = preparePartnerDetailsData(buildMappedPartner(), { tab: "isplate", balance });
 
     const balanceSection = view.sidebar.find((s) => s.title === "Stanje");
     assert.ok(balanceSection);
@@ -81,7 +81,7 @@ describe("preparePartnerDetailsData", () => {
   });
 
   it("shows a 'create a coupon' prompt when the partner has no referral codes yet", () => {
-    const view = preparePartnerDetailsData(buildMappedPartner(), null, []);
+    const view = preparePartnerDetailsData(buildMappedPartner(), { coupons: [] });
     const couponsSection = view.sections.find((s) => s.title === "Referalni kodovi");
 
     assert.equal(couponsSection.rows.length, 1);
@@ -90,7 +90,7 @@ describe("preparePartnerDetailsData", () => {
 
   it("lists each referral coupon with its discount and active status", () => {
     const coupons = [{ id: "c1", code: "PETAR10", discountType: "percentage", discountValue: 10, isActive: true }];
-    const view = preparePartnerDetailsData(buildMappedPartner(), null, coupons);
+    const view = preparePartnerDetailsData(buildMappedPartner(), { coupons });
     const couponsSection = view.sections.find((s) => s.title === "Referalni kodovi");
 
     assert.equal(couponsSection.rows[0].label, "PETAR10");
@@ -99,7 +99,7 @@ describe("preparePartnerDetailsData", () => {
 
   it("shows 'Ne važi za artikle' when a coupon has no productDiscount block at all", () => {
     const coupons = [{ id: "c1", code: "PETAR10", discountType: "percentage", discountValue: 10, isActive: true, productDiscount: null }];
-    const view = preparePartnerDetailsData(buildMappedPartner(), null, coupons);
+    const view = preparePartnerDetailsData(buildMappedPartner(), { coupons });
     const couponsSection = view.sections.find((s) => s.title === "Referalni kodovi");
 
     assert.match(couponsSection.rows[0].html, /Ne važi za artikle/);
@@ -116,7 +116,7 @@ describe("preparePartnerDetailsData", () => {
         productDiscount: { discountType: "percentage", discountValue: 20, applicableProducts: [], excludedCategories: [] },
       },
     ];
-    const view = preparePartnerDetailsData(buildMappedPartner(), null, coupons);
+    const view = preparePartnerDetailsData(buildMappedPartner(), { coupons });
     const couponsSection = view.sections.find((s) => s.title === "Referalni kodovi");
 
     assert.match(couponsSection.rows[0].html, /Usluge\/paketi: 15%/);
@@ -134,19 +134,20 @@ describe("preparePartnerDetailsData", () => {
         productDiscount: { discountType: "percentage", discountValue: 20, applicableProducts: [], excludedCategories: ["cat-1"] },
       },
     ];
-    const view = preparePartnerDetailsData(buildMappedPartner(), null, coupons, [], { "cat-1": "Aparati i oprema" });
+    const view = preparePartnerDetailsData(buildMappedPartner(), { coupons, categoryNamesById: { "cat-1": "Aparati i oprema" } });
     const couponsSection = view.sections.find((s) => s.title === "Referalni kodovi");
 
     assert.match(couponsSection.rows[0].html, /osim: Aparati i oprema/);
   });
 
-  it("translates each commission entry's source type and status for display", () => {
-    const commissions = [{ sourceType: "order", baseValue: 20000, rate: 5, amount: 1000, status: "pending" }];
-    const view = preparePartnerDetailsData(buildMappedPartner(), null, [], commissions);
-    const commissionsSection = view.sections.find((s) => s.title === "Poslednje provizije");
+  it("translates each commission entry's source type and status on the commission tab", () => {
+    const data = [{ sourceType: "order", order: "o1", baseValue: 20000, rate: 5, amount: 1000, status: "pending" }];
+    const view = preparePartnerDetailsData(buildMappedPartner(), { tab: "provizije", commissions: { data, total: 1, page: 1, limit: 10, totalPages: 1 } });
+    const row = view.sections[0].data.table.rows[0];
 
-    assert.match(commissionsSection.rows[0].label, /Porudžbina/);
-    assert.match(commissionsSection.rows[0].value, /Na čekanju/);
+    assert.deepEqual(row[1], { text: "Porudžbina", url: "/admin/porudzbine/detalji/o1" });
+    assert.equal(row[5], "Na čekanju");
+    assert.equal(view.pagination.currentPage, 1);
   });
 });
 
@@ -192,14 +193,14 @@ describe("preparePartnerFormData", () => {
 describe("preparePartnerDetailsData (payout history)", () => {
   it("shows the history section with a link to the partner's payouts", () => {
     const partner = buildMappedPartner();
-    const view = preparePartnerDetailsData(partner, null, [], [], {}, { data: [], total: 0 });
-    const section = view.sections.find((s) => s.title === "Istorija isplata");
+    const view = preparePartnerDetailsData(partner, { tab: "isplate", payouts: { data: [], total: 0, page: 1, limit: 10, totalPages: 0 } });
+    const section = view.sections.find((s) => s.title === "Istorija isplata (0)");
     assert.equal(section.content, "payout-history-table");
     assert.equal(section.data.moreUrl, `/admin/isplate/partneri?partnerId=${partner.id}`);
   });
 
   it("no longer carries the old link-only 'Sve isplate' box", () => {
-    const view = preparePartnerDetailsData(buildMappedPartner(), { earned: 0, paid: 0, reserved: 0, available: 0 });
+    const view = preparePartnerDetailsData(buildMappedPartner(), { balance: { earned: 0, paid: 0, reserved: 0, available: 0 } });
     assert.equal(view.sidebar.find((s) => s.title === "Sve isplate"), undefined);
   });
 });

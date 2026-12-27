@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { prepareEmployeeListData, prepareEmployeeDetailsData, prepareEmployeeFormData } from "../../../../../src/presenters/admin/auth/employee.presenter.js";
+import { employeeProfileTabs, prepareEmployeeListData, prepareEmployeeDetailsData, prepareEmployeeFormData } from "../../../../../src/presenters/admin/auth/employee.presenter.js";
 
 function buildMappedEmployee(overrides = {}) {
   return {
@@ -79,7 +79,7 @@ describe("prepareEmployeeDetailsData", () => {
   });
 
   it("includes the payout-record form with the formatted available balance when one is passed", () => {
-    const view = prepareEmployeeDetailsData(buildMappedEmployee(), { earned: 5000, paid: 0, reserved: 0, available: 2500.7 });
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), { tab: "isplate", balance: { earned: 5000, paid: 0, reserved: 0, available: 2500.7 } });
     const payoutForm = view.sidebar.find((s) => s.title === "Zabeleži isplatu");
 
     assert.equal(payoutForm.data.earnerType, "employee");
@@ -132,24 +132,35 @@ describe("prepareEmployeeFormData", () => {
     assert.equal(editView.formAction, "/admin/zaposleni/e1");
   });
 });
-describe("prepareEmployeeDetailsData (payout history)", () => {
-  const history = { data: [{ id: "p1", url: "/admin/isplate/detalji/p1", iznos: "1.000 RSD", status: "Isplaćeno", statusRaw: "paid", zatrazeno: "01.12.", isplaceno: "02.12.", napomena: null }], total: 14 };
-  const find = (view) => view.sections.find((s) => s.title === "Istorija isplata");
+describe("prepareEmployeeDetailsData - tabovi", () => {
+  const payouts = { data: [{ id: "p1", url: "/admin/isplate/detalji/p1" }], total: 14, page: 1, limit: 10, totalPages: 2 };
+  const commissions = {
+    data: [{ sourceType: "appointment", appointment: "a1", baseValue: 2000, rate: 10, amount: 200, status: "earned", createdAt: new Date() }],
+    total: 31, page: 2, limit: 10, totalPages: 4,
+  };
 
-  it("shows the history with a link to the full list", () => {
-    const section = find(prepareEmployeeDetailsData(buildMappedEmployee(), null, history));
-    assert.equal(section.content, "payout-history-table");
-    assert.equal(section.data.rows.length, 1);
-    assert.equal(section.data.moreUrl, "/admin/isplate/zaposleni?employeeId=" + buildMappedEmployee().id);
+  it("offers commission and payout tabs only when there is something behind them", () => {
+    assert.deepEqual(employeeProfileTabs({ hasCommission: false, hasPayouts: false }), ["pregled", "zarada"]);
+    assert.deepEqual(employeeProfileTabs({ hasCommission: false, hasPayouts: true }), ["pregled", "zarada", "isplate"]);
+    assert.deepEqual(employeeProfileTabs({ hasCommission: true, hasPayouts: false }), ["pregled", "zarada", "provizije", "isplate"]);
   });
 
-  it("is hidden for someone with no payouts and no commission balance", () => {
-    assert.equal(find(prepareEmployeeDetailsData(buildMappedEmployee(), null, { data: [], total: 0 })), undefined);
-    assert.equal(find(prepareEmployeeDetailsData(buildMappedEmployee())), undefined);
+  it("paginates the whole commission list and links each row to its source", () => {
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), { tab: "provizije", tabs: ["pregled", "provizije"], commissions, query: { limit: "10" } });
+
+    assert.equal(view.sections.length, 1);
+    assert.equal(view.sections[0].title, "Sve provizije (31)");
+    assert.equal(view.sections[0].data.table.rows[0][1].url, "/admin/termini/detalji/a1");
+    assert.equal(view.pagination.totalPages, 4);
+    assert.deepEqual(view.pagination.query, { tab: "provizije", limit: "10" });
+    assert.equal(view.tabs.find((t) => t.active).url, "/admin/zaposleni/detalji/emp-1?tab=provizije");
   });
 
-  it("stays visible for a salaried employee who has old payouts", () => {
-    assert.ok(find(prepareEmployeeDetailsData(buildMappedEmployee(), null, history)));
+  it("paginates payout history and keeps the link to the payouts list", () => {
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), { tab: "isplate", payouts });
+
+    assert.equal(view.sections[0].data.moreUrl, "/admin/isplate/zaposleni?employeeId=emp-1");
+    assert.equal(view.pagination.total, 14);
   });
 });
 
@@ -159,24 +170,21 @@ describe("prepareEmployeeDetailsData - zarada i prihod", () => {
     months: [month("nov 26", 2000, 200), month("dec 26", 0)],
     period: { count: 1, charged: 2000, commission: 200 },
     allTime: { count: 1, charged: 2000, commission: 200 },
-    recent: [{ sourceType: "appointment", appointment: "a1", baseValue: 2000, rate: 10, amount: 200, status: "earned", createdAt: new Date() }],
-    recentTotal: 1,
   };
   const balance = { earned: 200, paid: 0, reserved: 0, available: 200 };
 
   it("shows commission and revenue for an employee on commission", () => {
-    const view = prepareEmployeeDetailsData(buildMappedEmployee(), balance, null, earnings);
-    const commission = view.sections.find((s) => s.title === "Zarada od provizije");
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), { tab: "zarada", balance, earnings });
     const revenue = view.sections.find((s) => s.title === "Prihod od termina");
 
     assert.equal(view.hasCharts, true);
-    assert.equal(commission.data.table.rows[0][1].url, "/admin/termini/detalji/a1");
+    assert.ok(view.sections.some((s) => s.title === "Zarada od provizije"));
     assert.deepEqual(revenue.data.table.columns, ["Mesec", "Termina", "Iz paketa", "Prihod", "Provizija"]);
     assert.equal(revenue.data.table.rows.length, 1);
   });
 
   it("shows only revenue for a salaried employee without commission history", () => {
-    const view = prepareEmployeeDetailsData(buildMappedEmployee(), null, null, earnings);
+    const view = prepareEmployeeDetailsData(buildMappedEmployee(), { tab: "zarada", earnings });
 
     assert.equal(view.sections.some((s) => s.title === "Zarada od provizije"), false);
     const revenue = view.sections.find((s) => s.title === "Prihod od termina");
@@ -184,3 +192,4 @@ describe("prepareEmployeeDetailsData - zarada i prihod", () => {
     assert.equal(revenue.data.chart.datasets.length, 1);
   });
 });
+

@@ -74,15 +74,37 @@ describe("admin employee CRUD (HTTP)", () => {
     });
     await CommissionEntry.create({ earnerType: "employee", employee: employee._id, sourceType: "appointment", appointment: appointmentId, baseValue: 4000, rate: 20, amount: 800, status: "earned", earnedAt: startTime });
 
-    const res = await agent.get(`/admin/zaposleni/detalji/${employee._id}`);
+    const base = `/admin/zaposleni/detalji/${employee._id}`;
+    // eleven more, so the full list needs a second page
+    await CommissionEntry.insertMany(
+      Array.from({ length: 11 }, () => ({ earnerType: "employee", employee: employee._id, sourceType: "appointment", appointment: id(), baseValue: 1000, rate: 20, amount: 200, status: "earned", earnedAt: startTime }))
+    );
 
-    assert.equal(res.status, 200);
-    assert.match(res.text, /Zarada od provizije/);
-    assert.match(res.text, /Prihod od termina/);
-    assert.match(res.text, /800 RSD/);
-    assert.match(res.text, /4000 RSD/);
-    assert.match(res.text, /admin-charts\.js/);
-    if (process.env.DUMP_HTML) (await import("node:fs")).writeFileSync(process.env.DUMP_HTML, res.text);
+    const overview = await agent.get(base);
+    assert.equal(overview.status, 200);
+    assert.match(overview.text, /tab=provizije/);
+    assert.doesNotMatch(overview.text, /Zarada od provizije/);
+
+    const earnings = await agent.get(`${base}?tab=zarada`);
+    assert.equal(earnings.status, 200);
+    assert.match(earnings.text, /Zarada od provizije/);
+    assert.match(earnings.text, /Prihod od termina/);
+    assert.match(earnings.text, /4000 RSD/);
+    assert.match(earnings.text, /admin-charts\.js/);
+
+    const list = await agent.get(`${base}?tab=provizije&page=2`);
+    assert.equal(list.status, 200);
+    assert.match(list.text, /Sve provizije \(12\)/);
+    assert.match(list.text, /Prikazano 11–12 od 12/);
+
+    const payouts = await agent.get(`${base}?tab=isplate`);
+    assert.equal(payouts.status, 200);
+    assert.match(payouts.text, /Zabeleži isplatu/);
+
+    if (process.env.DUMP_HTML) {
+      const fs = await import("node:fs");
+      for (const [name, res] of Object.entries({ overview, earnings, list, payouts })) fs.writeFileSync(`${process.env.DUMP_HTML}-${name}.html`, res.text);
+    }
   });
 
   it("rejects creating a second employee profile for the same user", async () => {

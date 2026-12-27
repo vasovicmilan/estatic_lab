@@ -58,6 +58,38 @@ describe("admin partner CRUD (HTTP)", () => {
     assert.equal(found.maxCommissionAmountProducts, 20000);
   });
 
+  it("splits the partner profile into tabs with a paginated commission list", async () => {
+    await ensureRole("partner");
+    const agent = request.agent(app);
+    await registerAndLogin(agent, { email: "admin-tabs@example.com", roleName: "admin" });
+    const target = await registerAndLogin(request.agent(app), { email: "tabpartner@example.com", roleName: "user" });
+    const { token } = await getCsrfToken(agent, "/admin/partneri/dodavanje");
+    await agent.post("/admin/partneri").type("form").send({ CSRFToken: token, userId: target._id.toString(), commissionRateServices: 10, commissionRateProducts: 5 });
+    const partner = await partnerRepo.findPartnerByUserId(target._id);
+    const { default: CommissionEntry } = await import("../../../src/models/commission-entry.model.js");
+    await CommissionEntry.insertMany(
+      Array.from({ length: 11 }, () => ({ earnerType: "partner", partner: partner._id, sourceType: "order", order: target._id.constructor.createFromTime(Math.random() * 1e9), baseValue: 1000, rate: 10, amount: 100, status: "earned", earnedAt: new Date() }))
+    );
+    const base = `/admin/partneri/detalji/${partner._id}`;
+    const pages = {};
+    for (const [name, url] of Object.entries({ overview: base, earnings: `${base}?tab=zarada`, list: `${base}?tab=provizije&page=2`, payouts: `${base}?tab=isplate` })) {
+      const res = await agent.get(url);
+      assert.equal(res.status, 200, name);
+      pages[name] = res.text;
+    }
+
+    assert.match(pages.overview, /Referalni kodovi/);
+    assert.match(pages.earnings, /Zarada partnera/);
+    assert.match(pages.earnings, /11000 RSD/);
+    assert.match(pages.list, /Sve provizije \(11\)/);
+    assert.match(pages.list, /Prikazano 11–11 od 11/);
+    assert.match(pages.payouts, /Zabeleži isplatu/);
+    if (process.env.DUMP_HTML) {
+      const fs = await import("node:fs");
+      for (const [name, text] of Object.entries(pages)) fs.writeFileSync(`${process.env.DUMP_HTML}-p-${name}.html`, text);
+    }
+  });
+
   it("promotes the target user to the 'partner' role", async () => {
     await ensureRole("partner");
     const agent = request.agent(app);

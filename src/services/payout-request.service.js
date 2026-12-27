@@ -235,14 +235,19 @@ export async function getPaidByMonth({ earnerType = null, months = 12, now = new
 }
 
 /**
- * Payout history shown on an employee's / partner's admin profile: the newest `limit` requests
- * of every status (requested, approved, paid, rejected) with the admin note, plus the total count
- * so the profile can link to the full list when there are more.
+ * Payout history shown on an employee's / partner's admin profile: one page of requests of every
+ * status (requested, approved, paid, rejected), newest first, with the admin note.
  */
-export async function listPayoutHistoryForAdmin({ employee = null, partner = null, limit = 10 } = {}) {
+export async function listPayoutHistoryForAdmin({ employee = null, partner = null, limit = 10, page = 1 } = {}) {
   if (!employee && !partner) validationError("earner");
-  const result = await payoutRepo.findPayoutRequests({ filters: { employee, partner }, limit, page: 1 });
-  return { data: result.data.map(mapPayoutRequestForHistory), total: result.total };
+  const result = await payoutRepo.findPayoutRequests({ filters: { employee, partner }, limit, page });
+  return {
+    data: result.data.map(mapPayoutRequestForHistory),
+    total: result.total,
+    page: result.page,
+    limit: result.limit,
+    totalPages: result.totalPages,
+  };
 }
 
 /**

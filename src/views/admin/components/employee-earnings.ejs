@@ -1,7 +1,7 @@
-<%# Earnings block on an employee's admin profile. data: { note?, kpis[], chart?, table } %>
+<%# Earnings block on an employee's / partner's admin profile. data: { note?, kpis[], chart?, table: { title?, columns, rows, empty } } %>
 <% const e = data; %>
 <% if (e.note) { %><p class="text-muted small"><%= e.note %></p><% } %>
-<div class="row g-2 mb-3">
+<div class="row g-2<% if (e.kpis.length) { %> mb-3<% } %>">
   <% e.kpis.forEach(function(k) { %>
     <div class="col-6 col-md-4 col-xl-3">
       <div class="border rounded p-2 h-100">
@@ -13,7 +13,8 @@
   <% }) %>
 </div>
 <% if (e.chart) { %><%- include("chart", { data: e.chart }) %><% } %>
-<h3 class="h6"><%= e.table.title %></h3>
+<% if (e.table) { %>
+<% if (e.table.title) { %><h3 class="h6"><%= e.table.title %></h3><% } %>
 <% if (!e.table.rows.length) { %>
   <p class="text-muted small mb-0"><%= e.table.empty %></p>
 <% } else { %>
@@ -31,5 +32,5 @@
       </tbody>
     </table>
   </div>
-  <% if (e.table.footnote) { %><p class="text-muted small mb-0"><%= e.table.footnote %></p><% } %>
+<% } %>
 <% } %>

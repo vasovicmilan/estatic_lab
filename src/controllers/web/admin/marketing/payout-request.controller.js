@@ -174,7 +174,7 @@ export async function rejectPayoutRequest(req, res, next) {
 // request/approve/pay flow above, which assumes the earner asked first.
 export async function recordPayoutDirectly(req, res, next) {
   const { earnerType, earnerId } = req.body;
-  const redirectUrl = earnerType === "employee" ? `/admin/zaposleni/detalji/${earnerId}` : `/admin/partneri/detalji/${earnerId}`;
+  const redirectUrl = earnerType === "employee" ? `/admin/zaposleni/detalji/${earnerId}?tab=isplate` : `/admin/partneri/detalji/${earnerId}?tab=isplate`;
 
   try {
     if (req.validationErrors) {

@@ -1,6 +1,5 @@
 import { formatPrice, formatMoney } from "../../../utils/price.util.js";
-import { formatDateTime } from "../../../utils/date.time.util.js";
-import { translateCommissionSourceType, translateCommissionStatus } from "../../../utils/commission-display.util.js";
+import { buildProfileTabs, buildProfilePagination, buildCommissionListSection, buildPayoutHistorySection } from "../profile-earnings.presenter.js";
 import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -85,22 +84,6 @@ function buildCommissionSection(balance, earnings) {
         { label: "Čeka isplatu", value: formatMoney(balance.reserved), hint: "zatraženo ili odobreno" },
         { label: "Raspoloživo za isplatu", value: formatMoney(balance.available) },
       ],
-      table: {
-        title: "Poslednje provizije",
-        columns: ["Datum", "Izvor", "Osnovica", "Procenat", "Iznos", "Status"],
-        rows: earnings.recent.map((c) => [
-          formatDateTime(c.earnedAt || c.createdAt),
-          c.appointment
-            ? { text: translateCommissionSourceType(c.sourceType), url: `/admin/termini/detalji/${c.appointment}` }
-            : translateCommissionSourceType(c.sourceType),
-          formatMoney(c.baseValue),
-          `${c.rate}%`,
-          formatMoney(c.amount),
-          translateCommissionStatus(c.status),
-        ]),
-        empty: "Još nema evidentiranih provizija.",
-        footnote: earnings.recentTotal > earnings.recent.length ? `Prikazano poslednjih ${earnings.recent.length} od ${earnings.recentTotal}.` : "",
-      },
     },
   };
 }
@@ -144,14 +127,22 @@ function buildRevenueSection(earnings, withCommission) {
   };
 }
 
-export function prepareEmployeeDetailsData(employee, balance = null, payoutHistory = null, earnings = null) {
-  const earningsSections = earnings ? [buildCommissionSection(balance, earnings), buildRevenueSection(earnings, Boolean(balance))].filter(Boolean) : [];
+// which tabs this profile has: the commission and payout tabs only when there is something to show
+export function employeeProfileTabs({ hasCommission, hasPayouts }) {
+  return ["pregled", "zarada", ...(hasCommission ? ["provizije"] : []), ...(hasCommission || hasPayouts ? ["isplate"] : [])];
+}
 
-  return {
-    backUrl: "/admin/zaposleni",
-    editUrl: `/admin/zaposleni/izmena/${employee.id}`,
-    hasCharts: earningsSections.length > 0,
-    sections: [
+/**
+ * @param {object} employee mapped admin detail
+ * @param {object} view what the active tab needs: { tab, tabs, query, balance, earnings, commissions, payouts }
+ */
+export function prepareEmployeeDetailsData(employee, { tab = "pregled", tabs = ["pregled"], query = {}, balance = null, earnings = null, commissions = null, payouts = null } = {}) {
+  const basePath = `/admin/zaposleni/detalji/${employee.id}`;
+  let sections = [];
+  let pagination = null;
+
+  if (tab === "pregled") {
+    sections = [
       {
         title: "Podaci o korisniku",
         type: "table",
@@ -162,33 +153,30 @@ export function prepareEmployeeDetailsData(employee, balance = null, payoutHisto
           { label: "Povezan ekspert profil", value: employee.povezaniEkspert?.imePrezime || "Nije povezan" },
         ],
       },
-      ...earningsSections,
-      {
-        title: "Usluge",
-        type: "list",
-        items: employee.usluge,
-      },
+      { title: "Usluge", type: "list", items: employee.usluge },
       {
         title: "Radno vreme",
         type: "table",
         rows: employee.radnoVreme.map((wh) => ({ label: wh.dan, value: wh.termini.join(", ") || "Neradni dan" })),
       },
-      // shown whenever the person has payout records (even if they are on a salary now), or is on commission
-      ...(payoutHistory && (payoutHistory.total > 0 || balance)
-        ? [
-            {
-              title: "Istorija isplata",
-              type: "custom",
-              content: "payout-history-table",
-              data: {
-                rows: payoutHistory.data,
-                total: payoutHistory.total,
-                moreUrl: `/admin/isplate/zaposleni?employeeId=${encodeURIComponent(employee.id)}`,
-              },
-            },
-          ]
-        : []),
-    ],
+    ];
+  } else if (tab === "zarada" && earnings) {
+    sections = [balance && buildCommissionSection(balance, earnings), buildRevenueSection(earnings, Boolean(balance))].filter(Boolean);
+  } else if (tab === "provizije" && commissions) {
+    sections = [buildCommissionListSection(commissions)];
+    pagination = buildProfilePagination(commissions, basePath, tab, query);
+  } else if (tab === "isplate" && payouts) {
+    sections = [buildPayoutHistorySection(payouts, `/admin/isplate/zaposleni?employeeId=${encodeURIComponent(employee.id)}`)];
+    pagination = buildProfilePagination(payouts, basePath, tab, query);
+  }
+
+  return {
+    backUrl: "/admin/zaposleni",
+    editUrl: `/admin/zaposleni/izmena/${employee.id}`,
+    tabs: buildProfileTabs(basePath, tabs, tab),
+    hasCharts: tab === "zarada",
+    pagination,
+    sections,
     sidebar: [
       {
         title: "Status",
@@ -202,7 +190,7 @@ export function prepareEmployeeDetailsData(employee, balance = null, payoutHisto
           { label: "SrediMe ICS adresa", value: employee.sredimeIcsUrl || "Nije povezana" },
         ],
       },
-      ...(balance
+      ...(tab === "isplate" && balance
         ? [
             {
               title: "Zabeleži isplatu",

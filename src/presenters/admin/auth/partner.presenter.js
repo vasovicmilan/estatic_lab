@@ -1,6 +1,6 @@
 import { formatPrice, formatMoney } from "../../../utils/price.util.js";
 import { escapeHtml } from "../../../utils/html.util.js";
-import { translateCommissionSourceType, translateCommissionStatus } from "../../../utils/commission-display.util.js";
+import { buildProfileTabs, buildProfilePagination, buildCommissionListSection, buildPayoutHistorySection } from "../profile-earnings.presenter.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   procenatProvizijeUsluge: "commissionRateServices",
@@ -82,11 +82,69 @@ export function preparePartnerListData(result, query = {}) {
   };
 }
 
-export function preparePartnerDetailsData(partner, balance = null, coupons = [], commissions = [], categoryNamesById = {}, payoutHistory = null) {
+// what was sold through this partner's codes and what the partner earned from it
+function buildPartnerEarningsSection(balance, earnings) {
+  const { months, period, allTime } = earnings;
+  const thisMonth = months.at(-1);
+  const lastMonth = months.at(-2);
+  const kpi = (label, row) => ({ label, value: formatMoney(row?.commission), hint: `promet: ${formatMoney(row?.base)}` });
+
   return {
-    backUrl: "/admin/partneri",
-    editUrl: `/admin/partneri/izmena/${partner.id}`,
-    sections: [
+    title: "Zarada partnera",
+    type: "custom",
+    content: "employee-earnings",
+    data: {
+      note: "Provizije koje su zarađene i promet na koji su obračunate. Porudžbine koje još čekaju rok i stornirane provizije nisu uračunate.",
+      kpis: [
+        kpi("Ovaj mesec", thisMonth),
+        kpi("Prošli mesec", lastMonth),
+        kpi("Poslednjih 12 meseci", period),
+        kpi("Od početka", allTime),
+        ...(balance
+          ? [
+              { label: "Isplaćeno", value: formatMoney(balance.paid) },
+              { label: "Čeka isplatu", value: formatMoney(balance.reserved), hint: "zatraženo ili odobreno" },
+              { label: "Raspoloživo za isplatu", value: formatMoney(balance.available) },
+            ]
+          : []),
+      ],
+      chart: {
+        title: "Po mesecima",
+        type: "bar",
+        labels: months.map((m) => m.label),
+        datasets: [
+          { label: "Promet", data: months.map((m) => m.base), backgroundColor: "#0d6efd" },
+          { label: "Provizija", data: months.map((m) => m.commission), backgroundColor: "#198754" },
+        ],
+        valueSuffix: "",
+        empty: period.base === 0 && period.commission === 0,
+      },
+      table: {
+        title: "Mesečni pregled",
+        columns: ["Mesec", "Provizija (broj)", "Promet", "Zarada"],
+        rows: [...months]
+          .reverse()
+          .filter((m) => m.count > 0)
+          .map((m) => [m.label, m.count, formatMoney(m.base), formatMoney(m.commission)]),
+        empty: "Nema zarađenih provizija u poslednjih 12 meseci.",
+      },
+    },
+  };
+}
+
+export const PARTNER_PROFILE_TABS = ["pregled", "zarada", "provizije", "isplate"];
+
+/**
+ * @param {object} partner mapped admin detail
+ * @param {object} view what the active tab needs: { tab, query, balance, coupons, categoryNamesById, earnings, commissions, payouts }
+ */
+export function preparePartnerDetailsData(partner, { tab = "pregled", query = {}, balance = null, coupons = [], categoryNamesById = {}, earnings = null, commissions = null, payouts = null } = {}) {
+  const basePath = `/admin/partneri/detalji/${partner.id}`;
+  let sections = [];
+  let pagination = null;
+
+  if (tab === "pregled") {
+    sections = [
       {
         title: "Podaci o korisniku",
         type: "table",
@@ -111,32 +169,24 @@ export function preparePartnerDetailsData(partner, balance = null, coupons = [],
               }))
             : [{ label: "Nema dodeljenih kodova", html: `<a href="/admin/kuponi/dodavanje">Kreiraj kupon za ovog partnera</a>` }],
       },
-      ...(payoutHistory
-        ? [
-            {
-              title: "Istorija isplata",
-              type: "custom",
-              content: "payout-history-table",
-              data: {
-                rows: payoutHistory.data,
-                total: payoutHistory.total,
-                moreUrl: `/admin/isplate/partneri?partnerId=${encodeURIComponent(partner.id)}`,
-              },
-            },
-          ]
-        : []),
-      {
-        title: "Poslednje provizije",
-        type: "table",
-        rows:
-          commissions.length > 0
-            ? commissions.map((c) => ({
-                label: `${translateCommissionSourceType(c.sourceType)} - ${formatMoney(c.baseValue)} x ${c.rate}%`,
-                value: `${formatMoney(c.amount)} (${translateCommissionStatus(c.status)})`,
-              }))
-            : [{ label: "Nema zabeleženih provizija", value: "-" }],
-      },
-    ],
+    ];
+  } else if (tab === "zarada" && earnings) {
+    sections = [buildPartnerEarningsSection(balance, earnings)];
+  } else if (tab === "provizije" && commissions) {
+    sections = [buildCommissionListSection(commissions)];
+    pagination = buildProfilePagination(commissions, basePath, tab, query);
+  } else if (tab === "isplate" && payouts) {
+    sections = [buildPayoutHistorySection(payouts, `/admin/isplate/partneri?partnerId=${encodeURIComponent(partner.id)}`)];
+    pagination = buildProfilePagination(payouts, basePath, tab, query);
+  }
+
+  return {
+    backUrl: "/admin/partneri",
+    editUrl: `/admin/partneri/izmena/${partner.id}`,
+    tabs: buildProfileTabs(basePath, PARTNER_PROFILE_TABS, tab),
+    hasCharts: tab === "zarada",
+    pagination,
+    sections,
     sidebar: [
       {
         title: "Status",
@@ -150,7 +200,7 @@ export function preparePartnerDetailsData(partner, balance = null, coupons = [],
           { label: "Napomena", value: partner.napomena || "-" },
         ],
       },
-      ...(balance
+      ...(balance && (tab === "pregled" || tab === "isplate")
         ? [
             {
               title: "Stanje",
@@ -162,6 +212,10 @@ export function preparePartnerDetailsData(partner, balance = null, coupons = [],
                 { label: "Raspoloživo za isplatu", value: formatMoney(balance.available) },
               ],
             },
+          ]
+        : []),
+      ...(tab === "isplate" && balance
+        ? [
             {
               title: "Zabeleži isplatu",
               type: "custom",

@@ -2,6 +2,7 @@ import { describe, it, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import * as dbHandler from "../setup/db-handler.js";
+import commissionService from "../../../src/services/commission.service.js";
 import employeeEarningsService from "../../../src/services/employee-earnings.service.js";
 import Appointment from "../../../src/models/appointment.model.js";
 import CommissionEntry from "../../../src/models/commission-entry.model.js";
@@ -63,6 +64,21 @@ describe("employee earnings for the admin profile", () => {
     assert.equal(result.months.at(-2).charged, 2000);
     assert.deepEqual([result.period.count, result.period.charged, result.period.commission], [4, 6000, 200]);
     assert.deepEqual([result.allTime.count, result.allTime.charged, result.allTime.commission], [5, 8000, 300]);
-    assert.equal(result.recentTotal, 3);
+  });
+
+  it("sums a partner's earned commission and the sales behind it", async () => {
+    const partner = id();
+    const entry = (earnedAt, baseValue, amount, status = "earned") => ({ earnerType: "partner", partner, sourceType: "order", order: id(), baseValue, rate: 10, amount, status, earnedAt: new Date(earnedAt) });
+    await CommissionEntry.insertMany([
+      entry("2026-12-01T10:00:00Z", 5000, 500),
+      entry("2026-12-02T10:00:00Z", 1000, 100),
+      entry("2024-01-02T10:00:00Z", 2000, 200),
+      entry("2026-12-03T10:00:00Z", 9000, 900, "pending"),
+    ]);
+
+    const result = await commissionService.getPartnerEarnings(partner.toString(), { now: new Date("2026-12-26T12:00:00Z") });
+
+    assert.deepEqual([result.months.at(-1).count, result.months.at(-1).base, result.months.at(-1).commission], [2, 6000, 600]);
+    assert.deepEqual(result.allTime, { base: 8000, commission: 800 });
   });
 });

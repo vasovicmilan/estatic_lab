@@ -4,8 +4,6 @@ import { lastMonths } from "../utils/month-buckets.util.js";
 import { validationError } from "../utils/error.util.js";
 import { roundMoney } from "../utils/money.util.js";
 
-const RECENT_LIMIT = 10;
-
 const sumRows = (rows) => ({
   count: rows.reduce((a, r) => a + r.count, 0),
   fromPackage: rows.reduce((a, r) => a + r.fromPackage, 0),
@@ -15,15 +13,14 @@ const sumRows = (rows) => ({
 
 /**
  * What one employee did and earned, for the admin's employee profile: the last `months` months
- * (oldest first, empty months = 0), all-time totals and the newest commission entries.
+ * (oldest first, empty months = 0) and all-time totals.
  */
 export async function getEmployeeEarnings(employeeId, { months = 12, now = new Date() } = {}) {
   if (!employeeId) validationError("employeeId");
 
-  const [appointments, commissions, recent] = await Promise.all([
+  const [appointments, commissions] = await Promise.all([
     appointmentService.getEmployeeCompletedStatsByMonth(employeeId),
-    commissionService.getEmployeeEarnedByMonth(employeeId),
-    commissionService.listCommissionsForEarner({ employee: employeeId, limit: RECENT_LIMIT }),
+    commissionService.getEarnedByMonth({ employee: employeeId }),
   ]);
 
   const byMonth = new Map(appointments.map((r) => [r.month, r]));
@@ -44,8 +41,6 @@ export async function getEmployeeEarnings(employeeId, { months = 12, now = new D
       ...sumRows(appointments.map((r) => ({ ...r, commission: 0 }))),
       commission: roundMoney(commissions.reduce((a, r) => a + r.sum, 0)),
     },
-    recent: recent.data,
-    recentTotal: recent.total,
   };
 }
 

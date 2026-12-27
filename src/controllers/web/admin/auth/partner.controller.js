@@ -1,11 +1,12 @@
 import * as partnerService from "../../../../services/partner.service.js";
-import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
+import { resolveAdminLimit, resolvePage } from "../../../../utils/pagination.util.js";
 import * as userService from "../../../../services/user.service.js";
 import payoutRequestService from "../../../../services/payout-request.service.js";
 import couponService from "../../../../services/coupon.service.js";
 import commissionService from "../../../../services/commission.service.js";
 import * as categoryService from "../../../../services/category.service.js";
-import { preparePartnerListData, preparePartnerDetailsData, preparePartnerFormData } from "../../../../presenters/admin/auth/partner.presenter.js";
+import { resolveProfileTab } from "../../../../presenters/admin/profile-earnings.presenter.js";
+import { PARTNER_PROFILE_TABS, preparePartnerListData, preparePartnerDetailsData, preparePartnerFormData } from "../../../../presenters/admin/auth/partner.presenter.js";
 import { SORT_MAP } from "../../../../presenters/admin/auth/partner.presenter.js";
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
@@ -56,9 +57,16 @@ export async function partnerDetails(req, res, next) {
   try {
     const { partnerId } = req.params;
     const partner = await partnerService.getPartnerById(partnerId, "admin", "detail");
-    const balance = await payoutRequestService.getBalance("partner", partnerId);
-    const coupons = await couponService.listCouponsForPartner(partnerId);
-    const commissionsResult = await commissionService.listCommissionsForEarner({ partner: partnerId, limit: 10 });
+    const tab = resolveProfileTab(req.query.tab, PARTNER_PROFILE_TABS);
+    const paging = { page: resolvePage(req.query.page), limit: resolveAdminLimit(req.query.limit) };
+
+    const [balance, coupons, earnings, commissions, payouts] = await Promise.all([
+      tab === "provizije" ? null : payoutRequestService.getBalance("partner", partnerId),
+      tab === "pregled" ? couponService.listCouponsForPartner(partnerId) : [],
+      tab === "zarada" ? commissionService.getPartnerEarnings(partnerId) : null,
+      tab === "provizije" ? commissionService.listCommissionsForEarner({ partner: partnerId, ...paging }) : null,
+      tab === "isplate" ? payoutRequestService.listPayoutHistoryForAdmin({ partner: partnerId, ...paging }) : null,
+    ]);
 
     // Same lazy lookup pattern as the partner's own dashboard
     // (partner-account.controller.js) - only resolved when at least one of
@@ -71,8 +79,7 @@ export async function partnerDetails(req, res, next) {
       categoryNamesById = Object.fromEntries(categories.map((c) => [c.id, c.naziv]));
     }
 
-    const payoutHistory = await payoutRequestService.listPayoutHistoryForAdmin({ partner: partnerId, limit: 10 });
-    const viewData = preparePartnerDetailsData(partner, balance, coupons, commissionsResult.data, categoryNamesById, payoutHistory);
+    const viewData = preparePartnerDetailsData(partner, { tab, query: req.query, balance, coupons, categoryNamesById, earnings, commissions, payouts });
 
     return res.render("admin/_details", {
       pageTitle: `Partner - ${partner.korisnik.imePrezime}`,
