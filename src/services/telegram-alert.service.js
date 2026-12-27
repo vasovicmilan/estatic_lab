@@ -1,5 +1,5 @@
-import telegramService from "../services/telegram.service.js";
-import { buildErrorAlertMessage } from "./telegram-message.util.js";
+import telegramService from "./telegram.service.js";
+import { buildErrorAlertMessage } from "../utils/telegram-message.util.js";
 
 // key -> { lastSent, suppressedCount }. Same error firing repeatedly (e.g. a retry
 // loop) only pages once per window instead of once per occurrence. suppressedCount

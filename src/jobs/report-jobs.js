@@ -6,7 +6,7 @@ import { buildSystemActor } from "../utils/audit-actor.util.js";
 import { getRawLogTextForDate } from "../utils/log-analysis.util.js";
 import { formatDate, toDateKey } from "../utils/date.time.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 const MONTH_NAMES = [
   "Januar", "Februar", "Mart", "April", "Maj", "Jun",

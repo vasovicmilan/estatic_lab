@@ -3,7 +3,7 @@ import campaignService from "../services/campaign.service.js";
 import auditLogService from "../services/audit-log.service.js";
 import { buildSystemActor } from "../utils/audit-actor.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 // Same shape as post-jobs.js/report-jobs.js/commission-jobs.js's runJob: do the
 // work, log success, and on failure both log AND alert - a scheduled campaign

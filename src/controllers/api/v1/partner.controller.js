@@ -1,16 +1,16 @@
 import partnerAnalyticsService from "../../../services/partner-analytics.service.js";
 import partnerService from "../../../services/partner.service.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
+import partnerDashboardService from "../../../services/partner-dashboard.service.js";
 import couponService from "../../../services/coupon.service.js";
 import commissionService from "../../../services/commission.service.js";
 import serviceService from "../../../services/service.service.js";
 import packageService from "../../../services/package.service.js";
 import * as productService from "../../../services/product.service.js";
-import * as categoryService from "../../../services/category.service.js";
 import auditLogService from "../../../services/audit-log.service.js";
 import { logError, logInfo } from "../../../utils/logger.util.js";
 import { buildAuditActor } from "../../../utils/audit-actor.util.js";
-import { createEarnerListHandler } from "../../../utils/earner-listing.util.js";
+import { createEarnerListHandler } from "../shared/earner-listing.js";
 import { buildSiteUrl } from "../../../utils/link.builder.js";
 
 
@@ -36,43 +36,7 @@ export async function analytics(req, res, next) {
 export async function dashboard(req, res, next) {
   try {
     const partnerId = await getOwnPartnerId(req);
-    const partner = await partnerService.getPartnerById(partnerId, "partner", "detail");
-    const balance = await payoutRequestService.getBalance("partner", partnerId);
-    const coupons = await couponService.listCouponsForPartner(partnerId);
-    const recentCommissions = await commissionService.listCommissionsForEarner({ partner: partnerId, limit: 5 });
-    const payoutRequests = await payoutRequestService.listPayoutRequestsForEarner({ partner: partnerId, limit: 3 });
-
-    // Same lazy name-lookup reasoning as the web controller - only resolved when a
-    // coupon actually restricts itself to specific services/packages/categories.
-    const needsNameLookup = coupons.some((c) => c.applicableServices.length > 0 || c.applicablePackages.length > 0);
-    let serviceNamesById = {};
-    let packageNamesById = {};
-    if (needsNameLookup) {
-      const [allServices, allPackagesResult] = await Promise.all([serviceService.getServicesForSelect(), packageService.listPackages({ limit: 200 })]);
-      serviceNamesById = Object.fromEntries(allServices.map((s) => [s.id, s.naziv]));
-      packageNamesById = Object.fromEntries(allPackagesResult.data.map((p) => [p.id, p.naziv]));
-    }
-
-    let categoryNamesById = {};
-    const excludedCategoryIds = [...new Set(coupons.flatMap((c) => c.productDiscount?.excludedCategories || []))];
-    if (excludedCategoryIds.length > 0) {
-      const categories = await categoryService.getCategoriesByIds(excludedCategoryIds);
-      categoryNamesById = Object.fromEntries(categories.map((c) => [c.id, c.naziv]));
-    }
-
-    return res.json({
-      success: true,
-      data: {
-        partner,
-        balance,
-        coupons,
-        serviceNamesById,
-        packageNamesById,
-        categoryNamesById,
-        recentCommissions: recentCommissions.data,
-        payoutRequests: payoutRequests.data,
-      },
-    });
+    return res.json({ success: true, data: await partnerDashboardService.getPartnerDashboard(partnerId) });
   } catch (error) {
     logError("[api/partner/dashboard] Greška", error, { userId: req.user.id });
     next(error);

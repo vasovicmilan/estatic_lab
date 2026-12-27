@@ -1,7 +1,7 @@
 import { describe, it, before, after, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import telegramService from "../../../src/services/telegram.service.js";
-import { alertError } from "../../../src/utils/telegram-alert.util.js";
+import { alertError } from "../../../src/services/telegram-alert.service.js";
 
 // alertError has two pieces of module-level, time-based state shared across every
 // test in this file: the per-key 5-minute throttle (recentAlerts) and the global

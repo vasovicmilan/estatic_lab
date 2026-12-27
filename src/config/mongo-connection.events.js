@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 // the source module's internal variable, not to a mutable object property, so it
 // can't be swapped out per-test the way these default objects can.
 import loggerUtil from "../utils/logger.util.js";
-import telegramAlertUtil from "../utils/telegram-alert.util.js";
+import telegramAlertUtil from "../services/telegram-alert.service.js";
 
 // Without these listeners, a lost MongoDB connection was invisible until it started
 // producing request-level 500s - each one indistinguishable from an ordinary bug in

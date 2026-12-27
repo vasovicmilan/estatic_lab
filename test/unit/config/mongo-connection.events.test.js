@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import loggerUtil from "../../../src/utils/logger.util.js";
-import telegramAlertUtil from "../../../src/utils/telegram-alert.util.js";
+import telegramAlertUtil from "../../../src/services/telegram-alert.service.js";
 import { registerMongoConnectionListeners } from "../../../src/config/mongo-connection.events.js";
 
 // A plain EventEmitter stands in for mongoose.connection - registerMongoConnectionListeners

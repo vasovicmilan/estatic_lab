@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 // files themselves as they run) never automatically gets .env.test's values -
 // only the webServer child process does, via its own explicit
 // `--env-file=.env.test` flag (see the `command` below). Without this, any spec
-// (or helper it imports) that transitively pulls in src/services/crypto.service.js
+// (or helper it imports) that transitively pulls in src/utils/crypto.util.js
 // - which validates JWT_SECRET/AES_SECRET at import time - throws immediately,
 // with no test ever running. Loaded here, at the top of config, so it's in effect
 // before test files are even discovered.

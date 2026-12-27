@@ -9,7 +9,7 @@ import clubPrivacyService from "./club-privacy.service.js";
 import roleService from "./role.service.js";
 import productService from "./product.service.js";
 import { mapUser, mapUsersForAdminList, mapUserForAdminDetail, mapUserForProfile, mapUserAddresses, mapUserCart } from "../mappers/user.mapper.js";
-import { hashPassword, comparePasswords, generateRandomToken, encrypt, sha256 } from "./crypto.service.js";
+import { hashPassword, comparePasswords, generateRandomToken, encrypt, sha256 } from "../utils/crypto.util.js";
 import { validationError, notFound, conflict, unauthorized, badRequest } from "../utils/error.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
 import { buildPhoneRecord } from "../utils/phone.util.js";

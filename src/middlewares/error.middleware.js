@@ -1,7 +1,7 @@
 import { AppError, wrapError, buildWebErrorContext, buildApiErrorPayload, isApiRequest } from "../utils/error.util.js";
 import { logError, logWarn, maskSensitive } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
-import { generateErrorId } from "../services/crypto.service.js";
+import { alertError } from "../services/telegram-alert.service.js";
+import { generateErrorId } from "../utils/crypto.util.js";
 import { setBaseLocals } from "../config/locals.config.js";
 
 export function notFoundHandler(req, res, next) {

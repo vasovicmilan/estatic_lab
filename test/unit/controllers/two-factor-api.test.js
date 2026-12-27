@@ -5,7 +5,7 @@ import employeeService from "../../../src/services/employee.service.js";
 import partnerService from "../../../src/services/partner.service.js";
 import twoFactorService from "../../../src/services/two-factor.service.js";
 import auditLogService from "../../../src/services/audit-log.service.js";
-import { hashPassword, signJwt, verifyJwt } from "../../../src/services/crypto.service.js";
+import { hashPassword, signJwt, verifyJwt } from "../../../src/utils/crypto.util.js";
 import { login, verifyTwoFactor } from "../../../src/controllers/api/v1/auth.controller.js";
 
 const ORIGINAL = process.env.ADMIN_2FA_REQUIRED;

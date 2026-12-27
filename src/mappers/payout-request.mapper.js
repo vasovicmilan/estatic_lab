@@ -1,11 +1,8 @@
 import { formatDateTime } from "../utils/date.time.util.js";
 import { formatMoney } from "../utils/price.util.js";
+import { translatePayoutStatus } from "../utils/payout-display.util.js";
 
-const STATUS_LABELS = { requested: "Zatraženo", approved: "Odobreno", paid: "Isplaćeno", rejected: "Odbijeno" };
-
-export function translateStatus(status) {
-  return STATUS_LABELS[status] || status;
-}
+export const translateStatus = translatePayoutStatus;
 
 function getEarnerName(request) {
   if (request.earnerType === "employee") {

@@ -137,7 +137,7 @@ const UserSchema = new Schema(
     lastLogin: Date,
 
     // Server-side JWT revocation. apiAuthMiddleware/optionalApiAuth verify the
-    // token's signature and expiry with jwt.verify (see crypto.service.js), which
+    // token's signature and expiry with jwt.verify (see crypto.util.js), which
     // says nothing about whether the account has since been suspended/deactivated
     // - a token issued before that happened would otherwise keep passing auth
     // until it naturally expires. Bumped to "now" whenever the account moves to
@@ -154,7 +154,7 @@ const UserSchema = new Schema(
     },
 
     // Dvostepena provera (TOTP) - obavezna za naloge sa pristupom admin panelu, vidi
-    // services/two-factor.service.js. Tajna je šifrovana (AES, crypto.service.js), a kodovi
+    // services/two-factor.service.js. Tajna je šifrovana (AES, crypto.util.js), a kodovi
     // za oporavak se čuvaju samo kao SHA-256 heš; ni jedno ni drugo se ne vraća iz upita
     // osim kad ih servis izričito traži.
     twoFactor: {

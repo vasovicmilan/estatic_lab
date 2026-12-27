@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { apiAuthMiddleware, optionalApiAuth } from "../../../src/middlewares/auth.middleware.js";
-import { signJwt } from "../../../src/services/crypto.service.js";
+import { signJwt } from "../../../src/utils/crypto.util.js";
 import userRepo from "../../../src/repositories/user.repository.js";
 
 function fakeRes() {
@@ -234,7 +234,7 @@ describe("auth.middleware - API tokens (elk_)", () => {
     // named import is used inside the middleware, so stub the repositories it reaches instead
     const apiTokenRepo = (await import("../../../src/repositories/api-token.repository.js")).default;
     const userRepoMod = (await import("../../../src/repositories/user.repository.js")).default;
-    const { sha256 } = await import("../../../src/services/crypto.service.js");
+    const { sha256 } = await import("../../../src/utils/crypto.util.js");
     const raw = "elk_testsecret";
     t.mock.method(apiTokenRepo, "findByHash", async (h) => (h === sha256(raw) ? { _id: "t1", name: "C", user: "u1", scopes: ["blog"], expiresAt: new Date(Date.now() + 1e6), revokedAt: null, createdAt: new Date() } : null));
     t.mock.method(apiTokenRepo, "getAccessState", async () => ({ paused: false }));

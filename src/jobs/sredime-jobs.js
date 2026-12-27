@@ -3,7 +3,7 @@ import externalBusyIntervalService from "../services/external-busy-interval.serv
 import auditLogService from "../services/audit-log.service.js";
 import { buildSystemActor } from "../utils/audit-actor.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 // Same shape as commission-jobs.js's runJob - log success, and on failure both
 // log AND alert, since a sync silently failing means slots quietly go stale

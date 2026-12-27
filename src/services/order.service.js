@@ -5,7 +5,7 @@ import tempOrderService from "./temporary-order.service.js";
 import productService from "./product.service.js";
 import couponService from "./coupon.service.js";
 import userService from "./user.service.js";
-import { generateRandomToken } from "./crypto.service.js";
+import { generateRandomToken } from "../utils/crypto.util.js";
 import { mapOrder, mapOrdersForAdminList } from "../mappers/order.mapper.js";
 import { getAllowedStatuses, canUserCancelOrder, canEditContactInfo } from "../models/order-status-transitions.js";
 import { buildPhoneRecord } from "../utils/phone.util.js";

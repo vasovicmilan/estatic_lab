@@ -181,7 +181,7 @@ export function buildAppointmentReassignedMessage(appointment, employeeName) {
 }
 
 // repeatCount is how many times this SAME error key was suppressed by the 5-minute
-// per-key throttle (telegram-alert.util.js) since it last actually fired - without
+// per-key throttle (telegram-alert.service.js) since it last actually fired - without
 // this, a burst of identical errors during that window would silently vanish after
 // the first ping, with no sign in Telegram that it kept happening.
 export function buildErrorAlertMessage(message, context = {}, repeatCount = 0) {

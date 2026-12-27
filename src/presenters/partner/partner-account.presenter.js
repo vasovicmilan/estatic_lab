@@ -1,11 +1,8 @@
-import { buildPortalPagination, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS } from "../../utils/portal-list.util.js";
 import { formatDateTime } from "../../utils/date.time.util.js";
 import { formatPrice, formatMoney } from "../../utils/price.util.js";
-import { translateCommissionSourceType, translateCommissionStatus } from "../../utils/commission-display.util.js";
 
 import { buildSiteUrl } from "../../utils/link.builder.js";
-
-const PAYOUT_STATUS_LABELS = { requested: "Zatraženo", approved: "Odobreno", paid: "Isplaćeno", rejected: "Odbijeno" };
+import { mapCommissionRow, mapPayoutRequestRow, prepareCommissionsTabData, preparePayoutsTabData } from "../shared/earner.presenter.js";
 
 export function preparePartnerDashboardData({ partner, balance, coupons, serviceNamesById = {}, packageNamesById = {}, categoryNamesById = {}, recentCommissions, payoutRequests = [] }) {
   return {
@@ -43,84 +40,18 @@ export function preparePartnerDashboardData({ partner, balance, coupons, service
   };
 }
 
-function mapPayoutRequestRow(request) {
-  return {
-    iznos: formatMoney(request.amount),
-    status: PAYOUT_STATUS_LABELS[request.status] || request.status,
-    statusRaw: request.status,
-    napomena: request.adminNote || null,
-    zatrazeno: formatDateTime(request.requestedAt),
-    // whichever of these actually happened, for a compact "last update" column -
-    // paid/rejected are terminal so at most one of them is ever set alongside approvedAt
-    azurirano: formatDateTime(request.paidAt || request.rejectedAt || request.approvedAt || request.requestedAt),
-  };
-}
-
 export function preparePartnerPayoutsTabData(result, query = {}) {
-  return {
-    items: result.data.map(mapPayoutRequestRow),
-    pagination: buildPortalPagination(result, { basePath: "/moj-partner-nalog/isplate", query }),
-    sortControl: resolvePortalSort(query.sort, PAYOUT_SORTS).control,
-    filters: {
-      status: {
-        value: query.status || "",
-        options: [
-          { value: "", label: "Svi statusi" },
-          { value: "requested", label: "Zatraženo" },
-          { value: "approved", label: "Odobreno" },
-          { value: "paid", label: "Isplaćeno" },
-          { value: "rejected", label: "Odbijeno" },
-        ],
-      },
-    },
-  };
+  return preparePayoutsTabData(result, query, { basePath: "/moj-partner-nalog/isplate" });
 }
 
 export function preparePartnerCommissionsTabData(result, query = {}) {
-  return {
-    items: result.data.map(mapCommissionRow),
-    pagination: buildPortalPagination(result, { basePath: "/moj-partner-nalog/provizije", query }),
-    sortControl: resolvePortalSort(query.sort, COMMISSION_SORTS).control,
-    filters: {
-      status: {
-        value: query.status || "",
-        options: [
-          { value: "", label: "Svi statusi" },
-          { value: "pending", label: "Na čekanju" },
-          { value: "earned", label: "Zarađeno" },
-          { value: "reversed", label: "Stornirano" },
-        ],
-      },
-      sourceType: {
-        value: query.sourceType || "",
-        options: [
-          { value: "", label: "Svi izvori" },
-          { value: "appointment", label: "Termin" },
-          { value: "package_purchase", label: "Paket" },
-          { value: "order", label: "Porudžbina" },
-        ],
-      },
-    },
-  };
+  return prepareCommissionsTabData(result, query, { basePath: "/moj-partner-nalog/provizije" });
 }
 
 export function preparePayoutRequestFormData(balance) {
   return {
     available: balance.available,
     formAction: "/moj-partner-nalog/isplata",
-  };
-}
-
-function mapCommissionRow(entry) {
-  return {
-    id: entry._id?.toString?.() || entry.id,
-    izvor: translateCommissionSourceType(entry.sourceType),
-    osnovnaVrednost: formatMoney(entry.baseValue),
-    procenat: `${entry.rate}%`,
-    iznos: formatMoney(entry.amount),
-    status: translateCommissionStatus(entry.status),
-    datum: entry.earnedAt || entry.createdAt,
-    datumDisplay: formatDateTime(entry.earnedAt || entry.createdAt),
   };
 }
 

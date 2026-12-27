@@ -1,3 +1,5 @@
+import { canonicalPhone } from "../utils/phone-format.util.js";
+
 // Single source of truth for Estetik Lab's real-world business identity -
 // physical location, contact channels, and legal name. Consumed by both the
 // public contact page (index.presenter.js) and the site-wide Organization
@@ -139,10 +141,7 @@ const isFilled = (v) => typeof v === "string" && v.trim() !== "";
 
 /** "+381 65 977 4000" / "065 977 4000" / "00381659774000" -> "+381659774000" (tel: href). */
 export function toPhoneHref(phone) {
-  let digits = String(phone || "").replace(/[^\d+]/g, "");
-  if (digits.startsWith("00")) digits = `+${digits.slice(2)}`;
-  else if (digits.startsWith("0")) digits = `+381${digits.slice(1)}`;
-  return digits;
+  return canonicalPhone(phone);
 }
 
 export function buildFullAddress({ streetAddress, postalCode, addressLocality, addressCountry }) {

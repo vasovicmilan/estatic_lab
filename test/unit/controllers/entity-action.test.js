@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import auditLogService from "../../../src/services/audit-log.service.js";
-import { createEntityActionFactory } from "../../../src/utils/admin-entity-action.util.js";
+import { createEntityActionFactory } from "../../../src/controllers/api/shared/entity-action.js";
 
 function buildReqRes() {
   const req = { params: { orderId: "6ad11f919b5a514f904f6c18" }, user: { id: "u1", email: "a@b.c", roleName: "admin" }, ip: "1.1.1.1", headers: {} };
@@ -39,5 +39,21 @@ describe("createEntityActionFactory", () => {
     assert.equal(recorded[0].success, false);
     assert.equal(recorded[0].errorMessage, "Porudžbina je već otkazana");
     assert.equal(forwarded, failure);
+  });
+});
+
+describe("entity action - reason in the audit trail", () => {
+  it("records the reason on success and on failure", async (t) => {
+    const recorded = [];
+    t.mock.method(auditLogService, "recordAuditLog", async (entry) => recorded.push(entry));
+    const action = createEntityActionFactory({ logPrefix: "test", entityType: "Order", entityLabel: "Porudžbina", idParam: "orderId" });
+    const req = { params: { orderId: "1" }, user: { id: "u" }, body: { reason: "klijent odustao" } };
+    const res = { json: () => {} };
+
+    await action("cancel", "ORDER_CANCELLED", async () => {}, "ok", { bodyField: "reason" })(req, res, () => {});
+    await action("cancel", "ORDER_CANCELLED", async () => { throw new Error("ne može"); }, "ok", { bodyField: "reason" })(req, res, () => {});
+
+    const expected = { reason: { old: null, new: "klijent odustao" } };
+    assert.deepEqual(recorded.map((r) => [r.success, r.changes]), [[true, expected], [false, expected]]);
   });
 });

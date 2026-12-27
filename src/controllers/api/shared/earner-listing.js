@@ -1,5 +1,5 @@
-import { logError } from "./logger.util.js";
-import { resolvePage, resolveLimit, pickPaginationMeta } from "./pagination.util.js";
+import { logError } from "../../../utils/logger.util.js";
+import { resolvePage, resolveLimit, pickPaginationMeta } from "../../../utils/pagination.util.js";
 
 /**
  * employee.controller.js and partner.controller.js each define listCommissions

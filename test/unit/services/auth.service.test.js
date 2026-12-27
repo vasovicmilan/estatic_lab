@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import userService from "../../../src/services/user.service.js";
 import eventEmitter from "../../../src/events/event.emitter.js";
-import { hashPassword, verifyJwt } from "../../../src/services/crypto.service.js";
+import { hashPassword, verifyJwt } from "../../../src/utils/crypto.util.js";
 import * as authService from "../../../src/services/auth.service.js";
 import { buildUser, buildRole } from "../../helpers/factories.js";
 

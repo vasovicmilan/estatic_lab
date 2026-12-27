@@ -29,7 +29,7 @@ Ovo znači da pitanja poput "ko je promenio ovu cenu, i koja je bila pre", "ko j
 
 Pored dva zapisa iznad, sam server piše tehničke logove (dnevno rotirani fajlovi u `logs/` folderu, čuva se 30 dana): `app` (opšti događaji - cron poslovi, integracije, upozorenja), `error` (samo zaista ozbiljni problemi) i `http` (jedan red po zahtevu). Osetljiva polja (lozinke, tokeni, CSRF tokeni i slično) se maskiraju pre nego što se bilo šta upiše.
 
-Svaka greška koju aplikacija obradi dobija kratak **ID greške** (8 hex znakova, generiše ga `generateErrorId()` u `crypto.service.js`). Isti ID se pojavljuje u log redu (polje `errorId` i `[id]` u poruci), u `X-Error-ID` response header-u, na stranici greške koju vidi posetilac ("ID greske") i u JSON odgovoru greške (`error.id`) - pa kad korisnik prijavi problem, pretraga logova po tom jednom ID-ju pronalazi tačan događaj.
+Svaka greška koju aplikacija obradi dobija kratak **ID greške** (8 hex znakova, generiše ga `generateErrorId()` u `crypto.util.js`). Isti ID se pojavljuje u log redu (polje `errorId` i `[id]` u poruci), u `X-Error-ID` response header-u, na stranici greške koju vidi posetilac ("ID greske") i u JSON odgovoru greške (`error.id`) - pa kad korisnik prijavi problem, pretraga logova po tom jednom ID-ju pronalazi tačan događaj.
 
 Greške su klasifikovane tako da se važne izdvajaju:
 

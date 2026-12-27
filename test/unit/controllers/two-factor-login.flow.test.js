@@ -6,7 +6,7 @@ import request from "supertest";
 import userService from "../../../src/services/user.service.js";
 import employeeService from "../../../src/services/employee.service.js";
 import partnerService from "../../../src/services/partner.service.js";
-import { hashPassword } from "../../../src/services/crypto.service.js";
+import { hashPassword } from "../../../src/utils/crypto.util.js";
 import twoFactorService from "../../../src/services/two-factor.service.js";
 import auditLogService from "../../../src/services/audit-log.service.js";
 import * as AuthController from "../../../src/controllers/web/auth/auth.controller.js";

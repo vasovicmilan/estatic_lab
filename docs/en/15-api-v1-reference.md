@@ -9,7 +9,7 @@ The API uses **JWT (Bearer token)**, not sessions/cookies like the web side. Flo
 1. `POST /api/v1/auth/register` (register) or `POST /api/v1/auth/login` (login) with email/password returns a token in the response body.
    An account with admin panel access does not get a token from the password alone: `login` returns `{ twoFactorRequired: true, challengeToken }` (valid 5 minutes), and the token comes from `POST /api/v1/auth/2fa/verify` with `{ challengeToken, code }` (the authenticator code or a recovery code). An admin without it enabled gets 403 and turns it on by signing in on the website.
 2. Every following request sends that token in an `Authorization: Bearer <token>` header.
-3. The token is valid for **24 hours** (`crypto.service.js`, `signJwt`), after which re-login is required - there is currently no refresh-token mechanism.
+3. The token is valid for **24 hours** (`crypto.util.js`, `signJwt`), after which re-login is required - there is currently no refresh-token mechanism.
 4. `GET /api/v1/auth/me` returns the currently-authenticated account's data (a useful "who am I" call for client apps rehydrating a saved token).
 
 The token carries the user's role (`roleName`) and permission list (`permissions`) as of sign-in, but **on every request the server reads the account and its role from the database** and replaces those values with the current ones. Editing a role's permissions therefore applies on the next request, with no new token. Suspending/deactivating an account, changing a user's role and resetting a password invalidate tokens already issued (`401`). The `isEmployee` and `isPartner` flags stay as of sign-in; the employee and partner routes additionally require the matching profile (see `01-users-roles-permissions.md`).

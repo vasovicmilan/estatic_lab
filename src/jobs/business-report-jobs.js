@@ -2,7 +2,7 @@ import businessReportService from "../services/business-report.service.js";
 import emailService from "../services/email.service.js";
 import { formatDate } from "../utils/date.time.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 const PERIOD_LABELS = {
   daily: "Dnevni poslovni izveštaj",

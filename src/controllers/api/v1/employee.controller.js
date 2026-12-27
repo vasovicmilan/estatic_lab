@@ -2,14 +2,14 @@ import employeeAnalyticsService from "../../../services/employee-analytics.servi
 import * as employeeService from "../../../services/employee.service.js";
 import * as appointmentService from "../../../services/appointment.service.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
+import employeeDashboardService from "../../../services/employee-dashboard.service.js";
 import commissionService from "../../../services/commission.service.js";
 import auditLogService from "../../../services/audit-log.service.js";
 import { logError, logInfo } from "../../../utils/logger.util.js";
-import { getStartOfDayInZone } from "../../../utils/date.time.util.js";
 import { resolvePage, resolveLimit, pickPaginationMeta } from "../../../utils/pagination.util.js";
 import { buildAuditActor } from "../../../utils/audit-actor.util.js";
-import { createEntityActionFactory } from "../../../utils/admin-entity-action.util.js";
-import { createEarnerListHandler } from "../../../utils/earner-listing.util.js";
+import { createEntityActionFactory } from "../shared/entity-action.js";
+import { createEarnerListHandler } from "../shared/earner-listing.js";
 
 // Mirrors controllers/web/employee/employee.controller.js - same services, same
 // audit log actor shape (req.user, not req.session.user). req.user.isEmployee was
@@ -33,32 +33,9 @@ export async function dashboard(req, res, next) {
   try {
     const employee = await getOwnEmployee(req);
     const employeeId = employeeIdOf(employee);
-    const commissionBased = isCommissionBased(employee);
+    const data = await employeeDashboardService.getEmployeeDashboard(employeeId, { commissionBased: isCommissionBased(employee) });
 
-    const todayStart = getStartOfDayInZone();
-    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-
-    const [today, week, pending] = await Promise.all([
-      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", filters: { dateFrom: todayStart, dateTo: todayEnd }, limit: 50 }),
-      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", limit: 50 }),
-      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", filters: { status: "pending" }, limit: 1 }),
-    ]);
-
-    // counted by the database: the list above holds only the first 50
-    const pendingCount = pending.total;
-
-    let balance = null;
-    let recentCommissions = [];
-    if (commissionBased) {
-      balance = await payoutRequestService.getBalance("employee", employeeId);
-      const commissionsResult = await commissionService.listCommissionsForEarner({ employee: employeeId, limit: 5 });
-      recentCommissions = commissionsResult.data;
-    }
-
-    return res.json({
-      success: true,
-      data: { todayAppointments: today.data, pendingCount, weekAppointments: week.data, totalCount: week.total, isCommissionBased: commissionBased, balance, recentCommissions },
-    });
+    return res.json({ success: true, data });
   } catch (error) {
     logError("[api/employee/dashboard] Greška", error, { userId: req.user.id });
     next(error);
@@ -137,14 +114,16 @@ export const rejectAppointment = appointmentAction(
   "rejectAppointment",
   "APPOINTMENT_REJECTED",
   (id, employeeId, req) => appointmentService.rejectAppointment(id, req.body.reason, employeeId, "employee"),
-  "Termin je odbijen."
+  "Termin je odbijen.",
+  { bodyField: "reason" }
 );
 
 export const noShowAppointment = appointmentAction(
   "noShowAppointment",
   "APPOINTMENT_NO_SHOW",
   (id, employeeId, req) => appointmentService.noShowAppointment(id, req.body.note, employeeId, "employee"),
-  "Termin je označen kao 'klijent se nije pojavio'."
+  "Termin je označen kao 'klijent se nije pojavio'.",
+  { bodyField: "note" }
 );
 
 export async function rescheduleAppointment(req, res, next) {

@@ -12,7 +12,7 @@ import { startScheduler } from "./jobs/scheduler.js";
 import { loadRuntimeSettings } from "./config/runtime-settings.cache.js";
 import { registerMongoConnectionListeners } from "./config/mongo-connection.events.js";
 import { logInfo, logError } from "./utils/logger.util.js";
-import { alertError } from "./utils/telegram-alert.util.js";
+import { alertError } from "./services/telegram-alert.service.js";
 
 const PORT = process.env.PORT || 3000;
 const BIND_HOST = process.env.BIND_HOST || "0.0.0.0";

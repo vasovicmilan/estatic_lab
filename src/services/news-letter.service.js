@@ -1,7 +1,7 @@
 import eventEmitter from "../events/event.emitter.js";
 import newsLetterRepo from "../repositories/news-letter.repository.js";
 import { mapSubscribersForAdminList, mapSubscriberForAdminDetail } from "../mappers/news-letter.mapper.js";
-import { generateRandomToken } from "./crypto.service.js";
+import { generateRandomToken } from "../utils/crypto.util.js";
 import { validationError, notFound, badRequest } from "../utils/error.util.js";
 import { logInfo } from "../utils/logger.util.js";
 import { NEWSLETTER_SOURCES } from "../models/news-letter.model.js";

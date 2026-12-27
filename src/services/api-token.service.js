@@ -3,7 +3,7 @@ import apiTokenRepo from "../repositories/api-token.repository.js";
 import userRepo from "../repositories/user.repository.js";
 import Role from "../models/role.model.js";
 import User from "../models/user.model.js";
-import { sha256 } from "./crypto.service.js";
+import { sha256 } from "../utils/crypto.util.js";
 import { TOKEN_SCOPES, TOKEN_MIN_DAYS, TOKEN_MAX_DAYS } from "../models/api-token.model.js";
 import { AuthenticationError, badRequest, notFound } from "../utils/error.util.js";
 import auditLogService from "./audit-log.service.js";

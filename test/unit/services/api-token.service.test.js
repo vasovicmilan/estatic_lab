@@ -4,7 +4,7 @@ import service, { effectivePermissions, TOKEN_PREFIX, looksLikeApiToken } from "
 import apiTokenRepo from "../../../src/repositories/api-token.repository.js";
 import userRepo from "../../../src/repositories/user.repository.js";
 import auditLogService from "../../../src/services/audit-log.service.js";
-import { sha256 } from "../../../src/services/crypto.service.js";
+import { sha256 } from "../../../src/utils/crypto.util.js";
 
 const activeUser = { _id: "u1", email: "claude@x.rs", status: "active", role: { _id: "r1", name: "claude asistent", permissions: ["access_admin_panel", "manage_blog", "manage_products", "manage_marketing", "manage_users"] } };
 

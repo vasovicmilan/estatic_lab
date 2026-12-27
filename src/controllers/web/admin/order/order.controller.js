@@ -5,6 +5,7 @@ import { SORT_MAP } from "../../../../presenters/admin/order/order.presenter.js"
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
+import { recordFailedAction } from "../../shared/record-failed-action.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 // dateFrom/dateTo arrive as plain "YYYY-MM-DD" strings with no timezone info -
 // `new Date(dateTo)` parses a date-only string as UTC midnight, not Belgrade
@@ -76,6 +77,7 @@ export async function markProcessing(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je označena kao u obradi", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[markProcessing] Greška pri promeni statusa porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_STATUS_PROCESSING", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -98,6 +100,7 @@ export async function markShipped(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je označena kao poslata", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[markShipped] Greška pri promeni statusa porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_STATUS_SHIPPED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -120,6 +123,7 @@ export async function markDelivered(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je označena kao dostavljena", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[markDelivered] Greška pri promeni statusa porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_STATUS_DELIVERED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -142,6 +146,7 @@ export async function markCompleted(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je označena kao završena", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[markCompleted] Greška pri promeni statusa porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_STATUS_COMPLETED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -171,6 +176,7 @@ export async function markReturned(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je označena kao vraćena", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[markReturned] Greška pri promeni statusa porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_STATUS_RETURNED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -193,6 +199,7 @@ export async function markRefunded(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je označena kao refundirana", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[markRefunded] Greška pri promeni statusa porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_STATUS_REFUNDED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -222,6 +229,7 @@ export async function cancelOrder(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je otkazana", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[cancelOrder] Greška pri otkazivanju porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_CANCELLED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }
@@ -244,6 +252,7 @@ export async function reopenOrder(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je ponovo otvorena", `/admin/porudzbine/detalji/${orderId}`);
   } catch (error) {
     logError("[reopenOrder] Greška pri ponovnom otvaranju porudžbine", error, { orderId: req.params.orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_REOPENED", entityType: "Order", entityId: req.params.orderId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/porudzbine/detalji/${req.params.orderId}`);
     }

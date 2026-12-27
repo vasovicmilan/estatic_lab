@@ -1,4 +1,4 @@
-import { verifyJwt } from "../services/crypto.service.js";
+import { verifyJwt } from "../utils/crypto.util.js";
 import { AuthenticationError } from "../utils/error.util.js";
 import userRepo from "../repositories/user.repository.js";
 import { authenticateApiToken, looksLikeApiToken } from "../services/api-token.service.js";
@@ -22,7 +22,7 @@ export function currentRoleFields(authState) {
 }
 
 // A verified JWT's signature/expiry alone says nothing about whether the account
-// has since been suspended or deactivated - jwt.verify (crypto.service.js's
+// has since been suspended or deactivated - jwt.verify (crypto.util.js's
 // verifyJwt) only proves the token was issued by us and hasn't expired yet, and
 // this middleware previously trusted its payload entirely with no DB lookup at
 // all. That's exactly the gap a prior security audit found: suspending a user
@@ -133,7 +133,7 @@ export async function apiAuthMiddleware(req, res, next) {
   let decoded;
   try {
     const token = rawToken;
-    // verifyJwt (crypto.service.js) instead of calling the jsonwebtoken library
+    // verifyJwt (crypto.util.js) instead of calling the jsonwebtoken library
     // directly here - same JWT_SECRET validation-at-startup and single place that
     // knows how tokens are signed/verified, rather than this file quietly
     // reaching around that service with its own `import jwt from "jsonwebtoken"`.

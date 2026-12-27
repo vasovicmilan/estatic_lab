@@ -1,4 +1,5 @@
-import { encrypt, decrypt } from "../services/crypto.service.js";
+import { encrypt, decrypt } from "./crypto.util.js";
+import { safeDecrypt } from "./safe-decrypt.util.js";
 
 export function encryptField(value) {
   if (!value) return undefined;
@@ -7,11 +8,7 @@ export function encryptField(value) {
 
 export function decryptField(value) {
   if (!value) return null;
-  try {
-    return decrypt(value);
-  } catch {
-    return null;
-  }
+  return safeDecrypt(() => decrypt(value), "field");
 }
 
 export default { encryptField, decryptField };

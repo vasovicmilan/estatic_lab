@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import QRCode from "qrcode";
 import userRepo from "../repositories/user.repository.js";
-import { encrypt, decrypt, sha256 } from "./crypto.service.js";
+import { encrypt, decrypt, sha256 } from "../utils/crypto.util.js";
 import { generateTotpSecret, verifyTotp, buildOtpauthUri, getTimeStep } from "../utils/totp.util.js";
 import { badRequest } from "../utils/error.util.js";
 import { logInfo } from "../utils/logger.util.js";

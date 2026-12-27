@@ -1,7 +1,7 @@
 import appointmentService from "../services/appointment.service.js";
 import emailService from "../services/email.service.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 // Same runJob(name, fn) shape as appointment-reminder-jobs.js/commission-jobs.js/
 // post-jobs.js - every job file in src/jobs/ keeps its own copy of this rather

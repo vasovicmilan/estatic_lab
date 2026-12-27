@@ -7,7 +7,7 @@ import { AppError } from "../../../utils/error.util.js";
 import { getStartOfDayInZone, nextDayStartInZone } from "../../../utils/date.time.util.js";
 import { resolvePage, resolveLimit, pickPaginationMeta } from "../../../utils/pagination.util.js";
 import { buildAuditActor } from "../../../utils/audit-actor.util.js";
-import { createEntityActionFactory } from "../../../utils/admin-entity-action.util.js";
+import { createEntityActionFactory } from "../shared/entity-action.js";
 
 // Mirrors controllers/web/admin/appointment/{appointment,manual-appointment}
 // .controller.js - same services, same audit log entries.
@@ -87,12 +87,14 @@ export const confirmAppointment = appointmentAction(
 export const rejectAppointment = appointmentAction(
   "rejectAppointment", "APPOINTMENT_REJECTED",
   (id, req) => appointmentService.rejectAppointment(id, req.body.reason, req.user.id, "admin"),
-  "Termin je odbijen."
+  "Termin je odbijen.",
+  { bodyField: "reason" }
 );
 export const cancelAppointment = appointmentAction(
   "cancelAppointment", "APPOINTMENT_CANCELLED",
   (id, req) => appointmentService.cancelAppointment(id, req.body.reason, req.user.id, "admin"),
-  "Termin je otkazan."
+  "Termin je otkazan.",
+  { bodyField: "reason" }
 );
 export const completeAppointment = appointmentAction(
   "completeAppointment", "APPOINTMENT_COMPLETED",
@@ -102,7 +104,8 @@ export const completeAppointment = appointmentAction(
 export const noShowAppointment = appointmentAction(
   "noShowAppointment", "APPOINTMENT_NO_SHOW",
   (id, req) => appointmentService.noShowAppointment(id, req.body.note, req.user.id, "admin"),
-  "Termin je označen kao 'klijent se nije pojavio'."
+  "Termin je označen kao 'klijent se nije pojavio'.",
+  { bodyField: "note" }
 );
 export const reopenAppointment = appointmentAction(
   "reopenAppointment", "APPOINTMENT_REOPENED",

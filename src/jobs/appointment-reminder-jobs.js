@@ -2,7 +2,7 @@ import appointmentService from "../services/appointment.service.js";
 import emailService from "../services/email.service.js";
 import { APPOINTMENT_REMINDER_WINDOWS } from "../config/reminder.config.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 // Same shape as commission-jobs.js/post-jobs.js's runJob: do the work, log
 // success, and on failure both log AND alert - a reminder cron silently

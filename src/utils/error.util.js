@@ -1,4 +1,4 @@
-import { generateErrorId } from "../services/crypto.service.js";
+import { generateErrorId } from "./crypto.util.js";
 
 export class AppError extends Error {
   constructor(message, statusCode = 500, options = {}) {

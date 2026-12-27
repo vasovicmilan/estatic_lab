@@ -2,7 +2,7 @@ import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import userRepo from "../../../src/repositories/user.repository.js";
 import twoFactorService from "../../../src/services/two-factor.service.js";
-import { encrypt } from "../../../src/services/crypto.service.js";
+import { encrypt } from "../../../src/utils/crypto.util.js";
 import { totpAtStep, getTimeStep, generateTotpSecret } from "../../../src/utils/totp.util.js";
 
 const USER_ID = "64b000000000000000000001";

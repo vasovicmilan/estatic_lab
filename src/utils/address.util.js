@@ -1,4 +1,5 @@
-import { encrypt, decrypt, sha256 } from "../services/crypto.service.js";
+import { encrypt, decrypt, sha256 } from "./crypto.util.js";
+import { safeDecrypt } from "./safe-decrypt.util.js";
 
 function hashAddress({ city, street, number, postalCode }) {
   return sha256(`${street}|${number}|${city}|${postalCode}`.toLowerCase().trim());
@@ -23,8 +24,8 @@ export function buildAddressRecord(plainAddress) {
 
 export function decryptAddress(addressRecord) {
   if (!addressRecord) return null;
-  try {
-    return {
+  return safeDecrypt(
+    () => ({
       id: addressRecord._id?.toString(),
       label: addressRecord.label || "",
       city: addressRecord.city,
@@ -32,10 +33,9 @@ export function decryptAddress(addressRecord) {
       street: decrypt(addressRecord.street),
       number: decrypt(addressRecord.number),
       isDefault: !!addressRecord.isDefault,
-    };
-  } catch {
-    return null;
-  }
+    }),
+    "address"
+  );
 }
 
 export default { buildAddressRecord, decryptAddress };

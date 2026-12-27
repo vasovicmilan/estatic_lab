@@ -25,7 +25,7 @@ import fs from "fs-extra";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { logInfo, logError } from "../src/utils/logger.util.js";
-import { alertError } from "../src/utils/telegram-alert.util.js";
+import { alertError } from "../src/services/telegram-alert.service.js";
 import { toDateKey } from "../src/utils/date.time.util.js";
 
 const execFileAsync = promisify(execFile);

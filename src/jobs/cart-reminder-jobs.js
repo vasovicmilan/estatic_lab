@@ -4,7 +4,7 @@ import emailService from "../services/email.service.js";
 import productService from "../services/product.service.js";
 import { CART_REMINDER_STAGE1_HOURS, CART_REMINDER_STAGE2_HOURS, CART_DISCOUNT_COOLDOWN_DAYS } from "../config/cart-reminder.config.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 // Same shape as appointment-reminder-jobs.js/commission-jobs.js's runJob: do
 // the work, log success, and on failure both log AND alert.

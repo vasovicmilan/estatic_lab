@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import contactRepo from "../../../src/repositories/contact.repository.js";
 import * as contactService from "../../../src/services/contact.service.js";
-import { decrypt } from "../../../src/services/crypto.service.js";
+import { decrypt } from "../../../src/utils/crypto.util.js";
 import { buildContact, id } from "../../helpers/factories.js";
 
 describe("contact.service", () => {

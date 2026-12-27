@@ -1,6 +1,7 @@
 import partnerService from "../../../services/partner.service.js";
-import { resolvePortalLimit, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS, ORDER_SORTS } from "../../..//utils/portal-list.util.js";
+import { resolvePortalLimit, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS } from "../../..//utils/portal-list.util.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
+import partnerDashboardService from "../../../services/partner-dashboard.service.js";
 import couponService from "../../../services/coupon.service.js";
 import commissionService from "../../../services/commission.service.js";
 import serviceService from "../../../services/service.service.js";
@@ -34,49 +35,7 @@ async function getOwnPartnerId(req) {
 export async function dashboard(req, res, next) {
   try {
     const partnerId = await getOwnPartnerId(req);
-    const partner = await partnerService.getPartnerById(partnerId, "partner", "detail");
-    const balance = await payoutRequestService.getBalance("partner", partnerId);
-    const coupons = await couponService.listCouponsForPartner(partnerId);
-    const recentCommissions = await commissionService.listCommissionsForEarner({ partner: partnerId, limit: 5 });
-    const payoutRequests = await payoutRequestService.listPayoutRequestsForEarner({ partner: partnerId, limit: 3 });
-
-    // Only resolve service/package names into a lookup map when at least one
-    // coupon actually restricts itself to specific ones - an empty
-    // applicableServices/applicablePackages means "applies to everything" (see
-    // coupon.model.js), which is the common case and needs no lookup at all.
-    // Same "resolve at the controller layer" reasoning as partnerSeo/
-    // buildFaqPageJsonLd elsewhere in this codebase - preparePartnerDashboardData
-    // shouldn't need to know about service.service.js/package.service.js just
-    // to label a coupon's own scope.
-    const needsNameLookup = coupons.some((c) => c.applicableServices.length > 0 || c.applicablePackages.length > 0);
-    let serviceNamesById = {};
-    let packageNamesById = {};
-    if (needsNameLookup) {
-      const [allServices, allPackagesResult] = await Promise.all([serviceService.getServicesForSelect(), packageService.listPackages({ limit: 200 })]);
-      serviceNamesById = Object.fromEntries(allServices.map((s) => [s.id, s.naziv]));
-      packageNamesById = Object.fromEntries(allPackagesResult.data.map((p) => [p.id, p.naziv]));
-    }
-
-    // Same lazy lookup as above, for the excluded-category ids a coupon's
-    // productDiscount might carry (see coupon.model.js's own comment on
-    // excludedCategories) - only resolved when at least one coupon actually has one.
-    let categoryNamesById = {};
-    const excludedCategoryIds = [...new Set(coupons.flatMap((c) => c.productDiscount?.excludedCategories || []))];
-    if (excludedCategoryIds.length > 0) {
-      const categories = await categoryService.getCategoriesByIds(excludedCategoryIds);
-      categoryNamesById = Object.fromEntries(categories.map((c) => [c.id, c.naziv]));
-    }
-
-    const viewData = preparePartnerDashboardData({
-      partner,
-      balance,
-      coupons,
-      serviceNamesById,
-      packageNamesById,
-      categoryNamesById,
-      recentCommissions: recentCommissions.data,
-      payoutRequests: payoutRequests.data,
-    });
+    const viewData = preparePartnerDashboardData(await partnerDashboardService.getPartnerDashboard(partnerId));
 
     return res.render("partner/dashboard", {
       pageTitle: "Moj partnerski nalog",

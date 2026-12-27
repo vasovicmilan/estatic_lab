@@ -10,7 +10,7 @@ API koristi **JWT (Bearer token)**, ne sesije/kolačiće kao web strana. Tok:
    Nalog sa pristupom admin panelu ne dobija token samo uz lozinku: `login` vraća `{ twoFactorRequired: true, challengeToken }` (važi 5 min), a token vraća tek `POST /api/v1/auth/2fa/verify` sa `{ challengeToken, code }` (kod iz aplikacije za autentifikaciju ili kod za oporavak). Ko još nema uključenu proveru dobija 403 i uključuje je prijavom na veb sajt.
    Nova lozinka (registracija, reset, promena): najmanje 10 karaktera, bar jedno malo slovo, jedno veliko slovo i jedan broj, najviše 72 bajta. Greška `400` navodi sva pravila koja lozinka krši; prijava pravila ne proverava.
 2. Svaki sledeći zahtev šalje taj token u `Authorization: Bearer <token>` header-u.
-3. Token važi **24 sata** (`crypto.service.js`, `signJwt`), posle čega je potrebna ponovna prijava - trenutno ne postoji refresh-token mehanizam.
+3. Token važi **24 sata** (`crypto.util.js`, `signJwt`), posle čega je potrebna ponovna prijava - trenutno ne postoji refresh-token mehanizam.
 4. `GET /api/v1/auth/me` vraća podatke o trenutno prijavljenom nalogu (koristan "ko sam ja" poziv za klijentske aplikacije posle učitavanja sačuvanog tokena).
 
 Token nosi ulogu (`roleName`) i spisak dozvola (`permissions`) iz trenutka prijave, ali server **na svakom zahtevu čita nalog i njegovu rolu iz baze** i te vrednosti zamenjuje aktuelnim. Izmena dozvola role zato važi već na sledećem zahtevu, bez novog tokena. Suspendovanje/deaktivacija naloga, promena role korisnika i reset lozinke poništavaju već izdate tokene (`401`). Oznake `isEmployee` i `isPartner` ostaju iz trenutka prijave; rute zaposlenog i partnera dodatno traže odgovarajući profil (videti `01-korisnici-role-dozvole.md`).

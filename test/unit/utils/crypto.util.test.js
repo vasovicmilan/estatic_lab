@@ -10,9 +10,9 @@ import {
   verifyJwt,
   sha256,
   generateErrorId,
-} from "../../../src/services/crypto.service.js";
+} from "../../../src/utils/crypto.util.js";
 
-describe("crypto.service", () => {
+describe("crypto.util", () => {
   describe("hashPassword / comparePasswords", () => {
     it("round-trips: a hashed password compares true against the original", async () => {
       const hash = await hashPassword("mojaTajnaLozinka1");

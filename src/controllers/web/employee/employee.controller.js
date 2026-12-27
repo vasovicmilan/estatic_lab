@@ -1,8 +1,9 @@
 import * as employeeService from "../../../services/employee.service.js";
-import { resolvePortalLimit, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS, ORDER_SORTS } from "../../..//utils/portal-list.util.js";
+import { resolvePortalLimit, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS } from "../../..//utils/portal-list.util.js";
 import * as appointmentService from "../../../services/appointment.service.js";
 import externalBusyIntervalService from "../../../services/external-busy-interval.service.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
+import employeeDashboardService from "../../../services/employee-dashboard.service.js";
 import commissionService from "../../../services/commission.service.js";
 import {
   prepareEmployeeDashboardData,
@@ -15,6 +16,7 @@ import {
 import { generateSeo } from "../../../seo/index.js";
 import { logError, logWarn, logInfo } from "../../../utils/logger.util.js";
 import auditLogService from "../../../services/audit-log.service.js";
+import { recordFailedAction } from "../shared/record-failed-action.js";
 import { flashAndRedirect } from "../../../utils/flash.util.js";
 import { getStartOfDayInZone } from "../../../utils/date.time.util.js";
 
@@ -44,50 +46,9 @@ export async function dashboard(req, res, next) {
   try {
     const employee = await getOwnEmployee(req);
     const employeeId = employeeIdOf(employee);
-    const commissionBased = isCommissionBased(employee);
-
-    // Was `new Date(new Date().setHours(0,0,0,0))` / `setHours(23,59,59,999)` -
-    // both operate in the SERVER PROCESS's own timezone (UTC on this VPS), not
-    // Belgrade, so "today's appointments" on the employee dashboard silently
-    // used UTC day boundaries - the same 1-2h (CET/CEST) shift bug as
-    // everywhere else in this app. dateTo is the start of TOMORROW (exclusive)
-    // to match appointment.filter.js's `$lt: dateTo` semantics.
-    const todayStart = getStartOfDayInZone();
-    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-
-    const [today, week, pending] = await Promise.all([
-      appointmentService.findAppointments({
-        requesterId: employeeId,
-        role: "employee",
-        filters: { dateFrom: todayStart, dateTo: todayEnd },
-        limit: 50,
-      }),
-      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", limit: 50 }),
-      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", filters: { status: "pending" }, limit: 1 }),
-    ]);
-
+    const dashboardData = await employeeDashboardService.getEmployeeDashboard(employeeId, { commissionBased: isCommissionBased(employee) });
     const externalBusy = await externalBusyIntervalService.getUpcomingForEmployee(employeeId, { limit: 30 });
-
-    // counted by the database: the list above holds only the first 50
-    const pendingCount = pending.total;
-
-    let balance = null;
-    let recentCommissions = [];
-    if (commissionBased) {
-      balance = await payoutRequestService.getBalance("employee", employeeId);
-      const commissionsResult = await commissionService.listCommissionsForEarner({ employee: employeeId, limit: 5 });
-      recentCommissions = commissionsResult.data;
-    }
-
-    const viewData = prepareEmployeeDashboardData({
-      todayAppointments: today.data,
-      pendingCount,
-      weekAppointments: week.data,
-      totalCount: week.total,
-      isCommissionBased: commissionBased,
-      balance,
-      recentCommissions,
-    });
+    const viewData = prepareEmployeeDashboardData(dashboardData);
 
     return res.render("employee/dashboard", {
       pageTitle: "Moj kalendar",
@@ -184,6 +145,7 @@ export async function confirmAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je potvrđen", `/moj-nalog/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[confirmAppointment] Greška pri potvrđivanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_CONFIRMED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/moj-nalog/termini/detalji/${req.params.appointmentId}`);
     }
@@ -214,6 +176,7 @@ export async function rejectAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je odbijen", `/moj-nalog/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[rejectAppointment] Greška pri odbijanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_REJECTED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/moj-nalog/termini/detalji/${req.params.appointmentId}`);
     }
@@ -237,6 +200,7 @@ export async function completeAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je označen kao završen", `/moj-nalog/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[completeAppointment] Greška pri završavanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_COMPLETED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/moj-nalog/termini/detalji/${req.params.appointmentId}`);
     }
@@ -267,6 +231,7 @@ export async function noShowAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je označen kao 'klijent se nije pojavio'", `/moj-nalog/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[noShowAppointment] Greška pri označavanju termina kao 'nije se pojavio'", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_NO_SHOW", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/moj-nalog/termini/detalji/${req.params.appointmentId}`);
     }
@@ -298,6 +263,7 @@ export async function rescheduleAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je uspešno pomeren", `/moj-nalog/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[rescheduleAppointment] Greška pri pomeranju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_RESCHEDULED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/moj-nalog/termini/detalji/${req.params.appointmentId}`);
     }

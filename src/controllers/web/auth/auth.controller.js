@@ -8,7 +8,7 @@ import {
 import { generateSeo } from "../../../seo/index.js";
 import { logError, logWarn, logInfo } from "../../../utils/logger.util.js";
 import { flashAndRedirect } from "../../../utils/flash.util.js";
-import { generateRandomToken } from "../../../services/crypto.service.js";
+import { generateRandomToken } from "../../../utils/crypto.util.js";
 import auditLogService from "../../../services/audit-log.service.js";
 import { safeRedirectPath } from "../../../utils/html.util.js";
 import { regenerateSession, setSessionUser } from "../../../utils/session.util.js";

@@ -1,6 +1,6 @@
-import auditLogService from "../services/audit-log.service.js";
-import { logError, logInfo } from "./logger.util.js";
-import { buildAuditActor } from "./audit-actor.util.js";
+import auditLogService from "../../../services/audit-log.service.js";
+import { logError, logInfo } from "../../../utils/logger.util.js";
+import { buildAuditActor } from "../../../utils/audit-actor.util.js";
 
 /**
  * Builds the `actionName(auditAction, serviceCallFn, successMessage) => handler`
@@ -21,14 +21,16 @@ import { buildAuditActor } from "./audit-actor.util.js";
  * both keep working unchanged against their existing serviceCallFn lambdas.
  */
 export function createEntityActionFactory({ logPrefix, entityType, entityLabel, idParam, resolveContext = async (req) => req }) {
-  return function entityAction(actionName, auditAction, serviceCallFn, successMessage) {
+  return function entityAction(actionName, auditAction, serviceCallFn, successMessage, { bodyField } = {}) {
     return async function (req, res, next) {
       const entityId = req.params[idParam];
+        // the reason or note the caller sent, kept in the audit trail as the web panel does
+      const extra = bodyField ? { changes: { [bodyField]: { old: null, new: req.body?.[bodyField] || null } } } : {};
       try {
         const context = await resolveContext(req);
         await serviceCallFn(entityId, context, req);
         logInfo(`[${logPrefix}/${actionName}] ${entityLabel} #${entityId}`, { [idParam]: entityId, actorId: req.user.id });
-        await auditLogService.recordAuditLog({ ...buildAuditActor(req), action: auditAction, entity: { type: entityType, id: entityId } });
+        await auditLogService.recordAuditLog({ ...buildAuditActor(req), action: auditAction, entity: { type: entityType, id: entityId }, ...extra });
         return res.json({ success: true, data: { message: successMessage } });
       } catch (error) {
         logError(`[${logPrefix}/${actionName}] Greška`, error, { [idParam]: entityId });
@@ -37,6 +39,7 @@ export function createEntityActionFactory({ logPrefix, entityType, entityLabel, 
           ...buildAuditActor(req, { success: false, errorMessage: error.message }),
           action: auditAction,
           entity: { type: entityType, id: entityId },
+          ...extra,
         });
         next(error);
       }

@@ -8,7 +8,7 @@ import eventEmitter from "../events/event.emitter.js";
 import newsLetterService from "./news-letter.service.js";
 import { mapLeadsForAdminList, mapLeadForAdminDetail, mapLeadsToCsv } from "../mappers/lead.mapper.js";
 import { formatDate } from "../utils/date.time.util.js";
-import { buildPhoneRecord } from "../utils/phone.util.js";
+import { buildPhoneRecord, decryptPhone } from "../utils/phone.util.js";
 import { encryptField } from "../utils/encrypted-field.util.js";
 import { pickWeighted, buildSpinPlan, generateWheelCode, secureRandom } from "../utils/wheel.util.js";
 import { LEAD_SEGMENTS, LEAD_SEGMENT_OPTIONS, DEFAULT_WHEEL_SEGMENTS } from "../models/lead.model.js";
@@ -680,4 +680,40 @@ export async function deleteWheel(wheelId) {
   return toWheelView(existing);
 }
 
-export default { listWheelOptions, listWheelsForAdmin, getWheelBySlugForAdmin, getWheelForEdit, createWheel, updateWheel, deleteWheel, getWheelConfig, spin, ensureDefaultPrizes, listWheelCoupons, listLeads, getLeadById, exportLeadsCsv, listSources, deleteLead, listPrizesForAdmin, getPrizeForEdit, listServiceOptions, createPrize, updatePrizeFull, deletePrize, updatePrize };
+/**
+ * Recomputes the stored phone hash of every lead with the current phone format, so "one spin per
+ * phone" also covers leads saved before. Writes only with `apply`. When two leads of one wheel turn
+ * out to be the same number, the older one gets the new hash and the others are left as they are
+ * and returned in `duplicates` (the unique index allows only one).
+ */
+export async function rehashLeadPhones({ apply = false } = {}) {
+  const leads = await leadRepo.findAllLeadPhones();
+  const keyOf = (lead, hash) => `${lead.wheel}|${hash}`;
+  const rows = leads.map((lead) => {
+    const phone = decryptPhone(lead.phone);
+    return { lead, hash: phone ? buildPhoneRecord(phone)?.hash : null };
+  });
+
+  // a lead whose hash is already current owns that number
+  const owners = new Map(rows.filter((r) => r.hash === r.lead.phone?.hash).map((r) => [keyOf(r.lead, r.hash), r.lead._id]));
+  const result = { total: leads.length, changed: 0, unreadable: 0, duplicates: [] };
+
+  for (const { lead, hash } of rows) {
+    if (!hash) {
+      result.unreadable += 1;
+      continue;
+    }
+    if (hash === lead.phone?.hash) continue;
+    const owner = owners.get(keyOf(lead, hash));
+    if (owner) {
+      result.duplicates.push({ id: String(lead._id), sameAs: String(owner) });
+      continue;
+    }
+    owners.set(keyOf(lead, hash), lead._id);
+    if (apply) await leadRepo.setLeadPhoneHash(lead._id, hash);
+    result.changed += 1;
+  }
+  return result;
+}
+
+export default { rehashLeadPhones, listWheelOptions, listWheelsForAdmin, getWheelBySlugForAdmin, getWheelForEdit, createWheel, updateWheel, deleteWheel, getWheelConfig, spin, ensureDefaultPrizes, listWheelCoupons, listLeads, getLeadById, exportLeadsCsv, listSources, deleteLead, listPrizesForAdmin, getPrizeForEdit, listServiceOptions, createPrize, updatePrizeFull, deletePrize, updatePrize };

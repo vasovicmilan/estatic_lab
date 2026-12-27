@@ -1,6 +1,6 @@
 import clubEventService from "../services/club-event.service.js";
 import { logInfo, logError } from "../utils/logger.util.js";
-import { alertError } from "../utils/telegram-alert.util.js";
+import { alertError } from "../services/telegram-alert.service.js";
 
 export async function runClubReminders() {
   try {

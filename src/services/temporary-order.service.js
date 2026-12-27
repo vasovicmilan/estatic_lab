@@ -6,7 +6,7 @@ import productService from "./product.service.js";
 import couponService from "./coupon.service.js";
 import { buildPhoneRecord } from "../utils/phone.util.js";
 import { buildAddressRecord } from "../utils/address.util.js";
-import { generateRandomToken } from "./crypto.service.js";
+import { generateRandomToken } from "../utils/crypto.util.js";
 import { TEMP_ORDER_TOKEN_TTL_MINUTES, TEMP_ORDER_RETENTION_HOURS } from "../config/shop.config.js";
 import { getShopPolicy } from "../config/runtime-settings.cache.js";
 import {

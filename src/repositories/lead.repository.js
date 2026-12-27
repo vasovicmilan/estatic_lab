@@ -10,6 +10,15 @@ export async function findLeadById(id) {
   return Lead.findById(id).populate("coupon", "usedCount maxUses validUntil isActive").populate("wheel", "name slug").lean();
 }
 
+/** Phone data of every lead, for scripts/rehash-lead-phones.js. */
+export async function findAllLeadPhones() {
+  return Lead.find({}, { phone: 1, wheel: 1, createdAt: 1 }).sort({ createdAt: 1, _id: 1 }).lean();
+}
+
+export async function setLeadPhoneHash(id, hash) {
+  return Lead.updateOne({ _id: id }, { $set: { "phone.hash": hash } });
+}
+
 // "jedno vrtenje po osobi" važi po točku
 export async function findLeadByEmailOrPhoneHash(email, phoneHash, wheelId) {
   return Lead.findOne({ wheel: wheelId, $or: [{ email }, { "phone.hash": phoneHash }] }).lean();
@@ -90,4 +99,4 @@ export async function distinctSources() {
   return Lead.distinct("source");
 }
 
-export default { createLead, findLeadById, findLeadByEmailOrPhoneHash, deleteLeadById, findLeads, findAllLeadsForExport, distinctSources, findEmailsByAudience, findLeadsByCouponIds, allCouponIds, assignOrphanLeadsToWheel, countByWheel };
+export default { createLead, findLeadById, findLeadByEmailOrPhoneHash, findAllLeadPhones, setLeadPhoneHash, deleteLeadById, findLeads, findAllLeadsForExport, distinctSources, findEmailsByAudience, findLeadsByCouponIds, allCouponIds, assignOrphanLeadsToWheel, countByWheel };

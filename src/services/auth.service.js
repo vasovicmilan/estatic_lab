@@ -2,7 +2,7 @@ import eventEmitter from "../events/event.emitter.js";
 import userService from "./user.service.js";
 import employeeService from "./employee.service.js";
 import partnerService from "./partner.service.js";
-import { comparePasswords, signJwt, verifyJwt } from "./crypto.service.js";
+import { comparePasswords, signJwt, verifyJwt } from "../utils/crypto.util.js";
 import twoFactorService from "./two-factor.service.js";
 import { validationError, unauthorized, badRequest } from "../utils/error.util.js";
 import { logInfo } from "../utils/logger.util.js";

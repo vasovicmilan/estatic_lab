@@ -5,7 +5,7 @@ import { logError, logInfo } from "../../../utils/logger.util.js";
 import { getStartOfDayInZone, nextDayStartInZone } from "../../../utils/date.time.util.js";
 import { resolvePage, resolveLimit, pickPaginationMeta } from "../../../utils/pagination.util.js";
 import { buildAuditActor } from "../../../utils/audit-actor.util.js";
-import { createEntityActionFactory } from "../../../utils/admin-entity-action.util.js";
+import { createEntityActionFactory } from "../shared/entity-action.js";
 import { parseManualOrderItems } from "../../web/admin/order/manual-order.controller.js";
 
 // Mirrors controllers/web/admin/order/{order,manual-order,temporary-order}
@@ -63,8 +63,8 @@ export const markDelivered = orderAction("markDelivered", "ORDER_STATUS_DELIVERE
 export const markCompleted = orderAction("markCompleted", "ORDER_STATUS_COMPLETED", (id, req) => orderService.markCompleted(id, req.user.id), "Porudžbina je završena.");
 export const markRefunded = orderAction("markRefunded", "ORDER_STATUS_REFUNDED", (id, req) => orderService.markRefunded(id, req.user.id), "Porudžbina je refundirana.");
 export const reopenOrder = orderAction("reopenOrder", "ORDER_REOPENED", (id, req) => orderService.reopenOrder(id, req.user.id), "Porudžbina je ponovo otvorena.");
-export const markReturned = orderAction("markReturned", "ORDER_STATUS_RETURNED", (id, req) => orderService.markReturned(id, req.body.reason, req.user.id), "Porudžbina je vraćena.");
-export const cancelOrder = orderAction("cancelOrder", "ORDER_CANCELLED", (id, req) => orderService.cancelOrder(id, req.body.reason, req.user.id, "admin"), "Porudžbina je otkazana.");
+export const markReturned = orderAction("markReturned", "ORDER_STATUS_RETURNED", (id, req) => orderService.markReturned(id, req.body.reason, req.user.id), "Porudžbina je vraćena.", { bodyField: "reason" });
+export const cancelOrder = orderAction("cancelOrder", "ORDER_CANCELLED", (id, req) => orderService.cancelOrder(id, req.body.reason, req.user.id, "admin"), "Porudžbina je otkazana.", { bodyField: "reason" });
 
 export async function updateOrderContact(req, res, next) {
   try {

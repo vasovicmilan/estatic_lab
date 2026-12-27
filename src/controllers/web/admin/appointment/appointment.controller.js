@@ -6,6 +6,7 @@ import { prepareAppointmentListData, prepareAppointmentDetailsData, SORT_MAP } f
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
+import { recordFailedAction } from "../../shared/record-failed-action.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 // dateFrom/dateTo arrive as plain "YYYY-MM-DD" strings with no timezone info -
 // `new Date(dateTo)` parses a date-only string as UTC midnight, not Belgrade
@@ -119,6 +120,7 @@ export async function confirmAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je uspešno potvrđen", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[confirmAppointment] Greška pri potvrđivanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_CONFIRMED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -148,6 +150,7 @@ export async function rejectAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je odbijen", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[rejectAppointment] Greška pri odbijanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_REJECTED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -171,6 +174,7 @@ export async function cancelAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je otkazan", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[cancelAppointment] Greška pri otkazivanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_CANCELLED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -193,6 +197,7 @@ export async function completeAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je označen kao završen", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[completeAppointment] Greška pri završavanju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_COMPLETED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -222,6 +227,7 @@ export async function noShowAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je označen kao 'klijent se nije pojavio'", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[noShowAppointment] Greška pri označavanju termina kao 'nije se pojavio'", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_NO_SHOW", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -252,6 +258,7 @@ export async function reassignAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je uspešno preraspoređen", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[reassignAppointment] Greška pri preraspodeli termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_REASSIGNED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -282,6 +289,7 @@ export async function rescheduleAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je pomeren na novo vreme", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[rescheduleAppointment] Greška pri pomeranju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_RESCHEDULED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }
@@ -332,6 +340,7 @@ export async function reopenAppointment(req, res, next) {
     return flashAndRedirect(req, res, "success", "Termin je ponovo otvoren", `/admin/termini/detalji/${appointmentId}`);
   } catch (error) {
     logError("[reopenAppointment] Greška pri ponovnom otvaranju termina", error, { appointmentId: req.params.appointmentId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "APPOINTMENT_REOPENED", entityType: "Appointment", entityId: req.params.appointmentId, error });
     if (error.statusCode) {
       return flashAndRedirect(req, res, "error", error.message, `/admin/termini/detalji/${req.params.appointmentId}`);
     }

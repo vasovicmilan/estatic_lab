@@ -1,7 +1,7 @@
 import { BUSINESS } from "../../config/business.config.js";
 import nodemailer from "nodemailer";
 import { logInfo, logWarn, logError } from "../../utils/logger.util.js";
-import { alertError } from "../../utils/telegram-alert.util.js";
+import { alertError } from "../../services/telegram-alert.service.js";
 
 let transporter = null;
 
