@@ -201,3 +201,8 @@ Pored JWT-a iz prijave, `/api/v1/admin/*` prihvata i API token oblika `elk_...` 
 ## Klub
 
 Modul `club` nema API rute, osim izmene tekstova javne strane: `PUT /api/v1/admin/site-content/klub` (dozvola `manage_site_content`, samo kad je modul uključen).
+
+## Analitika (API)
+
+- `GET /api/v1/employee/analytics` - `{ work, earnings }`; `earnings` je `null` za zaposlene na plati.
+- `GET /api/v1/partner/analytics` - mesečni pregled, prodaja po izvoru, stanje i kodovi.

@@ -11,6 +11,7 @@ export function prepareEmployeeDashboardData({
   todayAppointments = [],
   pendingCount = 0,
   weekAppointments = [],
+  totalCount = weekAppointments.length,
   isCommissionBased = false,
   balance = null,
   recentCommissions = [],
@@ -19,6 +20,7 @@ export function prepareEmployeeDashboardData({
     todayAppointments,
     pendingCount,
     weekAppointments,
+    totalCount,
     isCommissionBased,
     balance: balance
       ? {

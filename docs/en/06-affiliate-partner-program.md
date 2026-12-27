@@ -64,3 +64,7 @@ Every partner has a personal account area covering:
 ## One commission per source
 
 For the same appointment, order or package purchase there can be at most one commission per kind of earner (employee, partner); a unique index in the database guarantees this, not only a check before writing. A repeated "completed" event or simultaneous requests therefore cannot book the same commission twice. Production note: the indexes are built on first start - if duplicates already exist in the database, clean them first.
+
+## Partner analytics
+
+The **Analytics** tab (`/moj-partner-nalog/analitika`): commission and sales per month, sales by source, code usage and the number of club members the partner brought in. No customer names or contacts. Commissions and Payouts are its sub-tabs.

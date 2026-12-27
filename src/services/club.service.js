@@ -311,6 +311,12 @@ export async function listReferrerOptions() {
   return options;
 }
 
+/** How many cards name this person as the one who brought the member in. */
+export async function countBroughtMembers(userId) {
+  const cards = await clubRepo.findCardsOfStaff(userId);
+  return cards.filter((c) => String(c.referredBy?._id || c.referredBy) === String(userId)).length;
+}
+
 export async function listStaffMembers(staffId) {
   const cards = await clubRepo.findCardsOfStaff(staffId);
   const payments = await clubRepo.findPaymentsByCards(cards.map((c) => c._id));
@@ -360,7 +366,7 @@ export async function renewMember(staffId, cardId, { planId, method }, now = new
 }
 
 export default {
-  listTeamReferrers, listReferrerOptions, listStaffMembers, registerMember, renewMember,
+  listTeamReferrers, listReferrerOptions, countBroughtMembers, listStaffMembers, registerMember, renewMember,
   deletePlan, updateCard, deleteCard, updatePayment,
   listPlans,
   getPlan,

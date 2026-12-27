@@ -74,3 +74,7 @@ Issuing a card raises the role to `club member` only when the current one is low
 ## Where it lives in the code
 
 `services/club.service.js` (plans, cards, payments, visits), `services/club-event.service.js` (events, terms, sign-ups), `services/club-privacy.service.js` (anonymization), `repositories/club*.js`, `controllers/web/{admin/club,public,user}`, `jobs/club-reminder-jobs.js`.
+
+## Trainer analytics
+
+`/nalog/klub/analitika` (permission `manage_club_schedule`): the members the trainer brought in or opened a card for, visits and new cards per month, memberships due for renewal (2 visits or fewer, or ending within 7 days) and fill and attendance rates of the terms they host. Payment amounts are not shown.

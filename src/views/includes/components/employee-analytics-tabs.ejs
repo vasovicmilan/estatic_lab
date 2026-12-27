@@ -1,0 +1,14 @@
+<%
+  const commission = (typeof data !== "undefined" && data.isCommissionBased) || (typeof employeeIsCommissionBased !== "undefined" && employeeIsCommissionBased);
+  const hostsClub = features.club && typeof user !== "undefined" && !!user?.permissions?.includes("manage_club_schedule");
+  const items = [
+    { href: "/moj-nalog/analitika", label: "Termini" },
+    ...(commission ? [
+      { href: "/moj-nalog/analitika/zarada", label: "Zarada" },
+      { href: "/moj-nalog/provizije", label: "Provizije" },
+      { href: "/moj-nalog/isplate", label: "Isplate" },
+    ] : []),
+    ...(hostsClub ? [{ href: "/moj-nalog/analitika/klub", label: "Klub" }] : []),
+  ];
+%>
+<% if (items.length > 1) { %><%- include("portal-subnav", { items }) %><% } %>

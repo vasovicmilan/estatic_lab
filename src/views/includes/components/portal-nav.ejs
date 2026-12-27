@@ -1,12 +1,12 @@
 <%
   // tabs: [{ href, label, icon, matchPrefix? }] - matchPrefix marks a tab active for
-  // any sub-route under it (e.g. /moj-nalog/termini/detalji/123 still highlights
+  // (a string or a list) any sub-route under it (e.g. /moj-nalog/termini/detalji/123 still highlights
   // "Termini"), not just an exact path match.
   const portalTabs = typeof tabs !== "undefined" ? tabs : [];
   function isTabActive(tab) {
     if (typeof currentPath === "undefined" || !currentPath) return false;
     if (currentPath === tab.href) return true;
-    return Boolean(tab.matchPrefix && currentPath.startsWith(tab.matchPrefix));
+    return [].concat(tab.matchPrefix || []).some((prefix) => currentPath.startsWith(prefix));
   }
 %>
 

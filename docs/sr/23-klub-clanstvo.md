@@ -74,3 +74,7 @@ Pravljenje kartice podiže rolu na `club member` samo ako je trenutna niža; nal
 ## Gde je u kodu
 
 `services/club.service.js` (planovi, kartice, uplate, dolasci), `services/club-event.service.js` (događaji, termini, prijave), `services/club-privacy.service.js` (anonimizacija), `repositories/club*.js`, `controllers/web/{admin/club,public,user}`, `jobs/club-reminder-jobs.js`.
+
+## Analitika trenera
+
+`/nalog/klub/analitika` (dozvola `manage_club_schedule`): članovi koje je trener doveo ili im otvorio karticu, dolasci i nove kartice po mesecima, članarine za obnovu (2 ili manje dolazaka, ili ističe za 7 dana) i popunjenost i dolaznost na terminima koje vodi. Iznosi uplata se ne prikazuju.

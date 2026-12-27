@@ -55,7 +55,7 @@ export async function dashboard(req, res, next) {
     const todayStart = getStartOfDayInZone();
     const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
 
-    const [today, week] = await Promise.all([
+    const [today, week, pending] = await Promise.all([
       appointmentService.findAppointments({
         requesterId: employeeId,
         role: "employee",
@@ -63,11 +63,13 @@ export async function dashboard(req, res, next) {
         limit: 50,
       }),
       appointmentService.findAppointments({ requesterId: employeeId, role: "employee", limit: 50 }),
+      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", filters: { status: "pending" }, limit: 1 }),
     ]);
 
     const externalBusy = await externalBusyIntervalService.getUpcomingForEmployee(employeeId, { limit: 30 });
 
-    const pendingCount = week.data.filter((a) => a.status === "Na čekanju").length;
+    // counted by the database: the list above holds only the first 50
+    const pendingCount = pending.total;
 
     let balance = null;
     let recentCommissions = [];
@@ -81,6 +83,7 @@ export async function dashboard(req, res, next) {
       todayAppointments: today.data,
       pendingCount,
       weekAppointments: week.data,
+      totalCount: week.total,
       isCommissionBased: commissionBased,
       balance,
       recentCommissions,

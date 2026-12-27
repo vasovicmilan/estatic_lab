@@ -1,9 +1,9 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { seedServicePackages } from "./service-packages.seed.js";
+import { seedServicePackages } from "./service-package.seed.js";
 
 /**
- * Run once with: node src/database/seeds/run-service-packages.seed.js
+ * Run once with: node src/database/seeds/run-serrvice-package.seed.js
  * Uses the same MONGO_URI your app already connects with (via .env).
  *
  * IMPORTANT: run run-service-catalog.seed.js FIRST - this seed looks up

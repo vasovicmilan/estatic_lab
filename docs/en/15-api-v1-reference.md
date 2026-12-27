@@ -200,3 +200,8 @@ Besides the sign-in JWT, `/api/v1/admin/*` also accepts an API token of the form
 ## Club
 
 The `club` module has no API routes except updating the public page texts: `PUT /api/v1/admin/site-content/klub` (permission `manage_site_content`, only when the module is on).
+
+## Analytics (API)
+
+- `GET /api/v1/employee/analytics` - `{ work, earnings }`; `earnings` is `null` for salaried employees.
+- `GET /api/v1/partner/analytics` - monthly overview, sales by source, balance and codes.

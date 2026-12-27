@@ -1,0 +1,8 @@
+<%# Second row of tabs inside one portal section. items: [{ href, label }]; currentPath marks the active one. %>
+<ul class="nav nav-tabs nav-fill flex-nowrap overflow-auto small mb-4" aria-label="Podmeni">
+  <% items.forEach(function(item) { const active = typeof currentPath !== "undefined" && currentPath === item.href; %>
+    <li class="nav-item">
+      <a class="nav-link text-nowrap px-2 <%= active ? 'active' : '' %>" href="<%= item.href %>"<% if (active) { %> aria-current="page"<% } %>><%= item.label %></a>
+    </li>
+  <% }) %>
+</ul>

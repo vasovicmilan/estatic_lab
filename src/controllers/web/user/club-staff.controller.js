@@ -1,5 +1,8 @@
 import clubService from "../../../services/club.service.js";
 import clubEventService from "../../../services/club-event.service.js";
+import clubStaffAnalyticsService from "../../../services/club-staff-analytics.service.js";
+import { prepareStaffAnalytics } from "../../../presenters/user/club-analytics.presenter.js";
+import { renderAnalytics } from "../shared/render-analytics.js";
 import auditLogService from "../../../services/audit-log.service.js";
 import { buildPageSeo } from "../../../seo/index.js";
 import { prepareStaffMembersData, prepareStaffMemberFormData, prepareStaffSessionsData, prepareStaffSessionData } from "../../../presenters/user/club.presenter.js";
@@ -62,6 +65,16 @@ export async function renew(req, res, next) {
   } catch (error) {
     logError("[clubStaffRenew] Greška", error, { userId: me(req), cardId: req.params.cardId });
     if (error.statusCode) return flashAndRedirect(req, res, "error", error.message, BASE);
+    next(error);
+  }
+}
+
+export async function analytics(req, res, next) {
+  try {
+    const data = await clubStaffAnalyticsService.getStaffAnalytics(me(req));
+    renderAnalytics(res, { portal: "club", title: "Analitika kluba", sections: prepareStaffAnalytics(data) });
+  } catch (error) {
+    logError("[clubStaffAnalytics] Greška", error, { userId: me(req) });
     next(error);
   }
 }

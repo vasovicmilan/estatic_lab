@@ -1,3 +1,4 @@
+import employeeAnalyticsService from "../../../services/employee-analytics.service.js";
 import * as employeeService from "../../../services/employee.service.js";
 import * as appointmentService from "../../../services/appointment.service.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
@@ -37,12 +38,14 @@ export async function dashboard(req, res, next) {
     const todayStart = getStartOfDayInZone();
     const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
 
-    const [today, week] = await Promise.all([
+    const [today, week, pending] = await Promise.all([
       appointmentService.findAppointments({ requesterId: employeeId, role: "employee", filters: { dateFrom: todayStart, dateTo: todayEnd }, limit: 50 }),
       appointmentService.findAppointments({ requesterId: employeeId, role: "employee", limit: 50 }),
+      appointmentService.findAppointments({ requesterId: employeeId, role: "employee", filters: { status: "pending" }, limit: 1 }),
     ]);
 
-    const pendingCount = week.data.filter((a) => a.status === "Na čekanju").length;
+    // counted by the database: the list above holds only the first 50
+    const pendingCount = pending.total;
 
     let balance = null;
     let recentCommissions = [];
@@ -54,10 +57,25 @@ export async function dashboard(req, res, next) {
 
     return res.json({
       success: true,
-      data: { todayAppointments: today.data, pendingCount, weekAppointments: week.data, isCommissionBased: commissionBased, balance, recentCommissions },
+      data: { todayAppointments: today.data, pendingCount, weekAppointments: week.data, totalCount: week.total, isCommissionBased: commissionBased, balance, recentCommissions },
     });
   } catch (error) {
     logError("[api/employee/dashboard] Greška", error, { userId: req.user.id });
+    next(error);
+  }
+}
+
+export async function analytics(req, res, next) {
+  try {
+    const employee = await getOwnEmployee(req);
+    const employeeId = employeeIdOf(employee);
+    const [work, earnings] = await Promise.all([
+      employeeAnalyticsService.getWorkAnalytics(employeeId),
+      isCommissionBased(employee) ? employeeAnalyticsService.getOwnEarnings(employeeId) : null,
+    ]);
+    return res.json({ success: true, data: { work, earnings } });
+  } catch (error) {
+    logError("[api/employee/analytics] Greška", error, { userId: req.user.id });
     next(error);
   }
 }
@@ -223,6 +241,7 @@ export async function requestPayout(req, res, next) {
 
 export default {
   dashboard,
+  analytics,
   listAppointments, getAppointment, confirmAppointment, completeAppointment, rejectAppointment, noShowAppointment, rescheduleAppointment,
   getProfile, updateWorkingHours,
   listCommissions, listPayouts, requestPayout,

@@ -25,6 +25,7 @@ router.put("/termini/:appointmentId/pomeri", requireModule("booking"), validateA
 router.get("/klub", requireModule("club"), UserController.club);
 // trainers: their own members, new cards and renewals
 const clubStaff = [requireModule("club"), requirePermission(PERMISSION.MANAGE_CLUB_SCHEDULE)];
+router.get("/klub/analitika", ...clubStaff, ClubStaff.analytics);
 router.get("/klub/clanovi", ...clubStaff, ClubStaff.members);
 router.get("/klub/clanovi/novi", ...clubStaff, ClubStaff.newMemberForm);
 router.post("/klub/clanovi", ...clubStaff, validateStaffMember, ClubStaff.createMember);

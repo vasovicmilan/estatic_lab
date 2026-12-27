@@ -1235,7 +1235,24 @@ export async function getEmployeeCompletedStatsByMonth(employeeId) {
   return appointmentRepo.sumCompletedByMonthForEmployee(employeeId);
 }
 
+export async function getEmployeeStatusCountsByMonth(employeeId) {
+  return appointmentRepo.countByMonthAndStatusForEmployee(employeeId);
+}
+
+export async function getEmployeeTopServices(employeeId, from) {
+  return appointmentRepo.topCompletedServicesForEmployee(employeeId, from);
+}
+
+/** How many appointments are still ahead (pending or confirmed). */
+export async function countUpcomingForEmployee(employeeId, now = new Date()) {
+  const result = await appointmentRepo.findAppointments({ filters: { employeeId, statusIn: ["pending", "confirmed"], dateFrom: now }, limit: 1 });
+  return result.total;
+}
+
 export default {
+  getEmployeeStatusCountsByMonth,
+  getEmployeeTopServices,
+  countUpcomingForEmployee,
   getEmployeeCompletedStatsByMonth,
   findAppointments,
   getAppointmentById,

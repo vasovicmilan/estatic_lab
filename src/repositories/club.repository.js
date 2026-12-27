@@ -58,6 +58,9 @@ export async function createAttendance(data, { session } = {}) {
 
 export const findAttendances = (cardId, limit = 50) => ClubAttendance.find({ card: cardId }).sort({ attendedAt: -1, _id: -1 }).limit(limit).lean();
 
+// visits (not voided) of the given cards since `from`
+export const findAttendancesByCards = (cardIds, from) =>
+  ClubAttendance.find({ card: { $in: cardIds }, voidedAt: null, attendedAt: { $gte: from } }).select("card attendedAt").lean();
 export const findRecentAttendance = (cardId, since, { session } = {}) =>
   ClubAttendance.findOne({ card: cardId, voidedAt: null, attendedAt: { $gte: since } }).session(session ?? null).lean();
 

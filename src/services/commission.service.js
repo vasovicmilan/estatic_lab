@@ -485,6 +485,11 @@ export async function getPartnerEarnings(partnerId, { months = 12, now = new Dat
   };
 }
 
+export async function getEarnerBreakdown({ employee = null, partner = null }, { from = null } = {}) {
+  if (!employee && !partner) validationError("earner");
+  return commissionRepo.sumByStatusAndSource({ employee, partner }, { from });
+}
+
 /**
  * Paginated commission history for one earner - used by the partner admin
  * detail page and the partner's own dashboard, so neither has to import
@@ -506,5 +511,6 @@ export default {
   getEarnedByMonth,
   countCommissionsForEarner,
   getPartnerEarnings,
+  getEarnerBreakdown,
   listCommissionsForEarner,
 };

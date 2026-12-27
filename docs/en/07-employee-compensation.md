@@ -60,3 +60,7 @@ Since a package can bundle several different services of different value (see th
 ## Where commission fits alongside the referral program
 
 This entire section is about what a staff member personally earns for performing a service. It's completely independent from partner referral commission (see `06-affiliate-partner-program.md`) — the two can both apply to the very same appointment without any conflict (an employee who is also a partner, e.g. through their business card, gets both; the partner commission is not deducted from the base of the employee's commission, see `06-affiliate-partner-program.md`): a partner may have earned commission when the underlying package was originally purchased through their referral link, and separately, whichever staff member later performs a session from that package earns their own commission on the value of their own work.
+
+## Analytics in the employee portal
+
+The **Analytics** tab (`/moj-nalog/analitika`) has sub-tabs: Appointments (completed, no-shows, top services, upcoming), Earnings (commission employees only), Commissions, Payouts and Club (for those who host club terms). An employee sees only their own numbers. Business revenue and client names are not shown.

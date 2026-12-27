@@ -1,3 +1,4 @@
+import partnerAnalyticsService from "../../../services/partner-analytics.service.js";
 import partnerService from "../../../services/partner.service.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
 import couponService from "../../../services/coupon.service.js";
@@ -19,6 +20,17 @@ import { buildSiteUrl } from "../../../utils/link.builder.js";
 async function getOwnPartnerId(req) {
   const partner = await partnerService.findPartnerByUserId(req.user.id);
   return partner?._id?.toString();
+}
+
+export async function analytics(req, res, next) {
+  try {
+    const partnerId = await getOwnPartnerId(req);
+    const data = await partnerAnalyticsService.getPartnerAnalytics({ partnerId, userId: req.user.id });
+    return res.json({ success: true, data });
+  } catch (error) {
+    logError("[api/partner/analytics] Greška", error, { userId: req.user.id });
+    next(error);
+  }
 }
 
 export async function dashboard(req, res, next) {
@@ -151,4 +163,4 @@ export async function catalog(req, res, next) {
   }
 }
 
-export default { dashboard, listCommissions, listPayouts, requestPayout, catalog };
+export default { dashboard, analytics, listCommissions, listPayouts, requestPayout, catalog };

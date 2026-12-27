@@ -64,3 +64,7 @@ Svaki partner ima ličnu oblast naloga koja pokriva:
 ## Jedna provizija po izvoru
 
 Za isti termin, porudžbinu ili kupovinu paketa može postojati najviše jedna provizija po vrsti primaoca (zaposleni, partner); to garantuje jedinstveni indeks u bazi, a ne samo provera pre upisa. Ponovljen događaj „završeno“ ili istovremeni zahtevi stoga ne mogu duplo da knjiže istu proviziju. Napomena za produkciju: indeksi se grade pri prvom pokretanju — ako u bazi već postoje duplikati, prvo ih očistiti.
+
+## Analitika partnera
+
+Tab **Analitika** (`/moj-partner-nalog/analitika`): zarada i promet po mesecima, prodaja po izvoru, iskorišćenost kodova i broj članova kluba koje je partner doveo. Nema imena ni kontakata kupaca. Provizije i Isplate su podtabovi.

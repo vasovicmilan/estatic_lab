@@ -4,13 +4,8 @@
     { href: "/moj-nalog/termini", label: "Termini", icon: "bi-list-check", matchPrefix: "/moj-nalog/termini" },
     { href: "/moj-nalog/nedostupnost", label: "Nedostupnost", icon: "bi-calendar-x", matchPrefix: "/moj-nalog/nedostupnost" },
   ];
-  const commissionTabs = (typeof data !== "undefined" && data.isCommissionBased) || (typeof employeeIsCommissionBased !== "undefined" && employeeIsCommissionBased);
-  if (commissionTabs) {
-    employeeTabs.push(
-      { href: "/moj-nalog/provizije", label: "Provizija", icon: "bi-cash-stack", matchPrefix: "/moj-nalog/provizije" },
-      { href: "/moj-nalog/isplate", label: "Isplate", icon: "bi-wallet2", matchPrefix: "/moj-nalog/isplate" }
-    );
-  }
+  // Provizija and Isplate live under Analitika (see employee-analytics-tabs)
+  employeeTabs.push({ href: "/moj-nalog/analitika", label: "Analitika", icon: "bi-graph-up", matchPrefix: ["/moj-nalog/analitika", "/moj-nalog/provizije", "/moj-nalog/isplate"] });
   employeeTabs.push({ href: "/moj-nalog/vizitka", label: "Vizitka", icon: "bi-person-vcard", matchPrefix: "/moj-nalog/vizitka" });
   employeeTabs.push({ href: "/moj-nalog/profil", label: "Profil", icon: "bi-person", matchPrefix: "/moj-nalog/profil" });
 %>

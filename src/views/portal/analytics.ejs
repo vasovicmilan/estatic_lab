@@ -1,0 +1,25 @@
+<%- include("../includes/head") %>
+<%
+  const portals = {
+    employee: { home: "/moj-nalog", tabs: "employee-tabs", subtabs: "employee-analytics-tabs" },
+    partner: { home: "/moj-partner-nalog", tabs: "partner-tabs", subtabs: "partner-analytics-tabs" },
+    club: { home: "/nalog", tabs: "user-tabs", subtabs: "club-staff-tabs" },
+  };
+  const portal = portals[data.portal];
+%>
+<%- include("../includes/components/portal-header", { portalHome: portal.home }) %>
+
+<main class="container py-4">
+  <%- include("../includes/flash-messages") %>
+  <h1 class="h3 mb-4"><%= data.title %></h1>
+  <%- include("../includes/components/" + portal.tabs) %>
+  <%- include("../includes/components/" + portal.subtabs) %>
+
+  <% data.sections.forEach(function(section) { %>
+    <%- include("../admin/components/analytics-section", { data: section }) %>
+  <% }) %>
+</main>
+
+<script src="/js/chart.umd.min.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<script src="/js/admin-charts.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<%- include("../includes/portal-footer") %>

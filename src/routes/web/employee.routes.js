@@ -3,6 +3,10 @@ import { employeeMiddleware, loadEmployeePortalContext } from "../../middlewares
 import * as TimeOffController from "../../controllers/web/employee/time-off.controller.js";
 import { validateTimeOffCreate, validateTimeOffId } from "../../middlewares/validators/time-off.validator.js";
 import * as EmployeeController from "../../controllers/web/employee/employee.controller.js";
+import * as AnalyticsController from "../../controllers/web/employee/analytics.controller.js";
+import { requireModule } from "../../middlewares/feature.middleware.js";
+import { requirePermission } from "../../middlewares/permission.middleware.js";
+import { PERMISSION } from "../../models/role.model.js";
 import { validateAppointmentId, validateAppointmentReject, validateAppointmentNoShow, validateAppointmentReschedule } from "../../middlewares/validators/appointment.validator.js";
 import { validateWorkingHoursUpdate } from "../../middlewares/validators/employee.validator.js";
 import { validatePayoutRequest } from "../../middlewares/validators/payout-request.validator.js";
@@ -34,6 +38,10 @@ router.put("/termini/:appointmentId/pomeri", validateAppointmentId, validateAppo
 router.get("/nedostupnost", TimeOffController.page);
 router.post("/nedostupnost", validateTimeOffCreate, TimeOffController.create);
 router.post("/nedostupnost/:timeOffId/ukloni", validateTimeOffId, TimeOffController.remove);
+
+router.get("/analitika", AnalyticsController.work);
+router.get("/analitika/zarada", AnalyticsController.earnings);
+router.get("/analitika/klub", requireModule("club"), requirePermission(PERMISSION.MANAGE_CLUB_SCHEDULE), AnalyticsController.club);
 
 router.get("/provizije", EmployeeController.commissions);
 router.get("/isplate", EmployeeController.payoutHistory);

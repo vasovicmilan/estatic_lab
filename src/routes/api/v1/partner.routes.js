@@ -12,6 +12,7 @@ const router = Router();
 router.use(apiAuthMiddleware, partnerMiddleware);
 
 router.get("/dashboard", PartnerController.dashboard);
+router.get("/analytics", PartnerController.analytics);
 router.get("/commissions", PartnerController.listCommissions);
 router.get("/payouts", PartnerController.listPayouts);
 router.post("/payouts", validatePayoutRequest, handleApiValidationErrors, PartnerController.requestPayout);

@@ -103,6 +103,18 @@ export async function sumEarnedByMonth({ employee = null, partner = null }, { se
   ]).session(session || null);
 }
 
+/** [{ status, sourceType, count, base, sum }] - one earner's entries created since `from` (no `from` = all). */
+export async function sumByStatusAndSource({ employee = null, partner = null }, { from = null } = {}) {
+  const match = employee ? { employee: new Types.ObjectId(employee) } : { partner: new Types.ObjectId(partner) };
+  if (from) match.createdAt = { $gte: from };
+
+  return CommissionEntry.aggregate([
+    { $match: match },
+    { $group: { _id: { status: "$status", sourceType: "$sourceType" }, count: { $sum: 1 }, base: { $sum: "$baseValue" }, sum: { $sum: "$amount" } } },
+    { $project: { _id: 0, status: "$_id.status", sourceType: "$_id.sourceType", count: 1, base: 1, sum: 1 } },
+  ]);
+}
+
 export async function updateCommissionEntryById(id, updateData, { session } = {}) {
   return CommissionEntry.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true, session }).lean();
 }
@@ -123,6 +135,7 @@ export default {
   findCommissionEntries,
   sumEarnedAmount,
   sumEarnedByMonth,
+  sumByStatusAndSource,
   updateCommissionEntryById,
   countCommissionEntries,
   findRecordedSourceIds,

@@ -287,6 +287,8 @@ export async function markAppointmentsDigestSent(appointmentIds, sentAtField, { 
 
 export default {
   sumCompletedByMonthForEmployee,
+  countByMonthAndStatusForEmployee,
+  topCompletedServicesForEmployee,
   findCompletedAppointmentIdsSince,
   createAppointment,
   lockSchedules,
@@ -322,6 +324,27 @@ export async function sumCompletedByMonthForEmployee(employeeId, { session } = {
     },
     { $project: { _id: 0, month: "$_id", count: 1, charged: 1, fromPackage: 1 } },
   ]).session(session || null);
+}
+
+/** [{ month, status, count }] - one employee's appointments per month of the appointment and status. */
+export async function countByMonthAndStatusForEmployee(employeeId) {
+  return Appointment.aggregate([
+    { $match: { employee: new Types.ObjectId(employeeId) } },
+    { $group: { _id: { month: { $dateToString: { format: "%Y-%m", date: "$startTime", timezone: APP_TIMEZONE } }, status: "$status" }, count: { $sum: 1 } } },
+    { $project: { _id: 0, month: "$_id.month", status: "$_id.status", count: 1 } },
+  ]);
+}
+
+/** [{ name, count }] - the services one employee completed most since `from`. */
+export async function topCompletedServicesForEmployee(employeeId, from, { limit = 8 } = {}) {
+  return Appointment.aggregate([
+    { $match: { employee: new Types.ObjectId(employeeId), status: "completed", startTime: { $gte: from } } },
+    { $group: { _id: "$service", count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: limit },
+    { $lookup: { from: "services", localField: "_id", foreignField: "_id", as: "service" } },
+    { $project: { _id: 0, name: { $ifNull: [{ $arrayElemAt: ["$service.name", 0] }, "Obrisana usluga"] }, count: 1 } },
+  ]);
 }
 
 // commission safety net (see commission.service.js recordMissingCommissions): completed appointments that

@@ -15,6 +15,7 @@ const router = Router();
 router.use(apiAuthMiddleware, employeeMiddleware);
 
 router.get("/dashboard", EmployeeController.dashboard);
+router.get("/analytics", EmployeeController.analytics);
 
 router.get("/appointments", EmployeeController.listAppointments);
 router.get("/appointments/:appointmentId", validateAppointmentId, handleApiValidationErrors, EmployeeController.getAppointment);

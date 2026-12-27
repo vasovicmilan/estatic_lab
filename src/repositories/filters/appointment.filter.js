@@ -48,11 +48,14 @@ export function buildAppointmentFilter({
   if (search) {
     // matches against the contact snapshot, since appointments aren't always tied to a
     // fully-populated user record worth regex-searching through a $lookup
-    filter.$or = (filter.$or || []).concat([
+    const matches = [
       { "contactSnapshot.firstName": { $regex: search, $options: "i" } },
       { "contactSnapshot.lastName": { $regex: search, $options: "i" } },
       { "contactSnapshot.email": { $regex: search, $options: "i" } },
-    ]);
+    ];
+    // search narrows the employee scope above - it must never be OR-ed into it
+    if (filter.$or) filter.$and = [{ $or: matches }];
+    else filter.$or = matches;
   }
 
   return filter;
