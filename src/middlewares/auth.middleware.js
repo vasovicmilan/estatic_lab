@@ -33,6 +33,12 @@ export function currentRoleFields(authState) {
 // currently "active", or if the token was issued (`iat`) before tokenValidAfter -
 // i.e. before the account's last suspend/deactivate.
 async function assertTokenStillValid(decoded) {
+  // A token issued for one specific purpose (today only the 2FA challenge, see auth.service.js's
+  // signTwoFactorChallenge) is signed with the same secret but is NOT an access token. Role and
+  // permissions are read from the database below, so accepting it here would skip the second factor.
+  if (decoded.purpose) {
+    throw new AuthenticationError("Token nije validan ili je istekao");
+  }
   const authState = await userRepo.findAuthStateById(decoded.id);
   if (!authState) {
     throw new AuthenticationError("Nalog ne postoji");

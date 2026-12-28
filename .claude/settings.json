@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "DOTENV_CONFIG_PATH": ".env.test",
+    "DOTENV_CONFIG_QUIET": "true"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git ls-files *)",
+      "Bash(npm test)",
+      "Bash(npm run test:coverage)",
+      "Bash(npm run build:css)",
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm audit)",
+      "Bash(node --check *)",
+      "Bash(npx playwright test *)",
+      "Bash(bash .claude/skills/provera/run.sh *)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(git restore *)",
+      "Bash(git checkout *)",
+      "Bash(git clean *)",
+      "Bash(git stash *)",
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm update *)",
+      "Bash(npm audit fix *)",
+      "Bash(node src/database/seeds/*)",
+      "Bash(node scripts/*)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(rsync *)",
+      "Bash(rclone *)",
+      "Bash(pm2 *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Read(./.env.local)",
+      "Edit(./.env.local)",
+      "Read(./.env.production)",
+      "Edit(./.env.production)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(mongorestore *)",
+      "Bash(mongodump *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-env.mjs\"",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

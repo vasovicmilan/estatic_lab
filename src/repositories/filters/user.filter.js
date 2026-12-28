@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for User list queries.
  */
@@ -14,9 +16,9 @@ export function buildUserFilter({ search = "", role = null, status = null, provi
 
   if (search) {
     filter.$or = [
-      { firstName: { $regex: search, $options: "i" } },
-      { lastName: { $regex: search, $options: "i" } },
-      { email: { $regex: search, $options: "i" } },
+      { firstName: { $regex: escapeRegex(search), $options: "i" } },
+      { lastName: { $regex: escapeRegex(search), $options: "i" } },
+      { email: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

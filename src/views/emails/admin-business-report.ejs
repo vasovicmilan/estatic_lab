@@ -6,7 +6,7 @@
     if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#aca59d; font-size:13px;">${emptyText}</td></tr>`;
     return items.map(function(item) {
       return `<tr>
-        <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${item.label}</td>
+        <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${escapeHtml(item.label)}</td>
         <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2; text-align:right;">${item.count}</td>
         ${showValue ? `<td style="padding:9px 20px; font-size:13px; color:#aca59d; border-bottom:1px solid #ece7e2; text-align:right;">${formatMoney(item.value)}</td>` : ""}
       </tr>`;

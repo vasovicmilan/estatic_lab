@@ -33,6 +33,8 @@ The notice is an instant comparison, so it does not depend on the time zone or o
 
 When a customer doesn't request a specific staff member, the system checks who is genuinely free for that service at the moment of booking and assigns the appointment only if that is exactly one person — checked at the exact instant the appointment is created, so two customers booking the same slot at the same time can't both succeed and end up double-booked. If more than one staff member is genuinely free, the appointment is deliberately left unassigned rather than picked arbitrarily, so an administrator makes that call instead.
 
+An unassigned appointment still **holds a seat**: a new booking (and moving or reopening an existing one) is accepted only if enough therapists remain for every appointment waiting to be assigned. Who performs which service, who is on shift and who is already busy are all taken into account, so three customers can't book the same time with two therapists. A full time is no longer offered in the calendar. An administrator assigning a therapist is not restricted by this rule.
+
 ## What a booking costs
 
 A booked appointment is priced one of two ways, and only ever one of them for any single appointment:
@@ -109,6 +111,12 @@ This flow reuses exactly the same mechanics as public booking (the transactional
 - **Status is set immediately** (if the appointment has a therapist): a future appointment becomes "confirmed" and one that has already ended (end in the past) becomes "completed", with the usual consequences of "completed" (employee commission, package session consumed). An appointment whose therapist is still unassigned stays "pending".
 - **Notifications**: instead of a series of emails (received → confirmed …) there is one. The customer gets a "confirmed" email (the "Notify customer by email" option in the form, which is switched off automatically for past dates because a message about a treatment from two weeks ago only confuses). The therapist is notified about the new appointment, except when they entered it themselves or the appointment is already in the past. The admin gets nothing, since they entered it. Telegram is not triggered for such appointments. A future appointment with an assigned therapist **is written to their Google Calendar**; past ones (entered afterwards) are not.
 - The date/time field is always interpreted as the local (Belgrade) wall-clock time the admin actually entered/picked, regardless of which timezone the server process itself runs in - the same rule scheduled blog posts follow (`zonedInputToUtcDate`, see `src/utils/date.time.util.js`).
+
+## Reschedule notification
+
+When an appointment is moved, the customer gets an email with the new and the previous time, whether the admin, the therapist or the customer moved it. No email is sent if the time did not change or if the new time is in the past (a later correction of the records). The assigned therapist gets an email too, unless they moved it themselves.
+
+After a move, reminders go out again for the new time, even if they were already sent for the old one. A customer reminder whose moment has already passed for the new time (e.g. moved to today) is not repeated, because the customer has just received the reschedule email. The therapist's daily digest includes the appointment again if it moved to another day.
 
 ## Pre-appointment reminders
 

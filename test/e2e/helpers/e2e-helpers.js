@@ -412,6 +412,9 @@ export async function seedAppointment({
   const owner = customer || (await seedCustomer());
   const variant = service.packages[0];
   const startTime = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
+  // whole days land at noon UTC: "now + N days" run shortly before midnight would
+  // cross into the next day, outside every employee's 00:00-23:59 working hours
+  if (Number.isInteger(daysAhead) && daysAhead > 0) startTime.setUTCHours(12, 0, 0, 0);
   const endTime = new Date(startTime.getTime() + variant.duration * 60000);
 
   return Appointment.create({

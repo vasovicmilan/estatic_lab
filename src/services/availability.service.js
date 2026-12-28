@@ -8,6 +8,7 @@ import { validationError, badRequest } from "../utils/error.util.js";
 import { getBookingPolicy, isDateClosed } from "../config/runtime-settings.cache.js";
 import { timeStringToDate, isEmployeeWorkingAt, dayOfWeek } from "../utils/working-hours.util.js";
 import { hasMinimumBookingLeadTime } from "../utils/appointment-cancellation.util.js";
+import { buildCapacityCheck } from "../utils/unassigned-capacity.util.js";
 import { getZonedComponents, getStartOfDayInZone, getEndOfDayInZone } from "../utils/date.time.util.js";
 
 // Computed fresh from the cache on every call, not once at module load -
@@ -191,6 +192,53 @@ function countOverlaps(intervals, slot) {
 }
 
 /**
+ * Loads the unassigned appointments of the day(s) around a window and returns
+ * canTake(employeeId, start, end) - see unassigned-capacity.util.js. An appointment waiting for the
+ * admin to pick a therapist still needs one of them, so a new booking is only allowed when the
+ * remaining therapists can cover everything that is already waiting.
+ */
+export async function loadCapacityCheck(startTime, endTime, { session, excludeId = null } = {}) {
+  // a term that is over holds no seat - staff may still log or reopen it
+  if (endTime <= new Date()) return () => true;
+
+  const rangeStart = dayBounds(startTime).start;
+  const rangeEnd = dayBounds(endTime).end;
+  const unassigned = await appointmentService.getUnassignedAppointments(rangeStart, rangeEnd, { session, excludeId });
+  if (!unassigned.length) return () => true;
+
+  const buffer = bufferMs();
+  const employeesByService = new Map();
+  for (const serviceId of new Set(unassigned.map((a) => String(a.service)))) {
+    employeesByService.set(serviceId, await employeeService.findEmployeesByServiceRaw(serviceId, { session }));
+  }
+
+  const busyByEmployee = new Map();
+  for (const employee of [...employeesByService.values()].flat()) {
+    const employeeId = String(employee._id);
+    if (busyByEmployee.has(employeeId)) continue;
+    const own = await appointmentService.getBusyIntervals(employeeId, rangeStart, rangeEnd, { session });
+    const external = await externalBusyIntervalService.getExternalBusyIntervals(employeeId, rangeStart, rangeEnd);
+    const timeOff = await employeeTimeOffService.getTimeOffIntervals(employeeId, rangeStart, rangeEnd);
+    const pad = (interval, gap) => ({ start: new Date(interval.startTime).getTime() - gap, end: new Date(interval.endTime).getTime() + gap });
+    busyByEmployee.set(employeeId, [...[...own, ...external].map((i) => pad(i, buffer)), ...timeOff.map((i) => pad(i, 0))]);
+  }
+
+  const waiting = unassigned.map((a) => {
+    const start = new Date(a.startTime).getTime();
+    const end = new Date(a.endTime).getTime();
+    const options = employeesByService
+      .get(String(a.service))
+      .filter((employee) => isEmployeeWorkingAt(employee, new Date(start), new Date(end)))
+      .map((employee) => String(employee._id))
+      .filter((employeeId) => !busyByEmployee.get(employeeId).some((busy) => busy.start < end && busy.end > start));
+    return { start, end, options };
+  });
+
+  const canTake = buildCapacityCheck(waiting, buffer);
+  return (employeeId, start, end) => canTake(String(employeeId), new Date(start).getTime(), new Date(end).getTime());
+}
+
+/**
  * Removes any candidate slot where at least one required resource would
  * already be at capacity - this is what makes two employees who are each
  * individually free unable to both be offered the one table/device they
@@ -258,6 +306,13 @@ export async function getAvailableSlots({ serviceId, servicePackageId, employeeI
   );
 
   let flat = perEmployeeSlots.flat();
+
+  // seats already promised to appointments that are still waiting for a therapist
+  if (flat.length) {
+    const { start: dayStart, end: dayEnd } = dayBounds(targetDate);
+    const canTake = await loadCapacityCheck(dayStart, dayEnd);
+    flat = flat.filter((slot) => canTake(slot.employeeId, slot.startTime, slot.endTime));
+  }
 
   // Working-hours slot generation is date-only (it doesn't know what time "now" is),
   // so a same-day request run at, say, 14:00 would otherwise still offer a 09:00 slot
@@ -328,7 +383,7 @@ export async function getAvailableSlots({ serviceId, servicePackageId, employeeI
  * them is checked FIRST: if any is already at capacity, no employee can help (the
  * bottleneck isn't a person), so this returns [] without even looking at candidates.
  */
-export async function findAvailableEmployees(serviceId, startTime, endTime, { session, resources = [] } = {}) {
+export async function findAvailableEmployees(serviceId, startTime, endTime, { session, resources = [], excludeId = null } = {}) {
   // Same salon-wide closed-day override as getAvailableSlots above - checked
   // here too since this is the FINAL source of truth the booking transaction
   // actually trusts (the slot list a visitor saw may be a few seconds stale),
@@ -354,7 +409,10 @@ export async function findAvailableEmployees(serviceId, startTime, endTime, { se
       return { employee, isFree: !hasOwnOverlap && !hasExternalOverlap && !hasTimeOff };
     })
   );
-  return checks.filter((c) => c.isFree).map((c) => c.employee);
+  const free = checks.filter((c) => c.isFree).map((c) => c.employee);
+  if (!free.length) return free;
+  const canTake = await loadCapacityCheck(startTime, endTime, { session, excludeId });
+  return free.filter((employee) => canTake(employee._id, startTime, endTime));
 }
 
 /**
@@ -389,4 +447,4 @@ export async function getEligibleEmployeeIdsForAppointment(serviceId, startTime,
   return checks.filter((c) => c.isFree).map((c) => c.id);
 }
 
-export default { getAvailableSlots, findAvailableEmployees, getEligibleEmployeeIdsForAppointment };
+export default { getAvailableSlots, findAvailableEmployees, loadCapacityCheck, getEligibleEmployeeIdsForAppointment };

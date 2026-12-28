@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
-import { clear } from "node:console";
 import fs from "fs-extra";
 import path from "path";
 import os from "os";

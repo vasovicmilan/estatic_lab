@@ -10,6 +10,8 @@ import dotenv from "dotenv";
 // with no test ever running. Loaded here, at the top of config, so it's in effect
 // before test files are even discovered.
 dotenv.config({ path: ".env.test" });
+// the app itself does `import "dotenv/config"`, which would add the real .env on top; inherited by the web server
+process.env.DOTENV_CONFIG_PATH = ".env.test";
 
 const PORT = process.env.E2E_PORT || 4100;
 const BASE_URL = `http://localhost:${PORT}`;

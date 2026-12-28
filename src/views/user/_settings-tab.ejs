@@ -17,17 +17,17 @@
             <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
             <div class="mb-3">
               <label class="form-label">Ime</label>
-              <input type="text" name="firstName" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.firstName) || data.formData.firstName %>">
+              <input type="text" name="firstName" class="form-control" value="<%= data.formData.firstName %>">
               <% if (data.errors && data.errors.firstName) { %><div class="text-danger small mt-1"><%= data.errors.firstName %></div><% } %>
             </div>
             <div class="mb-3">
               <label class="form-label">Prezime</label>
-              <input type="text" name="lastName" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.lastName) || data.formData.lastName %>">
+              <input type="text" name="lastName" class="form-control" value="<%= data.formData.lastName %>">
               <% if (data.errors && data.errors.lastName) { %><div class="text-danger small mt-1"><%= data.errors.lastName %></div><% } %>
             </div>
             <div class="mb-3">
               <label class="form-label">Telefon</label>
-              <input type="text" name="phone" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.phone) || data.formData.phone %>">
+              <input type="text" name="phone" class="form-control" value="<%= data.formData.phone %>">
             </div>
             <button type="submit" class="btn btn-primary">Sačuvaj</button>
           </form>

@@ -19,7 +19,7 @@ describe("vcard.util", () => {
     const text = buildVCard({ name: "A B", phone: "+381601234567", email: "a@b.rs", note: "linija1\nlinija2; tačka, zarez" });
     assert.ok(text.includes("TEL;TYPE=CELL:+381601234567"));
     assert.ok(text.includes("EMAIL;TYPE=INTERNET:a@b.rs"));
-    assert.ok(text.includes("NOTE:linija1\\nlinija2\; tačka\\, zarez"));
+    assert.ok(text.includes("NOTE:linija1\\nlinija2\\; tačka\\, zarez"));
   });
 
   it("splitName handles single names", () => {

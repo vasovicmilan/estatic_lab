@@ -178,6 +178,7 @@ export async function replaceCart(userId, cartItems, { session } = {}) {
 
 export async function findUsersDueForCartReminderStage1(olderThan, { session } = {}) {
   return User.find({
+    status: "active",
     "cart.0": { $exists: true },
     cartReminderStage: 0,
     cartUpdatedAt: { $ne: null, $lte: olderThan },
@@ -189,6 +190,7 @@ export async function findUsersDueForCartReminderStage1(olderThan, { session } =
 
 export async function findUsersDueForCartReminderStage2(olderThan, cooldownBefore, { session } = {}) {
   return User.find({
+    status: "active",
     "cart.0": { $exists: true },
     cartReminderStage: 1,
     cartUpdatedAt: { $ne: null, $lte: olderThan },

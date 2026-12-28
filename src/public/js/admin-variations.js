@@ -51,7 +51,7 @@
     const body = root.querySelector("[data-ve-body]");
     const form = root.closest("form");
 
-    let initial = [];
+    let initial;
     try { initial = JSON.parse(hidden.value || "[]"); } catch { initial = []; }
     const rows = initial.map((v) => ({ ...v, isActive: toBool(v.isActive, true), isBest: toBool(v.isBest, false) }));
     const open = new Set(); // rows with the "more" panel expanded

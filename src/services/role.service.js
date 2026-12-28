@@ -1,4 +1,5 @@
 import roleRepo from "../repositories/role.repository.js";
+import userRepo from "../repositories/user.repository.js";
 import { RESERVED_ROLE_NAMES } from "../models/role.model.js";
 import {
   mapRolesForAdminList,
@@ -7,7 +8,7 @@ import {
   mapRolesForSelect,
 } from "../mappers/role.mapper.js";
 import { validationError, notFound, conflict, badRequest } from "../utils/error.util.js";
-import { logInfo, logError } from "../utils/logger.util.js";
+import { logInfo } from "../utils/logger.util.js";
 
 export async function listRoles({ search = "", limit = 10, page = 1, sort = undefined } = {}) {
   const result = await roleRepo.findRoles({ search, limit, page, ...(sort ? { sort } : {}) });
@@ -81,6 +82,10 @@ export async function deleteRoleById(roleId) {
   if (RESERVED_ROLE_NAMES.includes(existing.name)) {
     badRequest(`Rola "${existing.name}" je rezervisana i ne može biti obrisana - koristi se po nazivu na više mesta u sistemu`);
   }
+
+  // an account whose role is gone cannot sign in any more
+  const assigned = await userRepo.countUsers({ role: roleId });
+  if (assigned > 0) badRequest(`Rola "${existing.name}" je dodeljena korisnicima (${assigned}) - prvo im promenite rolu`);
 
   await roleRepo.deleteRoleById(roleId);
   logInfo("Role deleted", { roleId });

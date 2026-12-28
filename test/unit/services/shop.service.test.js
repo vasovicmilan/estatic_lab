@@ -5,7 +5,7 @@ import userService from "../../../src/services/user.service.js";
 import tempOrderService from "../../../src/services/temporary-order.service.js";
 import orderService from "../../../src/services/order.service.js";
 import * as shopService from "../../../src/services/shop.service.js";
-import { buildProduct, buildProductVariation, id } from "../../helpers/factories.js";
+import { buildProduct, id } from "../../helpers/factories.js";
 
 function mockVariationLookup(t, product, variation) {
   t.mock.method(productService, "getVariationRaw", async (productId, variantId) => {
@@ -246,6 +246,7 @@ describe("shop.service", () => {
     it("builds items from the guest cart and does NOT try to clear any cart (nothing to clear server-side)", async (t) => {
       const productId = id().toString();
       const variantId = id().toString();
+      t.mock.method(productService, "getVariationRaw", async () => ({ product: { name: "Krema", image: null }, variation: { label: "50ml", price: 100, stock: 5 } }));
       let tempOrderInput;
       t.mock.method(tempOrderService, "createTemporaryOrder", async (input) => {
         tempOrderInput = input;

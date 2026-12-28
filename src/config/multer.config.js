@@ -79,7 +79,17 @@ const upload = multer({ storage, fileFilter, limits: { fileSize: MAX_FILE_SIZE }
 
 // =============== IMAGE (sharp) ===============
 
+// The type check above trusts what the client declares; only decoding shows whether it is a picture.
+async function assertReadableImage(file) {
+  try {
+    await sharp(file.buffer).stats();
+  } catch {
+    throw new AppError("Fajl nije prepoznat kao ispravna slika.", 400, { name: "ValidationError" });
+  }
+}
+
 async function handleImageUpload(file, destination, type) {
+  await assertReadableImage(file);
   const baseFilename = generateFilename(file.originalname);
 
   const variants = {
@@ -122,6 +132,7 @@ async function handleImageUpload(file, destination, type) {
 // flattened onto white, since JPEG has no transparency.
 
 async function handleEmailImageUpload(file, destination, type) {
+  await assertReadableImage(file);
   const filename = `${generateFilename(file.originalname)}-email.jpg`;
   await sharp(file.buffer)
     .rotate()

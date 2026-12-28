@@ -1,4 +1,4 @@
-import { formatDateTime, formatDate } from "../utils/date.time.util.js";
+import { formatDateTime, formatDate, toDateInputValue } from "../utils/date.time.util.js";
 import { formatMoney } from "../utils/price.util.js";
 import { mapAppointmentForUserShort } from "./appointment.mapper.js";
 
@@ -94,7 +94,7 @@ export function mapPackagePurchaseForAdminDetail(p) {
     status: translateStatus(effectiveStatus(p)),
     statusRaw: p.status,
     napomena: p.notes || null,
-    expiresAtRaw: p.expiresAt ? new Date(p.expiresAt).toISOString().slice(0, 10) : "",
+    expiresAtRaw: toDateInputValue(p.expiresAt),
     vreme: {
       kupljeno: formatDateTime(p.purchasedAt),
       istice: p.expiresAt ? formatDateTime(p.expiresAt) : "Ne ističe",

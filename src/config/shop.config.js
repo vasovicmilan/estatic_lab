@@ -19,7 +19,7 @@ export const TEMP_ORDER_RETENTION_HOURS = Number(process.env.TEMP_ORDER_RETENTIO
 
 // matches the 14-day statutory withdrawal right (Zakon o zaštiti potrošača,
 // already documented in the site's Terms) - a partner-referred order's commission
-// stays "pending" until this window has passed, since the customer could still
+// stays "pending" until this window has passed since DELIVERY, because the customer could still
 // return the order and the commission would need to be reversed
 export const ORDER_COMMISSION_GRACE_PERIOD_DAYS = Number(process.env.ORDER_COMMISSION_GRACE_PERIOD_DAYS || 14);
 

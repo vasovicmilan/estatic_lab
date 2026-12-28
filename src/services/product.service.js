@@ -243,7 +243,7 @@ export async function updateProductById(productId, data) {
   }
 
   let slug = existing.slug;
-  if (data.name && generateSlug(data.name) !== existing.slug && !data.slug) {
+  if (data.name && data.name !== existing.name && !data.slug) {
     slug = await generateUniqueSlug(data.name, async (candidate) => {
       if (candidate === existing.slug) return false;
       return Boolean(await productRepo.findProductBySlug(candidate));

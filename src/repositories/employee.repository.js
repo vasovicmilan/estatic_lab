@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.util.js";
 import Employee from "../models/employee.model.js";
 import User from "../models/user.model.js";
 import { buildEmployeeFilter } from "./filters/employee.filter.js";
@@ -59,9 +60,9 @@ export async function findEmployees({
   if (search) {
     const matchingUsers = await User.find({
       $or: [
-        { firstName: { $regex: search, $options: "i" } },
-        { lastName: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
+        { firstName: { $regex: escapeRegex(search), $options: "i" } },
+        { lastName: { $regex: escapeRegex(search), $options: "i" } },
+        { email: { $regex: escapeRegex(search), $options: "i" } },
       ],
     })
       .select("_id")

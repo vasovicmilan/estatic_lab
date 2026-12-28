@@ -142,7 +142,7 @@
 
   function init(container) {
     const schema = JSON.parse(container.dataset.repeaterSchema || "[]");
-    let initialValue = [];
+    let initialValue;
     try {
       initialValue = JSON.parse(container.dataset.repeaterValue || "[]");
     } catch {

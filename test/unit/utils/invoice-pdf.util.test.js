@@ -1,7 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { generateOrderInvoicePdf } from "../../../src/utils/invoice-pdf.util.js";
-import { buildOrder, buildOrderItem } from "../../helpers/factories.js";
 
 function orderFixture(overrides = {}) {
   return {

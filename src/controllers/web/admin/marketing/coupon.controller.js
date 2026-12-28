@@ -1,3 +1,4 @@
+import { endOfDayFromDateInput } from "../../../../utils/date.time.util.js";
 import * as couponService from "../../../../services/coupon.service.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import * as serviceService from "../../../../services/service.service.js";
@@ -57,7 +58,7 @@ function buildCouponPayload(req) {
   // coupon completely unusable from its very first redemption attempt.
   data.maxUses = req.body.maxUses && Number(req.body.maxUses) > 0 ? Number(req.body.maxUses) : null;
   data.maxUsesPerUser = req.body.maxUsesPerUser && Number(req.body.maxUsesPerUser) > 0 ? Number(req.body.maxUsesPerUser) : null;
-  data.validUntil = req.body.validUntil || null;
+  data.validUntil = endOfDayFromDateInput(req.body.validUntil);
   data.isActive = parseCheckbox(req.body.isActive, true);
 
   // productDiscount arrives as flat fields from the generic admin form (see

@@ -27,10 +27,20 @@ npx playwright test --list   # just lists which tests exist, doesn't run them
 
 **An important note about the coverage report**: `npm run test:coverage`'s percentage only counts code executed inside the unit/integration test process. E2E tests run the server as a completely separate process (so a real browser can reach it over the network), so that code never passes through Node's coverage measurement — even though the E2E tests genuinely exercise it. A controller with a low reported coverage percentage (e.g. `partner.controller.js`) may actually be well covered via E2E, the tool just can't see it because that code ran in a different process.
 
+## Linter and type checking
+
+```bash
+npm run lint        # mistakes visible without running the code
+npm run lint:fix    # the same, fixing small ones itself
+npm run typecheck   # whether the data passed around fits together
+```
+
+Both tools only read the code and do not affect the application. The linter is configured in `eslint.config.js` and targets mistakes, not style. Type checking is TypeScript reading plain JavaScript (`scripts/check-types.mjs`). Findings that existed when it was introduced are listed in `types-baseline.json`, so the command fails only on new ones. When an existing one is resolved, shorten the list with `npm run typecheck -- --update`.
+
 ## What's covered
 
 ### Unit tests
-Unit tests: **3,378 tests in 1,048 suites** (2026-12-26, `test/unit`, 288 files). Integration tests (`test/integration`, 74 files) run against an in-memory database and come on top of that; `npm test` gives the exact total. On a fresh clone one test fails for an environment reason: `static-cross-origin` needs `src/public/favicon.ico`, which is in `.gitignore`. Unit tests live under `test/unit/`, organized by service/mapper/repository/validator. The most financially sensitive services — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — were at 100% line and function coverage at the last coverage measurement.
+Unit tests: **3,410 tests in 1,059 suites** (2026-12-28, `test/unit`, 295 files). Integration tests (`test/integration`, 91 files) run against an in-memory database and come on top of that; `npm test` gives the exact total. On a fresh clone one test fails for an environment reason: `static-cross-origin` needs `src/public/favicon.ico`, which is in `.gitignore`. Unit tests live under `test/unit/`, organized by service/mapper/repository/validator. The most financially sensitive services — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — were at 100% line and function coverage at the last coverage measurement.
 
 ### Free-slot check on change (SrediMe)
 `appointment.service.test.js` covers both rescheduling and reassigning: a SrediMe block, an overlap with the employee's own appointment, and a free slot that is written normally. See `02-services-booking-appointments.md`.
@@ -70,7 +80,7 @@ A few things that weren't obvious until they were hit for the first time — wor
 - **Three different confirmation patterns** exist in the admin interface: a plain form with no confirmation, `data-confirm` which opens a shared Bootstrap modal (`#confirmActionModal`/`#confirmActionButton` — clicking the button only opens the modal, `confirmActionModal()` is what actually confirms it), and a `needsReason` form which is a real form with a reason field inside its own modal (no `#confirmActionButton`, has its own "Confirm" button inside `.modal.show`).
 - **The working-hours widget** (`admin-schedule.js`) has its own `submit` listener that re-writes the hidden field right before the form submits — setting that field's value directly gets silently overwritten. You have to actually click through the widget's controls (the `setEmployeeWorkingHoursViaUI()` helper does this correctly).
 - **The appointment-reassignment dropdown already excludes unavailable employees** server-side — there's no "pick one, then get an error" flow; the option simply isn't offered.
-- **An order's commission doesn't become "earned" automatically** when the order is confirmed — only once an admin marks the order fully completed (the `order:status_changed` event, only for the `completed` status). Reversing commission when an order is cancelled goes through a separate scheduled job (`processGracePeriodCommissions`), not an event — there's no direct UI trigger for that.
+- **An order's commission doesn't become "earned" automatically** when the order is confirmed — only when an admin marks the order completed (the `order:status_changed` event), or through the nightly job once the return window has passed since delivery. Reversing commission when an order is cancelled goes through a separate scheduled job (`processGracePeriodCommissions`), not an event — there's no direct UI trigger for that.
 - **Event listeners have to be explicitly loaded** in `start-server.js` (the same pattern the real `server.js` uses) — `app.js` alone doesn't register them. Without this, anything that depends on an event (recording commission, etc.) would silently never run, with no error anywhere.
 - **CSS classes can't always be used as a selector** — e.g. `.btn-outline-primary` also matches the "Register" button in the navigation. A `href` pattern, `role`, or `data-*` attribute is more reliable where available.
 - **Responsive views duplicate content** (a mobile list + a desktop table, one hidden via CSS) — a generic `getByText()` selector can hit the hidden duplicate. `getByRole("cell", ...)` is more reliable for tabular data.

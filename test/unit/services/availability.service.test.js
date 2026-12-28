@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import employeeRepo from "../../../src/repositories/employee.repository.js";
 import appointmentRepo from "../../../src/repositories/appointment.repository.js";
@@ -11,6 +11,9 @@ import { getZonedComponents } from "../../../src/utils/date.time.util.js";
 import { timeStringToDate } from "../../../src/utils/working-hours.util.js";
 import siteSettingsRepo from "../../../src/repositories/site-settings.repository.js";
 import { loadRuntimeSettings } from "../../../src/config/runtime-settings.cache.js";
+
+// No appointment is waiting for a therapist unless a test says so (the query needs a database).
+mock.method(appointmentRepo, "findUnassignedAppointments", async () => []);
 
 // Slot instants are real UTC Date objects representing Belgrade wall-clock
 // time - reading them back with Date's own getHours()/getMinutes() answers

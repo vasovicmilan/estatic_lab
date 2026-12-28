@@ -24,24 +24,24 @@
         <div class="row g-3 mb-3">
           <div class="col-md-6">
             <label class="form-label" for="booking-firstName">Ime <span class="text-danger">*</span></label>
-            <input type="text" id="booking-firstName" name="firstName" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.firstName) || data.prefill.firstName %>" required>
+            <input type="text" id="booking-firstName" name="firstName" class="form-control" value="<%= (data.formData && data.formData.firstName) || data.prefill.firstName %>" required>
             <% if (data.errors && data.errors.firstName) { %><div class="text-danger small mt-1"><%= data.errors.firstName %></div><% } %>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="booking-lastName">Prezime</label>
-            <input type="text" id="booking-lastName" name="lastName" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.lastName) || data.prefill.lastName %>">
+            <input type="text" id="booking-lastName" name="lastName" class="form-control" value="<%= (data.formData && data.formData.lastName) || data.prefill.lastName %>">
           </div>
         </div>
 
         <div class="row g-3 mb-3">
           <div class="col-md-6">
             <label class="form-label" for="booking-email">Email <span class="text-danger">*</span></label>
-            <input type="email" id="booking-email" name="email" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.email) || data.prefill.email %>" <%= data.isLoggedIn ? 'readonly' : '' %> required>
+            <input type="email" id="booking-email" name="email" class="form-control" value="<%= (data.formData && data.formData.email) || data.prefill.email %>" <%= data.isLoggedIn ? 'readonly' : '' %> required>
             <% if (data.errors && data.errors.email) { %><div class="text-danger small mt-1"><%= data.errors.email %></div><% } %>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="booking-phone">Telefon <span class="text-danger">*</span></label>
-            <input type="text" id="booking-phone" name="phone" class="form-control" value="<%= (typeof formData !== 'undefined' && formData.phone) || data.prefill.phone %>" required>
+            <input type="text" id="booking-phone" name="phone" class="form-control" value="<%= (data.formData && data.formData.phone) || data.prefill.phone %>" required>
             <% if (data.errors && data.errors.phone) { %><div class="text-danger small mt-1"><%= data.errors.phone %></div><% } %>
           </div>
         </div>
@@ -54,7 +54,7 @@
 
         <div class="mb-3">
           <label class="form-label" for="booking-note">Napomena</label>
-          <textarea id="booking-note" name="note" class="form-control" rows="3"><%= (typeof formData !== 'undefined' && formData.note) || '' %></textarea>
+          <textarea id="booking-note" name="note" class="form-control" rows="3"><%= (data.formData && data.formData.note) || '' %></textarea>
         </div>
 
         <% if (data.usablePackagePurchase) { %>
@@ -65,7 +65,7 @@
               id="usePackagePurchase"
               name="packagePurchaseId"
               value="<%= data.usablePackagePurchase.id %>"
-              <%= (typeof formData !== 'undefined' && formData.packagePurchaseId !== undefined) ? (formData.packagePurchaseId ? 'checked' : '') : 'checked' %>
+              <%= data.formData ? (data.formData.packagePurchaseId ? 'checked' : '') : 'checked' %>
               data-hide-when-checked="#couponFieldWrapper"
             >
             <label class="form-check-label" for="usePackagePurchase">
@@ -77,7 +77,7 @@
 
         <% if (data.couponFieldEnabled) { %>
           <%
-            const hideCoupon = data.usablePackagePurchase && (typeof formData === 'undefined' || formData.packagePurchaseId);
+            const hideCoupon = data.usablePackagePurchase && (!data.formData || data.formData.packagePurchaseId);
           %>
           <div class="<%= hideCoupon ? 'd-none' : '' %>" id="couponFieldWrapper">
             <%- include("../includes/components/coupon-field", {

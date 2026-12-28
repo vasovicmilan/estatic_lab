@@ -1,7 +1,7 @@
+import { toDateInputValue } from "../../../utils/date.time.util.js";
 import { DEFAULT_WHEEL_SLUG } from "../../../models/wheel.model.js";
 import { LEAD_SEGMENT_OPTIONS, DEFAULT_WHEEL_SEGMENTS } from "../../../models/lead.model.js";
 
-const toDateInput = (value) => (value ? new Date(value).toISOString().slice(0, 10) : "");
 
 /** Forma za dodavanje / izmenu točka sreće; `wheel` je servisni prikaz postojećeg točka. */
 export function prepareWheelFormData(wheel = null, { wheels = [] } = {}) {
@@ -26,8 +26,8 @@ export function prepareWheelFormData(wheel = null, { wheels = [] } = {}) {
       { name: "title", label: "Naslov na javnoj strani", type: "text", width: 12, value: v.title || "", max: 120, placeholder: "Zavrtite točak sreće", help: "Prazno = podrazumevani naslov." },
       { name: "intro", label: "Uvodni tekst", type: "textarea", width: 12, rows: 2, value: v.intro || "", max: 300, help: "Prazno = podrazumevani tekst." },
       { name: "segments", label: "Opcije u polju „Šta vas najviše zanima?“", type: "checkbox-group", width: 12, value: v.segments || DEFAULT_WHEEL_SEGMENTS, options: LEAD_SEGMENT_OPTIONS.map(({ value, label }) => ({ value, label })), help: "Označite šta ovaj točak nudi. Ništa označeno = tretmani, kozmetika i saradnja." },
-      { sectionTitle: "Trajanje", name: "validFrom", label: "Počinje", type: "date", width: 4, value: toDateInput(v.validFrom), help: "Opciono." },
-      { name: "validUntil", label: "Traje do", type: "date", width: 4, value: toDateInput(v.validUntil), help: "Opciono. Posle tog dana javna strana kaže da igra nije aktivna." },
+      { sectionTitle: "Trajanje", name: "validFrom", label: "Počinje", type: "date", width: 4, value: toDateInputValue(v.validFrom), help: "Opciono." },
+      { name: "validUntil", label: "Traje do", type: "date", width: 4, value: toDateInputValue(v.validUntil), help: "Opciono. Posle tog dana javna strana kaže da igra nije aktivna." },
       { name: "order", label: "Redosled", type: "number", width: 4, value: v.order ?? 0, step: 1 },
       { name: "isActive", label: "Aktivan", type: "checkbox", width: 12, value: v.isActive !== false, disabled: isDefault },
       ...(isEdit

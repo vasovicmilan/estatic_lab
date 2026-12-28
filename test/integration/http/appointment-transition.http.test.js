@@ -58,7 +58,7 @@ describe("appointment status + package session - real transaction", () => {
     const { appointmentId, purchaseId } = await seed({ reserved: 2 }); // druga rezervacija pripada drugom terminu
     // oba zahteva pročitaju "confirmed" pre nego što ijedan upiše
     const realFind = appointmentRepo.findAppointmentById;
-    let waiting = [];
+    const waiting = [];
     let reads = 0;
     appointmentRepo.findAppointmentById = async (...args) => {
       const doc = await realFind(...args);

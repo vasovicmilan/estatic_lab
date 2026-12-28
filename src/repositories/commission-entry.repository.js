@@ -28,9 +28,26 @@ export async function findCommissionEntryById(id, { session } = {}) {
 }
 
 // used by the grace-period cron - every pending order-sourced entry, so it can
-// decide per-entry whether the order is now past its return window
-export async function findPendingOrderCommissions({ session } = {}) {
-  return CommissionEntry.find({ sourceType: "order", status: "pending" })
+// decide per-entry whether the order is now past its return window, plus already
+// earned ones whose order was sent back later (normally reversed on the spot by
+// commission.listener.js; this catches the ones a failed listener left behind)
+export async function findOrderCommissionsToResolve({ session } = {}) {
+  const undone = await CommissionEntry.aggregate([
+    { $match: { sourceType: "order", status: "earned" } },
+    {
+      $lookup: {
+        from: "orders",
+        localField: "order",
+        foreignField: "_id",
+        pipeline: [{ $match: { status: { $in: ["returned", "refunded"] } } }, { $project: { _id: 1 } }],
+        as: "undone",
+      },
+    },
+    { $match: { "undone.0": { $exists: true } } },
+    { $project: { _id: 1 } },
+  ]).session(session || null);
+
+  return CommissionEntry.find({ $or: [{ sourceType: "order", status: "pending" }, { _id: { $in: undone.map((e) => e._id) } }] })
     .populate("order")
     .session(session || null)
     .lean();
@@ -39,8 +56,16 @@ export async function findPendingOrderCommissions({ session } = {}) {
 // used when one specific order reaches a terminal state (e.g. "completed") and
 // its commission needs to be resolved immediately, rather than waiting for the
 // cron's next sweep to find it via the broader scan above
-export async function findPendingCommissionByOrder(orderId, { session } = {}) {
-  return CommissionEntry.findOne({ sourceType: "order", order: orderId, status: "pending" })
+// "reversed" counts too: an order that was cancelled, swept and then reopened can still be completed
+export async function findUnearnedCommissionByOrder(orderId, { session } = {}) {
+  return CommissionEntry.findOne({ sourceType: "order", order: orderId, status: { $in: ["pending", "reversed"] } })
+    .session(session || null)
+    .lean();
+}
+
+// the entry a returned order has to take back, whether it was already earned or not
+export async function findActiveCommissionByOrder(orderId, { session } = {}) {
+  return CommissionEntry.findOne({ sourceType: "order", order: orderId, status: { $in: ["pending", "earned"] } })
     .session(session || null)
     .lean();
 }
@@ -129,8 +154,9 @@ export async function countCommissionEntries(filters = {}, { session } = {}) {
 export default {
   createCommissionEntry,
   findCommissionEntryById,
-  findPendingOrderCommissions,
-  findPendingCommissionByOrder,
+  findOrderCommissionsToResolve,
+  findActiveCommissionByOrder,
+  findUnearnedCommissionByOrder,
   findEarnedCommissionByPackagePurchase,
   findCommissionEntries,
   sumEarnedAmount,

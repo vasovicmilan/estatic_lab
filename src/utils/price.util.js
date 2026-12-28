@@ -1,3 +1,4 @@
+// @ts-check
 import { getCurrency } from "../config/runtime-settings.cache.js";
 
 /**
@@ -6,6 +7,9 @@ import { getCurrency } from "../config/runtime-settings.cache.js";
  * (e.g. 10% of 2850 = 285, but 12% of 2850 = 342 exactly, while 11% would be
  * 313.5), and this is the one shared place that rounds them for display,
  * rather than each mapper/presenter needing to remember to do it separately.
+ *
+ * @param {number | null | undefined} value
+ * @returns {number}
  */
 export function formatPrice(value) {
   return Math.round(Number(value) || 0);
@@ -22,6 +26,9 @@ export function formatPrice(value) {
  * presenter/template writing `${formatPrice(x)} RSD` by hand, which is why a
  * currency change used to mean hunting down dozens of hardcoded " RSD"
  * strings across the codebase instead of editing one admin field.
+ *
+ * @param {number | null | undefined} value
+ * @returns {string}
  */
 export function formatMoney(value) {
   const { symbol, symbolPosition } = getCurrency();
@@ -35,6 +42,10 @@ export function formatMoney(value) {
  * current price, which rendered as "2500 RSD ~~2500 RSD~~" - a fake discount that looks
  * like a bug and undermines every real one. Returns the old value when it should be
  * shown, otherwise null. Works for RSD and EUR pairs alike.
+ *
+ * @param {number | null | undefined} oldPrice
+ * @param {number | null | undefined} currentPrice
+ * @returns {number | null}
  */
 export function strikeOldPrice(oldPrice, currentPrice) {
   const old = Number(oldPrice);

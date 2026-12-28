@@ -1,6 +1,6 @@
 import { Schema, model } from "mongoose";
 
-export const RESERVED_ROLE_NAMES = ["admin", "employee", "user"];
+export const RESERVED_ROLE_NAMES = ["admin", "employee", "user", "partner", "club member"];
 
 export const PERMISSIONS = [
   "access_admin_panel",

@@ -6,7 +6,7 @@ import {
   mapTemporaryOrderForConfirmation,
 } from "../../../src/mappers/temporary-order.mapper.js";
 import { buildAddressRecord } from "../../../src/utils/address.util.js";
-import { buildTemporaryOrder, id } from "../../helpers/factories.js";
+import { buildTemporaryOrder } from "../../helpers/factories.js";
 
 describe("temporary-order.mapper", () => {
   describe("token expiration flag", () => {

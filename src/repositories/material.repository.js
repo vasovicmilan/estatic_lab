@@ -1,7 +1,7 @@
+import { escapeRegex } from "../utils/regex.util.js";
 import Material from "../models/material.model.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 
-const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export async function createMaterial(data) {
   const [material] = await Material.create([data]);

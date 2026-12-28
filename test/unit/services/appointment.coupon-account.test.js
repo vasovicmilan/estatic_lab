@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import appointmentRepo from "../../../src/repositories/appointment.repository.js";
@@ -9,6 +9,9 @@ import availabilityService from "../../../src/services/availability.service.js";
 import employeeService from "../../../src/services/employee.service.js";
 import * as appointmentService from "../../../src/services/appointment.service.js";
 import { buildAppointment, buildCoupon, buildEmployee, buildUser, buildServicePackageVariant, id } from "../../helpers/factories.js";
+
+// No appointment is waiting for a therapist here (the query needs a database).
+mock.method(appointmentRepo, "findUnassignedAppointments", async () => []);
 
 // A coupon from the prize wheel (or any single-use coupon) is redeemed by a visitor who is NOT logged in.
 // These pin down what happens to them: with an existing account (same email) the coupon is attached to

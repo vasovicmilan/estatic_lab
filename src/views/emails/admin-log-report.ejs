@@ -3,7 +3,7 @@
     if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#aca59d; font-size:13px;">${emptyText}</td></tr>`;
     return items.map(function(item) {
       return `<tr>
-        <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${item.label}</td>
+        <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${escapeHtml(item.label)}</td>
         <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2; text-align:right;">${item.count}</td>
       </tr>`;
     }).join("");
@@ -12,7 +12,7 @@
     if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#aca59d; font-size:13px;">${emptyText}</td></tr>`;
     return items.map(function(item) {
       return `<tr>
-        <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${item.label}</td>
+        <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${escapeHtml(item.label)}</td>
         <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2; text-align:right;">${item.avgMs} ms</td>
         <td style="padding:9px 20px; font-size:13px; color:#aca59d; border-bottom:1px solid #ece7e2; text-align:right;">${item.count}x</td>
       </tr>`;
@@ -66,7 +66,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 20px;">
       <tr>
         ${statBlock("Prosečno vreme odgovora", `${perf.avgResponseTimeMs} ms`)}
-        ${statBlock("Najsporiji odgovor", `${perf.maxResponseTimeMs} ms${perf.maxResponseTimeUrl ? ` (${perf.maxResponseTimeUrl})` : ""}`)}
+        ${statBlock("Najsporiji odgovor", `${perf.maxResponseTimeMs} ms${perf.maxResponseTimeUrl ? ` (${escapeHtml(perf.maxResponseTimeUrl)})` : ""}`)}
       </tr>
     </table>
     <h2 style="font-size:14px; color:#2d2a26; margin:0 0 10px; font-weight:700;">Najsporije rute (po proseku)</h2>

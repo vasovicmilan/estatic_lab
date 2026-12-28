@@ -1,3 +1,4 @@
+import { endOfDayFromDateInput } from "../utils/date.time.util.js";
 import mongoose from "mongoose";
 import eventEmitter from "../events/event.emitter.js";
 import packagePurchaseRepo from "../repositories/package-purchase.repository.js";
@@ -109,7 +110,7 @@ export async function createPurchaseForUser(userId, packageId, adminId, { expire
           discountApplied,
           pricePaid: Math.max(0, originalPrice - discountApplied),
           coupon: couponResult?.coupon._id || null,
-          expiresAt,
+          expiresAt: endOfDayFromDateInput(expiresAt),
           purchasedBy: adminId,
           notes,
         },
@@ -415,7 +416,7 @@ export async function cancelPurchase(packagePurchaseId, adminId) {
 export async function updatePurchase(packagePurchaseId, { expiresAt, notes } = {}) {
   if (!packagePurchaseId) validationError("packagePurchaseId");
   const updateData = {};
-  if (expiresAt !== undefined) updateData.expiresAt = expiresAt || null;
+  if (expiresAt !== undefined) updateData.expiresAt = endOfDayFromDateInput(expiresAt);
   if (notes !== undefined) updateData.notes = notes;
 
   const updated = await packagePurchaseRepo.updatePackagePurchaseById(packagePurchaseId, updateData);

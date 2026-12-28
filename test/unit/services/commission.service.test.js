@@ -679,8 +679,8 @@ describe("commission.service", () => {
   });
 
   describe("promoteOrderCommissionOnCompletion", () => {
-    it("does nothing when there is no pending entry for the order", async (t) => {
-      t.mock.method(commissionRepo, "findPendingCommissionByOrder", async () => null);
+    it("does nothing when there is no unearned entry for the order", async (t) => {
+      t.mock.method(commissionRepo, "findUnearnedCommissionByOrder", async () => null);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       await commissionService.promoteOrderCommissionOnCompletion(id().toString());
@@ -690,7 +690,7 @@ describe("commission.service", () => {
 
     it("promotes the found pending entry straight to earned", async (t) => {
       const entry = { _id: id() };
-      t.mock.method(commissionRepo, "findPendingCommissionByOrder", async () => entry);
+      t.mock.method(commissionRepo, "findUnearnedCommissionByOrder", async () => entry);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       await commissionService.promoteOrderCommissionOnCompletion(id().toString());
@@ -705,7 +705,7 @@ describe("commission.service", () => {
   describe("processGracePeriodCommissions", () => {
     it("reverses an entry whose order no longer exists", async (t) => {
       const entry = { _id: id(), order: null };
-      t.mock.method(commissionRepo, "findPendingOrderCommissions", async () => [entry]);
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [entry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       const result = await commissionService.processGracePeriodCommissions();
@@ -717,7 +717,7 @@ describe("commission.service", () => {
 
     it("reverses an entry whose order is cancelled/returned/refunded", async (t) => {
       const entry = { _id: id(), order: { status: "cancelled", createdAt: new Date("2000-01-01") } };
-      t.mock.method(commissionRepo, "findPendingOrderCommissions", async () => [entry]);
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [entry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       const result = await commissionService.processGracePeriodCommissions();
@@ -727,11 +727,11 @@ describe("commission.service", () => {
       assert.equal(result.reversed, 1);
     });
 
-    it("earns an entry once the order is old enough to be past the grace period", async (t) => {
+    it("earns an entry once the return window after delivery has passed", async (t) => {
       const oldDate = new Date();
       oldDate.setDate(oldDate.getDate() - 30); // well past the default 14-day window
-      const entry = { _id: id(), order: { status: "pending", createdAt: oldDate } };
-      t.mock.method(commissionRepo, "findPendingOrderCommissions", async () => [entry]);
+      const entry = { _id: id(), order: { status: "delivered", createdAt: oldDate, deliveredAt: oldDate } };
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [entry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       const result = await commissionService.processGracePeriodCommissions();
@@ -742,7 +742,7 @@ describe("commission.service", () => {
 
     it("leaves a recent, still-valid order's entry untouched (still pending)", async (t) => {
       const entry = { _id: id(), order: { status: "pending", createdAt: new Date() } };
-      t.mock.method(commissionRepo, "findPendingOrderCommissions", async () => [entry]);
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [entry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       const result = await commissionService.processGracePeriodCommissions();
@@ -752,11 +752,11 @@ describe("commission.service", () => {
     });
 
     it("keeps processing the remaining entries even if one throws", async (t) => {
-      const badEntry = { _id: id(), order: { status: "pending", get createdAt() { throw new Error("boom"); } } };
+      const badEntry = { _id: id(), order: { get status() { throw new Error("boom"); } } };
       const oldDate = new Date();
       oldDate.setDate(oldDate.getDate() - 30);
-      const goodEntry = { _id: id(), order: { status: "pending", createdAt: oldDate } };
-      t.mock.method(commissionRepo, "findPendingOrderCommissions", async () => [badEntry, goodEntry]);
+      const goodEntry = { _id: id(), order: { status: "delivered", createdAt: oldDate, deliveredAt: oldDate } };
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [badEntry, goodEntry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       const result = await commissionService.processGracePeriodCommissions();
@@ -768,7 +768,7 @@ describe("commission.service", () => {
     });
 
     it("returns a zeroed summary when there are no pending entries at all", async (t) => {
-      t.mock.method(commissionRepo, "findPendingOrderCommissions", async () => []);
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => []);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
       const result = await commissionService.processGracePeriodCommissions();

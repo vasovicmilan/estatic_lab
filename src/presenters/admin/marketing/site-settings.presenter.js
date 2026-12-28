@@ -223,7 +223,7 @@ export function prepareSiteSettingsFormData(settings) {
       required: true,
       min: 0,
       value: shopPolicy.orderCommissionGraceDays,
-      help: "Provizija za porudžbinu preko partnera ostaje na čekanju ovoliko dana (pravo na odustanak od 14 dana).",
+      help: "Toliko dana posle dostave provizija partnera se automatski priznaje (pravo na odustanak je 14 dana). Kada porudžbinu označite kao završenu, priznaje se odmah.",
     },
 
     // ---- Valuta ----

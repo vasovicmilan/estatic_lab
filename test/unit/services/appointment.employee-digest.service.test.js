@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import appointmentRepo from "../../../src/repositories/appointment.repository.js";
 import * as appointmentService from "../../../src/services/appointment.service.js";
 import { getStartOfDayInZone, nextDayStartInZone } from "../../../src/utils/date.time.util.js";
-import { buildAppointment, buildEmployee, buildUser, buildService, id } from "../../helpers/factories.js";
+import { buildAppointment, buildEmployee, buildService, id } from "../../helpers/factories.js";
 
 /**
  * Unit coverage for appointment.service.js's employee-digest helpers

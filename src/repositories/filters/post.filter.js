@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for Post list queries.
  */
@@ -13,9 +15,9 @@ export function buildPostFilter({
 
   if (search) {
     filter.$or = [
-      { title: { $regex: search, $options: "i" } },
-      { excerpt: { $regex: search, $options: "i" } },
-      { slug: { $regex: search, $options: "i" } },
+      { title: { $regex: escapeRegex(search), $options: "i" } },
+      { excerpt: { $regex: escapeRegex(search), $options: "i" } },
+      { slug: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

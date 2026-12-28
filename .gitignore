@@ -52,3 +52,6 @@ src/public/fonts/bootstrap-icons.subset.woff2
 # Finished tutorial videos published by `npm run tutorials:publish` (served only through
 # the role-checked /uputstva routes, never as static files) - generated, do not commit.
 /storage/
+
+# Licne dozvole za Claude Code
+.claude/settings.local.json

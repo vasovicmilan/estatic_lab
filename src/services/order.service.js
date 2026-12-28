@@ -146,12 +146,15 @@ export async function createManualOrder(input, { actorId, actorRole } = {}) {
 
   try {
     await session.withTransaction(async () => {
-      if (!buyerId) {
+      // decided per attempt, never written back to buyerId: when the driver retries this callback
+      // after a write conflict, the guest created in the aborted attempt no longer exists
+      let orderUserId = buyerId;
+      if (!orderUserId) {
         const guestUser = await userService.createGuestUser(
           { firstName: contactSnapshot.firstName, lastName: contactSnapshot.lastName, email: contactSnapshot.email, phone },
           { session }
         );
-        buyerId = guestUser._id;
+        orderUserId = guestUser._id;
       }
 
       // Stock is taken line by line inside the one transaction: if any line is short
@@ -183,7 +186,7 @@ export async function createManualOrder(input, { actorId, actorRole } = {}) {
 
       created = await orderRepo.createOrder(
         {
-          user: buyerId,
+          user: orderUserId,
           contactSnapshot,
           phone: buildPhoneRecord(phone),
           address: buildAddressRecord(address),

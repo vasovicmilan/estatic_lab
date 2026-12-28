@@ -231,9 +231,12 @@ export async function updateServiceById(serviceId, data) {
   const existing = await serviceRepo.findServiceById(serviceId);
   if (!existing) notFound("Usluga");
 
-  // QUESTION: NEEDS TO BE CHECKED DOES IT HAVE SENS AND DOES THIS WORK
-  if (data.name) {
-    data.slug = generateSlug(data.name);
+  // The address follows the name only when the name really changes: saving the form for any
+  // other reason must not move the page or collide with another service of the same name.
+  if (data.name && data.name !== existing.name && !data.slug) {
+    data.slug = await generateUniqueSlug(data.name, async (candidate) => candidate !== existing.slug && Boolean(await serviceRepo.findServiceBySlug(candidate)));
+  } else if (data.slug) {
+    data.slug = generateSlug(data.slug);
   }
 
   if (data.slug && data.slug !== existing.slug) {

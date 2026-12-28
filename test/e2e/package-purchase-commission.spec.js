@@ -45,7 +45,7 @@ test.describe("Package purchase commission - employee pro-rating and partner ref
     test.slow();
 
     const service = await seedService({ price: 3000, duration: 30 });
-    const { employee } = await seedEmployee({ service, commissionRate: 10 });
+    await seedEmployee({ service, commissionRate: 10 });
     // 5 sessions x 3000 a la carte = 15000 true value, sold as a bundle for 12000 -
     // a 20% built-in discount with NO coupon involved at all. This is the exact
     // no-coupon case that exposed the original bug (old formula gave a 1.0 ratio
@@ -141,7 +141,7 @@ test.describe("Package purchase commission - employee pro-rating and partner ref
     const { partner } = await seedPartner({ commissionRateServices: 20, commissionRateProducts: 99 });
     const coupon = await seedCoupon({ discountType: "percentage", discountValue: 10, partner });
     const service = await seedService({ price: 3000, duration: 30 });
-    const { employee } = await seedEmployee({ service, commissionRate: 10 });
+    await seedEmployee({ service, commissionRate: 10 });
     // Same 15000 true a la carte total (5 x 3000), 12000 bundle price - PLUS the
     // partner's 10% referral coupon applied on top at purchase time.
     const pkg = await seedPackage({ service, sessions: 5, totalPrice: 12000 });

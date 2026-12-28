@@ -208,7 +208,7 @@ describe("wheel.service", () => {
       const cosmetics = { _id: id(), name: "Kozmetika" };
       const withProducts = prize({ includeProducts: true });
 
-      let s = setup(t, { prizes: [withProducts] });
+      const s = setup(t, { prizes: [withProducts] });
       t.mock.method(categoryRepo, "findAllCategoriesByDomain", async () => [apparatus, cosmetics]);
       await wheelService.spin(validBody());
       const pd = s.createdCoupons[0].productDiscount;

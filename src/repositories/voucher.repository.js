@@ -1,6 +1,6 @@
+import { escapeRegex } from "../utils/regex.util.js";
 import Voucher from "../models/voucher.model.js";
 
-const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export async function createVoucher(data, { session } = {}) {
   const [created] = await Voucher.create([data], { session });

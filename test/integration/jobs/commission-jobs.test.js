@@ -63,8 +63,8 @@ describe("commission-jobs", () => {
     await dbHandler.clearDatabase();
   });
 
-  it("promotes a pending commission to earned once its order is past the grace period and still valid", async () => {
-    const order = await Order.create(validOrder({ createdAt: daysAgo(30) }));
+  it("promotes a pending commission to earned once the return window after delivery has passed", async () => {
+    const order = await Order.create(validOrder({ status: "delivered", createdAt: daysAgo(30), deliveredAt: daysAgo(15) }));
     const entry = await CommissionEntry.create(pendingEntry(order._id));
 
     await runCommissionGracePeriodSweep();
@@ -84,6 +84,49 @@ describe("commission-jobs", () => {
     assert.equal(unchanged.status, "pending");
   });
 
+  for (const status of ["pending", "processing", "shipped"]) {
+    it(`never earns commission by age alone while the order is "${status}"`, async () => {
+      const order = await Order.create(validOrder({ status, createdAt: daysAgo(90) }));
+      const entry = await CommissionEntry.create(pendingEntry(order._id));
+
+      await runCommissionGracePeriodSweep();
+
+      assert.equal((await CommissionEntry.findById(entry._id)).status, "pending");
+    });
+  }
+
+  it("counts the return window from delivery, not from when the order was placed", async () => {
+    const order = await Order.create(validOrder({ status: "delivered", createdAt: daysAgo(40), deliveredAt: daysAgo(13) }));
+    const entry = await CommissionEntry.create(pendingEntry(order._id));
+
+    await runCommissionGracePeriodSweep();
+    assert.equal((await CommissionEntry.findById(entry._id)).status, "pending");
+
+    await Order.updateOne({ _id: order._id }, { deliveredAt: daysAgo(15) });
+    await runCommissionGracePeriodSweep();
+    assert.equal((await CommissionEntry.findById(entry._id)).status, "earned");
+  });
+
+  it("earns the commission of a completed order right away if the event was missed", async () => {
+    const order = await Order.create(validOrder({ status: "completed", deliveredAt: daysAgo(1), completedAt: daysAgo(0) }));
+    const entry = await CommissionEntry.create(pendingEntry(order._id));
+
+    await runCommissionGracePeriodSweep();
+
+    assert.equal((await CommissionEntry.findById(entry._id)).status, "earned");
+  });
+
+  for (const status of ["returned", "refunded"]) {
+    it(`reverses the commission of a "${status}" order even long after delivery`, async () => {
+      const order = await Order.create(validOrder({ status, createdAt: daysAgo(60), deliveredAt: daysAgo(30) }));
+      const entry = await CommissionEntry.create(pendingEntry(order._id));
+
+      await runCommissionGracePeriodSweep();
+
+      assert.equal((await CommissionEntry.findById(entry._id)).status, "reversed");
+    });
+  }
+
   it("reverses a commission whose order was cancelled during the grace period", async () => {
     const order = await Order.create(validOrder({ createdAt: daysAgo(30), status: "cancelled" }));
     const entry = await CommissionEntry.create(pendingEntry(order._id));
@@ -99,7 +142,7 @@ describe("commission-jobs", () => {
     // an entry whose order was deleted entirely (not just cancelled) - the
     // populate comes back null, exercising the "order no longer exists" branch
     const orphanEntry = await CommissionEntry.create(pendingEntry(new mongoose.Types.ObjectId()));
-    const goodOrder = await Order.create(validOrder({ createdAt: daysAgo(30) }));
+    const goodOrder = await Order.create(validOrder({ status: "delivered", createdAt: daysAgo(30), deliveredAt: daysAgo(15) }));
     const goodEntry = await CommissionEntry.create(pendingEntry(goodOrder._id));
 
     await assert.doesNotReject(() => runCommissionGracePeriodSweep());

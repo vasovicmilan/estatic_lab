@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Shared money-rounding utility. Several services do their own percentage-based
  * fraction math on stored prices (pro-rating a package's a la carte value by a
@@ -22,6 +23,9 @@
  * (scaled the same way) before rounding corrects exactly this class of
  * misround without overcorrecting values that were never on a rounding
  * boundary in the first place.
+ *
+ * @param {number | null | undefined} value
+ * @returns {number}
  */
 export function roundMoney(value) {
   const number = Number(value) || 0;

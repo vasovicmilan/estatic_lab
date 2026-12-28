@@ -15,7 +15,8 @@ import { getAllowedStatuses } from "../models/appointment-status-transitions.js"
 import { canUserCancelAppointment, getRescheduleWindow, hasMinimumRescheduleLeadTime, hasMinimumBookingLeadTime, isSameCalendarDay } from "../utils/appointment-cancellation.util.js";
 import { buildPhoneRecord } from "../utils/phone.util.js";
 import { isEmployeeWorkingAt } from "../utils/working-hours.util.js";
-import { zonedInputToUtcDate, getStartOfDayInZone, nextDayStartInZone, formatTime } from "../utils/date.time.util.js";
+import { getZonedDateKey, zonedInputToUtcDate, getStartOfDayInZone, nextDayStartInZone, formatTime } from "../utils/date.time.util.js";
+import { APPOINTMENT_REMINDER_WINDOWS } from "../config/reminder.config.js";
 import { getBookingPolicy, isDateClosed } from "../config/runtime-settings.cache.js";
 import { validationError, notFound, forbidden, badRequest, conflict } from "../utils/error.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
@@ -51,6 +52,17 @@ async function getPopulatedAppointment(id, { session } = {}) {
 function resolveResourceIds(service) {
   if (!service?.resources || !Array.isArray(service.resources)) return [];
   return service.resources.map((r) => (typeof r === "object" ? r._id?.toString() : r?.toString())).filter(Boolean);
+}
+
+// The days a window touches, as lock keys (see scheduling-lock.model.js's "day" lock).
+function lockDays(start, end) {
+  return [...new Set([start, end].map((d) => getZonedDateKey(d)))];
+}
+
+// Throws when giving [start, end) to this therapist would leave an unassigned appointment without anyone.
+async function assertSeatNotPromised(employeeId, start, end, message, { session, excludeId = null } = {}) {
+  const canTake = await availabilityService.loadCapacityCheck(start, end, { session, excludeId });
+  if (!canTake(employeeId, start, end)) badRequest(message);
 }
 
 /**
@@ -135,8 +147,13 @@ export async function getAppointmentForCommission(appointmentId) {
  * Raw busy intervals for one employee on one day - for availability.service.js's
  * internal use only, computing free slots from working hours minus these.
  */
-export async function getBusyIntervals(employeeId, dayStart, dayEnd) {
-  return appointmentRepo.findBusyIntervals(employeeId, dayStart, dayEnd);
+export async function getBusyIntervals(employeeId, dayStart, dayEnd, { session } = {}) {
+  return appointmentRepo.findBusyIntervals(employeeId, dayStart, dayEnd, { session });
+}
+
+/** Active appointments still waiting for a therapist - for availability.service.js's internal use only. */
+export async function getUnassignedAppointments(rangeStart, rangeEnd, { session, excludeId = null } = {}) {
+  return appointmentRepo.findUnassignedAppointments(rangeStart, rangeEnd, { session, excludeId });
 }
 
 /**
@@ -348,6 +365,8 @@ export async function bookAppointment(input) {
       if (resourceCount >= capacity) badRequest("Izabrani termin više nije dostupan (resurs je zauzet), izaberite drugi");
     }
 
+    await assertSeatNotPromised(employeeId, start, end, "Izabrani termin više nije dostupan, izaberite drugi");
+
     chosenEmployeeId = employeeId;
   } else {
     // no employee explicitly chosen by the customer - resolve who (if anyone)
@@ -375,9 +394,13 @@ export async function bookAppointment(input) {
   const session = await mongoose.startSession();
   let created;
   let accountJustCreated = false;
+  const assignmentBefore = { chosenEmployeeId, systemAssigned };
 
   try {
     await session.withTransaction(async () => {
+      // the driver may run this callback again after a write conflict - decide afresh each time
+      ({ chosenEmployeeId, systemAssigned } = assignmentBefore);
+
       if (needsGuestUser) {
         const guestUser = await userService.createGuestUser(
           { firstName: contact.firstName, lastName: contact.lastName, email: contact.email, phone: contact.phone },
@@ -391,7 +414,7 @@ export async function bookAppointment(input) {
       // (write-skew guard, see scheduling-lock.model.js) - without it, two bookings with
       // different (overlapping) start times both pass the re-check below on their own snapshot.
       await appointmentRepo.lockSchedules(
-        { employeeIds: [chosenEmployeeId], resourceIds: resolvedResources.map((r) => r.resourceId) },
+        { employeeIds: [chosenEmployeeId], resourceIds: resolvedResources.map((r) => r.resourceId), days: lockDays(start, end) },
         { session }
       );
 
@@ -400,6 +423,7 @@ export async function bookAppointment(input) {
       if (chosenEmployeeId) {
         const stillFree = await appointmentRepo.findOverlappingAppointments(chosenEmployeeId, start, end, null, { session });
         if (stillFree.length > 0) badRequest("Izabrani termin je upravo zauzet, pokušajte ponovo");
+        await assertSeatNotPromised(chosenEmployeeId, start, end, "Izabrani termin je upravo zauzet, pokušajte ponovo", { session });
 
         for (const { resourceId, capacity } of resolvedResources) {
           const stillResourceCount = await appointmentRepo.countOverlappingResourceAppointments(resourceId, start, end, null, { session });
@@ -668,13 +692,18 @@ async function assertReopenSlotStillFree(appointment, { session } = {}) {
   const { startTime, endTime, _id } = appointment;
   const employeeId = appointment.employee?._id ?? appointment.employee;
   const resourceIds = (appointment.resources || []).map((e) => e.resource?._id ?? e.resource);
-  await appointmentRepo.lockSchedules({ employeeIds: [employeeId], resourceIds }, { session });
+  await appointmentRepo.lockSchedules({ employeeIds: [employeeId], resourceIds, days: lockDays(startTime, endTime) }, { session });
 
   if (employeeId) {
     const overlapping = await appointmentRepo.findOverlappingAppointments(employeeId, startTime, endTime, _id, { session });
     if (overlapping.length > 0) {
       badRequest("Termin se ne može ponovo otvoriti: terapeut je u međuvremenu zauzet u tom terminu");
     }
+    await assertSeatNotPromised(employeeId, startTime, endTime, "Termin se ne može ponovo otvoriti: svi terapeuti su u međuvremenu zauzeti u tom terminu", { session, excludeId: _id });
+  } else if (endTime > new Date()) {
+    const serviceId = appointment.service?._id ?? appointment.service;
+    const available = await availabilityService.findAvailableEmployees(serviceId, startTime, endTime, { session, excludeId: _id });
+    if (!available.length) badRequest("Termin se ne može ponovo otvoriti: svi terapeuti su u međuvremenu zauzeti u tom terminu");
   }
 
   for (const entry of appointment.resources || []) {
@@ -909,7 +938,7 @@ export async function reassignAppointment(appointmentId, newEmployeeId, actorId)
   // above.
   const employeeName = await employeeService.getEmployeeNameById(newEmployeeId);
 
-  const updated = await runWithScheduleLock({ employeeIds: [newEmployeeId] }, async (session) => {
+  const updated = await runWithScheduleLock({ employeeIds: [newEmployeeId], days: lockDays(appointment.startTime, appointment.endTime) }, async (session) => {
     const stillFree = await appointmentRepo.findOverlappingAppointments(newEmployeeId, appointment.startTime, appointment.endTime, appointmentId, { session });
     if (stillFree.length > 0) badRequest("Izabrani terapeut nije dostupan u ovom terminu");
     return appointmentRepo.updateAppointmentById(appointmentId, {
@@ -1047,11 +1076,16 @@ export async function rescheduleAppointment(appointmentId, newStartTime, actorId
     // Authoritative re-check under the schedule lock: the checks above ran on a plain read and
     // can be stale by now (another booking for the same employee/resource may have landed).
     updated = await runWithScheduleLock(
-      { employeeIds: [appointment.employee], resourceIds: (appointment.resources || []).map((r) => r.resource) },
+      { employeeIds: [appointment.employee], resourceIds: (appointment.resources || []).map((r) => r.resource), days: lockDays(newStart, newEnd) },
       async (session) => {
         if (appointment.employee) {
           const clash = await appointmentRepo.findOverlappingAppointments(appointment.employee, newStart, newEnd, appointmentId, { session });
           if (clash.length > 0) badRequest("Izabrano novo vreme više nije dostupno, izaberite drugo");
+          await assertSeatNotPromised(appointment.employee, newStart, newEnd, "Izabrano novo vreme više nije dostupno, izaberite drugo", { session, excludeId: appointmentId });
+        } else if (newEnd > new Date()) {
+          // still waiting for a therapist: somebody has to be able to take it at the new time too
+          const available = await availabilityService.findAvailableEmployees(appointment.service, newStart, newEnd, { session, excludeId: appointmentId });
+          if (!available.length) badRequest("Izabrano novo vreme više nije dostupno, izaberite drugo");
         }
         for (const { resource } of appointment.resources || []) {
           const resourceDoc = await resourceService.getResourceByIdRaw(resource);
@@ -1059,7 +1093,7 @@ export async function rescheduleAppointment(appointmentId, newStartTime, actorId
           const used = await appointmentRepo.countOverlappingResourceAppointments(resource, newStart, newEnd, appointmentId, { session });
           if (!capacity || used >= capacity) badRequest("Izabrano novo vreme nije dostupno (resurs je zauzet), izaberite drugo");
         }
-        return appointmentRepo.updateAppointmentById(appointmentId, { startTime: newStart, endTime: newEnd }, { session });
+        return appointmentRepo.updateAppointmentById(appointmentId, { startTime: newStart, endTime: newEnd, ...remindersToRepeat(appointment.startTime, newStart) }, { session });
       }
     );
   } catch (error) {
@@ -1070,10 +1104,26 @@ export async function rescheduleAppointment(appointmentId, newStartTime, actorId
   }
 
   logInfo("Appointment rescheduled", { appointmentId, oldStartTime: appointment.startTime, newStartTime: newStart, actorId, actorRole });
-  eventEmitter.emit("appointment:rescheduled", { appointmentId, oldStartTime: appointment.startTime, newStartTime: newStart });
+  eventEmitter.emit("appointment:rescheduled", { appointmentId, oldStartTime: appointment.startTime, newStartTime: newStart, actorRole });
 
   const populated = await getPopulatedAppointment(updated._id);
   return mapAppointment(populated, actorRole, "detail");
+}
+
+// Reminders already sent for the old time say nothing about the new one, so their "sent" marks are cleared.
+// A customer reminder whose moment has already passed for the new time is not repeated: the reschedule
+// email has just told them. The therapist's daily digests are per day, so they matter only on a new day.
+function remindersToRepeat(oldStart, newStart, now = Date.now()) {
+  const reset = {};
+  if (newStart.getTime() === new Date(oldStart).getTime()) return reset;
+  for (const { hoursBefore, sentAtField } of APPOINTMENT_REMINDER_WINDOWS) {
+    if (newStart.getTime() > now + hoursBefore * 60 * 60 * 1000) reset[sentAtField] = null;
+  }
+  if (getZonedDateKey(newStart) !== getZonedDateKey(new Date(oldStart))) {
+    reset.employeeEveningReminderSentAt = null;
+    reset.employeeMorningReminderSentAt = null;
+  }
+  return reset;
 }
 
 // Written by google-calendar.listener.js after a successful push/move to Google
@@ -1259,6 +1309,7 @@ export default {
   getAppointmentForCommission,
   listCompletedAppointmentIdsSince,
   getBusyIntervals,
+  getUnassignedAppointments,
   getResourceBusyIntervals,
   hasOverlappingAppointment,
   countOverlappingResourceAppointments,

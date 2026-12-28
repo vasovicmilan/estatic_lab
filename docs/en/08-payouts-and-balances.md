@@ -26,6 +26,8 @@ An administrator reviewing a payout request can:
 
 Only a request that is **pending or approved** can be rejected. A paid request cannot be rejected, and an already rejected one cannot be rejected again (409 error), so the earner gets no second email and the original reason is kept.
 
+A request can be approved or paid only while the earnings cover it. If a commission was reversed in the meantime (returned order), approving and paying are refused (409 error) and the administrator should reject the request. If the reversed commission had already been paid out, the available balance stays 0 until new earnings cover the difference.
+
 Separately, an administrator can also **record a payout directly** — for situations where money changed hands outside the normal request flow (a cash payment made in person, for instance) and simply needs to be reflected in the system afterward, without the earner needing to have submitted a request for it first.
 
 Whichever path is used, the earner is notified by email the moment their payout's status changes, including the reason if a request is declined — so they're never left wondering what happened to a request they submitted.

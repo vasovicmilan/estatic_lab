@@ -27,10 +27,20 @@ npx playwright test --list   # samo prikazuje koji testovi postoje, ne pokreće 
 
 **Važna napomena o izveštaju o pokrivenosti**: `npm run test:coverage`-ov procenat pokrivenosti računa samo kod izvršen unutar jediničnog/integracionog test procesa. E2E testovi pokreću server kao potpuno odvojen proces (da bi pravi pregledač mogao da mu pristupi preko mreže), pa taj kod nikad ne prolazi kroz Node-ovo merenje pokrivenosti — iako ga E2E testovi stvarno izvršavaju. Kontroler sa niskim prijavljenim procentom pokrivenosti (npr. `partner.controller.js`) može u stvarnosti biti dobro pokriven kroz E2E, samo to alat ne vidi jer je taj kod radio u drugom procesu.
 
+## Linter i provera tipova
+
+```bash
+npm run lint        # greške koje se vide bez pokretanja koda
+npm run lint:fix    # isto, a sitnice sam ispravlja
+npm run typecheck   # da li podaci odgovaraju jedni drugima
+```
+
+Oba alata samo čitaju kod i ne utiču na aplikaciju. Podešavanja lintera su u `eslint.config.js` i ciljaju greške, ne stil. Proveru tipova radi TypeScript nad običnim JavaScript-om (`scripts/check-types.mjs`). Primedbe zatečene pri uvođenju stoje u `types-baseline.json`, pa komanda pada samo na nove. Kad se neka zatečena reši, spisak se skraćuje sa `npm run typecheck -- --update`.
+
 ## Šta je pokriveno
 
 ### Jedinični testovi
-Jedinični testovi: **3378 testova u 1048 grupa** (26.12.2026, `test/unit`, 288 fajlova). Integracioni testovi (`test/integration`, 74 fajla) rade nad bazom u memoriji i dodaju se na to; tačan zbir daje `npm test`. Na svežem klonu jedan test pada iz razloga okruženja: `static-cross-origin` traži `src/public/favicon.ico`, koji je u `.gitignore`; gde fajl postoji, test ima šta da posluži. Jedinični su pod `test/unit/`, organizovani po servisu/mapperu/repozitorijumu/validatoru. Finansijski najosetljiviji servisi — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju pokrivenosti.
+Jedinični testovi: **3410 testova u 1059 grupa** (28.12.2026, `test/unit`, 295 fajlova). Integracioni testovi (`test/integration`, 91 fajl) rade nad bazom u memoriji i dodaju se na to; tačan zbir daje `npm test`. Na svežem klonu jedan test pada iz razloga okruženja: `static-cross-origin` traži `src/public/favicon.ico`, koji je u `.gitignore`; gde fajl postoji, test ima šta da posluži. Jedinični su pod `test/unit/`, organizovani po servisu/mapperu/repozitorijumu/validatoru. Finansijski najosetljiviji servisi — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju pokrivenosti.
 
 ### Provera slobodnih termina pri izmeni (SrediMe)
 `appointment.service.test.js` pokriva i pomeranje i preraspodelu: SrediMe blok, sudar sa sopstvenim terminom zaposlenog i slobodan termin koji se normalno upisuje. Vidi `02-usluge-zakazivanje-termini.md`.
@@ -70,7 +80,7 @@ Nekoliko stvari koje nisu očigledne dok se prvi put ne naiđe na njih — vredi
 - **Tri različita obrasca potvrde akcije** postoje u administratorskom interfejsu: obična forma bez potvrde, `data-confirm` koji otvara zajednički Bootstrap modal (`#confirmActionModal`/`#confirmActionButton`, klik na dugme samo otvara modal — `confirmActionModal()` helper ga stvarno potvrđuje), i `needsReason` obrazac koji je prava forma sa poljem za razlog unutar sopstvenog modala (nema `#confirmActionButton`, ima svoje "Potvrdi" dugme unutar `.modal.show`).
 - **Vidžet za radno vreme** (`admin-schedule.js`) ima sopstveni `submit` osluškivač koji ponovo upisuje skriveno polje tačno pre slanja forme — direktno postavljanje vrednosti tog polja se tiho prepisuje. Treba stvarno kliknuti kroz vidžetove kontrole (`setEmployeeWorkingHoursViaUI()` helper to radi ispravno).
 - **Padajuće liste za premeštanje termina već isključuju nedostupne zaposlene** na serverskoj strani — nema toka "izaberi pa dobij grešku", opcija jednostavno nije ponuđena.
-- **Provizija sa porudžbine ne postaje "zarađena" automatski** kada je porudžbina potvrđena — samo kada admin porudžbinu označi kao potpuno završenu (`order:status_changed` događaj, samo za status `completed`). Povlačenje provizije pri otkazivanju porudžbine ide preko odvojenog planiranog zadatka (`processGracePeriodCommissions`), ne preko događaja — nema direktnog UI okidača za to.
+- **Provizija sa porudžbine ne postaje "zarađena" automatski** kada je porudžbina potvrđena, nego tek kada admin porudžbinu označi kao završenu (`order:status_changed` događaj), ili preko noćnog zadatka kada od dostave prođe rok za vraćanje. Povlačenje provizije pri otkazivanju porudžbine ide preko odvojenog planiranog zadatka (`processGracePeriodCommissions`), ne preko događaja — nema direktnog UI okidača za to.
 - **Osluškivači događaja se moraju eksplicitno učitati** u `start-server.js` (isti obrazac kao pravi `server.js`) — `app.js` sam po sebi ih ne registruje. Bez ovoga, sve što zavisi od događaja (upis provizije, itd.) tiho nikad ne bi radilo, bez ijedne greške.
 - **CSS klase se ne mogu uvek koristiti kao selektor** — npr. `.btn-outline-primary` se poklapa i sa dugmetom "Registracija" u navigaciji. Bolje osloniti se na `href` obrazac, `role`, ili `data-*` atribute kada su dostupni.
 - **Responsivni prikazi duplikaju sadržaj** (mobilna lista + desktop tabela, jedna sakrivena po CSS-u) — generički `getByText()` selektor može pogoditi sakriveni duplikat. `getByRole("cell", ...)` je pouzdaniji za tabelarne podatke.

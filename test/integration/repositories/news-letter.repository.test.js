@@ -1,6 +1,5 @@
 import { describe, it, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import mongoose from "mongoose";
 import * as dbHandler from "../setup/db-handler.js";
 import newsLetterRepo from "../../../src/repositories/news-letter.repository.js";
 

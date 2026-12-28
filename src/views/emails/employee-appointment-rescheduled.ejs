@@ -1,0 +1,16 @@
+<%- include("_layout", {
+  title: "Pomeren termin",
+  eyebrow: "Termin",
+  heading: `Pomeren termin${typeof firstName !== 'undefined' && firstName ? ', ' + firstName : ''}`,
+  preheader: `Novo vreme: ${newTime}`,
+  body: `
+    <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">Termin u vašem rasporedu ima novo vreme.</p>
+    ${infoTable(
+      infoRow("Klijent", appointment.korisnik?.ime || "-") +
+      infoRow("Usluga", appointment.usluga?.naziv || "-") +
+      infoRow("Novo vreme", newTime) +
+      infoRow("Prethodno vreme", oldTime)
+    )}
+    ${ctaButton(manageUrl, "Pregledaj termin")}
+  `
+}) %>

@@ -193,7 +193,14 @@ export async function sendCampaignNow(campaignId) {
   if (campaign.status === "sent") badRequest("Kampanja je već poslata");
   if (campaign.status === "sending") badRequest("Kampanja se trenutno šalje");
 
-  return performSend(campaign);
+  const claimed = await campaignRepo.claimCampaignForSendingNow(campaignId);
+  if (!claimed) badRequest("Kampanja se trenutno šalje");
+  try {
+    return await performSend(claimed);
+  } catch (error) {
+    await campaignRepo.markCampaignSendFailed(campaignId);
+    throw error;
+  }
 }
 
 // Used by jobs/campaign-jobs.js's scheduled sweep. Unlike sendCampaignNow, this

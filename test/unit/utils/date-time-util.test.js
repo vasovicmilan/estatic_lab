@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { zonedInputToUtcDate, utcDateToZonedInputValue, getStartOfDayInZone, getEndOfDayInZone } from "../../../src/utils/date.time.util.js";
+import { zonedInputToUtcDate, utcDateToZonedInputValue, getStartOfDayInZone, getEndOfDayInZone, endOfDayFromDateInput, toDateInputValue } from "../../../src/utils/date.time.util.js";
 
 // These exist specifically to fix the scheduled-post publish bug: a
 // <input type="datetime-local"> submits a naive "YYYY-MM-DDTHH:mm" string with
@@ -27,6 +27,12 @@ describe("date.time.util - timezone-aware scheduledFor helpers", () => {
       const withSeconds = zonedInputToUtcDate("2026-07-29T14:00:00", "Europe/Belgrade");
       const withoutSeconds = zonedInputToUtcDate("2026-07-29T14:00", "Europe/Belgrade");
       assert.equal(withSeconds.toISOString(), withoutSeconds.toISOString());
+    });
+
+    it("takes an ISO time that names its own zone as that exact moment", () => {
+      assert.equal(zonedInputToUtcDate("2027-01-04T09:00:00.000Z").toISOString(), "2027-01-04T09:00:00.000Z");
+      assert.equal(zonedInputToUtcDate("2026-07-04T11:00:00+02:00").toISOString(), "2026-07-04T09:00:00.000Z");
+      assert.equal(zonedInputToUtcDate("2026-13-40T99:00Z"), null);
     });
 
     it("returns null for empty/falsy input", () => {
@@ -115,5 +121,24 @@ describe("date.time.util - timezone-aware scheduledFor helpers", () => {
       assert.ok(end instanceof Date);
       assert.ok(!isNaN(end.getTime()));
     });
+  });
+});
+describe("endOfDayFromDateInput / toDateInputValue", () => {
+  it("keeps the whole picked day, in summer and in winter time", () => {
+    assert.equal(endOfDayFromDateInput("2026-07-15").toISOString(), "2026-07-15T21:59:59.999Z");
+    assert.equal(endOfDayFromDateInput("2026-12-31").toISOString(), "2026-12-31T22:59:59.999Z");
+    assert.equal(endOfDayFromDateInput("2026-10-25").toISOString(), "2026-10-25T22:59:59.999Z"); // the clocks go back
+  });
+
+  it("leaves an exact moment alone and an empty value empty", () => {
+    assert.equal(endOfDayFromDateInput("2026-07-15T10:00:00Z"), "2026-07-15T10:00:00Z");
+    assert.equal(endOfDayFromDateInput(""), null);
+  });
+
+  it("shows the same day again in a date field", () => {
+    for (const day of ["2026-07-15", "2026-12-31"]) assert.equal(toDateInputValue(endOfDayFromDateInput(day)), day);
+    assert.equal(toDateInputValue(new Date("2026-07-15T00:00:00Z")), "2026-07-15");
+    assert.equal(toDateInputValue(null), "");
+    assert.equal(toDateInputValue("nije datum"), "");
   });
 });

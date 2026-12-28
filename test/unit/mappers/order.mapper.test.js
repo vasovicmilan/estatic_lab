@@ -4,12 +4,11 @@ import {
   translateStatus,
   mapOrdersForAdminList,
   mapOrderForAdminDetail,
-  mapOrderForUserShort,
   mapOrderForUserDetail,
   mapOrder,
 } from "../../../src/mappers/order.mapper.js";
 import { buildAddressRecord } from "../../../src/utils/address.util.js";
-import { buildOrder, buildOrderItem, id } from "../../helpers/factories.js";
+import { buildOrder, buildOrderItem } from "../../helpers/factories.js";
 
 describe("order.mapper", () => {
   describe("translateStatus", () => {

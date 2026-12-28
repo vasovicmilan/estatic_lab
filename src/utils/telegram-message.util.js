@@ -1,4 +1,4 @@
-import { getCurrency } from "../config/runtime-settings.cache.js";
+import { formatMoney } from "./price.util.js";
 
 function escapeHtml(value = "") {
   return String(value)
@@ -7,8 +7,9 @@ function escapeHtml(value = "") {
     .replace(/>/g, "&gt;");
 }
 
-function formatPrice(value) {
-  return Number(value || 0).toFixed(0);
+// The admin mappers already hand prices over as display text ("2500 RSD", "€2500").
+function priceText(value) {
+  return escapeHtml(typeof value === "string" && value ? value : formatMoney(value));
 }
 
 export function buildNewAppointmentMessage(appointment) {
@@ -25,7 +26,7 @@ export function buildNewAppointmentMessage(appointment) {
   if (appointment.duration) lines.push(`⏱ <b>Trajanje:</b> ${escapeHtml(appointment.duration)}`);
   lines.push(`🕐 <b>Termin:</b> ${escapeHtml(appointment.startTime || "-")}`);
   if (appointment.therapist) lines.push(`🧑‍⚕️ <b>Terapeut:</b> ${escapeHtml(appointment.therapist)}`);
-  lines.push(`💰 <b>Cena:</b> ${formatPrice(appointment.finalPrice)} ${getCurrency().symbol}`);
+  lines.push(`💰 <b>Cena:</b> ${priceText(appointment.finalPrice)}`);
   if (appointment.coupon) lines.push(`🏷 <b>Kupon:</b> ${escapeHtml(appointment.coupon)}`);
   if (appointment.note) lines.push(`📝 <b>Napomena klijenta:</b> ${escapeHtml(appointment.note)}`);
   if (appointment.adminUrl) lines.push("", `🔗 <a href="${appointment.adminUrl}">Otvori u adminu</a>`);
@@ -53,7 +54,7 @@ export function buildAppointmentStatusChangeMessage(appointment, oldStatus, newS
   ];
   if (appointment.startTime) lines.push(`🕐 <b>Termin:</b> ${escapeHtml(appointment.startTime)}`);
   if (appointment.therapist) lines.push(`🧑‍⚕️ <b>Terapeut:</b> ${escapeHtml(appointment.therapist)}`);
-  lines.push(`💰 <b>Cena:</b> ${formatPrice(appointment.finalPrice)} ${getCurrency().symbol}`);
+  lines.push(`💰 <b>Cena:</b> ${priceText(appointment.finalPrice)}`);
   if (appointment.note) lines.push(`📝 <b>Napomena:</b> ${escapeHtml(appointment.note)}`);
   if (appointment.adminUrl) lines.push("", `🔗 <a href="${appointment.adminUrl}">Otvori u adminu</a>`);
 
@@ -73,7 +74,7 @@ export function buildNewOrderMessage(order) {
   if (order.items?.length) {
     lines.push(`🛒 <b>Stavke:</b>`);
     for (const item of order.items) {
-      lines.push(`&nbsp;&nbsp;- ${escapeHtml(item)}`);
+      lines.push(`\u00A0\u00A0- ${escapeHtml(item)}`);
     }
   }
   lines.push(`💰 <b>Ukupno:</b> ${escapeHtml(order.total || "-")}`);
@@ -165,7 +166,7 @@ export function buildNewPackagePurchaseMessage(purchase) {
     "",
     `👤 <b>Korisnik:</b> ${escapeHtml(purchase.korisnik || "-")}`,
     `📦 <b>Paket:</b> ${escapeHtml(purchase.paket || "-")}`,
-    `💰 <b>Plaćeno:</b> ${formatPrice(purchase.placeno)} ${getCurrency().symbol}`,
+    `💰 <b>Plaćeno:</b> ${priceText(purchase.placeno)}`,
   ].join("\n");
 }
 

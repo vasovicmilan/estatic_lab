@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.util.js";
 import Campaign from "../models/campaign.model.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 
@@ -21,7 +22,7 @@ export async function findCampaignDocById(id, { session } = {}) {
 export async function findCampaigns({ search = "", limit = 20, page = 1, filters = {}, sort = { createdAt: -1, _id: -1 }, session } = {}) {
   // an undefined value (e.g. no status chosen in the list filter) would otherwise match "status is null" and hide every campaign
   const filter = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined));
-  if (search) filter.$or = [{ title: { $regex: search, $options: "i" } }, { subject: { $regex: search, $options: "i" } }];
+  if (search) filter.$or = [{ title: { $regex: escapeRegex(search), $options: "i" } }, { subject: { $regex: escapeRegex(search), $options: "i" } }];
 
   const resolvedLimit = resolveLimit(limit);
   const skip = resolveSkip(page, resolvedLimit);
@@ -57,6 +58,16 @@ export async function claimDueCampaignForSending(id, { session } = {}) {
   );
 }
 
+// Same claim for the "Pošalji sada" button: a double click (or two admins) must not send the
+// newsletter to everyone twice. Only one of the simultaneous requests gets the document back.
+export async function claimCampaignForSendingNow(id, { session } = {}) {
+  return Campaign.findOneAndUpdate(
+    { _id: id, status: { $nin: ["sending", "sent"] } },
+    { $set: { status: "sending" } },
+    { new: true, runValidators: true, session }
+  );
+}
+
 // Failure escape hatch for a campaign claimed above whose actual send then threw
 // (e.g. the mail provider is down) - moves it OUT of "sending" so it can't stay
 // stuck there forever, but deliberately NOT back to "scheduled", since
@@ -87,6 +98,7 @@ export default {
   findCampaigns,
   findDueScheduledCampaigns,
   claimDueCampaignForSending,
+  claimCampaignForSendingNow,
   markCampaignSendFailed,
   updateCampaignById,
   deleteCampaignById,

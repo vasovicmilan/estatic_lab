@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for Category list queries. `domain` is required in
  * practice (post vs service) - callers should always pass it, but it's not enforced
@@ -7,7 +9,7 @@ export function buildCategoryFilter({ search = "", domain = null, parent = undef
   const filter = {};
 
   if (search) {
-    filter.name = { $regex: search, $options: "i" };
+    filter.name = { $regex: escapeRegex(search), $options: "i" };
   }
 
   if (domain) filter.domain = domain;

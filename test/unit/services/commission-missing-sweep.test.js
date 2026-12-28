@@ -60,7 +60,7 @@ describe("commission.service recordMissingCommissions", () => {
     t.mock.method(orderService, "getOrderForCommission", async () => order);
     const createMock = t.mock.method(commissionRepo, "createCommissionEntry", async () => ({}));
     const pending = { _id: id() };
-    t.mock.method(commissionRepo, "findPendingCommissionByOrder", async () => pending);
+    t.mock.method(commissionRepo, "findUnearnedCommissionByOrder", async () => pending);
     const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
     await commissionService.recordMissingCommissions({ appointments: false, packages: false });

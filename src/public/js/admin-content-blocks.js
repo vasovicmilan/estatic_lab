@@ -976,7 +976,7 @@
   function init(container) {
     relabelTypeSelect(container);
 
-    let initialValue = [];
+    let initialValue;
     try {
       initialValue = JSON.parse(container.dataset.contentBlocksValue || "[]");
     } catch {

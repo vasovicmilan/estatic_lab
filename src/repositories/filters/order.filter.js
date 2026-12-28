@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for Order list queries.
  */
@@ -35,10 +37,10 @@ export function buildOrderFilter({
     // matches against the contact snapshot and line-item titles, since an order
     // isn't always worth a $lookup just to search by name
     filter.$or = [
-      { "contactSnapshot.firstName": { $regex: search, $options: "i" } },
-      { "contactSnapshot.lastName": { $regex: search, $options: "i" } },
-      { "contactSnapshot.email": { $regex: search, $options: "i" } },
-      { "items.title": { $regex: search, $options: "i" } },
+      { "contactSnapshot.firstName": { $regex: escapeRegex(search), $options: "i" } },
+      { "contactSnapshot.lastName": { $regex: escapeRegex(search), $options: "i" } },
+      { "contactSnapshot.email": { $regex: escapeRegex(search), $options: "i" } },
+      { "items.title": { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

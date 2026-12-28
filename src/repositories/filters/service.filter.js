@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for Service list queries.
  */
@@ -13,8 +15,8 @@ export function buildServiceFilter({
 
   if (search) {
     filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { shortDescription: { $regex: search, $options: "i" } },
+      { name: { $regex: escapeRegex(search), $options: "i" } },
+      { shortDescription: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

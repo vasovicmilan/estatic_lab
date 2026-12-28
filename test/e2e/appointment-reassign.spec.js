@@ -44,7 +44,7 @@ test.describe("Admin reassigns an appointment to a different employee", () => {
     await page.getByRole("button", { name: "Promeni" }).click();
     await expectFlashSuccess(page);
 
-    let updated = await Appointment.findById(appointment._id);
+    const updated = await Appointment.findById(appointment._id);
     expect(updated.employee.toString()).toBe(employeeC._id.toString());
 
     // --- employee B (already double-booked at this exact time) never even

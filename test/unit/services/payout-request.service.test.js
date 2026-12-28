@@ -218,6 +218,35 @@ describe("payout-request.service", () => {
     });
   });
 
+  // what the "is it still covered" check reads before approving or paying
+  function mockCoverage(t, request, { earned = 1000000, paid = 0 } = {}) {
+    t.mock.method(commissionService, "getEarnedTotal", async () => earned);
+    t.mock.method(payoutRepo, "sumPendingRequestedAmount", async () => request.amount);
+    t.mock.method(payoutRepo, "sumPaidAmount", async () => paid);
+    return t.mock.method(payoutRepo, "findPayoutRequestById", async () => request);
+  }
+
+  describe("a request the earnings no longer cover (commission reversed after it was made)", () => {
+    for (const [name, act] of [["approve", "approvePayoutRequest"], ["pay", "markPayoutRequestPaid"]]) {
+      it(`refuses to ${name} it and writes nothing`, async (t) => {
+        const request = buildPayoutRequest({ status: "requested" });
+        mockCoverage(t, request, { earned: request.amount + 99, paid: 100 });
+        const updateMock = t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => request);
+        await assert.rejects(() => payoutService[act](request._id.toString()), (err) => err.statusCode === 409 && /ne pokriva/.test(err.message));
+        assert.equal(updateMock.mock.calls.length, 0);
+      });
+
+      it(`lets the admin ${name} it when the earnings cover it exactly`, async (t) => {
+        const request = buildPayoutRequest({ status: "requested" });
+        mockCoverage(t, request, { earned: request.amount + 100, paid: 100 });
+        const updateMock = t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => request);
+        t.mock.method(eventEmitter, "emit", () => {});
+        await payoutService[act](request._id.toString());
+        assert.equal(updateMock.mock.calls.length, 1);
+      });
+    }
+  });
+
   describe("approvePayoutRequest", () => {
     it("throws 404 when the request doesn't exist", async (t) => {
       t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => null);
@@ -236,9 +265,9 @@ describe("payout-request.service", () => {
       assert.equal(updateMock.mock.calls[0].arguments[1], "requested", "must only ever transition out of 'requested'");
     });
 
-    it("moves a 'requested' entry to 'approved', stamps approvedAt, and emits payout:status_changed - in one atomic write, no separate read-then-write", async (t) => {
+    it("moves a 'requested' entry to 'approved', stamps approvedAt, and emits payout:status_changed - in one atomic write", async (t) => {
       const request = buildPayoutRequest({ status: "requested" });
-      const findMock = t.mock.method(payoutRepo, "findPayoutRequestById", async () => request);
+      mockCoverage(t, request);
       const updateMock = t.mock.method(
         payoutRepo,
         "updatePayoutRequestStatusAtomic",
@@ -257,7 +286,6 @@ describe("payout-request.service", () => {
       assert.equal(result.status, "approved");
       assert.equal(emitMock.mock.calls[0].arguments[0], "payout:status_changed");
       assert.equal(emitMock.mock.calls[0].arguments[1].status, "approved");
-      assert.equal(findMock.mock.calls.length, 0, "the happy path needs no extra read - the atomic update alone confirms the transition");
     });
   });
 
@@ -270,6 +298,7 @@ describe("payout-request.service", () => {
 
     it("accepts a request in 'requested' status (approval can be skipped, going straight to paid)", async (t) => {
       const request = buildPayoutRequest({ status: "requested" });
+      mockCoverage(t, request);
       const updateMock = t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => ({ ...request, status: "paid" }));
       t.mock.method(eventEmitter, "emit", () => {});
 
@@ -281,6 +310,7 @@ describe("payout-request.service", () => {
 
     it("accepts a request in 'approved' status", async (t) => {
       const request = buildPayoutRequest({ status: "approved" });
+      mockCoverage(t, request);
       const updateMock = t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => ({ ...request, status: "paid" }));
       t.mock.method(eventEmitter, "emit", () => {});
 
@@ -301,6 +331,7 @@ describe("payout-request.service", () => {
 
     it("stamps paidAt and emits payout:status_changed with status 'paid'", async (t) => {
       const request = buildPayoutRequest({ status: "approved" });
+      mockCoverage(t, request);
       t.mock.method(payoutRepo, "updatePayoutRequestStatusAtomic", async () => ({ ...request, status: "paid", paidAt: new Date() }));
       const emitMock = t.mock.method(eventEmitter, "emit", () => {});
 

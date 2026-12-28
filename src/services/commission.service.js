@@ -295,14 +295,18 @@ export async function reversePackagePurchaseCommission(packagePurchaseId, reason
  * no remaining risk of reversal once an order is explicitly marked completed,
  * its pending commission can be promoted to "earned" immediately rather than
  * waiting out the rest of the 14-day grace period. This is a fast-track
- * alongside processGracePeriodCommissions, not a replacement for it - most
- * orders are never explicitly marked "completed" and still resolve via the cron.
+ * alongside processGracePeriodCommissions, not a replacement for it - orders
+ * left at "delivered" still resolve via the cron.
+ *
+ * An entry the cron already reversed is restored as well: "completed" can't be reached from
+ * returned/refunded, so a reversed entry here means the order was cancelled by mistake, reopened
+ * and then really sold. The unique (order, earner) index rules out writing a new entry instead.
  */
 export async function promoteOrderCommissionOnCompletion(orderId) {
-  const entry = await commissionRepo.findPendingCommissionByOrder(orderId);
+  const entry = await commissionRepo.findUnearnedCommissionByOrder(orderId);
   if (!entry) return;
 
-  await commissionRepo.updateCommissionEntryById(entry._id, { status: "earned", earnedAt: new Date() });
+  await commissionRepo.updateCommissionEntryById(entry._id, { status: "earned", earnedAt: new Date(), reversedAt: null, reversalReason: null });
   logInfo("Commission promoted to earned - order marked completed before the grace period closed", {
     orderId,
     commissionEntryId: entry._id,
@@ -310,12 +314,49 @@ export async function promoteOrderCommissionOnCompletion(orderId) {
 }
 
 /**
+ * Called when a cancelled order is reopened: if the nightly sweep already reversed its commission,
+ * the entry goes back to "pending" and is resolved by the normal rules again.
+ */
+export async function restoreOrderCommissionOnReopen(orderId) {
+  const entry = await commissionRepo.findUnearnedCommissionByOrder(orderId);
+  if (entry?.status !== "reversed") return;
+
+  await commissionRepo.updateCommissionEntryById(entry._id, { status: "pending", reversedAt: null, reversalReason: null });
+  logInfo("Commission back to pending - order reopened", { orderId, commissionEntryId: entry._id });
+}
+
+/**
+ * Called when an order is returned/refunded, even after its commission was already earned (a late return
+ * accepted by the admin). If it was also paid out, the earner's balance goes below zero and the next
+ * earnings cover it - see payout-request.service.js getBalance.
+ */
+export async function reverseOrderCommissionOnReturn(orderId, status) {
+  const entry = await commissionRepo.findActiveCommissionByOrder(orderId);
+  if (!entry) return;
+
+  await commissionRepo.updateCommissionEntryById(entry._id, {
+    status: "reversed",
+    reversedAt: new Date(),
+    reversalReason: `Porudžbina je u statusu "${status}"`,
+  });
+  logInfo("Commission reversed - order returned", { orderId, commissionEntryId: entry._id, previousStatus: entry.status });
+}
+
+// Only a sale that went the normal way pays commission: completed (final), or delivered with the whole
+// return window behind it. The window runs from DELIVERY, because the customer's right to return does.
+// Anything else (still waiting, in preparation, on its way) stays pending no matter how old the order is.
+function isOrderCommissionDue(order, cutoff) {
+  if (order.status === "completed") return true;
+  return order.status === "delivered" && Boolean(order.deliveredAt) && new Date(order.deliveredAt) <= cutoff;
+}
+
+/**
  * Cron target (see jobs/commission-jobs.js). Every pending order-sourced entry
- * either resolves to "earned" (grace period passed, order still valid) or
- * "reversed" (the order was cancelled/returned/refunded before the window closed).
+ * becomes "earned" (see isOrderCommissionDue), "reversed" (the order was
+ * cancelled/returned/refunded) or stays pending until one of those happens.
  */
 export async function processGracePeriodCommissions() {
-  const pending = await commissionRepo.findPendingOrderCommissions();
+  const pending = await commissionRepo.findOrderCommissionsToResolve();
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - getShopPolicy().orderCommissionGraceDays);
 
@@ -346,8 +387,7 @@ export async function processGracePeriodCommissions() {
         continue;
       }
 
-      const orderConfirmedAt = new Date(order.createdAt);
-      if (orderConfirmedAt <= cutoff) {
+      if (isOrderCommissionDue(order, cutoff)) {
         await commissionRepo.updateCommissionEntryById(entry._id, { status: "earned", earnedAt: new Date() });
         earned += 1;
       } else {
@@ -505,6 +545,8 @@ export default {
   recordPackagePurchaseCommission,
   reversePackagePurchaseCommission,
   promoteOrderCommissionOnCompletion,
+  restoreOrderCommissionOnReopen,
+  reverseOrderCommissionOnReturn,
   processGracePeriodCommissions,
   recordMissingCommissions,
   getEarnedTotal,

@@ -2,7 +2,7 @@ import { formatPrice, formatMoney } from "../../utils/price.util.js";
 import { getRescheduleWindow } from "../../utils/appointment-cancellation.util.js";
 import { buildPortalPagination } from "../../utils/portal-list.util.js";
 import { splitUpcomingByToday } from "../user/user.presenter.js";
-import { mapCommissionRow, mapPayoutRequestRow, prepareCommissionsTabData, preparePayoutsTabData } from "../shared/earner.presenter.js";
+import { mapCommissionRow, prepareCommissionsTabData, preparePayoutsTabData } from "../shared/earner.presenter.js";
 
 export function prepareEmployeeDashboardData({
   todayAppointments = [],

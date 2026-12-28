@@ -7,7 +7,7 @@ import categoryRepo from "../repositories/category.repository.js";
 import eventEmitter from "../events/event.emitter.js";
 import newsLetterService from "./news-letter.service.js";
 import { mapLeadsForAdminList, mapLeadForAdminDetail, mapLeadsToCsv } from "../mappers/lead.mapper.js";
-import { formatDate } from "../utils/date.time.util.js";
+import { formatDate, endOfDayFromDateInput } from "../utils/date.time.util.js";
 import { buildPhoneRecord, decryptPhone } from "../utils/phone.util.js";
 import { encryptField } from "../utils/encrypted-field.util.js";
 import { pickWeighted, buildSpinPlan, generateWheelCode, secureRandom } from "../utils/wheel.util.js";
@@ -601,7 +601,7 @@ async function normalizeWheelInput(input, existing = null) {
   const name = String(input.name ?? "").trim();
   if (!name) badRequest("Naziv točka je obavezan");
 
-  let slug = existing ? existing.slug : slugifyPrizeKey(input.slug || name);
+  const slug = existing ? existing.slug : slugifyPrizeKey(input.slug || name);
   if (!existing) {
     if (!/^[a-z0-9-]{2,60}$/.test(slug)) badRequest("Link (slug) može imati samo mala slova, brojeve i crtice (2-60 karaktera)");
     if (RESERVED_WHEEL_SLUGS.includes(slug)) badRequest(`Link „${slug}“ je rezervisan, izaberite drugi`);
@@ -609,7 +609,7 @@ async function normalizeWheelInput(input, existing = null) {
   }
 
   const validFrom = toDateOrNull(input.validFrom);
-  const validUntil = toDateOrNull(input.validUntil);
+  const validUntil = toDateOrNull(endOfDayFromDateInput(input.validUntil));
   if (validFrom === "invalid" || validUntil === "invalid") badRequest("Neispravan datum");
   if (validFrom && validUntil && validUntil < validFrom) badRequest("Kraj igre ne može biti pre početka");
 

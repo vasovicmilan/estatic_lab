@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for Coupon list queries.
  */
@@ -23,7 +25,7 @@ export function buildCouponFilter({
   const filter = {};
 
   if (search) {
-    filter.code = { $regex: search, $options: "i" };
+    filter.code = { $regex: escapeRegex(search), $options: "i" };
   }
 
   if (isActive !== null && isActive !== undefined) filter.isActive = isActive;

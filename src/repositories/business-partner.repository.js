@@ -1,3 +1,4 @@
+import { escapeRegex } from "../utils/regex.util.js";
 import BusinessPartner from "../models/business-partner.model.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 
@@ -16,7 +17,7 @@ export async function findBusinessPartnerBySlug(slug, { session } = {}) {
 
 export async function findBusinessPartners({ search = "", limit = 20, page = 1, filters = {}, sort = { createdAt: -1, _id: -1 }, session } = {}) {
   const filter = { ...filters };
-  if (search) filter.name = { $regex: search, $options: "i" };
+  if (search) filter.name = { $regex: escapeRegex(search), $options: "i" };
 
   const resolvedLimit = resolveLimit(limit);
   const skip = resolveSkip(page, resolvedLimit);

@@ -169,10 +169,10 @@ export function mapUserCart(user) {
   const lines = (user.cart || [])
     .map((line) => {
       const product = line.product;
-      if (!product || typeof product !== "object") return null;
+      if (!product || typeof product !== "object" || product.isActive === false) return null;
 
       const variation = (product.variations || []).find((v) => String(v._id) === String(line.variant));
-      if (!variation) return null;
+      if (!variation || variation.isActive === false) return null;
 
       if (product.shippingClass === "freight") hasFreightItem = true;
 

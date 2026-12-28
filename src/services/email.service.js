@@ -9,6 +9,7 @@ import { generateOrderInvoicePdf } from "../utils/invoice-pdf.util.js";
 import { generateBusinessReportPdf } from "../utils/business-report-pdf.util.js";
 import { getReportTotals, getPackageBreakdown } from "../utils/business-report-totals.util.js";
 import { infoRow, infoTable, statusTone, badge, ctaButton, linkFallback, couponBlock } from "../utils/email-content.util.js";
+import { escapeHtml } from "../utils/html.util.js";
 import { formatDate, formatDateTime, getZonedComponents } from "../utils/date.time.util.js";
 import { getCurrency } from "../config/runtime-settings.cache.js";
 import { formatMoney } from "../utils/price.util.js";
@@ -56,6 +57,7 @@ export async function renderTemplate(templateName, data) {
         currentYear: getZonedComponents(new Date()).year,
         currencySymbol: getCurrency().symbol,
         formatMoney,
+        escapeHtml,
         infoRow,
         infoTable,
         statusTone,
@@ -179,6 +181,29 @@ export async function sendAppointmentConfirmedEmail({ email, firstName }, appoin
 export async function sendAppointmentCancelledEmail({ email, firstName }, appointment) {
   const html = await renderTemplate("appointment-cancelled", { firstName, appointment });
   return emailProvider.sendEmail({ to: email, subject: `Termin otkazan - ${siteName()}`, html });
+}
+
+export async function sendAppointmentRescheduledEmail({ email, firstName }, appointment, { oldStartTime, newStartTime }) {
+  const html = await renderTemplate("appointment-rescheduled", {
+    firstName,
+    appointment,
+    oldTime: formatDateTime(oldStartTime),
+    newTime: formatDateTime(newStartTime),
+    manageUrl: buildLink("accountAppointments"),
+  });
+  return emailProvider.sendEmail({ to: email, subject: `Termin pomeren - ${siteName()}`, html });
+}
+
+// Same news for the therapist the appointment is assigned to.
+export async function sendEmployeeAppointmentRescheduledEmail({ email, firstName }, appointment, { oldStartTime, newStartTime }) {
+  const html = await renderTemplate("employee-appointment-rescheduled", {
+    firstName,
+    appointment,
+    oldTime: formatDateTime(oldStartTime),
+    newTime: formatDateTime(newStartTime),
+    manageUrl: buildLink("employeeAppointments"),
+  });
+  return emailProvider.sendEmail({ to: email, subject: `Pomeren termin u vašem rasporedu - ${siteName()}`, html });
 }
 
 // One template, reused for both the 24h and 4h reminder (see

@@ -1,7 +1,6 @@
 import * as userService from "../../../services/user.service.js";
 import userActivityLogService from "../../../services/user-activity-log.service.js";
 import * as authService from "../../../services/auth.service.js";
-import * as roleService from "../../../services/role.service.js";
 import * as employeeService from "../../../services/employee.service.js";
 import * as expertService from "../../../services/expert.service.js";
 import partnerService from "../../../services/partner.service.js";

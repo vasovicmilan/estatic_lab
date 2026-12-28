@@ -95,10 +95,12 @@ export async function createTemporaryOrder(input) {
   const session = await mongoose.startSession();
   let created;
   let accountJustCreated = false;
-  const orderItems = [];
 
   try {
     await session.withTransaction(async () => {
+      // built inside the callback: the driver runs it again after a write conflict, and an array
+      // that outlives the attempt would keep the lines of the aborted one
+      const orderItems = [];
       if (needsGuestUser) {
         const guestUser = await userService.createGuestUser(
           { firstName: contact.firstName, lastName: contact.lastName, email: contact.email, phone },

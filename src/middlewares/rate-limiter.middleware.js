@@ -213,6 +213,18 @@ export const bookingLimiter = rateLimit({
   handler: handleRateLimitExceeded("Previše pokušaja zakazivanja - pokušajte ponovo za 1 minut."),
 });
 
+// Every checkout reserves stock (until it is confirmed or cleaned up) and sends an e-mail, and it
+// needs no account - without its own limit one client could empty the shop within a minute.
+export const checkoutLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: envInt("RATE_LIMIT_CHECKOUT_MAX", 5),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: clientKey,
+  skip: skipInTest,
+  handler: handleRateLimitExceeded("Previše pokušaja naručivanja - pokušajte ponovo za 1 minut."),
+});
+
 export const availabilityLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 30,

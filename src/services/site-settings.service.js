@@ -323,7 +323,7 @@ export async function updateBusiness(input = {}) {
   const sameAs = [...new Set(rawLinks.map((u) => String(u).trim()).filter(Boolean))];
   if (sameAs.length > 10) badRequest("Najviše 10 linkova ka društvenim mrežama");
   for (const url of sameAs) {
-    let ok = false;
+    let ok;
     try {
       ok = ["http:", "https:"].includes(new URL(url).protocol);
     } catch {

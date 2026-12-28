@@ -37,7 +37,7 @@ test.describe("Package purchase - admin assigns, customer redeems a session via 
     test.slow(); // two-page flow (customer booking + admin confirm/complete), same reasoning as the other multi-actor specs
 
     const service = await seedService({ price: 4000, duration: 30 });
-    const { employee } = await seedEmployee({ service });
+    await seedEmployee({ service });
     const pkg = await seedPackage({ service, sessions: 3, totalPrice: 9000 });
 
     const customerEmail = `e2e-package-${Date.now()}@example.com`;

@@ -4,7 +4,7 @@ function escapeValue(value) {
   return String(value ?? "")
     .replace(/\\/g, "\\\\")
     .replace(/\r?\n/g, "\\n")
-    .replace(/;/g, "\;")
+    .replace(/;/g, "\\;")
     .replace(/,/g, "\\,");
 }
 

@@ -25,6 +25,7 @@ Real static files never reach the limiter, because `express.static` is mounted b
 | `GET`/`HEAD` of a video or poster under `/uputstva` (exactly those two URL shapes) | `RATE_LIMIT_MEDIA_MAX`, 600, separate counter |
 | `/api/v1/...` | `apiLimiter`, `RATE_LIMIT_API_MAX`, 120 |
 | Everything else, including non-existent paths and the rest of `/api/` | `globalLimiter`, `RATE_LIMIT_GLOBAL_MAX`, 100 |
+| Submitting an order (`POST /korpa/naplata`, `POST /api/v1/orders/checkout`) | `checkoutLimiter`, `RATE_LIMIT_CHECKOUT_MAX`, 5; every order reserves stock. The honeypot field is checked too |
 | `/admin` | `adminLimiter` on top of the general one, `RATE_LIMIT_ADMIN_MAX`, 300 |
 
 Consequence: a missing image (404) also uses the visitor's quota, so broken image links should be fixed.

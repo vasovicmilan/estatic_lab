@@ -105,15 +105,6 @@ describe("API v1 cart/checkout routes (HTTP)", () => {
       .set("Authorization", `Bearer ${token}`)
       .send({ productId: product._id.toString(), variantId: product.variations[0]._id.toString(), quantity: 1 });
 
-    // lastName is required here even though validateCheckout treats it as optional -
-    // TemporaryOrder's contactSnapshot.lastName is `required: true` in the model
-    // (see temporary-order.model.js) with no default, so an omitted lastName throws
-    // a raw Mongoose ValidationError (500) rather than a clean 400. A real web
-    // customer never hits this because the HTML form marks the field required at the
-    // UI level, independent of the backend validator - but the validator/model
-    // mismatch itself is still there and worth deciding on (relax the model to
-    // optional, or make validateCheckout actually require it) - not changed here,
-    // this test just supplies it like a real customer would.
     const res = await request(app)
       .post("/api/v1/orders/checkout")
       .set("Authorization", `Bearer ${token}`)

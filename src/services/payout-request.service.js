@@ -112,6 +112,20 @@ export async function recordPayoutByAdmin(earnerType, earnerId, amount, adminNot
   return created;
 }
 
+// A request was covered when it was made, but a commission can be reversed afterwards (returned order),
+// so what is actually earned and not yet paid is checked again before any money is promised or sent.
+// A request that is missing or already closed is left to the caller's own atomic update to report.
+async function assertStillCovered(requestId, openStatuses) {
+  const request = await payoutRepo.findPayoutRequestById(requestId);
+  if (!request || !openStatuses.includes(request.status)) return;
+
+  const earner = request[request.earnerType];
+  const { earned, paid } = await getBalance(request.earnerType, earner?._id ?? earner);
+  if (request.amount > earned - paid) {
+    conflict("Zarada više ne pokriva ovaj zahtev (provizija je u međuvremenu stornirana) - odbijte ga, pa neka se podnese novi");
+  }
+}
+
 // Below, each status transition uses a single atomic findOneAndUpdate whose
 // filter names the CURRENT status(es) it's allowed to come from, instead of
 // the previous read-check-then-write sequence (find, inspect .status in JS,
@@ -133,6 +147,7 @@ export async function recordPayoutByAdmin(earnerType, earnerId, amount, adminNot
 // it, and the other gets `null` back and must treat that as "already handled
 // by someone else", not "nothing changed, move on".
 export async function approvePayoutRequest(requestId, adminNote = "") {
+  await assertStillCovered(requestId, ["requested"]);
   const updated = await payoutRepo.updatePayoutRequestStatusAtomic(requestId, "requested", {
     status: "approved",
     approvedAt: new Date(),
@@ -151,6 +166,7 @@ export async function approvePayoutRequest(requestId, adminNote = "") {
 }
 
 export async function markPayoutRequestPaid(requestId, adminNote = "") {
+  await assertStillCovered(requestId, ["requested", "approved"]);
   const updated = await payoutRepo.updatePayoutRequestStatusAtomic(requestId, { $in: ["requested", "approved"] }, {
     status: "paid",
     paidAt: new Date(),

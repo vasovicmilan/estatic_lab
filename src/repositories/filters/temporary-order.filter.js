@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for TemporaryOrder list queries.
  */
@@ -11,9 +13,9 @@ export function buildTemporaryOrderFilter({ search = "", user = null, expired = 
 
   if (search) {
     filter.$or = [
-      { "contactSnapshot.firstName": { $regex: search, $options: "i" } },
-      { "contactSnapshot.lastName": { $regex: search, $options: "i" } },
-      { "contactSnapshot.email": { $regex: search, $options: "i" } },
+      { "contactSnapshot.firstName": { $regex: escapeRegex(search), $options: "i" } },
+      { "contactSnapshot.lastName": { $regex: escapeRegex(search), $options: "i" } },
+      { "contactSnapshot.email": { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

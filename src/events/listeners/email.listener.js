@@ -100,12 +100,12 @@ eventEmitter.on(
 // A booking with 2+ equally free employees is deliberately left unassigned (admin
 // picks later - see appointment.service.js resolveEmployeeAssignment); that employee
 // gets told by the "appointment:reassigned" handler below instead.
-async function notifyAssignedEmployee(appointment) {
+async function notifyAssignedEmployee(appointment, send = emailService.sendEmployeeNewAppointmentEmail) {
   if (!appointment.terapeutId) return;
   const employee = await employeeService.getEmployeeById(appointment.terapeutId, "admin", "detail");
   const to = employee?.korisnik?.email;
   if (!to) return;
-  await emailService.sendEmployeeNewAppointmentEmail({ email: to, firstName: employee.korisnik.imePrezime }, appointment);
+  await send({ email: to, firstName: employee.korisnik.imePrezime }, appointment);
 }
 
 eventEmitter.on(
@@ -165,6 +165,29 @@ eventEmitter.on(
       // rejected, completed, no_show - generic fallback template
       await emailService.sendAppointmentStatusUpdateEmail({ email, firstName }, appointment, appointment.status);
     }
+  })
+);
+
+// Sent whoever made the move (admin, therapist or the customer, for whom it is the confirmation).
+// The assigned therapist is told too, unless they moved it themselves (an employee can only move their own).
+// Skipped when there is no news: same time saved again, or a correction of a past date.
+eventEmitter.on(
+  "appointment:rescheduled",
+  safe("appointment:rescheduled", async ({ appointmentId, oldStartTime, newStartTime, actorRole }) => {
+    const newTime = new Date(newStartTime).getTime();
+    if (newTime === new Date(oldStartTime).getTime() || newTime <= Date.now()) return;
+    const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
+    const times = { oldStartTime, newStartTime };
+    const email = appointment.korisnik?.email;
+    const tasks = [];
+    if (email) tasks.push(emailService.sendAppointmentRescheduledEmail({ email, firstName: appointment.korisnik.ime }, appointment, times));
+    if (actorRole !== "employee") {
+      tasks.push(notifyAssignedEmployee(appointment, (to, moved) => emailService.sendEmployeeAppointmentRescheduledEmail(to, moved, times)));
+    }
+    const results = await Promise.allSettled(tasks);
+    results.forEach((r, i) => {
+      if (r.status === "rejected") logError(`[email listener] appointment:rescheduled recipient #${i} failed`, r.reason, { appointmentId });
+    });
   })
 );
 

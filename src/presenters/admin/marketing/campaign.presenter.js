@@ -116,6 +116,8 @@ export function prepareCampaignDetailsData(campaign, { recipients = null, testEm
 }
 
 export function prepareCampaignFormData(campaign = null, { sources = [], materials = [] } = {}) {
+  // a source that no longer has any contacts must stay visible: dropping it on save would send the campaign to everyone
+  const sourceOptions = [...new Set([...sources, ...(campaign?.targetSources || [])])];
   const isEdit = !!campaign;
   const values = campaign || {};
 
@@ -151,8 +153,8 @@ export function prepareCampaignFormData(campaign = null, { sources = [], materia
         type: "checkbox-group",
         width: 12,
         value: values.targetSources || [],
-        options: sources.map((source) => ({ value: source, label: source })),
-        help: sources.length
+        options: sourceOptions.map((source) => ({ value: source, label: source })),
+        help: sourceOptions.length
           ? "Oznake su iz točka sreće (npr. sajam-ns-2026). Izabrana oznaka + segment iznad = samo oni koji ispunjavaju oba uslova. Ništa izabrano = bez ovog ograničenja. Mejl dobijaju samo oni koji su i dalje prijavljeni na newsletter."
           : "Još nema kontakata iz točka sreće, pa nema oznaka za izbor.",
       },

@@ -29,9 +29,10 @@ eventEmitter.on(
 
 eventEmitter.on(
   "order:status_changed",
-  safe("order:status_changed", async ({ orderId, status }) => {
-    if (status !== "completed") return;
-    await commissionService.promoteOrderCommissionOnCompletion(orderId);
+  safe("order:status_changed", async ({ orderId, status, previousStatus }) => {
+    if (status === "completed") await commissionService.promoteOrderCommissionOnCompletion(orderId);
+    if (status === "returned" || status === "refunded") await commissionService.reverseOrderCommissionOnReturn(orderId, status);
+    if (status === "pending" && previousStatus === "cancelled") await commissionService.restoreOrderCommissionOnReopen(orderId);
   })
 );
 

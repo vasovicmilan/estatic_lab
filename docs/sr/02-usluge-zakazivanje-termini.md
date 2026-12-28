@@ -33,6 +33,8 @@ Minimalna najava je računanje sa trenutkom (instant), pa ne zavisi od vremenske
 
 Kada klijent ne zahteva konkretnog zaposlenog, sistem proverava ko je za tu uslugu zaista slobodan u trenutku zakazivanja i dodeljuje termin samo ako je to tačno jedna osoba — proveravano u tačnom trenutku kreiranja termina, tako da dva klijenta koja zakazuju isti termin u isto vreme ne mogu oba uspeti i završiti sa duplim zakazivanjem. Ako je dostupno više od jednog zaposlenog, termin se namerno ostavlja nedodeljen umesto da se nasumično bira, tako da tu odluku donosi administrator.
 
+Nedodeljen termin i dalje **zauzima mesto**: novi termin (i pomeranje ili ponovno otvaranje postojećeg) prihvata se samo ako posle njega ostaje dovoljno terapeuta za sve termine koji čekaju dodelu. Računa se ko koju uslugu radi, ko je u smeni i ko je već zauzet, pa tri klijenta ne mogu da zakažu isti termin kod dva terapeuta. Pun termin se više ne nudi u kalendaru. Dodela terapeuta od strane administratora nije ograničena ovim pravilom.
+
 ## Šta zakazivanje košta
 
 Zakazani termin se naplaćuje na jedan od dva načina, i uvek samo jedan od njih za bilo koji termin:
@@ -109,6 +111,12 @@ Ovaj tok koristi potpuno istu mehaniku kao i javno zakazivanje (transakciona pro
 - **Status se postavlja odmah** (ako termin ima terapeuta): budući termin postaje „potvrđen“, a termin koji je već završen (kraj u prošlosti) „završen“ — sa uobičajenim posledicama „završenog“ termina (provizija zaposlenom, potrošena seansa iz paketa). Termin čiji je terapeut ostao nedodeljen ostaje „na čekanju“ kao i ranije.
 - **Obaveštenja**: umesto niza mejlova (primljen → potvrđen …) stiže po jedan. Klijent dobija mejl „potvrđen“ (opcija „Obavesti klijenta mejlom“ u formi; za prošle termine se automatski isključuje, jer poruka o tretmanu od pre dve nedelje samo zbunjuje); terapeut dobija obaveštenje o novom terminu, osim kad termin unosi sam za sebe ili je termin već prošao; administrator ne dobija ništa, jer je termin sam uneo. Telegram se za ovakve termine ne šalje. Budući termin sa dodeljenim terapeutom **upisuje se u njegov Google kalendar**; prošli (naknadno uneti) se ne upisuju.
 - Polje za datum i vreme se uvek tumači kao lokalno (Beograd) zidno vreme koje je admin uneo/izabrao, bez obzira na to u kojoj vremenskoj zoni radi sam server — isto pravilo koje važi za zakazivanje objave na blogu (`zonedInputToUtcDate`, pogledajte `src/utils/date.time.util.js`).
+
+## Obaveštenje o pomeranju termina
+
+Kada se termin pomeri, klijent dobija mejl sa novim i prethodnim vremenom, bez obzira da li ga je pomerio administrator, terapeut ili sam klijent. Mejl se ne šalje ako vreme nije promenjeno ili ako je novo vreme u prošlosti (naknadna ispravka evidencije). Dodeljeni terapeut takođe dobija mejl, osim kada je termin pomerio sam.
+
+Podsetnici se posle pomeranja šalju ponovo, za novo vreme, i kada su za staro već bili poslati. Klijentov podsetnik čiji je trenutak za novo vreme već prošao (npr. termin pomeren na danas) ne ponavlja se, jer je klijent upravo dobio mejl o pomeranju. Dnevni pregled terapeuta ponovo uključuje termin ako je pomeren na drugi dan.
 
 ## Podsetnici pre termina
 

@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for Product list queries.
  */
@@ -25,9 +27,9 @@ export function buildProductFilter({
 
   if (search) {
     filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { sku: { $regex: search, $options: "i" } },
-      { shortDescription: { $regex: search, $options: "i" } },
+      { name: { $regex: escapeRegex(search), $options: "i" } },
+      { sku: { $regex: escapeRegex(search), $options: "i" } },
+      { shortDescription: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

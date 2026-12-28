@@ -48,7 +48,6 @@ export default function () {
   }
 
   const headers = { "X-Forwarded-For": fakeIp(__VU) };
-  const jar = http.cookieJar();
 
   // 1) Korak 1 - stranica usluge, uzmi prvu varijantu
   let res = http.get(`${BASE_URL}/zakazivanje/${SERVICE_SLUG}`, { headers });

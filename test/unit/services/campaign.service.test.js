@@ -70,12 +70,14 @@ describe("campaign.service", () => {
   describe("sendCampaignNow", () => {
     it("refuses to re-send an already-sent campaign", async (t) => {
       t.mock.method(campaignRepo, "findCampaignDocById", async () => buildCampaign({ status: "sent" }));
+      t.mock.method(campaignRepo, "claimCampaignForSendingNow", async () => buildCampaign({ status: "sent" }));
       await assert.rejects(() => campaignService.sendCampaignNow(id().toString()), (err) => err.statusCode === 400);
     });
 
     it("targets every active subscriber when targetInterests is empty", async (t) => {
       const campaign = buildCampaign({ status: "draft", targetInterests: [] });
       t.mock.method(campaignRepo, "findCampaignDocById", async () => campaign);
+      t.mock.method(campaignRepo, "claimCampaignForSendingNow", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignById", async () => campaign);
 
       const allActiveMock = t.mock.method(newsLetterRepo, "findAllActiveSubscribers", async () => [buildSubscriber()]);
@@ -93,6 +95,7 @@ describe("campaign.service", () => {
     it("targets only subscribers in the given segments when targetInterests is set", async (t) => {
       const campaign = buildCampaign({ status: "draft", targetInterests: ["products"] });
       t.mock.method(campaignRepo, "findCampaignDocById", async () => campaign);
+      t.mock.method(campaignRepo, "claimCampaignForSendingNow", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignById", async () => campaign);
 
       const byInterestMock = t.mock.method(newsLetterRepo, "findActiveSubscribersByInterests", async (interests) => {
@@ -110,6 +113,7 @@ describe("campaign.service", () => {
       const campaign = buildCampaign({ status: "scheduled", targetInterests: [] });
       const saveMock = t.mock.method(campaign, "save", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignDocById", async () => campaign);
+      t.mock.method(campaignRepo, "claimCampaignForSendingNow", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignById", async () => campaign);
       t.mock.method(newsLetterRepo, "findAllActiveSubscribers", async () => [buildSubscriber({ email: "a@x.com" }), buildSubscriber({ email: "b@x.com" })]);
       t.mock.method(emailService, "sendNewsletterCampaign", async () => [
@@ -130,6 +134,7 @@ describe("campaign.service", () => {
       const campaign = buildCampaign({ status: "draft", targetInterests: ["partnership"] });
       t.mock.method(campaign, "save", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignDocById", async () => campaign);
+      t.mock.method(campaignRepo, "claimCampaignForSendingNow", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignById", async () => campaign);
       t.mock.method(newsLetterRepo, "findActiveSubscribersByInterests", async () => []);
       const sendMock = t.mock.method(emailService, "sendNewsletterCampaign", async () => {
@@ -215,6 +220,7 @@ describe("campaign.service", () => {
   describe("audience narrowed by wheel campaign tag / unused coupon", () => {
     const setup = (t, campaign, subscribers, leadEmails) => {
       t.mock.method(campaignRepo, "findCampaignDocById", async () => campaign);
+      t.mock.method(campaignRepo, "claimCampaignForSendingNow", async () => campaign);
       t.mock.method(campaignRepo, "findCampaignById", async () => campaign);
       t.mock.method(newsLetterRepo, "findAllActiveSubscribers", async () => subscribers);
       t.mock.method(newsLetterRepo, "findActiveSubscribersByInterests", async () => subscribers);

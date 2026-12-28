@@ -294,7 +294,13 @@ export async function editPostSeoForm(req, res, next) {
     return res.render("admin/post/seo", {
       pageTitle: `SEO - ${post.naslov}`,
       pageDescription: post.naslov,
-      data: { ...formData, errors: {}, csrfToken: res.locals.csrfToken },
+      data: {
+        ...formData,
+        backUrl: formData.cancelUrl,
+        formData: { seo: { title: post.seo?.naslov, description: post.seo?.opis, keywords: post.seo?.kljucneReci } },
+        errors: {},
+        csrfToken: res.locals.csrfToken,
+      },
     });
   } catch (error) {
     logError("[editPostSeoForm] Greška pri učitavanju SEO forme", error, { postId: req.params.postId, userId: req.session?.user?.id });
@@ -305,6 +311,12 @@ export async function editPostSeoForm(req, res, next) {
 export async function updatePostSeo(req, res, next) {
   try {
     const { postId } = req.params;
+
+    if (req.validationErrors) {
+      logWarn(`[updatePostSeo] Validacione greške za postId=${postId}`, { validationErrors: req.validationErrors, userId: req.session?.user?.id });
+      return flashAndRedirect(req, res, "error", Object.values(req.validationErrors).join(", "), `/admin/blog/${postId}/seo`);
+    }
+
     const seo = {
       title: req.body.seoTitle || "",
       description: req.body.seoDescription || "",

@@ -1,3 +1,4 @@
+import { endOfDayFromDateInput, zonedInputToUtcDate } from "../../../utils/date.time.util.js";
 import * as postService from "../../../services/post.service.js";
 import couponService from "../../../services/coupon.service.js";
 import * as newsletterService from "../../../services/news-letter.service.js";
@@ -47,6 +48,7 @@ function buildPostPayload(req, existing = {}) {
   data.categories = toIdArray(req.body.categories);
   data.tags = toIdArray(req.body.tags);
   data.author = req.body.author || existing.author || req.user.id;
+  if (req.body.scheduledFor) data.scheduledFor = zonedInputToUtcDate(req.body.scheduledFor);
   return data;
 }
 
@@ -139,7 +141,7 @@ export async function updatePostStatus(req, res, next) {
   try {
     const { postId } = req.params;
     const existing = await postService.getPostForEdit(postId).catch(() => null);
-    const scheduledFor = req.body.scheduledFor ? new Date(req.body.scheduledFor) : null;
+    const scheduledFor = req.body.scheduledFor ? zonedInputToUtcDate(req.body.scheduledFor) : null;
     const updated = await postService.updatePostStatus(postId, req.body.status, { scheduledFor });
     logInfo(`[api/admin/updatePostStatus] Status posta #${postId} promenjen na "${req.body.status}"`, { postId, adminId: req.user.id });
     await auditLogService.recordAuditLog({
@@ -210,7 +212,7 @@ function buildCouponPayload(req) {
   data.minValue = req.body.minValue ? Number(req.body.minValue) : 0;
   data.maxUses = req.body.maxUses && Number(req.body.maxUses) > 0 ? Number(req.body.maxUses) : null;
   data.maxUsesPerUser = req.body.maxUsesPerUser && Number(req.body.maxUsesPerUser) > 0 ? Number(req.body.maxUsesPerUser) : null;
-  data.validUntil = req.body.validUntil || null;
+  data.validUntil = endOfDayFromDateInput(req.body.validUntil);
   data.isActive = req.body.isActive !== undefined ? Boolean(req.body.isActive) : true;
 
   const productDiscountEnabled = Boolean(req.body.productDiscountEnabled);
@@ -709,7 +711,7 @@ function buildCampaignPayload(req) {
     content: Array.isArray(req.body.content) ? req.body.content : [],
     targetInterests: toIdArray(req.body.targetInterests),
     status: forcedDraft ? "draft" : req.body.status || "draft",
-    scheduledFor: !forcedDraft && req.body.scheduledFor ? new Date(req.body.scheduledFor) : null,
+    scheduledFor: !forcedDraft && req.body.scheduledFor ? zonedInputToUtcDate(req.body.scheduledFor) : null,
   };
 }
 

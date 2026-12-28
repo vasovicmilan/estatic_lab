@@ -9,7 +9,7 @@
     </p>
     ${infoTable(
       stavke.map(function(item) {
-        return infoRow(`${item.naziv}${item.varijanta ? ' (' + item.varijanta + ')' : ''}`, `&times; ${item.kolicina} - ${formatMoney(item.ukupno)}`);
+        return infoRow(`${item.naziv}${item.varijanta ? ' (' + item.varijanta + ')' : ''}`, `× ${item.kolicina} - ${formatMoney(item.ukupno)}`);
       }).join("")
     )}
     ${ctaButton(cartUrl, "Pogledaj korpu")}

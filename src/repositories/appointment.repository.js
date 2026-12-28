@@ -28,11 +28,12 @@ function applyPopulate(query, populateFields = []) {
  * a competing transaction fail with a retryable WriteConflict instead of silently succeeding
  * on a stale snapshot. Keys are sorted so two transactions never lock in opposite order.
  */
-export async function lockSchedules({ employeeIds = [], resourceIds = [] } = {}, { session } = {}) {
+export async function lockSchedules({ employeeIds = [], resourceIds = [], days = [] } = {}, { session } = {}) {
   if (!session) return; // outside a transaction a lock would protect nothing
   const keys = [
     ...employeeIds.filter(Boolean).map((id) => `employee:${id}`),
     ...resourceIds.filter(Boolean).map((id) => `resource:${id}`),
+    ...days.filter(Boolean).map((day) => `day:${day}`),
   ];
   for (const key of [...new Set(keys)].sort()) {
     await SchedulingLock.updateOne({ _id: key }, { $inc: { version: 1 } }, { upsert: true, session });
@@ -107,6 +108,23 @@ export async function findBusyIntervals(employeeId, rangeStart, rangeEnd, { sess
     .select("startTime endTime")
     .session(session || null)
     .lean();
+}
+
+/**
+ * Active appointments nobody has been assigned to yet, overlapping [rangeStart, rangeEnd). They are on
+ * no therapist's calendar, so the per-employee queries above never see them - see
+ * availability.service.js's loadCapacityCheck for how they still hold a seat.
+ */
+export async function findUnassignedAppointments(rangeStart, rangeEnd, { excludeId = null, session } = {}) {
+  const filter = {
+    employee: null,
+    assignedTo: null,
+    status: { $in: BLOCKING_STATUSES },
+    startTime: { $lt: rangeEnd },
+    endTime: { $gt: rangeStart },
+  };
+  if (excludeId) filter._id = { $ne: excludeId };
+  return Appointment.find(filter).select("service startTime endTime").session(session || null).lean();
 }
 
 /**
@@ -295,6 +313,7 @@ export default {
   findAppointmentById,
   findAppointments,
   findBusyIntervals,
+  findUnassignedAppointments,
   findResourceBusyIntervals,
   findOverlappingAppointments,
   countOverlappingResourceAppointments,

@@ -1,0 +1,19 @@
+<%- include("_layout", {
+  title: "Termin pomeren",
+  eyebrow: "Termin",
+  heading: `Termin je pomeren${typeof firstName !== 'undefined' && firstName ? ', ' + firstName : ''}`,
+  preheader: `Novo vreme vašeg termina: ${newTime}`,
+  body: `
+    <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">Vaš termin ima novo vreme.${appointment.statusRaw === "pending" ? " Termin još čeka potvrdu salona." : ""}</p>
+    ${infoTable(
+      infoRow("Usluga", appointment.usluga?.naziv || "-") +
+      infoRow("Novo vreme", newTime) +
+      infoRow("Prethodno vreme", oldTime) +
+      infoRow("Terapeut", appointment.terapeut || "Biće dodeljen")
+    )}
+    ${ctaButton(manageUrl, "Pregledaj termin")}
+    <p style="font-size:13px; color:#9b9490; line-height:1.6; margin:20px 0 0;">
+      Novo vreme vam ne odgovara? Pišite nam na <a href="mailto:${SUPPORT_EMAIL}" style="color:#7a5c3e;">${SUPPORT_EMAIL}</a>.
+    </p>
+  `
+}) %>

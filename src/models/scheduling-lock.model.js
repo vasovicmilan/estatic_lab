@@ -12,10 +12,13 @@ import { Schema, model } from "mongoose";
  * (employee, startTime) index only catches an identical start time (write skew). When both
  * transactions also $inc the same lock document, the second one gets a WriteConflict,
  * the driver retries it (withTransaction), and on the retry it sees the first booking.
+ *
+ * The "day" lock covers unassigned appointments: they belong to no employee, so two of them would
+ * otherwise share no lock at all and could both take the last free seat of a term.
  */
 const SchedulingLockSchema = new Schema(
   {
-    _id: { type: String }, // "employee:<id>" | "resource:<id>"
+    _id: { type: String }, // "employee:<id>" | "resource:<id>" | "day:<YYYY-MM-DD>"
     version: { type: Number, default: 0 },
   },
   { versionKey: false }

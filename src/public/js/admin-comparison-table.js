@@ -73,7 +73,7 @@
   }
 
   function init(container) {
-    let initialValue = [];
+    let initialValue;
     try {
       initialValue = JSON.parse(container.dataset.comparisonValue || "[]");
     } catch {

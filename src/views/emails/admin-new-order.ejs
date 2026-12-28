@@ -9,7 +9,7 @@
       infoRow("Email", order.korisnik?.email || "-") +
       infoRow("Telefon", order.korisnik?.telefon || "-") +
       order.stavke.map(function(item) {
-        return infoRow(`${item.naziv} (${item.varijanta})`, `&times; ${item.kolicina}`);
+        return infoRow(`${item.naziv} (${item.varijanta})`, `× ${item.kolicina}`);
       }).join("") +
       infoRow("Ukupno", order.ukupnaCena) +
       infoRow("Status", badge(order.status, statusTone(order.status)))

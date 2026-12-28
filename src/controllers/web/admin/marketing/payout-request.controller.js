@@ -78,7 +78,7 @@ export async function payoutRequestDetails(req, res, next) {
 export async function approvePayoutRequest(req, res, next) {
   try {
     const { requestId } = req.params;
-    const updated = await payoutRequestService.approvePayoutRequest(requestId, req.body.reason || "");
+    await payoutRequestService.approvePayoutRequest(requestId, req.body.reason || "");
     logInfo(`[approvePayoutRequest] Zahtev #${requestId} odobren`, { requestId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -109,7 +109,7 @@ export async function approvePayoutRequest(req, res, next) {
 export async function markPayoutRequestPaid(req, res, next) {
   try {
     const { requestId } = req.params;
-    const updated = await payoutRequestService.markPayoutRequestPaid(requestId, req.body.reason || "");
+    await payoutRequestService.markPayoutRequestPaid(requestId, req.body.reason || "");
     logInfo(`[markPayoutRequestPaid] Zahtev #${requestId} označen kao isplaćen`, { requestId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -140,7 +140,7 @@ export async function markPayoutRequestPaid(req, res, next) {
 export async function rejectPayoutRequest(req, res, next) {
   try {
     const { requestId } = req.params;
-    const updated = await payoutRequestService.rejectPayoutRequest(requestId, req.body.reason || "");
+    await payoutRequestService.rejectPayoutRequest(requestId, req.body.reason || "");
     logInfo(`[rejectPayoutRequest] Zahtev #${requestId} odbijen`, { requestId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,

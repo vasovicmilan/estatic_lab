@@ -43,7 +43,7 @@ test.describe("Booking - appointment scheduling and services-side commission", (
 
     const { partner } = await seedPartner({ commissionRateServices: 12, commissionRateProducts: 99 });
     const service = await seedService({ price: 4000, duration: 30 });
-    const { employee } = await seedEmployee({ service, commissionRate: 25 });
+    await seedEmployee({ service, commissionRate: 25 });
     const coupon = await seedCoupon({ discountType: "fixed", discountValue: 500, partner });
 
     const customerEmail = `e2e-booking-${Date.now()}@example.com`;

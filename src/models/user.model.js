@@ -27,10 +27,11 @@ const UserSchema = new Schema(
       trim: true,
     },
 
+    // Optional here because it is optional in the guest checkout/booking forms, which create the
+    // account; registration itself still requires it (auth.validator.js, user.service.js).
     lastName: {
       type: String,
-      required: true,
-      minlength: 2,
+      default: "",
       trim: true,
     },
 

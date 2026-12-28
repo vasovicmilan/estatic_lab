@@ -1,4 +1,4 @@
-import { describe, it, beforeEach } from "node:test";
+import { describe, it, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import eventEmitter from "../../../src/events/event.emitter.js";
@@ -23,6 +23,9 @@ import {
   buildServicePackageVariant,
   id,
 } from "../../helpers/factories.js";
+
+// No appointment is waiting for a therapist unless a test says so (the query needs a database).
+mock.method(appointmentRepo, "findUnassignedAppointments", async () => []);
 
 // Pinned to a safe mid-day hour, not just "now + 24h" - a raw offset preserves
 // whatever time-of-day the suite happens to run at, and if that's late evening,
@@ -296,6 +299,8 @@ describe("appointment.service", () => {
     }
 
     it("interprets a naive datetime-local newStartTime as Belgrade wall-clock time, not the server's own local time", async (t) => {
+      // no therapist assigned yet: somebody must be free at the new time
+      t.mock.method(availabilityService, "findAvailableEmployees", async () => [buildEmployee()]);
       const appointment = farFutureAppointment();
       t.mock.method(appointmentRepo, "findAppointmentById", async () => appointment);
       let updatePayload;
@@ -315,6 +320,8 @@ describe("appointment.service", () => {
     });
 
     it("lets admin reschedule to right now, bypassing the minimum-lead-time floor other actors are held to", async (t) => {
+      // no therapist assigned yet: somebody must be free at the new time
+      t.mock.method(availabilityService, "findAvailableEmployees", async () => [buildEmployee()]);
       const appointment = farFutureAppointment();
       t.mock.method(appointmentRepo, "findAppointmentById", async () => appointment);
       t.mock.method(appointmentRepo, "updateAppointmentById", async (appId, patch) => ({ ...appointment, ...patch }));
@@ -538,6 +545,8 @@ describe("closed-date enforcement (explicit-employeeId booking + reschedule)", (
   });
 
   it("still reschedules normally onto a non-closed date (regression)", async (t) => {
+    // no therapist assigned yet: somebody must be free at the new time
+    t.mock.method(availabilityService, "findAvailableEmployees", async () => [buildEmployee()]);
     restoreNoClosedDates(t);
     const newStart = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     newStart.setHours(10, 0, 0, 0);

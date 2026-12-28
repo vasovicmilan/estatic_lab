@@ -1,3 +1,4 @@
+// @ts-check
 // "YYYY-MM-DD" in the server's LOCAL timezone - deliberately NOT date.toISOString(),
 // which converts to UTC first and silently shifts the date whenever the server isn't
 // running in UTC. pino-roll's rotated log filenames are stamped using local time (see
@@ -28,6 +29,10 @@ export const APP_TIMEZONE = process.env.CRON_TIMEZONE || "Europe/Belgrade";
 // appointment showed as "13:00" throughout the admin panel and user account
 // pages. Now uses the same Intl.DateTimeFormat approach as
 // utcDateToZonedInputValue, so every display of a date agrees with reality.
+/**
+ * @param {Date | string | number | null | undefined} date
+ * @returns {string | null}
+ */
 export function formatDateTime(date) {
   if (!date) return null;
 
@@ -46,7 +51,7 @@ export function formatDateTime(date) {
   const parts = dtf.formatToParts(d).reduce((acc, p) => {
     acc[p.type] = p.value;
     return acc;
-  }, {});
+  }, /** @type {Record<string, string>} */ ({}));
 
   return `${parts.day}.${parts.month}.${parts.year}. ${parts.hour}:${parts.minute}`;
 }
@@ -55,6 +60,10 @@ export function formatDateTime(date) {
 // date-only case (e.g. a birthday, an order date shown without a time). Fixed
 // the same way - Intl.DateTimeFormat pinned to APP_TIMEZONE rather than
 // d.getDate()/getMonth()/getFullYear(), which read server-local components.
+/**
+ * @param {Date | string | number | null | undefined} date
+ * @returns {string | null}
+ */
 export function formatDate(date) {
   if (!date) return null;
 
@@ -70,7 +79,7 @@ export function formatDate(date) {
   const parts = dtf.formatToParts(d).reduce((acc, p) => {
     acc[p.type] = p.value;
     return acc;
-  }, {});
+  }, /** @type {Record<string, string>} */ ({}));
 
   return `${parts.day}.${parts.month}.${parts.year}.`;
 }
@@ -80,6 +89,11 @@ export function formatDate(date) {
 // widget's slot buttons). Same Intl.DateTimeFormat approach, same reasoning:
 // never format a stored UTC instant using anything that reads the SERVER
 // PROCESS's own timezone.
+/**
+ * @param {Date | string | number | null | undefined} date
+ * @param {string} [timeZone]
+ * @returns {string | null}
+ */
 export function formatTime(date, timeZone = APP_TIMEZONE) {
   if (!date) return null;
 
@@ -128,6 +142,16 @@ export function isValidDate(date) {
 // factored out here so every caller shares one correct implementation instead
 // of each reimplementing (and potentially getting wrong) the same DST-aware
 // two-step correction.
+/**
+ * @param {number} year
+ * @param {number} month 1-12
+ * @param {number} day
+ * @param {number} hour
+ * @param {number} minute
+ * @param {number} [second]
+ * @param {string} [timeZone]
+ * @returns {Date}
+ */
 export function zonedComponentsToUtcDate(year, month, day, hour, minute, second = 0, timeZone = APP_TIMEZONE) {
   const asUTC = Date.UTC(year, month - 1, day, hour, minute, second);
   const dtf = new Intl.DateTimeFormat("en-US", {
@@ -143,7 +167,7 @@ export function zonedComponentsToUtcDate(year, month, day, hour, minute, second 
   const parts = dtf.formatToParts(new Date(asUTC)).reduce((acc, p) => {
     acc[p.type] = p.value;
     return acc;
-  }, {});
+  }, /** @type {Record<string, string>} */ ({}));
   const asIfUtcWereZoned = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
   const offset = asIfUtcWereZoned - asUTC;
   return new Date(asUTC - offset);
@@ -172,7 +196,7 @@ export function getZonedComponents(date, timeZone = APP_TIMEZONE) {
   const parts = dtf.formatToParts(d).reduce((acc, p) => {
     acc[p.type] = p.value;
     return acc;
-  }, {});
+  }, /** @type {Record<string, string>} */ ({}));
   return {
     year: +parts.year,
     month: +parts.month,
@@ -196,9 +220,21 @@ export function getZonedComponents(date, timeZone = APP_TIMEZONE) {
 // real publish instant 1-2h later (CET/CEST) than the admin intended - which
 // is how a scheduled blog post can sail past the time shown on screen without
 // the publish-scheduled-posts cron ever picking it up as due.
+/**
+ * @param {string | null | undefined} input
+ * @param {string} [timeZone]
+ * @returns {Date | null}
+ */
 export function zonedInputToUtcDate(input, timeZone = APP_TIMEZONE) {
   if (!input) return null;
-  const match = String(input).trim().match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+  const text = String(input).trim();
+  // An ISO string that carries its own zone ("...Z", "+02:00") already names an exact moment - the API
+  // hands out slots in that form, and reading one as a Belgrade wall clock moved the booking by 1-2h.
+  if (/T.*(Z|[+-]\d{2}:?\d{2})$/i.test(text)) {
+    const exact = new Date(text);
+    return Number.isNaN(exact.getTime()) ? null : exact;
+  }
+  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
   if (!match) return null;
   const [, year, month, day, hour, minute, second = "00"] = match;
   return zonedComponentsToUtcDate(+year, +month, +day, +hour, +minute, +second, timeZone);
@@ -263,6 +299,11 @@ export function nextDayStartInZone(date, timeZone = APP_TIMEZONE) {
 // (always UTC), this is what an <input type="date"> should show as "today": at 00:54
 // Belgrade (CEST) the UTC date is still YESTERDAY, which made the booking page offer
 // yesterday and then reject every slot as "in the past".
+/**
+ * @param {Date | string | number} [date]
+ * @param {string} [timeZone]
+ * @returns {string}
+ */
 export function getZonedDateKey(date = new Date(), timeZone = APP_TIMEZONE) {
   const { year, month, day } = getZonedComponents(date, timeZone);
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -280,8 +321,29 @@ export function resolveBookingDate(input, timeZone = APP_TIMEZONE) {
   return new Date(input);
 }
 
+/**
+ * A "valid until" value from a form. A bare date ("2026-12-31") means that whole day in the
+ * business timezone; stored as plain midnight it would run out as that day begins.
+ * Anything that names a time is kept as it is.
+ */
+export function endOfDayFromDateInput(input, timeZone = APP_TIMEZONE) {
+  if (!input) return null;
+  const match = typeof input === "string" && input.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return input;
+  const noon = zonedComponentsToUtcDate(+match[1], +match[2], +match[3], 12, 0, 0, timeZone);
+  return new Date(nextDayStartInZone(noon, timeZone).getTime() - 1);
+}
+
+/** The value an <input type="date"> needs for a stored date; "" when there is none. */
+export function toDateInputValue(date, timeZone = APP_TIMEZONE) {
+  const parsed = date ? new Date(date) : null;
+  return parsed && !Number.isNaN(parsed.getTime()) ? getZonedDateKey(parsed, timeZone) : "";
+}
+
 export default {
   getZonedDateKey,
+  endOfDayFromDateInput,
+  toDateInputValue,
   resolveBookingDate,
   formatDateTime,
   formatDate,

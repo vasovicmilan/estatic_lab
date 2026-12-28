@@ -56,7 +56,7 @@ describe("commission-entry.repository", () => {
     });
   });
 
-  describe("findPendingOrderCommissions - the grace-period cron's scan", () => {
+  describe("findOrderCommissionsToResolve - the grace-period cron's scan", () => {
     it("only returns order-sourced, pending entries - not appointment/package_purchase sourced, not earned/reversed", async () => {
       const orderId = new mongoose.Types.ObjectId();
       const matching = await commissionRepo.createCommissionEntry(
@@ -69,7 +69,7 @@ describe("commission-entry.repository", () => {
         validEntry({ earnerType: "partner", partner: new mongoose.Types.ObjectId(), sourceType: "order", order: new mongoose.Types.ObjectId(), appointment: null, status: "earned" })
       );
 
-      const pending = await commissionRepo.findPendingOrderCommissions();
+      const pending = await commissionRepo.findOrderCommissionsToResolve();
 
       // .populate("order") correctly resolves to null here since no real Order
       // document exists for this raw ObjectId - identity is checked via the
@@ -79,26 +79,35 @@ describe("commission-entry.repository", () => {
     });
   });
 
-  describe("findPendingCommissionByOrder", () => {
+  describe("findUnearnedCommissionByOrder", () => {
     it("finds the pending entry for one specific order", async () => {
       const orderId = new mongoose.Types.ObjectId();
       await commissionRepo.createCommissionEntry(
         validEntry({ earnerType: "partner", partner: new mongoose.Types.ObjectId(), sourceType: "order", order: orderId, appointment: null, status: "pending" })
       );
 
-      const found = await commissionRepo.findPendingCommissionByOrder(orderId);
+      const found = await commissionRepo.findUnearnedCommissionByOrder(orderId);
 
       assert.ok(found);
       assert.equal(String(found.order), String(orderId));
     });
 
-    it("returns null once that order's entry is no longer pending", async () => {
+    it("finds an entry reversed by the nightly sweep", async () => {
+      const orderId = new mongoose.Types.ObjectId();
+      await commissionRepo.createCommissionEntry(
+        validEntry({ earnerType: "partner", partner: new mongoose.Types.ObjectId(), sourceType: "order", order: orderId, appointment: null, status: "reversed" })
+      );
+
+      assert.equal((await commissionRepo.findUnearnedCommissionByOrder(orderId)).status, "reversed");
+    });
+
+    it("returns null once that order's entry is earned", async () => {
       const orderId = new mongoose.Types.ObjectId();
       await commissionRepo.createCommissionEntry(
         validEntry({ earnerType: "partner", partner: new mongoose.Types.ObjectId(), sourceType: "order", order: orderId, appointment: null, status: "earned" })
       );
 
-      const found = await commissionRepo.findPendingCommissionByOrder(orderId);
+      const found = await commissionRepo.findUnearnedCommissionByOrder(orderId);
 
       assert.equal(found, null);
     });

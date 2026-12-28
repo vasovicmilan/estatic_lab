@@ -47,7 +47,7 @@ function buildProductOffers(product, canonical) {
   }));
 }
 
-function buildProductJsonLd(product, canonical, imageUrl, siteName) {
+function buildProductJsonLd(product, canonical, imageUrl) {
   // "Cena na upit": cena u varijanti je samo interna (placeholder), pa se ne sme objaviti
   const offers = product.naUpit ? undefined : buildProductOffers(product, canonical);
   const aggregateRating = buildAggregateRatingJsonLd(product.ratingSummary);
@@ -84,7 +84,7 @@ export async function buildProductSeo(product, req, siteConfig = {}) {
     { name: product.naziv, url: canonical },
   ]);
   const faqPage = buildFaqPageJsonLd(product.faq);
-  const jsonLd = [buildProductJsonLd(product, canonical, imageUrl, siteName), faqPage, breadcrumb].filter(Boolean);
+  const jsonLd = [buildProductJsonLd(product, canonical, imageUrl), faqPage, breadcrumb].filter(Boolean);
 
   return {
     title,

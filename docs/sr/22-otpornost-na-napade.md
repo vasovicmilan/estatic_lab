@@ -25,6 +25,7 @@ Pravi statički fajlovi ne stižu do limitera, jer je `express.static` montiran 
 | `GET`/`HEAD` video i poster iz `/uputstva` (tačno ta dva oblika adrese) | `RATE_LIMIT_MEDIA_MAX`, 600, zaseban brojač |
 | `/api/v1/...` | `apiLimiter`, `RATE_LIMIT_API_MAX`, 120 |
 | Sve ostalo, uključujući nepostojeće putanje i ostatak `/api/` | `globalLimiter`, `RATE_LIMIT_GLOBAL_MAX`, 100 |
+| Slanje porudžbine (`POST /korpa/naplata`, `POST /api/v1/orders/checkout`) | `checkoutLimiter`, `RATE_LIMIT_CHECKOUT_MAX`, 5; svaka porudžbina rezerviše zalihe. Proverava se i skriveno polje protiv botova |
 | `/admin` | pored opšteg i `adminLimiter`, `RATE_LIMIT_ADMIN_MAX`, 300 |
 
 Posledica: i slika koja nedostaje (404) troši kvotu posetioca, pa polomljene linkove ka slikama treba popraviti.

@@ -17,7 +17,7 @@ const TemporaryOrderSchema = new Schema(
 
     contactSnapshot: {
       firstName: { type: String, required: true, trim: true },
-      lastName: { type: String, required: true, trim: true },
+      lastName: { type: String, default: "", trim: true },
       email: { type: String, required: true, lowercase: true, trim: true },
     },
 

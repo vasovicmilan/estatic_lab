@@ -1,3 +1,5 @@
+import { escapeRegex } from "../../utils/regex.util.js";
+
 /**
  * Builds the Mongo filter object for (combo) Package list queries.
  */
@@ -6,8 +8,8 @@ export function buildPackageFilter({ search = "", category = null, tag = null, s
 
   if (search) {
     filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { shortDescription: { $regex: search, $options: "i" } },
+      { name: { $regex: escapeRegex(search), $options: "i" } },
+      { shortDescription: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 

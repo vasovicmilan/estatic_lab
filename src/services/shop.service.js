@@ -133,8 +133,10 @@ export async function checkout({ isLoggedIn = false, userId = null, guestCart = 
     if (!cart.stavke.length) badRequest("Korpa je prazna");
     items = cart.stavke.map((s) => ({ productId: s.productId, variantId: s.variantId, quantity: s.kolicina }));
   } else {
-    if (!guestCart.length) badRequest("Korpa je prazna");
-    items = guestCart.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity }));
+    // only the lines the cart page shows: one product switched off meanwhile must not block the rest
+    const cart = await resolveGuestCart(guestCart);
+    if (!cart.stavke.length) badRequest("Korpa je prazna");
+    items = cart.stavke.map((s) => ({ productId: s.productId, variantId: s.variantId, quantity: s.kolicina }));
   }
 
   const result = await tempOrderService.createTemporaryOrder({

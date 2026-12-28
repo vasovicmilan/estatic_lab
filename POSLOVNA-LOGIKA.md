@@ -158,7 +158,7 @@ Google prijava šalje poseban "dobrodošli" email sa istim kuponom. Email se ša
 | Vrsta kupovine | Kad provizija postaje isplativa | Zašto |
 |---|---|---|
 | Zakazan termin | Čim je termin završen | Kad je usluga pružena, ništa je više ne može poništiti |
-| Porudžbina iz prodavnice | Rezervisana 2 nedelje (standardni rok vraćanja), potom automatski isplativa, ili odmah ako porudžbina pre toga dostigne finalni status | Vraćanje ili otkazivanje u tom periodu poništava proviziju |
+| Porudžbina iz prodavnice | Odmah kada porudžbina dobije status „Završeno“, ili automatski 2 nedelje (rok vraćanja) posle dostave ako je i dalje „Dostavljeno“; u ostalim statusima ostaje na čekanju | Vraćanje ili otkazivanje poništava proviziju, i kada je već priznata; ako je i isplaćena, minus se odbija od sledeće zarade |
 | Kupovina paketa | Odmah | Plaćeno i evidentirano van platforme, nema šta da se još ospori |
 
 **Zašto ovaj pristup.** Da provizija na porudžbini postane isplativa odmah pri kupovini, vraćanje artikla nekoliko dana kasnije bi značilo da je partner već "zaradio" novac koji biznis mora da povuče nazad. To je administrativno komplikovanije i rizičnije nego čekanje kroz prirodni rok vraćanja pre isplate.

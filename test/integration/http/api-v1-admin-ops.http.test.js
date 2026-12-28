@@ -85,12 +85,11 @@ describe("API v1 admin ops routes (HTTP)", () => {
     it("approves and pays an employee-requested payout end to end", async () => {
       const adminToken = await loginAsAdmin(app, "admin3@example.com");
       const agent = request.agent(app);
-      let employee;
       await registerAndLogin(agent, {
         email: "zaposleni2@example.com",
         roleName: "user",
         beforeLogin: async (user) => {
-          employee = await employeeRepo.createEmployee({ userId: user._id, isActive: true, payType: "commission", commissionRate: 10 });
+          await employeeRepo.createEmployee({ userId: user._id, isActive: true, payType: "commission", commissionRate: 10 });
         },
       });
       const employeeLogin = await request(app).post("/api/v1/auth/login").send({ email: "zaposleni2@example.com", password: "Lozinka1234" });

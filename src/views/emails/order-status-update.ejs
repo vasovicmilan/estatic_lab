@@ -5,11 +5,11 @@
   preheader: `Vaša porudžbina je ažurirana: ${status}`,
   body: `
     <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">Novi status: ${badge(status, statusTone(status))}</p>
-    ${order.razlogOtkazivanja ? `<p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 16px;"><strong>Razlog otkazivanja:</strong> ${order.razlogOtkazivanja}</p>` : ""}
-    ${order.razlogVracanja ? `<p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 16px;"><strong>Razlog vraćanja:</strong> ${order.razlogVracanja}</p>` : ""}
+    ${order.razlogOtkazivanja ? `<p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 16px;"><strong>Razlog otkazivanja:</strong> ${escapeHtml(order.razlogOtkazivanja)}</p>` : ""}
+    ${order.razlogVracanja ? `<p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 16px;"><strong>Razlog vraćanja:</strong> ${escapeHtml(order.razlogVracanja)}</p>` : ""}
     ${infoTable(
       order.stavke.map(function(item) {
-        return infoRow(`${item.naziv} (${item.varijanta})`, `&times; ${item.kolicina}`);
+        return infoRow(`${item.naziv} (${item.varijanta})`, `× ${item.kolicina}`);
       }).join("") + infoRow("Ukupno", order.ukupnaCena)
     )}
     <p style="font-size:13px; color:#9b9490; line-height:1.6; margin:0;">

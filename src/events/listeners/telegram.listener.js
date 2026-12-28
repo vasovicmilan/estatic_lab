@@ -46,7 +46,7 @@ function safe(eventName, handler) {
 }
 
 // telegram-message.util.js's builders expect a flat shape (firstName, lastName,
-// email, serviceName, startTime, finalPrice as a raw number) - the admin-mapped
+// email, serviceName, startTime, finalPrice as a number or display text) - the admin-mapped
 // appointment (appointment.mapper.js) is nested and HTML-formatted for display in
 // admin views instead. This adapts one into the other rather than duplicating a
 // second appointment-shaping path.
@@ -60,7 +60,7 @@ function toFlatAppointment(appointment) {
     serviceName: appointment.usluga?.naziv,
     duration: appointment.usluga?.trajanje,
     startTime: appointment.termin?.pocetak,
-    finalPrice: parseFloat(appointment.konacnaCena) || 0,
+    finalPrice: appointment.konacnaCena,
     therapist: appointment.terapeut || appointment.dodeljenTerapeut || null,
     note: appointment.napomena,
     coupon: appointment.kupon,

@@ -1,3 +1,4 @@
+import { toDateInputValue } from "../../../utils/date.time.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   kod: "code",
@@ -306,14 +307,14 @@ export function prepareCouponFormData(coupon = null, { serviceOptions = [], pack
         label: "Važi od",
         type: "date",
         width: 6,
-        value: values.validFrom ? String(values.validFrom).slice(0, 10) : "",
+        value: toDateInputValue(values.validFrom),
       },
       {
         name: "validUntil",
         label: "Važi do (opciono - prazno = nikad ne ističe)",
         type: "date",
         width: 6,
-        value: values.validUntil ? String(values.validUntil).slice(0, 10) : "",
+        value: toDateInputValue(values.validUntil),
       },
       { name: "isActive", label: "Aktivan", type: "checkbox", width: 6, value: values.isActive },
     ],

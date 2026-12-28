@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import roleRepo from "../../../src/repositories/role.repository.js";
+import userRepo from "../../../src/repositories/user.repository.js";
 import * as roleService from "../../../src/services/role.service.js";
 import { buildRole } from "../../helpers/factories.js";
 import { buildPaginatedResult } from "../../helpers/pagination.js";
@@ -104,11 +105,20 @@ describe("role.service", () => {
 
     it("deletes a non-default, non-reserved role", async (t) => {
       t.mock.method(roleRepo, "findRoleById", async () => buildRole({ name: "editor", isDefault: false }));
+      t.mock.method(userRepo, "countUsers", async () => 0);
       t.mock.method(roleRepo, "deleteRoleById", async () => true);
 
       const result = await roleService.deleteRoleById("x");
 
       assert.equal(result.success, true);
+    });
+
+    it("refuses to delete a role that accounts still have", async (t) => {
+      t.mock.method(roleRepo, "findRoleById", async () => buildRole({ name: "editor", isDefault: false }));
+      t.mock.method(userRepo, "countUsers", async () => 2);
+      const remove = t.mock.method(roleRepo, "deleteRoleById", async () => true);
+      await assert.rejects(() => roleService.deleteRoleById("x"), (err) => err.statusCode === 400 && /2/.test(err.message));
+      assert.equal(remove.mock.callCount(), 0);
     });
 
     it("refuses to delete a reserved role (admin/employee/user) even if not marked isDefault", async (t) => {

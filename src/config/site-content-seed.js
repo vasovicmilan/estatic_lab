@@ -1,7 +1,6 @@
 import { BUSINESS, WHITE_LABEL } from "./business.config.js";
 import { FEATURES } from "./features.config.js";
 import {
-  DEFAULT_ABOUT,
   DEFAULT_FAQ,
   DEFAULT_PRIVACY_POLICY,
   DEFAULT_TERMS_AND_CONDITIONS,

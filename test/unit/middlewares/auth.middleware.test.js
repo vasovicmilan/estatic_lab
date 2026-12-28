@@ -52,6 +52,21 @@ describe("auth.middleware - apiAuthMiddleware", () => {
     assert.deepEqual(req.user.permissions, ["access_admin_panel"]);
   });
 
+  it("a 2FA challenge token is not an access token, on required and optional auth alike", async (t) => {
+    const lookup = stubAuthState(t, { status: "active", role: { _id: "r1", name: "admin", permissions: ["access_admin_panel"] } });
+    const token = signJwt({ id: "u1", email: "a@b.com", purpose: "2fa-challenge" }, { expiresIn: "5m" });
+    const required = { headers: { authorization: `Bearer ${token}` } };
+    let error = null;
+    await apiAuthMiddleware(required, fakeRes(), (err) => { error = err; });
+    assert.equal(error?.statusCode, 401);
+    assert.equal(required.user, undefined);
+
+    const optional = { headers: { authorization: `Bearer ${token}` } };
+    await optionalApiAuth(optional, fakeRes(), () => {});
+    assert.equal(optional.user, undefined);
+    assert.equal(lookup.mock.callCount(), 0);
+  });
+
   it("rejects with 401 when no Authorization header is present", async (t) => {
     const req = { headers: {} };
     const res = fakeRes();

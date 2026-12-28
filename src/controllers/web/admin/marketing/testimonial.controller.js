@@ -3,7 +3,7 @@ import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import { prepareTestimonialListData, prepareTestimonialDetailsData } from "../../../../presenters/admin/marketing/testimonial.presenter.js";
 import { SORT_MAP } from "../../../../presenters/admin/marketing/testimonial.presenter.js";
 import { resolveAdminSort } from "../../../../utils/admin-list.util.js";
-import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
+import { logError, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";

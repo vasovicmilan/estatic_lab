@@ -94,7 +94,9 @@ describe("API v1 admin appointment routes (HTTP)", () => {
     const afterConfirm = await appointmentRepo.findAppointmentById(appointment._id);
     assert.equal(afterConfirm.status, "confirmed");
 
-    const newStart = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+    // the appointment has no therapist yet, so somebody has to be able to take it at the new time
+    await createEmployeeForService(appointment.service);
+    const newStart = new Date(appointment.startTime.getTime() + 24 * 60 * 60 * 1000).toISOString();
     const rescheduleRes = await request(app).put(`/api/v1/admin/appointments/${appointment._id}/reschedule`).set("Authorization", `Bearer ${token}`).send({ newStartTime: newStart });
     assert.equal(rescheduleRes.status, 200);
   });

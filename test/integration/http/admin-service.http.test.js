@@ -87,7 +87,7 @@ describe("admin service CRUD + image upload (HTTP)", () => {
     await registerAndLogin(agent, { email: "admin@example.com", roleName: "admin" });
     await getCsrfToken(agent, "/admin/usluge/dodavanje");
 
-    const step1 = await agent
+    await agent
       .post("/admin/usluge/dodavanje")
       .field("CSRFToken", (await getCsrfToken(agent, "/admin/usluge/dodavanje")).token)
       .field("name", "Bez Varijanti")

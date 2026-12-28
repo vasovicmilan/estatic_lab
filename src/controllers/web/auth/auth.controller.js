@@ -490,8 +490,8 @@ export async function deactivateAccount(req, res, next) {
   try {
     const user = req.session.user;
     await authService.deactivateAccount(user.id, req.body.password);
-    // Recorded before session.destroy for the same reason as logout - req.session.user
-    // won't exist any more once the destroy callback runs.
+    // Recorded before the session is replaced for the same reason as logout - req.session.user
+    // won't exist any more once the callback runs.
     await auditLogService.recordAuditLog({
       actor: user,
       action: "ACCOUNT_DEACTIVATED",
@@ -501,11 +501,15 @@ export async function deactivateAccount(req, res, next) {
     });
     const email = user.email;
 
-    req.session.destroy((err) => {
-      if (err) logError("[deactivateAccount] Greška pri uništavanju sesije", err, { email });
-      res.clearCookie("connect.sid");
-      req.flash?.("success", "Vaš nalog je deaktiviran.");
-      return res.redirect("/");
+    // regenerate, not destroy: the goodbye message below needs a session to live in. With destroy()
+    // req.flash threw inside this callback, which became an unhandled rejection - and server.js
+    // stops the whole process on one of those.
+    req.session.regenerate((err) => {
+      if (err) {
+        logError("[deactivateAccount] Greška pri uništavanju sesije", err, { email });
+        return next(err);
+      }
+      return flashAndRedirect(req, res, "success", "Vaš nalog je deaktiviran.", "/prijava");
     });
   } catch (error) {
     logError("[deactivateAccount] Greška pri deaktivaciji naloga", error, { userId: req.session?.user?.id });

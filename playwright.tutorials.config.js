@@ -6,6 +6,8 @@ import { VIDEO_SIZE } from "./e2e-tutorials/scripts/tutorial.fixture.js";
 // that file for why this has to happen here, at config load time, not inside a
 // spec or fixture.
 dotenv.config({ path: ".env.test" });
+// the app itself does `import "dotenv/config"`, which would add the real .env on top; inherited by the web server
+process.env.DOTENV_CONFIG_PATH = ".env.test";
 // seed helpers (test/e2e/helpers) use readable names and demo pictures in tutorial runs
 process.env.TUTORIAL_DEMO = "1";
 // Videos are recorded with every module on (the app later hides those a site does not use). Set here, not in
