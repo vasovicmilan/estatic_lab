@@ -346,8 +346,9 @@ export async function deactivateAccount(userId, password) {
  * it and is not reversible. Distinct from a true hard delete (deleteUser below),
  * which removes the document entirely and is only safe when nothing references it.
  */
-export async function anonymizeUser(userId) {
+export async function anonymizeUser(userId, { actorId = null } = {}) {
   if (!userId) validationError("userId");
+  assertNotOwnAccount(userId, actorId);
   const existing = await userRepo.findUserById(userId);
   if (!existing) notFound("Korisnik");
 
@@ -392,9 +393,23 @@ export async function updateProfile(userId, data) {
   return mapUserForProfile(updated);
 }
 
-export async function updateUserStatus(userId, status) {
+// The only admin must not be able to lock themselves out; another admin can still do it for them.
+function assertNotOwnAccount(userId, actorId) {
+  if (actorId && String(actorId) === String(userId)) badRequest("Sopstveni nalog ne možete da blokirate, obrišete niti da mu promenite rolu.");
+}
+
+// personal data is gone for good, so such an account must not come back into use
+function assertNotAnonymized(user) {
+  if (user.status === "deleted") badRequest("Nalog je anonimizovan i ne može ponovo da se koristi.");
+}
+
+export async function updateUserStatus(userId, status, { actorId = null } = {}) {
   if (!userId) validationError("userId");
   if (!status) validationError("status");
+  if (status !== "active") assertNotOwnAccount(userId, actorId);
+  const existing = await userRepo.findUserById(userId);
+  if (!existing) notFound("Korisnik");
+  assertNotAnonymized(existing);
 
   const updateData = { status };
   // Revokes any Bearer token already issued for this account the moment an admin
@@ -413,9 +428,10 @@ export async function updateUserStatus(userId, status) {
   return mapUserForAdminDetail(updated);
 }
 
-export async function updateUserRole(userId, roleId) {
+export async function updateUserRole(userId, roleId, { actorId = null } = {}) {
   if (!userId) validationError("userId");
   if (!roleId) validationError("roleId");
+  assertNotOwnAccount(userId, actorId);
   // tokenValidAfter also ends web sessions started earlier (sessionRevalidation in
   // auth.middleware.js) - their permission snapshot was taken with the old role.
   const updated = await userRepo.updateUserById(userId, { role: roleId, tokenValidAfter: new Date() });
@@ -430,6 +446,9 @@ export async function updateLastLogin(userId) {
 
 export async function verifyUserByAdmin(userId) {
   if (!userId) validationError("userId");
+  const existing = await userRepo.findUserById(userId);
+  if (!existing) notFound("Korisnik");
+  assertNotAnonymized(existing);
   const updated = await userRepo.updateUserById(userId, { confirmed: true, status: "active", confirmToken: null });
   if (!updated) notFound("Korisnik");
   return mapUserForAdminDetail(updated);
@@ -449,8 +468,9 @@ export async function findUserById(userId) {
  * have history, use anonymizeUser above instead - erasing PII without breaking
  * every Order/Appointment/PackagePurchase that references it.
  */
-export async function deleteUser(userId) {
+export async function deleteUser(userId, { actorId = null } = {}) {
   if (!userId) validationError("userId");
+  assertNotOwnAccount(userId, actorId);
   const existing = await userRepo.findUserById(userId);
   if (!existing) notFound("Korisnik");
 

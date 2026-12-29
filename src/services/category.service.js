@@ -102,10 +102,19 @@ export async function getCategoriesByIds(ids) {
   return categories.map((c) => ({ id: c._id.toString(), naziv: c.name, slug: c.slug }));
 }
 
+// a parent from another domain would hide the category from every list and menu of its own domain
+async function assertParentInDomain(parentId, domain) {
+  if (!parentId) return;
+  const parent = await categoryRepo.findCategoryById(parentId);
+  if (!parent) badRequest("Roditeljska kategorija ne postoji");
+  if (parent.domain !== domain) badRequest("Roditeljska kategorija mora biti iz istog domena");
+}
+
 export async function createCategory(data) {
   if (!data) validationError("data");
   if (!data.name) validationError("name");
   ensureValidDomain(data.domain);
+  await assertParentInDomain(data.parent, data.domain);
 
   if (data.slug) {
     // caller typed a slug on purpose - tell them loudly if it's taken, don't silently change it
@@ -125,6 +134,9 @@ export async function updateCategoryById(categoryId, data) {
   if (!categoryId) validationError("categoryId");
   const existing = await categoryRepo.findCategoryById(categoryId);
   if (!existing) notFound("Kategorija");
+  if (data.parent !== undefined || data.domain) {
+    await assertParentInDomain(data.parent !== undefined ? data.parent : existing.parent, data.domain || existing.domain);
+  }
 
   if (data.slug && data.slug !== existing.slug) {
     const conflicting = await categoryRepo.findCategoryBySlug(data.slug, data.domain || existing.domain);

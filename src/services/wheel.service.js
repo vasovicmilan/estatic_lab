@@ -527,7 +527,9 @@ export async function updatePrizeFull(prizeId, input) {
   if (!existing) notFound("Nagrada");
   const data = await normalizePrizeInput(input, existing);
   const all = await wheelPrizeRepo.findAllPrizes({ wheelId: existing.wheel });
-  assertActiveCount(all, { replacing: { _id: existing._id, isActive: data.isActive } });
+  // only switching a prize on or off changes the count; a wheel still being filled can be edited freely
+  if (existing.isActive && !data.isActive) assertActiveCount(all, { replacing: { _id: existing._id, isActive: false } });
+  if (!existing.isActive && data.isActive) assertActiveCount(all, { adding: { isActive: true } });
   if (existing.isFallback && !data.isFallback) {
     badRequest("Ovo je rezervna nagrada. Da biste je zamenili, označite drugu nagradu kao rezervnu.");
   }
@@ -559,6 +561,7 @@ export async function updatePrize(prizeId, { weight, stock, validDays, isActive 
   const existing = await wheelPrizeRepo.findPrizeById(prizeId);
   if (!existing) notFound("Nagrada");
   if (existing.isFallback && isActive === false) badRequest("Rezervna nagrada ne može da se isključi - točak mora imati šta da dodeli.");
+  if (existing.isFallback && stock != null) badRequest("Rezervna nagrada ne može imati ograničenu zalihu - to je ono što točak daje kad ostale nestanu.");
   if (stock != null && stock < existing.awardedCount) badRequest(`Zaliha ne može biti manja od već podeljenih (${existing.awardedCount})`);
   if (isActive === false && existing.isActive) assertActiveCount(await wheelPrizeRepo.findAllPrizes({ wheelId: existing.wheel }), { replacing: { _id: existing._id, isActive: false } });
   const updated = await wheelPrizeRepo.updatePrizeById(prizeId, { weight, stock, validDays, isActive });

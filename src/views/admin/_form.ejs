@@ -104,10 +104,11 @@
                           name="<%= field.name %>"
                           <% if (field.required) { %>required<% } %>
                           <% if (field.disabled) { %>disabled<% } %>
+                          <% if (field.dependsOn) { %>data-depends-on="<%= field.dependsOn %>"<% } %>
                           data-field="<%= field.name %>">
                     <option value="">Izaberite...</option>
                     <% field.options.forEach(function(opt) { %>
-                      <option value="<%= opt.value %>" <%= (function() {
+                      <option value="<%= opt.value %>"<% if (opt.group) { %> data-group="<%= opt.group %>"<% } %> <%= (function() {
                         const selected = typeof data.formData !== 'undefined' && data.formData[field.name] !== undefined ? data.formData[field.name] : field.value;
                         return selected === opt.value ? 'selected' : '';
                       })() %>>
@@ -389,6 +390,7 @@
 <script src="/js/admin-content-blocks.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/time-select.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-schedule.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+<script src="/js/admin-dependent-select.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-select-preview.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-package-purchase-coupon.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <%- include("../includes/footer") %>

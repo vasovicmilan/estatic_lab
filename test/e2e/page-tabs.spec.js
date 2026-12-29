@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { connectDb, disconnectDb } from "./helpers/db.js";
 import { registerAndLoginViaUI, promoteToAdmin, seedCustomer, seedOrder, seedProduct, dismissCookieConsent, expectFlashSuccess, seedEmployee, seedService, loginViaUI } from "./helpers/e2e-helpers.js";
+import Category from "../../src/models/category.model.js";
 import Coupon from "../../src/models/coupon.model.js";
 import EmployeeCard from "../../src/models/employee-card.model.js";
 
@@ -180,5 +181,36 @@ test.describe("Long forms and portals", () => {
     await tab(page, "Link i QR kod").click();
     await expect(page.getByRole("button", { name: "Sačuvaj vizitku" })).toBeHidden();
     await expect(page.getByRole("link", { name: "PNG" })).toBeVisible();
+  });
+
+  test("the category form offers only parents of the chosen domain, and the order address can be corrected", async ({ page }) => {
+    const stamp = Date.now();
+    const email = `e2e-parents-${stamp}@example.com`;
+    await Category.create([
+      { name: `Usluzna ${stamp}`, slug: `usluzna-${stamp}`, domain: "service", shortDescription: "Opis" },
+      { name: `Prodajna ${stamp}`, slug: `prodajna-${stamp}`, domain: "product", shortDescription: "Opis" },
+    ]);
+    await registerAndLoginViaUI(page, { email, firstName: "Admin", lastName: "Nalog" });
+    await promoteToAdmin(page, email);
+
+    await page.goto("/admin/kategorije/dodavanje");
+    const parent = page.locator("#parent");
+    await page.locator("#domain").selectOption("service");
+    await expect(parent.locator("option", { hasText: `Usluzna ${stamp}` })).toHaveCount(1);
+    await expect(parent.locator("option", { hasText: `Prodajna ${stamp}` })).toHaveCount(0);
+    await parent.selectOption({ label: `Usluzna ${stamp}` });
+    await page.locator("#domain").selectOption("product");
+    await expect(parent).toHaveValue("");
+    await expect(parent.locator("option", { hasText: `Usluzna ${stamp}` })).toHaveCount(0);
+    await expect(parent.locator("option", { hasText: `Prodajna ${stamp}` })).toHaveCount(1);
+
+    const order = await seedOrder({ customer: await seedCustomer(), status: "pending", subtotal: 3000 });
+    await page.goto(`/admin/porudzbine/detalji/${order._id}`);
+    await page.locator("#contact-phone").fill("065 999 8887");
+    await page.locator("#contact-city").fill("Nis");
+    await page.getByRole("button", { name: "Sačuvaj kontakt" }).click();
+    await expectFlashSuccess(page);
+    await expect(page.locator("#contact-city")).toHaveValue("Nis");
+    await expect(page.locator("#contact-phone")).toHaveValue("0659998887");
   });
 });

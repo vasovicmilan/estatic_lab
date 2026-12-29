@@ -103,6 +103,7 @@ Admin pravi kampanju u istom blokovskom uređivaču: naslov, pasus, slika, dugme
 - **Statusi:** nacrt, zakazana, u slanju, poslata, neuspela. Zakazana kampanja mora imati budući datum. Može se i odmah poslati ("Pošalji sada").
 - **Zakazano slanje** radi posao na svakih 5 minuta (`campaign-jobs.js`).
 - **Nema dvostrukog slanja.** Posao prvo atomski "preuzme" kampanju (zakazana → u slanju), pa samo jedan od dva preklopljena ciklusa može da je pošalje. Ako slanje pukne (npr. mejl provajder ne radi), kampanja prelazi u **neuspela**, a ne vraća se u red za ponovni pokušaj: automatsko ponavljanje bi ponovo slalo onima koji su poruku već dobili. Admin se obaveštava preko Telegrama.
+- **Ako nijedan mejl ne uspe**, kampanja je takođe **neuspela**, a ne poslata. Može da se izmeni i ponovo pošalje, jer je niko nije dobio. Ako je bar jedan primalac dobio poruku, kampanja je poslata i ne ponavlja se.
 - **Poslata kampanja se ne menja i ne briše.** To je istorijski zapis onoga što je stvarno otišlo. Čuvaju se broj poslatih i neuspelih mejlova, a svako slanje ostaje u dnevniku revizije (`CAMPAIGN_SENT`), i ručno i zakazano (sa akterom "sistem").
 
 ### Automatski mejlovi koji vraćaju klijenta

@@ -8,6 +8,8 @@ import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { normalizeError, badRequest } from "../../../../utils/error.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
+import { ENABLED_CATEGORY_DOMAINS } from "../../../../utils/category-domains.util.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 // complex nested array (content blocks) is submitted as JSON from the
 // dynamic form-builder widget rather than a flat form field - same helper
@@ -22,9 +24,12 @@ function parseJsonField(value, fallback = []) {
   }
 }
 
-async function loadParentOptions(domain, excludeId = null) {
-  const options = await categoryService.getCategoriesForSelect(domain || "service");
-  return options.filter((c) => c.id !== excludeId);
+// every domain at once: the form shows only the parents of the chosen one (admin-dependent-select.js)
+async function loadParentOptions(excludeId = null) {
+  const byDomain = await Promise.all(
+    ENABLED_CATEGORY_DOMAINS.map(async (domain) => (await categoryService.getCategoriesForSelect(domain)).map((c) => ({ ...c, domain })))
+  );
+  return byDomain.flat().filter((c) => c.id !== excludeId);
 }
 
 export async function listCategories(req, res, next) {
@@ -76,7 +81,7 @@ export async function categoryDetails(req, res, next) {
 
 export async function newCategoryForm(req, res, next) {
   try {
-    const parentOptions = await loadParentOptions(req.query.domain);
+    const parentOptions = await loadParentOptions();
     const formData = prepareCategoryFormData(null, { parentOptions });
     return res.render("admin/_form", {
       pageTitle: "Nova kategorija",
@@ -93,7 +98,7 @@ export async function editCategoryForm(req, res, next) {
   try {
     const { categoryId } = req.params;
     const category = await categoryService.getCategoryForEdit(categoryId);
-    const parentOptions = await loadParentOptions(category.domain, categoryId);
+    const parentOptions = await loadParentOptions(categoryId);
     const formData = prepareCategoryFormData(category, { parentOptions });
 
     return res.render("admin/_form", {
@@ -111,19 +116,14 @@ export async function editCategoryForm(req, res, next) {
 }
 
 function buildFeatureImage(req, existing) {
-  if (req.uploadedFile) {
-    // categoryImageDesc is required whenever a new image is uploaded - enforced by
-    // validateCategoryCreate/validateCategoryUpdate before this code ever runs.
-    return { img: req.uploadedFile.img, imgDesc: req.body.categoryImageDesc.trim() };
-  }
-  return existing || null;
+  return resolveFormImage(req.uploadedFile, req.body.categoryImageDesc, existing);
 }
 
 export async function createCategory(req, res, next) {
   try {
     if (req.validationErrors) {
       logWarn("[createCategory] Validacione greške pri kreiranju kategorije", { validationErrors: req.validationErrors, userId: req.session?.user?.id });
-      const parentOptions = await loadParentOptions(req.body.domain);
+      const parentOptions = await loadParentOptions();
       const formData = prepareCategoryFormData(null, { parentOptions });
       return res.status(400).render("admin/_form", {
         pageTitle: "Nova kategorija",
@@ -160,7 +160,7 @@ export async function createCategory(req, res, next) {
 
     const { statusCode, message } = normalizeError(error);
     if (statusCode === 400 || statusCode === 409) {
-      const parentOptions = await loadParentOptions(req.body.domain);
+      const parentOptions = await loadParentOptions();
       const formData = prepareCategoryFormData(null, { parentOptions });
       return res.status(statusCode).render("admin/_form", {
         pageTitle: "Nova kategorija",
@@ -179,7 +179,7 @@ export async function updateCategory(req, res, next) {
     if (req.validationErrors) {
       logWarn(`[updateCategory] Validacione greške za categoryId=${categoryId}`, { validationErrors: req.validationErrors, userId: req.session?.user?.id });
       const category = await categoryService.getCategoryForEdit(categoryId);
-      const parentOptions = await loadParentOptions(category.domain, categoryId);
+      const parentOptions = await loadParentOptions(categoryId);
       const formData = prepareCategoryFormData(category, { parentOptions });
       return res.status(400).render("admin/_form", {
         pageTitle: `Izmena - ${category.name}`,
@@ -230,7 +230,7 @@ export async function updateCategory(req, res, next) {
     const { statusCode, message } = normalizeError(error);
     if (statusCode === 400 || statusCode === 404 || statusCode === 409) {
       const category = await categoryService.getCategoryForEdit(req.params.categoryId).catch(() => null);
-      const parentOptions = await loadParentOptions(category?.domain, req.params.categoryId);
+      const parentOptions = await loadParentOptions(req.params.categoryId);
       const formData = prepareCategoryFormData(category, { parentOptions });
       return res.status(statusCode).render("admin/_form", {
         pageTitle: category ? `Izmena - ${category.name}` : "Izmena kategorije",

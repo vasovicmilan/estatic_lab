@@ -22,6 +22,7 @@ import { normalizeError, notFound } from "../../../../utils/error.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 import { parseSeoKeywords } from "../../../../utils/seo-keywords.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 function parseJsonField(value, fallback = []) {
   if (Array.isArray(value) || (value && typeof value === "object")) return value;
@@ -77,9 +78,7 @@ async function loadFormOptions() {
 function buildPackagePayload(req, existing = {}) {
   const data = { ...req.body };
 
-  data.image = req.uploadedFiles?.packageImage
-    ? { img: req.uploadedFiles.packageImage.img, imgDesc: req.body.imageDesc.trim() }
-    : existing.image || null;
+  data.image = resolveFormImage(req.uploadedFiles?.packageImage, req.body.imageDesc, existing.image);
 
   data.gallery = req.uploadedFiles?.gallery
     ? req.uploadedFiles.gallery.map((f) => ({ img: f.img, imgDesc: f.imgDesc || "" }))

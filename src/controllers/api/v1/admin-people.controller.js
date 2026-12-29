@@ -80,7 +80,7 @@ export async function updateUserStatus(req, res, next) {
   try {
     const { userId } = req.params;
     const existing = await userService.getUserById(userId).catch(() => null);
-    await userService.updateUserStatus(userId, req.body.status);
+    await userService.updateUserStatus(userId, req.body.status, { actorId: req.user.id });
     logInfo(`[api/admin/updateUserStatus] Status korisnika #${userId} promenjen na "${req.body.status}"`, { userId, adminId: req.user.id });
     await auditLogService.recordAuditLog({
       ...buildAuditActor(req),
@@ -100,7 +100,7 @@ export async function updateUserRole(req, res, next) {
   try {
     const { userId } = req.params;
     const existing = await userService.getUserById(userId).catch(() => null);
-    await userService.updateUserRole(userId, req.body.role);
+    await userService.updateUserRole(userId, req.body.role, { actorId: req.user.id });
     logInfo(`[api/admin/updateUserRole] Rola korisnika #${userId} promenjena`, { userId, newRole: req.body.role, adminId: req.user.id });
     await auditLogService.recordAuditLog({
       ...buildAuditActor(req),
@@ -132,7 +132,7 @@ export async function verifyUser(req, res, next) {
 export async function anonymizeUser(req, res, next) {
   try {
     const { userId } = req.params;
-    await userService.anonymizeUser(userId);
+    await userService.anonymizeUser(userId, { actorId: req.user.id });
     logInfo(`[api/admin/anonymizeUser] Korisnik #${userId} anonimizovan`, { userId, adminId: req.user.id });
     await auditLogService.recordAuditLog({
       ...buildAuditActor(req),
@@ -151,7 +151,7 @@ export async function anonymizeUser(req, res, next) {
 export async function deleteUser(req, res, next) {
   try {
     const { userId } = req.params;
-    await userService.deleteUser(userId);
+    await userService.deleteUser(userId, { actorId: req.user.id });
     logInfo(`[api/admin/deleteUser] Korisnik #${userId} obrisan`, { userId, adminId: req.user.id });
     await auditLogService.recordAuditLog({
       ...buildAuditActor(req),

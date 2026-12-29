@@ -50,7 +50,7 @@
                   <% if (p.isFallback) { %><span class="badge bg-secondary ms-1">rezervna</span><% } %>
                 </td>
                 <td><input form="prize-<%= p.id %>" type="number" name="weight" min="0" step="any" value="<%= p.weight %>" class="form-control form-control-sm" required></td>
-                <td><input form="prize-<%= p.id %>" type="number" name="stock" min="0" step="1" value="<%= p.stock == null ? '' : p.stock %>" placeholder="neograničeno" class="form-control form-control-sm"></td>
+                <td><input form="prize-<%= p.id %>" type="number" name="stock" min="0" step="1" value="<%= p.stock == null ? '' : p.stock %>" placeholder="neograničeno" class="form-control form-control-sm" <%= p.isFallback ? "disabled" : "" %>></td>
                 <td><%= p.awardedCount %></td>
                 <td><%= p.remaining == null ? "∞" : p.remaining %></td>
                 <td><input form="prize-<%= p.id %>" type="number" name="validDays" min="1" max="365" step="1" value="<%= p.validDays %>" class="form-control form-control-sm" required></td>

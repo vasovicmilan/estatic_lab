@@ -63,7 +63,7 @@ export function prepareUserListData(result, query = {}, roleOptions = []) {
   };
 }
 
-export function prepareUserDetailsData(user, roleOptions = []) {
+export function prepareUserDetailsData(user, roleOptions = [], { isOwnAccount = false } = {}) {
   return {
     backUrl: "/admin/korisnici",
     editUrl: `/admin/korisnici/izmena/${user.id}`,
@@ -123,7 +123,11 @@ export function prepareUserDetailsData(user, roleOptions = []) {
             { value: "suspended", label: "Suspendovan" },
           ],
           showVerifyAction: user.statusRaw === "pending",
-          showAnonymizeAction: user.statusRaw !== "deleted",
+          showAnonymizeAction: user.statusRaw !== "deleted" && !isOwnAccount,
+          showRoleAndStatus: user.statusRaw !== "deleted" && !isOwnAccount,
+          note: isOwnAccount
+            ? "Ovo je vaš nalog. Rolu i status može da vam promeni samo drugi administrator."
+            : user.statusRaw === "deleted" ? "Nalog je anonimizovan i ne može ponovo da se koristi." : null,
         },
       },
       {

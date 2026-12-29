@@ -40,7 +40,7 @@ describe("prize form presenter", () => {
     assert.equal(add.isEdit, false);
     assert.deepEqual(add.fields.find((f) => f.name === "serviceSlugs").options, [{ value: "a", label: "A" }]);
     const edit = prepareWheelPrizeFormData({ id: "x1", label: "L", shortLabel: "S", awardedCount: 2, isFallback: true, stock: null, serviceSlugs: [] });
-    assert.equal(edit.formAction, "/admin/tocak/nagrade/x1");
+    assert.equal(edit.formAction, "/admin/tocak/nagrade/x1/izmena");
     assert.equal(edit.isEdit, true);
     assert.equal(edit.fields.find((f) => f.name === "stock").disabled, true);
   });

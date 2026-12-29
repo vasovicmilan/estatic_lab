@@ -44,6 +44,9 @@ if (children.total > 0) badRequest("Kategorija ima podkategorije - premestite ih
 There's no automatic re-parenting to "root" or similar - you have to move or
 delete the children manually first.
 
+A parent category must be of the same domain (services, products, blog, club). The form
+offers only parents of the chosen domain and the service refuses the rest, on the site and through the API.
+
 ---
 
 ### Tier 1 - Active business commitment: hard block, no auto-fix
@@ -68,6 +71,7 @@ system refuses the delete and states exactly why, instead of silently
 | **Partner** | an unresolved payout request exists | - |
 | **User** | has orders, appointments, or purchased packages | Points to GDPR-style personal-data deletion instead of a hard delete |
 | **User** | is linked to an employee or partner profile | "remove that link first" |
+| **User** | it is the account of the admin doing the deleting | Only another administrator can do it |
 | **Resource** (space/equipment with capacity) | any Service uses it | Error **names the services** using it |
 | **Role** | flagged as default (`isDefault`) | - |
 | **Role** | is a reserved name (`admin`/`employee`/`user`) | "used by name in multiple places in the system" |

@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
-import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { mongoIdParamValidator, isPhoneNumber } from "./helpers/common.validator.js";
 
 export const validateOrderCancel = [
   body("reason")
@@ -37,7 +37,7 @@ export const validateOrderContactUpdate = [
   body("phone")
     .optional()
     .trim()
-    .isLength({ min: 6, max: 30 }).withMessage("Neispravan broj telefona"),
+    .custom(isPhoneNumber).withMessage("Neispravan broj telefona"),
 
   body("address.city")
     .optional()
@@ -79,10 +79,10 @@ export const validateManualOrderCreate = [
   // firstName/email are conditionally required client-side (see
   // admin-manual-order.js) depending on whether an existing user was picked -
   // not enforced strictly here, mirroring manual-appointment's same reasoning.
-  body("firstName").optional({ checkFalsy: true }).trim().isLength({ max: 100 }).withMessage("Ime može imati najviše 100 karaktera"),
+  body("firstName").optional({ checkFalsy: true }).trim().isLength({ min: 2, max: 100 }).withMessage("Ime mora imati između 2 i 100 karaktera"),
   body("lastName").optional({ checkFalsy: true }).trim().isLength({ max: 100 }).withMessage("Prezime može imati najviše 100 karaktera"),
   body("email").optional({ checkFalsy: true }).trim().isEmail().withMessage("Neispravna email adresa"),
-  body("phone").notEmpty().withMessage("Telefon je obavezan").trim().isLength({ max: 30 }).withMessage("Neispravan broj telefona"),
+  body("phone").notEmpty().withMessage("Telefon je obavezan").trim().custom(isPhoneNumber).withMessage("Neispravan broj telefona"),
   body("address.city").notEmpty().withMessage("Grad je obavezan").trim().isLength({ max: 100 }),
   body("address.street").notEmpty().withMessage("Ulica je obavezna").trim().isLength({ max: 150 }),
   body("address.number").notEmpty().withMessage("Broj je obavezan").trim().isLength({ max: 20 }),

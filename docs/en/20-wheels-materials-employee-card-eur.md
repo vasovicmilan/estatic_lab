@@ -9,6 +9,7 @@ This document describes four independent areas: multiple prize wheels with leads
 - **Spinning**: `POST /tocak/vrti` with the field `wheel` (slug). The route is exempt from the CSRF check and is limited by `RATE_LIMIT_WHEEL_MAX` (default 80 requests per 10 minutes per client).
 - **When a wheel is open**: it is active, within its dates and has at least 2 winnable prizes. Prizes can be added below that minimum, but cannot be reduced below it.
 - **Prizes**: `WheelPrize.key` is globally unique (coupons are linked through `wheelPrizeKey`). There is one fallback prize per wheel.
+  The fallback prize is always active and has unlimited stock, in the full form and in the quick edit in the table.
 - **Leads**: uniqueness is per wheel: `(wheel, email)` and `(wheel, phone.hash)`. The same person may spin another wheel. The lead list has a "Wheel" column and the CSV export contains it.
 - **Admin**: `/admin/tocak` (choose a wheel with `?tocak=`) and `/admin/tocak/tockovi` (create, edit, delete; a new wheel can copy the prizes of an existing one). Deleting is for the `admin` role only.
 - **Migration**: at startup the service assigns old prizes and leads to the default wheel. The script `scripts/migrate-multi-wheel.js` (dry run by default, `--apply` for the real change) removes the old unique indexes `email_1` and `phone.hash_1`. Run it on a copy of the database first.

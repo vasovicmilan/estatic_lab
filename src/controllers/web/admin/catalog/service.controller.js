@@ -26,6 +26,7 @@ import { normalizeError } from "../../../../utils/error.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 import { toIdArray } from "../../../../utils/form-array.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 // complex nested arrays (packages, features, comparisonTable, faq) are submitted as
 // JSON from the dynamic form-builder widgets rather than flat form fields
@@ -65,9 +66,7 @@ async function loadFormOptions(service = null) {
 function buildStep1Payload(req) {
   const data = { ...req.body };
 
-  data.image = req.uploadedFiles?.serviceImage
-    ? { img: req.uploadedFiles.serviceImage.img, imgDesc: (req.body.imageDesc || "").trim() }
-    : null;
+  data.image = resolveFormImage(req.uploadedFiles?.serviceImage, req.body.imageDesc);
 
   data.gallery = req.uploadedFiles?.gallery
     ? req.uploadedFiles.gallery.map((f) => ({ img: f.img, imgDesc: f.imgDesc || "" }))
@@ -76,6 +75,8 @@ function buildStep1Payload(req) {
   data.categories = toIdArray(req.body.categories);
   data.tags = toIdArray(req.body.tags);
   data.resources = toIdArray(req.body.resources);
+  // an unchecked box posts "0", a checked one posts ["0", "1"]
+  data.highlight = parseCheckbox(req.body.highlight, false);
 
   return data;
 }
@@ -106,9 +107,7 @@ function buildStep3Payload(req) {
 function buildServicePayload(req, existing = {}) {
   const data = { ...req.body };
 
-  data.image = req.uploadedFiles?.serviceImage
-    ? { img: req.uploadedFiles.serviceImage.img, imgDesc: (req.body.imageDesc || "").trim() }
-    : existing.image || null;
+  data.image = resolveFormImage(req.uploadedFiles?.serviceImage, req.body.imageDesc, existing.image);
 
   data.gallery = req.uploadedFiles?.gallery
     ? req.uploadedFiles.gallery.map((f) => ({ img: f.img, imgDesc: f.imgDesc || "" }))

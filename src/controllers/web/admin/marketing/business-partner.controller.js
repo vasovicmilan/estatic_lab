@@ -13,6 +13,7 @@ import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 import { normalizeError } from "../../../../utils/error.util.js";
 import { parseSeoKeywords } from "../../../../utils/seo-keywords.util.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 // content blocks are submitted as JSON from the dynamic form-builder widget
 // rather than a flat form field, same as post.controller.js/product.controller.js
@@ -29,9 +30,7 @@ function parseJsonField(value, fallback = []) {
 function buildBusinessPartnerPayload(req, existing = {}) {
   const data = { ...req.body };
 
-  data.coverImage = req.uploadedFiles?.coverImage
-    ? { img: req.uploadedFiles.coverImage.img, imgDesc: req.body.coverImageDesc || req.uploadedFiles.coverImage.imgDesc || "" }
-    : existing.coverImage || null;
+  data.coverImage = resolveFormImage(req.uploadedFiles?.coverImage, req.body.coverImageDesc, existing.coverImage);
 
   data.content = parseJsonField(req.body.content, existing.content || []);
   data.isActive = parseCheckbox(req.body.isActive, existing.isActive ?? true);

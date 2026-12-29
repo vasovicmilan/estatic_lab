@@ -319,11 +319,12 @@ describe("user.service", () => {
 
   describe("updateUserStatus / updateUserRole / deleteUser", () => {
     it("updateUserStatus throws 404 for a nonexistent user", async (t) => {
-      t.mock.method(userRepo, "updateUserById", async () => null);
+      t.mock.method(userRepo, "findUserById", async () => null);
       await assert.rejects(() => userService.updateUserStatus("missing", "inactive"), (err) => err.statusCode === 404);
     });
 
     it("updateUserStatus bumps tokenValidAfter when an admin suspends an account", async (t) => {
+      t.mock.method(userRepo, "findUserById", async () => buildUser());
       const updateMock = t.mock.method(userRepo, "updateUserById", async () => buildUser({ status: "suspended" }));
       await userService.updateUserStatus("some-id", "suspended");
 
@@ -334,6 +335,7 @@ describe("user.service", () => {
     });
 
     it("updateUserStatus bumps tokenValidAfter when an admin deactivates (inactive) an account", async (t) => {
+      t.mock.method(userRepo, "findUserById", async () => buildUser());
       const updateMock = t.mock.method(userRepo, "updateUserById", async () => buildUser({ status: "inactive" }));
       await userService.updateUserStatus("some-id", "inactive");
 
@@ -347,6 +349,7 @@ describe("user.service", () => {
       // after it - the old pre-suspension token stays dead via the tokenValidAfter
       // value already stored on the user, not by moving it forward again here
       // (see user.model.js's tokenValidAfter comment).
+      t.mock.method(userRepo, "findUserById", async () => buildUser());
       const updateMock = t.mock.method(userRepo, "updateUserById", async () => buildUser({ status: "active" }));
       await userService.updateUserStatus("some-id", "active");
 

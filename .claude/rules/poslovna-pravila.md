@@ -36,6 +36,7 @@ Ne menjaj ih bez pitanja.
 
 ## Nalozi
 - Neaktivan nalog nije isto što i suspendovan: neaktivan se sam aktivira prijavom, suspendovan je blokiran.
+- Admin ne može sebi da promeni rolu, status, niti da obriše ili anonimizuje svoj nalog. Anonimizovan nalog se ne vraća u upotrebu.
 - Privremeni 2FA token ne sme da otvori nijednu API rutu.
 - Gost može da naruči i zakaže bez prezimena; pri registraciji je prezime obavezno.
 

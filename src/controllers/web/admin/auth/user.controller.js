@@ -47,7 +47,7 @@ export async function userDetails(req, res, next) {
     const { userId } = req.params;
     const user = await userService.getUserById(userId);
     const roleOptions = await roleService.getRolesForSelect();
-    const viewData = prepareUserDetailsData(user, roleOptions);
+    const viewData = prepareUserDetailsData(user, roleOptions, { isOwnAccount: String(userId) === String(req.session?.user?.id) });
 
     return res.render("admin/_details", {
       pageTitle: `Korisnik - ${user.imePrezime}`,
@@ -73,7 +73,7 @@ export async function updateUserStatus(req, res, next) {
     }
 
     const existing = await userService.getUserById(userId).catch(() => null);
-    await userService.updateUserStatus(userId, req.body.status);
+    await userService.updateUserStatus(userId, req.body.status, { actorId: req.session?.user?.id });
     logInfo(`[updateUserStatus] Status korisnika #${userId} promenjen na "${req.body.status}"`, { userId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -116,7 +116,7 @@ export async function updateUserRole(req, res, next) {
     }
 
     const existing = await userService.getUserById(userId).catch(() => null);
-    await userService.updateUserRole(userId, req.body.role);
+    await userService.updateUserRole(userId, req.body.role, { actorId: req.session?.user?.id });
     logInfo(`[updateUserRole] Rola korisnika #${userId} promenjena`, { userId, newRole: req.body.role, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -197,7 +197,7 @@ export async function resetUserTwoFactor(req, res, next) {
 export async function deleteUser(req, res, next) {
   try {
     const { userId } = req.params;
-    await userService.deleteUser(userId);
+    await userService.deleteUser(userId, { actorId: req.session?.user?.id });
     logInfo(`[deleteUser] Korisnik #${userId} obrisan`, { userId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -222,7 +222,7 @@ export async function deleteUser(req, res, next) {
 export async function anonymizeUser(req, res, next) {
   try {
     const { userId } = req.params;
-    await userService.anonymizeUser(userId);
+    await userService.anonymizeUser(userId, { actorId: req.session?.user?.id });
     logInfo(`[anonymizeUser] Korisnik #${userId} anonimizovan`, { userId, adminId: req.session?.user?.id });
     // Same audit action family as USER_DELETED, but distinct - the record still
     // exists (just scrubbed), unlike a hard delete. Kept out of admin listings

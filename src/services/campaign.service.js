@@ -169,14 +169,19 @@ async function performSend(campaign) {
     });
   }
 
-  campaign.status = "sent";
-  campaign.sentAt = new Date();
+  // nobody got it (e.g. the mail provider is down): "failed" keeps it editable and sendable again,
+  // which is safe only because there is no one to receive it twice
+  const reachedNobody = failedCount > 0 && sentCount === 0;
+  campaign.status = reachedNobody ? "failed" : "sent";
+  campaign.sentAt = reachedNobody ? null : new Date();
   campaign.sentCount = sentCount;
   campaign.failedCount = failedCount;
   // .save() (not a bulk update) is deliberate - it's what lets Campaign's own
   // pre("save") hook run consistently with every other write to this document,
   // same reasoning as post-jobs.js's use of post.save() over a raw update.
   await campaign.save();
+
+  if (reachedNobody) badRequest(`Nijedan mejl nije poslat (neuspešno: ${failedCount}). Kampanja je označena kao neuspela i možete je ponovo poslati.`);
 
   logInfo("Campaign sent", { campaignId, recipientCount: subscribers.length, sentCount, failedCount });
   return getCampaignById(campaignId);

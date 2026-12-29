@@ -10,7 +10,7 @@ export function prepareWheelPrizeFormData(prize = null, { serviceOptions = [], w
   const locked = !!prize?.isFallback;
   const back = wheel && !wheel.isDefault ? `/admin/tocak/nagrade?tocak=${encodeURIComponent(wheel.slug)}` : "/admin/tocak/nagrade";
   return {
-    formAction: isEdit ? `/admin/tocak/nagrade/${prize.id}` : "/admin/tocak/nagrade",
+    formAction: isEdit ? `/admin/tocak/nagrade/${prize.id}/izmena` : "/admin/tocak/nagrade",
     cancelUrl: back,
     isEdit,
     breadcrumbs: [

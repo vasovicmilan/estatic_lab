@@ -10,6 +10,7 @@ import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 import { zonedInputToUtcDate } from "../../../../utils/date.time.util.js";
+import { normalizeError } from "../../../../utils/error.util.js";
 
 /**
  * Loads everything the manual-creation form needs to build its client-side
@@ -151,13 +152,15 @@ export async function createManualAppointment(req, res, next) {
   } catch (error) {
     logError("[createManualAppointment] Greška pri ručnom kreiranju termina", error, { body: req.body, userId: req.session?.user?.id });
 
-    if (error.statusCode === 400 || error.statusCode === 404 || error.statusCode === 403) {
+    // also covers what only the models check (e.g. a new guest account), so the typed data is kept
+    const { statusCode, message } = normalizeError(error);
+    if ([400, 403, 404, 409].includes(statusCode)) {
       const options = await loadFormOptions();
       const formData = prepareManualAppointmentFormData(options);
-      return res.status(error.statusCode).render("admin/appointment/manual-create", {
+      return res.status(statusCode).render("admin/appointment/manual-create", {
         pageTitle: "Novi termin (ručno)",
         pageDescription: "Ručno kreiranje termina - walk-in, poklon, nagrada i slično",
-        data: { ...formData, errors: { general: error.message }, formData: req.body, csrfToken: res.locals.csrfToken },
+        data: { ...formData, errors: { general: message }, formData: req.body, csrfToken: res.locals.csrfToken },
       });
     }
     next(error);

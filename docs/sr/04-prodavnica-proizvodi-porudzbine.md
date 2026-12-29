@@ -71,6 +71,10 @@ Administrator može direktno da napravi porudžbinu (`/admin/porudzbine/rucno-kr
 - **Cena na upit** — proizvod označen kao "cena na upit" zahteva ili ručnu cenu u svom redu ili finalnu cenu cele porudžbine; sistem nikad ne uzima njegovu internu referentnu cenu kao naplaćenu.
 - Forma uživo prikazuje zbir proizvoda, dostavu i ukupno, a posle greške (npr. nema zaliha) zadržava sve što je uneto. U audit logu ostaje zabeleženo koje stavke i koja finalna cena su uneti.
 
+## Izmena telefona i adrese
+
+Dok je porudžbina „Na čekanju“ ili „U obradi“, administrator na strani porudžbine može da ispravi telefon i adresu za dostavu. Posle slanja izmena nije moguća. Menja se samo ta porudžbina, ne i nalog kupca, a izmena ostaje u audit logu.
+
 ## Dostava
 
 Katalog proizvoda ide od sitnog potrošnog materijala do velikih/teških uređaja koji se ne mogu poslati redovnom poštom. Svaki proizvod je označen kao **standardna** dostava (uobičajena, fiksna cena, obračunata automatski pri plaćanju) ili **teretna** (veliki/teški artikal).

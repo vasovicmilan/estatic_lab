@@ -103,6 +103,7 @@ An admin builds a campaign in the same block editor: heading, paragraph, image, 
 - **Statuses:** draft, scheduled, sending, sent, failed. A scheduled campaign must have a future date. It can also be sent immediately ("Send now").
 - **Scheduled sending** is done by a job that runs every 5 minutes (`campaign-jobs.js`).
 - **No double sending.** The job first atomically "claims" the campaign (scheduled → sending), so only one of two overlapping runs can send it. If sending fails (e.g. the mail provider is down), the campaign goes to **failed** and is not put back in the queue for a retry: an automatic retry would send again to people who already received the message. The admin is notified through Telegram.
+- **If not a single email succeeds**, the campaign is **failed** as well, not sent. It can be edited and sent again, because nobody received it. If at least one recipient got the message, the campaign is sent and is not repeated.
 - **A sent campaign cannot be edited or deleted.** It is the historical record of what actually went out. The number of sent and failed emails is kept, and every send stays in the audit log (`CAMPAIGN_SENT`), both manual and scheduled (with the actor "system").
 
 ### Automatic emails that bring the customer back

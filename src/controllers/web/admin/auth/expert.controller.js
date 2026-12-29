@@ -8,6 +8,7 @@ import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { normalizeError } from "../../../../utils/error.util.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 async function loadServiceOptions() {
   const services = await serviceService.listServices({ limit: 200 });
@@ -100,13 +101,7 @@ function parseSpecializations(csv) {
 }
 
 function buildImageFromUpload(req, existingImage) {
-  if (req.uploadedFile) {
-    // imageDesc is required whenever a new image is uploaded - enforced by
-    // validateExpertCreate/validateExpertUpdate before this code ever runs, so
-    // req.body.imageDesc is guaranteed non-empty here. No silent "" fallback.
-    return { img: req.uploadedFile.img, imgDesc: req.body.imageDesc.trim() };
-  }
-  return existingImage || null;
+  return resolveFormImage(req.uploadedFile, req.body.imageDesc, existingImage);
 }
 
 export async function createExpert(req, res, next) {

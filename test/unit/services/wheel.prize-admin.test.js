@@ -125,4 +125,18 @@ describe("wheel prize admin", () => {
     setup(t, [mk(), mk()]);
     await assert.rejects(wheelService.getPrizeForEdit(id()), /Nagrada/);
   });
+
+  it("the active prize limits apply only when an edit switches a prize on or off", async (t) => {
+    const only = mk();
+    const st = setup(t, [only]);
+    await wheelService.updatePrizeFull(only._id, valid({ label: "Novi naziv" }));
+    assert.equal(st.updated.label, "Novi naziv");
+    await assert.rejects(wheelService.updatePrizeFull(only._id, valid({ isActive: false })), /bar 2/);
+  });
+
+  it("switching a prize on cannot exceed the maximum", async (t) => {
+    const off = mk({ isActive: false });
+    setup(t, [...Array.from({ length: 12 }, () => mk()), off]);
+    await assert.rejects(wheelService.updatePrizeFull(off._id, valid({ isActive: true })), /najviše 12/);
+  });
 });

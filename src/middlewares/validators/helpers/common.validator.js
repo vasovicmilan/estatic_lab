@@ -1,3 +1,4 @@
+import { normalizePhone } from "../../../utils/phone-format.util.js";
 import { body, param } from "express-validator";
 import { collectValidationErrors } from "../collect-validation-errors.js";
 
@@ -80,6 +81,11 @@ export function slugField(isCreate = false) {
     .matches(/^[a-z0-9-]+$/).withMessage("Slug može sadržati samo mala slova, brojeve i crtice");
 }
 
+/** A phone someone can be called on: at least 6 digits, whatever the spacing. Letters alone would be stored as no phone at all. */
+export function isPhoneNumber(value) {
+  return String(value).length <= 30 && normalizePhone(value).replace(/\D/g, "").length >= 6;
+}
+
 export function booleanishField(fieldName, allowCheckbox = false) {
   const allowed = allowCheckbox
     ? ["true", "false", true, false, "on", "1", "0"]
@@ -103,4 +109,4 @@ export function mongoIdParamValidator(paramName, label) {
   ];
 }
 
-export default { isJsonArrayOrArray, isArrayOrString, slugField, booleanishField, mongoIdParamValidator, isSafeContentUrl, contentBlocksHaveSafeUrls };
+export default { isJsonArrayOrArray, isArrayOrString, slugField, booleanishField, mongoIdParamValidator, isPhoneNumber, isSafeContentUrl, contentBlocksHaveSafeUrls };

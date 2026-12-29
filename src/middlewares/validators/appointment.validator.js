@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
-import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { mongoIdParamValidator, isPhoneNumber } from "./helpers/common.validator.js";
 
 export const validateAppointmentReject = [
   body("reason")
@@ -69,10 +69,10 @@ export const validateManualAppointmentCreate = [
   // picked - not enforced strictly here, since createManualAppointment itself
   // falls back to the selected user's own contact info when these are blank,
   // and still throws its own clear error if truly nothing is available.
-  body("firstName").optional({ checkFalsy: true }).trim().isLength({ max: 100 }).withMessage("Ime može imati najviše 100 karaktera"),
+  body("firstName").optional({ checkFalsy: true }).trim().isLength({ min: 2, max: 100 }).withMessage("Ime mora imati između 2 i 100 karaktera"),
   body("lastName").optional({ checkFalsy: true }).trim().isLength({ max: 100 }).withMessage("Prezime može imati najviše 100 karaktera"),
   body("email").optional({ checkFalsy: true }).trim().isEmail().withMessage("Neispravna email adresa"),
-  body("phone").optional({ checkFalsy: true }).trim().isLength({ max: 30 }).withMessage("Neispravan broj telefona"),
+  body("phone").optional({ checkFalsy: true }).trim().custom(isPhoneNumber).withMessage("Neispravan broj telefona"),
   body("note").optional({ checkFalsy: true }).trim().isLength({ max: 1000 }).withMessage("Napomena može imati najviše 1000 karaktera"),
   body("priceOverride")
     .optional({ checkFalsy: true })

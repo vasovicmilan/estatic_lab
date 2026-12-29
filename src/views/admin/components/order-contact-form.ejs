@@ -1,0 +1,14 @@
+<% const d = data; %>
+<form action="<%= d.actionUrl %>" method="POST">
+  <input type="hidden" name="_method" value="PUT">
+  <input type="hidden" name="CSRFToken" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <div class="row g-2">
+    <% d.fields.forEach(function(field) { %>
+      <div class="<%= field.half ? 'col-6' : 'col-12' %>">
+        <label class="form-label small mb-1" for="<%= field.id %>"><%= field.label %></label>
+        <input type="<%= field.type || 'text' %>" name="<%= field.name %>" id="<%= field.id %>" maxlength="<%= field.max %>" value="<%= field.value %>" class="form-control form-control-sm" required>
+      </div>
+    <% }) %>
+  </div>
+  <button type="submit" class="btn btn-outline-primary btn-sm w-100 mt-3">Sačuvaj kontakt</button>
+</form>

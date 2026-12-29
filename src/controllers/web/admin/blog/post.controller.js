@@ -19,6 +19,7 @@ import { flashAndRedirect } from "../../../../utils/flash.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 import { normalizeError } from "../../../../utils/error.util.js";
 import { zonedInputToUtcDate } from "../../../../utils/date.time.util.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 function parseJsonField(value, fallback = []) {
   if (Array.isArray(value) || (value && typeof value === "object")) return value;
@@ -47,9 +48,7 @@ async function loadFormOptions() {
 function buildPostPayload(req, existing = {}) {
   const data = { ...req.body };
 
-  data.coverImage = req.uploadedFiles?.coverImage
-    ? { img: req.uploadedFiles.coverImage.img, imgDesc: req.body.coverImageDesc || req.uploadedFiles.coverImage.imgDesc || "" }
-    : existing.coverImage || null;
+  data.coverImage = resolveFormImage(req.uploadedFiles?.coverImage, req.body.coverImageDesc, existing.coverImage);
 
   data.gallery = req.uploadedFiles?.gallery
     ? req.uploadedFiles.gallery.map((f) => ({ img: f.img, imgDesc: f.imgDesc || "" }))

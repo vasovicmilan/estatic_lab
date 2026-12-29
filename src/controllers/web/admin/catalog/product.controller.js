@@ -25,6 +25,7 @@ import { parseSeoKeywords } from "../../../../utils/seo-keywords.util.js";
 import { normalizeError } from "../../../../utils/error.util.js";
 import { parseCheckbox } from "../../../../utils/form-bool.util.js";
 import { toIdArray } from "../../../../utils/form-array.util.js";
+import { resolveFormImage } from "../../../../utils/image-field.util.js";
 
 // complex nested arrays (variations, faq, relatedProducts) are submitted as JSON
 // from the dynamic form-builder widgets rather than flat form fields
@@ -65,9 +66,7 @@ async function loadFullFormOptions(productId) {
 }
 
 function buildPhase2Payload(req, existing = {}) {
-  const image = req.uploadedFiles?.productImage
-    ? { img: req.uploadedFiles.productImage.img, imgDesc: (req.body.imageDesc || "").trim() }
-    : existing.image || null;
+  const image = resolveFormImage(req.uploadedFiles?.productImage, req.body.imageDesc, existing.image);
 
   return {
     productKind: parseProductKind(req.body.productKind, existing.productKind ?? null),
@@ -125,9 +124,7 @@ function buildPhase3Payload(req) {
 function buildProductPayload(req, existing = {}) {
   const data = { ...req.body };
 
-  data.image = req.uploadedFiles?.productImage
-    ? { img: req.uploadedFiles.productImage.img, imgDesc: (req.body.imageDesc || "").trim() }
-    : existing.image || null;
+  data.image = resolveFormImage(req.uploadedFiles?.productImage, req.body.imageDesc, existing.image);
 
   data.categories = toIdArray(req.body.categories);
   data.tags = toIdArray(req.body.tags);

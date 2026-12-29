@@ -9,6 +9,7 @@ Ovaj dokument opisuje četiri nezavisne celine: više točkova sreće sa leadovi
 - **Vrtenje**: `POST /tocak/vrti` sa poljem `wheel` (slug). Ruta je izuzeta iz CSRF provere, a ograničava je `RATE_LIMIT_WHEEL_MAX` (podrazumevano 80 zahteva na 10 minuta po klijentu).
 - **Kad je točak otvoren**: aktivan je, u okviru datuma i ima najmanje 2 nagrade koje se mogu osvojiti. Nagrade se mogu dodavati i ispod minimuma, ali se ne mogu smanjivati ispod njega.
 - **Nagrade**: `WheelPrize.key` je globalno jedinstven (kuponi se vezuju preko `wheelPrizeKey`). Rezervna nagrada ("fallback") je jedna po točku.
+  Rezervna nagrada je uvek aktivna i bez ograničene zalihe, i u punoj formi i u brzoj izmeni u tabeli.
 - **Leadovi**: jedinstvenost je po točku: `(wheel, email)` i `(wheel, phone.hash)`. Ista osoba može da vrti na drugom točku. Lista leadova ima kolonu "Točak" i CSV izvoz je sadrži.
 - **Admin**: `/admin/tocak` (izbor točka sa `?tocak=`) i `/admin/tocak/tockovi` (pravljenje, izmena, brisanje; novi točak može da kopira nagrade iz postojećeg).
 - **Migracija**: servis pri pokretanju sam dodeljuje stare nagrade i leadove podrazumevanom točku. Skripta `scripts/migrate-multi-wheel.js` (probni rad podrazumevano, `--apply` za stvarnu izmenu) uklanja stare jedinstvene indekse `email_1` i `phone.hash_1`. Prvo je pokrenuti na kopiji baze.

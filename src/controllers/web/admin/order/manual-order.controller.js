@@ -5,6 +5,7 @@ import { prepareManualOrderFormData } from "../../../../presenters/admin/order/m
 import { logError, logWarn, logInfo } from "../../../../utils/logger.util.js";
 import auditLogService from "../../../../services/audit-log.service.js";
 import { flashAndRedirect } from "../../../../utils/flash.util.js";
+import { normalizeError } from "../../../../utils/error.util.js";
 
 /**
  * Loads everything the manual-creation form needs to build its client-side
@@ -119,13 +120,15 @@ export async function createManualOrder(req, res, next) {
     return flashAndRedirect(req, res, "success", "Porudžbina je uspešno kreirana.", `/admin/porudzbine/detalji/${order.id}`);
   } catch (error) {
     logError("[createManualOrder] Greška pri ručnom kreiranju porudžbine", error, { userId: req.session?.user?.id, body: req.body });
-    if (error.statusCode) {
+    // also covers what only the models check (e.g. a new guest account), so the typed data is kept
+    const { statusCode, message } = normalizeError(error);
+    if (statusCode) {
       const options = await loadFormOptions();
       const formData = prepareManualOrderFormData(options);
-      return res.status(error.statusCode).render("admin/order/manual-create", {
+      return res.status(statusCode).render("admin/order/manual-create", {
         pageTitle: "Nova porudžbina (ručno)",
         pageDescription: "Ručno kreiranje porudžbine - telefonska porudžbina, poklon, ili artikal sa cenom na upit",
-        data: { ...formData, errors: { general: error.message }, formData: req.body, csrfToken: res.locals.csrfToken },
+        data: { ...formData, errors: { general: message }, formData: req.body, csrfToken: res.locals.csrfToken },
       });
     }
     next(error);

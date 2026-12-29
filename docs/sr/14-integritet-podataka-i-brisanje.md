@@ -42,6 +42,9 @@ if (children.total > 0) badRequest("Kategorija ima podkategorije - premestite ih
 Nema automatskog premeštanja dece na "root" ili slično - moraš ih ručno
 premestiti ili obrisati prvo.
 
+Roditeljska kategorija mora biti iz istog domena (usluge, proizvodi, blog, klub).
+Forma nudi samo roditelje izabranog domena, a servis odbija ostale, i na sajtu i kroz API.
+
 ---
 
 ### Nivo 1 - Aktivna poslovna obaveza: tvrda blokada, bez auto-fix-a
@@ -65,6 +68,7 @@ kaže tačno zašto, umesto da nešto tiho "popravi" umesto tebe.
 | **Partner** | ima nerešen zahtev za isplatu | - |
 | **User** | ima porudžbine, termine ili kupljene pakete | Upućuje na GDPR-stil brisanje ličnih podataka umesto trajnog brisanja |
 | **User** | je povezan sa profilom zaposlenog ili partnera | "prvo uklonite tu vezu" |
+| **User** | je nalog admina koji briše | To može samo drugi administrator |
 | **Resource** (prostor/oprema sa kapacitetom) | koristi ga bilo koja Usluga | Greška **imenuje usluge** koje ga koriste |
 | **Role** | je označena kao podrazumevana (`isDefault`) | - |
 | **Role** | je rezervisano ime (`admin`/`employee`/`user`) | "koristi se po nazivu na više mesta u sistemu" |

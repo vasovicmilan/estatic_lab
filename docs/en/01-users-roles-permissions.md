@@ -36,6 +36,12 @@ A Role is defined by a list of specific **permissions** — discrete capabilitie
 When someone is promoted into an Employee or Partner profile, the system needs to decide whether their account's Role should change to match. Every role carries a **priority** ranking (Admin highest, then Employee, then Partner, then the default User role lowest). The rule: a promotion only changes someone's role if the new role ranks *higher* than what they already have.
 
 This exists so that promoting, say, an Admin into also being a Partner (so they can test the referral program, or because they genuinely are a business partner too) never accidentally *downgrades* their access — they keep their Admin role, while still gaining a Partner profile underneath it with its own referral link and earnings tracking.
+## Your own account and anonymized accounts
+
+An administrator cannot change their own role, or deactivate, suspend, anonymize or delete their own account, in the panel or through the API; only another administrator can. A wrong click can therefore never leave the site without an admin.
+
+An anonymized account (`deleted`) cannot be activated or verified again, because its personal data is gone for good.
+
 ## Web sessions: when they stop being valid
 
 A web session (14 days) stores a snapshot of the role and permissions from login time. So that snapshot cannot outlive an account change, `sessionRevalidation` (`auth.middleware.js`) re-checks the account's status and `tokenValidAfter` at most once per 60 seconds per session (the same fields the Bearer-token path uses). The session is logged out if the account is suspended/inactive/deleted, or if `tokenValidAfter` is newer than the login. `tokenValidAfter` moves on suspend/deactivate, on a **change of the user's role** (the user must sign in again) and on **password reset**. If the check itself fails (database unavailable) the session is left alone.

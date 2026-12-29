@@ -1,4 +1,6 @@
 <% const d = data; %>
+<% if (d.note) { %><p class="text-muted small"><%= d.note %></p><% } %>
+<% if (d.showRoleAndStatus) { %>
 <form action="<%= d.roleFormAction %>" method="POST" class="d-flex gap-2 mb-3">
   <input type="hidden" name="_method" value="PUT">
   <input type="hidden" name="CSRFToken" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
@@ -20,6 +22,7 @@
   </select>
   <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Promeni status</button>
 </form>
+<% } %>
 
 <% if (d.showVerifyAction) { %>
   <form action="<%= d.verifyFormAction %>" method="POST">

@@ -1,7 +1,7 @@
 import { formatMoney } from "../../../utils/price.util.js";
 import { buildPaymentChoice, buildPaymentSection, buildPaymentSummary, buildRefundChoice } from "../payment.presenter.js";
 import { buildDetailTabs } from "../detail-tabs.presenter.js";
-import { getAllowedStatuses } from "../../../models/order-status-transitions.js";
+import { canEditContactInfo, getAllowedStatuses } from "../../../models/order-status-transitions.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
   status: "status",
@@ -79,6 +79,30 @@ function returnSection(order, payments) {
   ];
 }
 
+// same cutoff as the service: once the parcel is on its way the address cannot change
+function contactSection(order) {
+  if (!canEditContactInfo(order.statusRaw)) return [];
+  const a = order.adresa || {};
+  return [
+    {
+      title: "Izmena telefona i adrese",
+      tab: "pregled",
+      type: "custom",
+      content: "order-contact-form",
+      data: {
+        actionUrl: `/admin/porudzbine/${order.id}/kontakt`,
+        fields: [
+          { id: "contact-phone", name: "phone", label: "Telefon", type: "tel", max: 30, value: order.korisnik.telefon || "" },
+          { id: "contact-city", name: "address[city]", label: "Grad", max: 100, value: a.grad || "", half: true },
+          { id: "contact-postal", name: "address[postalCode]", label: "Poštanski broj", max: 20, value: a.postanskiBroj || "", half: true },
+          { id: "contact-street", name: "address[street]", label: "Ulica", max: 150, value: a.ulica || "", half: true },
+          { id: "contact-number", name: "address[number]", label: "Broj", max: 20, value: a.broj || "", half: true },
+        ],
+      },
+    },
+  ];
+}
+
 export function prepareOrderDetailsData(order, { payments = null } = {}) {
   const allowedNextStatuses = getAllowedStatuses(order.statusRaw, "admin");
 
@@ -117,6 +141,7 @@ export function prepareOrderDetailsData(order, { payments = null } = {}) {
           ]
         : [{ label: "Adresa", value: "-" }],
     },
+    ...contactSection(order),
     {
       title: "Stavke",
       tab: "pregled",

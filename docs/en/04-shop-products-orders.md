@@ -71,6 +71,10 @@ An administrator can create an order directly (`/admin/porudzbine/rucno-kreiranj
 - **Price on request** — a "price on request" product needs either its own typed price in its row or a final price for the whole order; the system never charges its internal reference price.
 - The form shows the goods total, shipping and grand total live, and keeps everything entered after an error (e.g. out of stock). The audit log records which lines and which final price were entered.
 
+## Changing the phone and address
+
+While an order is "Pending" or "Processing", an administrator can correct its phone and delivery address on the order page. Once it ships they can no longer be changed. Only that order changes, not the customer's account, and the change stays in the audit log.
+
 ## Shipping
 
 The product catalog ranges from small consumables to large/heavy devices that can't ship via regular post. Every product is tagged as either **standard** shipping (the usual flat, automatically-calculated rate) or **freight** (a large/heavy item).
