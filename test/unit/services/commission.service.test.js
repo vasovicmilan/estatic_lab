@@ -727,10 +727,10 @@ describe("commission.service", () => {
       assert.equal(result.reversed, 1);
     });
 
-    it("earns an entry once the return window after delivery has passed", async (t) => {
+    it("earns an entry once the order is completed", async (t) => {
       const oldDate = new Date();
-      oldDate.setDate(oldDate.getDate() - 30); // well past the default 14-day window
-      const entry = { _id: id(), order: { status: "delivered", createdAt: oldDate, deliveredAt: oldDate } };
+      oldDate.setDate(oldDate.getDate() - 30);
+      const entry = { _id: id(), order: { status: "completed", createdAt: oldDate, deliveredAt: oldDate } };
       t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [entry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 
@@ -738,6 +738,15 @@ describe("commission.service", () => {
 
       assert.equal(updateMock.mock.calls[0].arguments[1].status, "earned");
       assert.equal(result.earned, 1);
+    });
+
+    it("does not pay for a delivered order that is not completed, however long ago it was delivered", async (t) => {
+      const entry = { _id: id(), order: { status: "delivered", createdAt: new Date("2020-01-01"), deliveredAt: new Date("2020-01-05") } };
+      t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [entry]);
+      const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
+
+      assert.deepEqual(await commissionService.processGracePeriodCommissions(), { total: 1, earned: 0, reversed: 0, stillPending: 1 });
+      assert.equal(updateMock.mock.calls.length, 0);
     });
 
     it("leaves a recent, still-valid order's entry untouched (still pending)", async (t) => {
@@ -755,7 +764,7 @@ describe("commission.service", () => {
       const badEntry = { _id: id(), order: { get status() { throw new Error("boom"); } } };
       const oldDate = new Date();
       oldDate.setDate(oldDate.getDate() - 30);
-      const goodEntry = { _id: id(), order: { status: "delivered", createdAt: oldDate, deliveredAt: oldDate } };
+      const goodEntry = { _id: id(), order: { status: "completed", createdAt: oldDate, deliveredAt: oldDate } };
       t.mock.method(commissionRepo, "findOrderCommissionsToResolve", async () => [badEntry, goodEntry]);
       const updateMock = t.mock.method(commissionRepo, "updateCommissionEntryById", async () => ({}));
 

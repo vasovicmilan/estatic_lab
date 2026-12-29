@@ -4,7 +4,7 @@ import { BUSINESS } from "../config/business.config.js";
 import PDFDocument from "pdfkit";
 import { formatMoney } from "./price.util.js";
 import { registerReportFonts } from "./pdf-fonts.util.js";
-import { getReportTotals, getPackageBreakdown } from "./business-report-totals.util.js";
+import { getReportTotals, getMoneySplit, getPackageBreakdown } from "./business-report-totals.util.js";
 
 // Živi podaci firme (Podešavanja sajta > Podaci o firmi), ne zamrznuta kopija.
 const COMPANY = {
@@ -118,6 +118,17 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     if (FEATURES.booking) statLine("Prodati paketi", formatMoney(totals.packages));
     if (FEATURES.vouchers) statLine("Prodati vaučeri", formatMoney(totals.vouchers));
 
+    // ---- Naplata ----
+    const money = getMoneySplit(summary, FEATURES);
+    if (money) {
+      sectionHeading("Naplata");
+      statLine("Naplaćeno (umanjeno za povraćaje)", formatMoney(money.collected.total));
+      money.byMethod.forEach((row) => statLine(row.label, formatMoney(row.value)));
+      statLine("Povraćaji", `- ${formatMoney(money.collected.refunds)}`);
+      statLine("Očekivano (još nije plaćeno)", formatMoney(money.expected.total));
+      if (money.expected.overdue > 0) statLine("Od toga već isporučeno, a neplaćeno", formatMoney(money.expected.overdue));
+    }
+
     if (FEATURES.booking) {
     // ---- Zakazivanja ----
     sectionHeading("Zakazivanja");
@@ -154,7 +165,7 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
       statLine("Popusti", `- ${formatMoney(pkg.discountTotal)}`);
       if (pkg.voucherCovered > 0) statLine("Plaćeno vaučerom (prihod je kod vaučera)", `- ${formatMoney(pkg.voucherCovered)}`);
     }
-    statLine("Prihod od paketa (naplaćeno)", formatMoney(pkg.revenue));
+    statLine("Prihod od paketa", formatMoney(pkg.revenue));
     if (pkg.hasBreakdown) {
       statLine("Prosečna cena paketa", formatMoney(pkg.avgPrice));
       statLine("Seanse prodate / iskorišćene u periodu", `${pkg.sessionsSold} / ${pkg.sessionsRedeemed}`);

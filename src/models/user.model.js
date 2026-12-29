@@ -136,6 +136,7 @@ const UserSchema = new Schema(
     acceptance: { type: Boolean, default: true, required: true },
     confirmed: { type: Boolean, default: false },
     lastLogin: Date,
+    reviewRequestedAt: Date, // when this client was last asked for a review
 
     // Server-side JWT revocation. apiAuthMiddleware/optionalApiAuth verify the
     // token's signature and expiry with jwt.verify (see crypto.util.js), which

@@ -19,6 +19,7 @@ export function buildAppointmentFilter({
   dateFrom = null,
   dateTo = null,
   unassignedOnly = false,
+  unclosedOnly = false,
 } = {}) {
   const filter = {};
 
@@ -40,6 +41,12 @@ export function buildAppointmentFilter({
 
   if (status) filter.status = status;
   if (statusIn) filter.status = { $in: statusIn };
+
+  // the visit is over, but nobody marked it completed, no-show or cancelled
+  if (unclosedOnly) {
+    filter.status = { $in: ["pending", "confirmed"] };
+    filter.endTime = { $lt: new Date() };
+  }
 
   if (dateFrom || dateTo) {
     filter.startTime = {};

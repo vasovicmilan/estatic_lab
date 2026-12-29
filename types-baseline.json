@@ -224,7 +224,6 @@
   "src/services/log-report.service.js | TS2339 | Property 'totalResponseTimeMs' does not exist on type '…'.": 1,
   "src/services/order.service.js | TS2339 | Property 'user' does not exist on type '…'.": 1,
   "src/services/order.service.js | TS2353 | Object literal may only specify known properties, and 'session' does not exist in type '…'.": 1,
-  "src/services/order.service.js | TS2741 | Property 'select' is missing in type '…' but required in type '…'.": 1,
   "src/services/package-purchase.service.js | TS2353 | Object literal may only specify known properties, and 'packageId' does not exist in type '…'.": 1,
   "src/services/package-purchase.service.js | TS2353 | Object literal may only specify known properties, and 'session' does not exist in type '…'.": 6,
   "src/services/package-purchase.service.js | TS2362 | The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.": 2,

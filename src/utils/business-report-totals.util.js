@@ -1,12 +1,12 @@
 /**
- * The one place that turns a business-report summary into "how much did the
- * business actually take in" - shared by the admin presenter, the PDF and the
- * email so the three can never disagree.
+ * The one place that turns a business-report summary into totals - shared by the
+ * admin presenter, the PDF and the email so the three can never disagree.
  *
- * Revenue is recognized on a cash basis, per source:
+ * getReportTotals = revenue (finished work and sales); getMoneySplit = money really
+ * collected and still expected. Revenue per source:
  *   - appointments: finalPrice of COMPLETED appointments (package-paid ones are
  *     stored with finalPrice 0 - see business-report.repository.js)
- *   - shop:         totalPrice of COMPLETED orders
+ *   - shop:         totalPrice of orders COMPLETED in the period, returned goods subtracted
  *   - packages:     pricePaid of packages SOLD in the period (non-cancelled)
  *   - vouchers:     money taken in for vouchers ISSUED in the period (non-cancelled, 0 for gifts).
  *                   An appointment paid with a voucher only carries what the client added on top
@@ -19,6 +19,9 @@
  * Summaries stored before the package breakdown existed have no
  * grossValue/discountTotal/... - those read as 0 here, never as NaN.
  */
+
+import { PAYMENT_METHOD_LABELS } from "../config/payment.config.js";
+import { roundMoney } from "./money.util.js";
 
 const num = (value) => Number(value) || 0;
 
@@ -35,6 +38,33 @@ export function getReportTotals(summary, features = { booking: true, shop: true 
     packages,
     vouchers,
     total: appointments + orders + packages + vouchers,
+  };
+}
+
+/**
+ * "Naplaćeno" and "Očekivano" for the period, or null for a summary saved before payments were tracked.
+ * Vouchers are paid when issued, so their money is part of what was collected.
+ * @param {any} summary
+ * @param {any} [features]
+ */
+export function getMoneySplit(summary, features = { booking: true, shop: true }) {
+  const money = summary?.money;
+  if (!money?.collected) return null;
+  const { vouchers } = getReportTotals(summary, features);
+  const pick = (group = {}) => ({
+    orders: features.shop ? num(group.orders) : 0,
+    appointments: features.booking ? num(group.appointments) : 0,
+    packages: features.booking ? num(group.packages) : 0,
+  });
+  const collected = pick(money.collected);
+  const expected = pick(money.expected);
+  const refunds = num(money.collected.refunds);
+  const byMethod = (money.collected.byMethod || []).map((row) => ({ label: PAYMENT_METHOD_LABELS[row.method] || row.method, value: num(row.value) }));
+  if (vouchers > 0) byMethod.push({ label: "Vaučeri (način nije zabeležen)", value: vouchers });
+  return {
+    collected: { ...collected, vouchers, refunds, total: roundMoney(collected.orders + collected.appointments + collected.packages + vouchers - refunds) },
+    expected: { ...expected, overdue: num(money.expected?.overdue), total: roundMoney(expected.orders + expected.appointments + expected.packages) },
+    byMethod,
   };
 }
 
@@ -65,4 +95,4 @@ export function getPackageBreakdown(packages = {}) {
   };
 }
 
-export default { getReportTotals, getPackageBreakdown };
+export default { getReportTotals, getMoneySplit, getPackageBreakdown };

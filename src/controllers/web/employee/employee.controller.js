@@ -2,6 +2,7 @@ import * as employeeService from "../../../services/employee.service.js";
 import { resolvePortalLimit, resolvePortalSort, COMMISSION_SORTS, PAYOUT_SORTS } from "../../..//utils/portal-list.util.js";
 import * as appointmentService from "../../../services/appointment.service.js";
 import externalBusyIntervalService from "../../../services/external-busy-interval.service.js";
+import paymentService from "../../../services/payment.service.js";
 import payoutRequestService from "../../../services/payout-request.service.js";
 import employeeDashboardService from "../../../services/employee-dashboard.service.js";
 import commissionService from "../../../services/commission.service.js";
@@ -112,7 +113,8 @@ export async function appointmentDetails(req, res, next) {
     const employee = await getOwnEmployee(req);
     const employeeId = employeeIdOf(employee);
     const appointment = await appointmentService.getAppointmentById(appointmentId, employeeId, "employee");
-    const viewData = prepareEmployeeAppointmentDetailData(appointment);
+    const payments = await paymentService.getPaymentOverview("appointment", appointmentId);
+    const viewData = prepareEmployeeAppointmentDetailData(appointment, { payments });
 
     return res.render("employee/appointment-details", {
       pageTitle: `Termin - ${appointment.klijent.ime}`,
@@ -188,7 +190,10 @@ export async function completeAppointment(req, res, next) {
   try {
     const { appointmentId } = req.params;
     const employeeId = employeeIdOf(await getOwnEmployee(req));
-    await appointmentService.completeAppointment(appointmentId, employeeId, "employee");
+    await appointmentService.completeAppointment(appointmentId, employeeId, "employee", {
+      paymentMethod: req.body.paymentMethod,
+      recordedBy: req.session.user.id,
+    });
     logInfo(`[completeAppointment] Zaposleni završio termin #${appointmentId}`, { appointmentId, userId: req.session.user.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,

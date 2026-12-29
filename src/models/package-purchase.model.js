@@ -37,6 +37,11 @@ const PackagePurchaseSchema = new Schema(
     discountApplied: { type: Number, default: 0, min: 0 },
     pricePaid: { type: Number, required: true, min: 0 },
 
+    // `pricePaid` is the agreed price; this is the money received so far, minus refunds - kept in step with the Payment entries (payment.service.js).
+    // No default on purpose: a missing value marks a record older than payment tracking.
+    paidAmount: { type: Number, min: 0 },
+    waivedAmount: { type: Number, min: 0 }, // given back although nothing was wrong with the bill; no longer owed (payment.service.js)
+
     coupon: { type: Schema.Types.ObjectId, ref: "Coupon", default: null },
 
     purchasedAt: { type: Date, default: Date.now },

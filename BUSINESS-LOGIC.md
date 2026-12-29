@@ -88,8 +88,9 @@ The order follows the natural flow of the business: first who's allowed to do wh
 **Why this approach.** The alternative, calculating "session value" after the fact from the current price list, would be wrong if the price list changed in the meantime, and wouldn't have a clean answer for a package mixing multiple services. Snapshotting at purchase time makes this a time-stable record, independent of future price changes.
 
 **How it was solved.**
-- Since package purchases are paid outside the platform (in person, bank transfer), the **administrator** records the purchase once payment has been received, with the option to apply a coupon before finalizing.
+- Since package purchases are paid outside the platform (in person, bank transfer), the **administrator** records the purchase and how it was paid (or "not paid yet"), with the option to apply a coupon before finalizing.
 - The system tracks, per service line item within the package: total purchased, used, and currently reserved (booked but not yet completed, given back if the appointment falls through).
+- Cancelling asks how much money is given back; the suggestion is the value of the unused sessions.
 - Cancelling a package purchase correctly reverses everything tied to it, including any already-approved partner commission (see section 8).
 
 ---
@@ -106,7 +107,8 @@ The order follows the natural flow of the business: first who's allowed to do wh
 - The admin picks a product kind (clothing, footwear, accessories, single item, variants by name, equipment) and the form asks only for the fields that kind needs.
 - Selling more with an item: hand-picked "Goes with this" add-ons (product page, cart, cart reminder) and "Similar products", taken from the same category when none are picked.
 - Guests (not logged in) can complete a purchase and confirm the order via a secure email link, no account required.
-- Lifecycle: Pending → Processing → Shipped → Delivered → **Completed** (final, no path back to cancellation, return, or refund from there). This finality directly determines the timing of partner commission (see section 8).
+- Lifecycle: Pending → Processing → Shipped → Delivered → **Completed**. A delivered order completes by itself once the return window has passed (14 days by default). A completed one cannot be cancelled, but its goods can come back, fully or in part, which also lowers the partner commission (see section 8).
+- **Payments** (cash, bank transfer, and card once enabled) and refunds are recorded the same way for orders, appointments and packages. Reports therefore tell apart **revenue** (finished work), **collected** (money received) and **expected** (not paid yet).
 - Possible branches along the way: Cancelled (before shipping), Returned (after receipt), Refunded.
 - Stock is decremented at the moment of payment (checkout), and restored automatically when an order is cancelled or returned (reserved quantities are released back to stock).
 - Every product variation has its own low-stock threshold (`lowStockThreshold`, defaulting to 5), set per variation because a piece of equipment and a small consumable for it realistically need very different thresholds. Dropping below the threshold triggers a Telegram and email alert (see section 12).
@@ -158,7 +160,7 @@ Google sign-in sends a dedicated "welcome" email carrying the same coupon. The e
 | Purchase type | When the commission becomes payable | Why |
 |---|---|---|
 | Booked appointment | As soon as the appointment is completed | Once the service has been delivered, nothing can undo it anymore |
-| Shop order | Held for 2 weeks (the standard return window), then automatically payable, or immediately if the order reaches a final status before that | A return or cancellation in that window reverses the commission |
+| Shop order | Only when the order is "Completed" (by the admin, or by itself 2 weeks after delivery); it stays pending in every earlier status, "Delivered" included | A return or cancellation reverses the commission, also when already earned; if it was paid out too, the difference comes off the next earnings |
 | Package purchase | Immediately | Paid and recorded outside the platform, nothing left to dispute |
 
 **Why this approach.** If an order's commission became payable the instant it was purchased, returning an item a few days later would mean the partner had already "earned" money the business now has to claw back: more administratively complicated and riskier than waiting out the natural return window before paying out.
@@ -274,7 +276,7 @@ Periodic checking (instead of an instant notification from SrediMe) is a deliber
 
 **How it was solved, email notifications to customer/employee/partner:**
 - Account: registration confirmation (with the welcome coupon), welcome email for Google sign-in (with the coupon), guest account claiming, password reset, password change, account deactivation.
-- Appointments: received, confirmed, cancelled, **reminder** (24h/4h), status change, reassignment to a different employee (notifies the new therapist).
+- Appointments: received, confirmed, cancelled, **reminder** (24h/4h), status change, a **thank-you asking for a review** after a completed appointment (Google and the site, at most once in 90 days), reassignment to a different employee (notifies the new therapist).
 - Orders: confirmation request (guest), received, status change (including shipped, delivered).
 - Packages: purchase created, purchase cancelled.
 - Payouts: request status change (partner and employee).
@@ -303,7 +305,8 @@ Periodic checking (instead of an instant notification from SrediMe) is a deliber
 - **Salon working hours and closed days**: a fixed weekly schedule (also published as opening hours in the structured data) and closed dates (holidays, vacations, optionally recurring yearly). A closed day blocks booking and rescheduling for everyone, administrators included.
 - **Commission policy**: the minimum commission per session (see section 9).
 - **Business data**: name, legal name, contact, tax id, registration number, address, social links.
-- **Shop policy**: the default shipping price and the commission grace period on orders.
+- **Shop policy**: the default shipping price and the period after delivery (order completion and commission).
+- **Payment and reviews**: card as a payment method, the review request and its Google link.
 - **Site texts** (a second singleton, `SiteContent`, at `/admin/sajt/sadrzaj`): about, FAQ, privacy policy, terms, partner program, home hero and intro, contact page, page intros, and the SEO title/description of 14 pages (see section 18).
 
 Changes take effect immediately. The system keeps the current values in memory (`runtime-settings.cache.js`) and refreshes them the moment a change is saved, instead of reading the database on every single request.
@@ -373,7 +376,7 @@ Changes take effect immediately. The system keeps the current values in memory (
 
 **Current state:**
 - **4,014 of 4,015** unit and integration tests pass (1,312 suites, state as of 2026-12-26); the only failure on a fresh clone is the test for `favicon.ico`, which is not in git. The most financially sensitive services (`commission.service.js`, `payout-request.service.js`, `resource.service.js`) were at 100% line and function coverage at the last measurement; overall line coverage at the 2026-11-26 measurement was about 82% (`npm run test:coverage` gives the exact current figure).
-- **There are 25 E2E tests** (last recorded run: 25 of 25), one or more per key business flow start to finish: booking with commission, a coupon with a distinct discount for items, cancellation with stock restored, a full payout cycle, and (added after the section 9 bug was found) an employee's commission on a package, both with and without a partner referral code, and so on.
+- **There are 26 E2E tests** (last recorded run: 26 of 26), one or more per key business flow start to finish: booking with commission, a coupon with a distinct discount for items, cancellation with stock restored, a full payout cycle, and (added after the section 9 bug was found) an employee's commission on a package, both with and without a partner referral code, and so on.
 
 ---
 

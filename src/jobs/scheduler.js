@@ -7,6 +7,7 @@ import {
   runExpiredTemporaryOrderCleanup,
 } from "./report-jobs.js";
 import { runCommissionGracePeriodSweep, runMissingCommissionSweep } from "./commission-jobs.js";
+import { runOrderAutoCompletion } from "./order-jobs.js";
 import { runCartReminderStage1, runCartReminderStage2 } from "./cart-reminder-jobs.js";
 import { runPublishScheduledPosts } from "./post-jobs.js";
 import { runSendScheduledCampaigns } from "./campaign-jobs.js";
@@ -19,6 +20,7 @@ import {
   runMonthlyBusinessReport,
   runQuarterlyBusinessReport,
   runYearlyBusinessReport,
+  runBusinessReportRefresh,
 } from "./business-report-jobs.js";
 import { runClubReminders } from "./club-reminder-jobs.js";
 import { logInfo } from "../utils/logger.util.js";
@@ -59,6 +61,10 @@ export function startScheduler() {
   // whole point of the grace period is to give admin/customer time to sort it out
   // before anything is actually deleted.
   if (FEATURES.shop) cron.schedule("0 * * * *", () => runExpiredTemporaryOrderCleanup(), { timezone: TIMEZONE });
+
+  // Delivered orders whose return window has passed become completed - 01:30, before the commission jobs
+  // below, so the partner's commission follows the finished order in the same night.
+  if (FEATURES.shop) cron.schedule("30 1 * * *", () => runOrderAutoCompletion(), { timezone: TIMEZONE });
 
   // Commission grace-period sweep - once daily, 02:00. Not time-sensitive down to
   // the hour (the 14-day withdrawal window doesn't move minute to minute), but
@@ -153,6 +159,9 @@ export function startScheduler() {
   // 1st of Jan/Apr/Jul/Oct - the four calendar-quarter boundaries
   cron.schedule("5 1 1 1,4,7,10 *", () => runQuarterlyBusinessReport(), { timezone: TIMEZONE });
   cron.schedule("15 1 1 1 *", () => runYearlyBusinessReport(), { timezone: TIMEZONE });
+
+  // Recent finished periods once more - 03:10, after everything above that can still change them
+  cron.schedule("10 3 * * *", () => runBusinessReportRefresh(), { timezone: TIMEZONE });
 
   logInfo(`[cron] Scheduler started (timezone: ${TIMEZONE}, moduli: ${Object.entries({ blog: FEATURES.blog, shop: FEATURES.shop, booking: FEATURES.booking, club: FEATURES.club }).filter(([, on]) => on).map(([k]) => k).join(",")})`);
 }

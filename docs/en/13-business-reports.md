@@ -4,12 +4,16 @@ The platform tracks two distinct kinds of reporting. `10-logs-and-audit-trail.md
 
 ## What a report contains
 
-Every business report has seven sections:
+Every business report has eight sections:
 
 - **Bookings** — total appointments, revenue, the no-show rate, a breakdown by appointment status, and revenue broken down by service and by employee.
-- **Shop** — total orders, revenue, average order value, and best-selling products.
-- **Packages** — how many packages were sold in the period and how the revenue is arrived at: list value (gross) minus the discounts given (coupons / bundle discount) equals the amount collected. Also shown: average package price, a per-package breakdown, sessions sold vs. redeemed in the period, how many purchases used a coupon, and how many were cancelled (cancelled sales are excluded from revenue but listed separately so the difference is visible). A package is recognized in the period it was **sold**; appointments paid from a package carry a price of 0 and add no revenue, so nothing is counted twice. Reports saved before this breakdown existed show only the package count and revenue, with a note saying so.
+- **Shop** — total orders, revenue, average order value, and best-selling products. Orders are counted by the day they were placed, revenue by the day they were **completed**, less returned goods.
+- **Packages** — how many packages were sold in the period and how the revenue is arrived at: list value (gross) minus the discounts given (coupons / bundle discount) equals the package revenue. Also shown: average package price, a per-package breakdown, sessions sold vs. redeemed in the period, how many purchases used a coupon, and how many were cancelled (cancelled sales are excluded from revenue but listed separately so the difference is visible). A package is recognized in the period it was **sold**; appointments paid from a package carry a price of 0 and add no revenue, so nothing is counted twice. Reports saved before this breakdown existed show only the package count and revenue, with a note saying so.
 - **Total revenue** — the sum of revenue from completed appointments, completed orders, sold packages and payments for issued vouchers (enabled modules only), shown at the top of the report, in the email, in the PDF and on the overview.
+- **Money** — how much was really received and how much is still awaited:
+  - **Collected**: payments recorded in the period plus payments for issued vouchers, less refunds, split into cash and bank transfer.
+  - **Expected**: the unpaid remainder of the appointments, orders and packages of that period, with the part already delivered but unpaid shown separately.
+  - The two need not add up to the revenue, since a payment can arrive in another period. Club membership fees are not included. Reports saved before the ledger existed have no such block.
 - **Commissions** — how much employees and partners earned and how much has already been paid out to them in that period (see `07-employee-compensation.md` and `08-payouts-and-balances.md` for how those figures themselves are calculated).
 - **Coupons** — how many times coupons were redeemed and the total discount given, broken down per coupon.
 - **Vouchers** — issued, paid and redeemed value (see the vouchers section below).
@@ -24,7 +28,7 @@ This is the most important distinction to understand about the system: the **cur
 
 The current period - today, say, before the day is over - is never saved to the database. Instead, every time the business reports dashboard loads in admin, the numbers are recomputed live, at that exact moment, directly from whatever appointments and orders exist so far. This is deliberate: a period that's still running doesn't have final numbers yet, so persisting a "current snapshot" wouldn't make sense - it would already be stale a minute later. The same principle is used for operational reporting in `10-logs-and-audit-trail.md`.
 
-Once a period actually ends (a full day, a full week, and so on has passed), the system generates and **permanently saves** its final snapshot. That snapshot never changes again and is what shows up in history, with a detail view per individual period.
+Once a period actually ends (a full day, a full week, and so on has passed), the system generates and saves its report, which then shows up in history. An order is often completed, paid or returned only later, so the report **keeps being updated for 100 days**: every night for the last few periods (`business-report-refresh`) and whenever it is opened. The email shows the state at the moment it was sent. Older reports no longer change.
 
 ## Automatic and manual generation
 

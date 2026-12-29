@@ -1,0 +1,26 @@
+<%- include("_layout", {
+  title: "Hvala na poseti",
+  eyebrow: "Termin",
+  heading: `Hvala na poseti${typeof firstName !== 'undefined' && firstName ? ', ' + firstName : ''}!`,
+  preheader: review ? "Kako vam je bilo? Vaš utisak nam mnogo znači." : "Nadamo se da ste uživali u tretmanu",
+  body: `
+    <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">Drago nam je što ste bili kod nas i nadamo se da ste uživali u tretmanu.</p>
+    ${infoTable(
+      infoRow("Usluga", appointment.usluga?.naziv || "-") +
+      infoRow("Termin", appointment.termin?.pocetak || "-") +
+      (appointment.terapeut ? infoRow("Terapeut", appointment.terapeut) : "")
+    )}
+    ${review ? `
+      <p style="font-size:14px; color:#5b564f; line-height:1.6; margin:0 0 20px;">
+        Da li biste odvojili minut i napisali kako vam je bilo? Iskren utisak pomaže i nama i ljudima koji tek biraju salon.
+      </p>
+      ${ctaButton(review.googleUrl || review.siteUrl, review.googleUrl ? "Ostavite recenziju na Google-u" : "Ostavite utisak")}
+      ${review.googleUrl ? `<p style="font-size:13px; color:#9b9490; line-height:1.6; margin:20px 0 0;">
+        Nemate Google nalog? Utisak možete ostaviti i <a href="${review.siteUrl}" style="color:#7a5c3e;">na našem sajtu</a>.
+      </p>` : ""}
+    ` : ctaButton(bookUrl, "Zakaži sledeći termin")}
+    <p style="font-size:13px; color:#9b9490; line-height:1.6; margin:20px 0 0;">
+      Nešto nije bilo kako treba? Pišite nam na <a href="mailto:${SUPPORT_EMAIL}" style="color:#7a5c3e;">${SUPPORT_EMAIL}</a>.
+    </p>
+  `
+}) %>

@@ -10,6 +10,7 @@ import employeeTimeOffService from "./employee-time-off.service.js";
 import employeeService from "./employee.service.js";
 import resourceService from "./resource.service.js";
 import packagePurchaseService from "./package-purchase.service.js";
+import paymentService from "./payment.service.js";
 import { mapAppointment, mapAppointmentsForAdminList } from "../mappers/appointment.mapper.js";
 import { getAllowedStatuses } from "../models/appointment-status-transitions.js";
 import { canUserCancelAppointment, getRescheduleWindow, hasMinimumRescheduleLeadTime, hasMinimumBookingLeadTime, isSameCalendarDay } from "../utils/appointment-cancellation.util.js";
@@ -718,7 +719,7 @@ async function assertReopenSlotStillFree(appointment, { session } = {}) {
   }
 }
 
-async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, extra = {}, { silent = false } = {}) {
+async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, extra = {}, { silent = false, moveMoney = null } = {}) {
   const appointment = await appointmentRepo.findAppointmentById(appointmentId);
   if (!appointment) notFound("Termin");
   if (!canAccessAppointment(appointment, actorId, actorRole)) forbidden("Nemate pristup ovom terminu");
@@ -727,6 +728,9 @@ async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, e
   if (!allowed.includes(nextStatus)) {
     badRequest(`Prelaz iz statusa "${appointment.status}" u "${nextStatus}" nije dozvoljen`);
   }
+
+  // booked before payments were tracked: from its first change on it is tracked, starting from zero
+  if (appointment.paidAmount === undefined || appointment.paidAmount === null) extra = { ...extra, paidAmount: 0 };
 
   // Reopening re-claims the slot, so it is checked INSIDE the transaction below (with the
   // schedule lock) - checking before it left a window for a new booking to take the slot.
@@ -782,13 +786,14 @@ async function transitionStatus(appointmentId, nextStatus, actorId, actorRole, e
   // Status, package session and coupon are written in ONE transaction, so they can't disagree:
   // if any step fails, none of them happens.
   let consumed = null;
-  if (appointment.packagePurchase || releasesCoupon || reclaimsCoupon || reopensSlot) {
+  if (appointment.packagePurchase || releasesCoupon || reclaimsCoupon || reopensSlot || moveMoney) {
     const session = await mongoose.startSession();
     try {
       await session.withTransaction(async () => {
         consumed = null; // the driver may run this callback again after a write conflict
         if (reopensSlot) await assertReopenSlotStillFree(appointment, { session });
         await writeStatus(session);
+        if (moveMoney) await moveMoney(session);
 
         if (appointment.packagePurchase) {
           const purchaseId = appointment.packagePurchase;
@@ -866,8 +871,18 @@ export async function cancelAppointment(appointmentId, reason, actorId, actorRol
   });
 }
 
-export async function completeAppointment(appointmentId, actorId, actorRole) {
-  return transitionStatus(appointmentId, "completed", actorId, actorRole);
+/**
+ * `paymentMethod` records what is still owed as paid now; without it the visit stays "to be collected".
+ * `recordedBy` is the user account (for an employee, `actorId` is the employee record).
+ * @param {any} appointmentId
+ * @param {any} actorId
+ * @param {string} actorRole
+ * @param {{ paymentMethod?: string, recordedBy?: any }} [options]
+ */
+export async function completeAppointment(appointmentId, actorId, actorRole, { paymentMethod, recordedBy = null } = {}) {
+  const method = paymentService.resolveMethod(paymentMethod);
+  const moveMoney = method ? (session) => paymentService.settleRemaining("appointment", appointmentId, { method, recordedBy }, { session }) : null;
+  return transitionStatus(appointmentId, "completed", actorId, actorRole, {}, { moveMoney });
 }
 
 export async function noShowAppointment(appointmentId, note, actorId, actorRole) {
@@ -1157,7 +1172,8 @@ export async function deleteAppointmentById(appointmentId, actorId) {
   // a hard-deleted appointment never happened either - give its coupon use back (idempotent: no-op if already released)
   const deletedCouponId = appointment.coupon?._id ?? appointment.coupon;
 
-  if (releasesSession || deletedCouponId) {
+  const hasPayments = appointment.paidAmount > 0;
+  if (releasesSession || deletedCouponId || hasPayments) {
     // one transaction, delete first: a second, simultaneous delete (or a status change in
     // between) finds nothing to delete and aborts before releasing anything twice
     const session = await mongoose.startSession();
@@ -1167,6 +1183,9 @@ export async function deleteAppointmentById(appointmentId, actorId) {
         if (!deleted) conflict("Termin je u međuvremenu izmenjen - osvežite stranicu i pokušajte ponovo");
         if (releasesSession) {
           await packagePurchaseService.releaseSession(appointment.packagePurchase, appointment.variant.servicePackageId, { session });
+        }
+        if (hasPayments) {
+          await paymentService.voidAllFor("appointment", appointment._id, { voidedBy: actorId, reason: "Termin obrisan" }, { session });
         }
         if (deletedCouponId) {
           await couponService.releaseCoupon(deletedCouponId, { appointmentId: appointment._id }, { session });

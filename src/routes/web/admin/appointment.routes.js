@@ -10,6 +10,7 @@ import {
   validateAppointmentId,
   validateManualAppointmentCreate,
 } from "../../../middlewares/validators/appointment.validator.js";
+import { validatePaymentCreate, validatePaymentId, validatePaymentVoid } from "../../../middlewares/validators/payment.validator.js";
 import { validateSearch } from "../../../middlewares/validators/search.validator.js";
 
 const router = Router();
@@ -24,6 +25,8 @@ router.put("/:appointmentId/potvrdi", validateAppointmentId, AppointmentControll
 router.put("/:appointmentId/odbij", validateAppointmentId, validateAppointmentReject, AppointmentController.rejectAppointment);
 router.put("/:appointmentId/otkazi", validateAppointmentId, validateAppointmentCancel, AppointmentController.cancelAppointment);
 router.put("/:appointmentId/zavrsi", validateAppointmentId, AppointmentController.completeAppointment);
+router.post("/:appointmentId/uplate", validateAppointmentId, validatePaymentCreate, AppointmentController.recordPayment);
+router.put("/:appointmentId/uplate/:paymentId/storniraj", validateAppointmentId, validatePaymentId, validatePaymentVoid, AppointmentController.voidPayment);
 router.put("/:appointmentId/nije-se-pojavio", validateAppointmentId, validateAppointmentNoShow, AppointmentController.noShowAppointment);
 router.put("/:appointmentId/ponovo-otvori", validateAppointmentId, AppointmentController.reopenAppointment);
 router.put("/:appointmentId/preraspodeli", validateAppointmentId, validateAppointmentReassign, AppointmentController.reassignAppointment);

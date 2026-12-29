@@ -223,7 +223,45 @@ export function prepareSiteSettingsFormData(settings) {
       required: true,
       min: 0,
       value: shopPolicy.orderCommissionGraceDays,
-      help: "Toliko dana posle dostave provizija partnera se automatski priznaje (pravo na odustanak je 14 dana). Kada porudžbinu označite kao završenu, priznaje se odmah.",
+      help: "Toliko dana posle dostave porudžbina se sama završava (pravo na odustanak je 14 dana). Provizija partnera se priznaje tek kada je porudžbina završena.",
+    },
+
+    // ---- Plaćanje i recenzije ----
+    {
+      sectionTitle: "Plaćanje i recenzije",
+      name: "cardPaymentsEnabled",
+      label: "Plaćanje karticom",
+      type: "select",
+      width: 4,
+      required: true,
+      value: values.paymentPolicy?.cardEnabled ? "1" : "0",
+      options: [
+        { value: "0", label: "Isključeno (samo keš i na račun)" },
+        { value: "1", label: "Uključeno" },
+      ],
+      help: "Dodaje karticu kao način plaćanja pri evidentiranju uplate. Ne uključuje plaćanje karticom na sajtu.",
+    },
+    {
+      name: "reviewRequestsEnabled",
+      label: "Molba za recenziju posle tretmana",
+      type: "select",
+      width: 4,
+      required: true,
+      value: values.reviewPolicy?.enabled === false ? "0" : "1",
+      options: [
+        { value: "1", label: "Uključena" },
+        { value: "0", label: "Isključena" },
+      ],
+      help: "Šalje se u mejlu zahvalnice kada se termin označi kao završen, najviše jednom u 90 dana istom klijentu.",
+    },
+    {
+      name: "googleReviewUrl",
+      label: "Google link za recenziju",
+      type: "text",
+      width: 4,
+      required: false,
+      value: values.reviewPolicy?.googleUrl || "",
+      help: "Google Business Profile > Zatraži recenzije > kopiraj link. Dok je prazno, mejl vodi samo na utisak na sajtu.",
     },
 
     // ---- Valuta ----

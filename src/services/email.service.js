@@ -7,7 +7,7 @@ import emailProvider from "../integrations/email/email.provider.js";
 import { logError } from "../utils/logger.util.js";
 import { generateOrderInvoicePdf } from "../utils/invoice-pdf.util.js";
 import { generateBusinessReportPdf } from "../utils/business-report-pdf.util.js";
-import { getReportTotals, getPackageBreakdown } from "../utils/business-report-totals.util.js";
+import { getReportTotals, getMoneySplit, getPackageBreakdown } from "../utils/business-report-totals.util.js";
 import { infoRow, infoTable, statusTone, badge, ctaButton, linkFallback, couponBlock } from "../utils/email-content.util.js";
 import { escapeHtml } from "../utils/html.util.js";
 import { formatDate, formatDateTime, getZonedComponents } from "../utils/date.time.util.js";
@@ -240,6 +240,12 @@ export async function sendEmployeeDailyDigestEmail({ email, firstName }, appoint
 export async function sendAppointmentStatusUpdateEmail({ email, firstName }, appointment, status) {
   const html = await renderTemplate("appointment-status-update", { firstName, appointment, status });
   return emailProvider.sendEmail({ to: email, subject: `Status termina ažuriran - ${siteName()}`, html });
+}
+
+// `review` = { googleUrl, siteUrl } when the client is asked for a review, null for a plain thank-you
+export async function sendAppointmentCompletedEmail({ email, firstName }, appointment, { review = null } = {}) {
+  const html = await renderTemplate("appointment-completed", { firstName, appointment, review, bookUrl: buildLink("services") });
+  return emailProvider.sendEmail({ to: email, subject: `Hvala na poseti - ${siteName()}`, html });
 }
 
 // covers approved/paid/rejected - one partner or commission-employee at a time
@@ -483,6 +489,7 @@ export async function sendBusinessReportEmail(periodLabel, dateRangeLabel, summa
     dateRangeLabel,
     ...summary,
     totals: getReportTotals(summary, FEATURES),
+    moneySplit: getMoneySplit(summary, FEATURES),
     packageBreakdown: getPackageBreakdown(summary.packages),
   });
 
@@ -539,6 +546,7 @@ export default {
   sendAppointmentReminderEmail,
   sendEmployeeDailyDigestEmail,
   sendAppointmentStatusUpdateEmail,
+  sendAppointmentCompletedEmail,
   sendPayoutStatusUpdateEmail,
   sendAppointmentReassignedEmail,
   notifyAdminNewAppointment,

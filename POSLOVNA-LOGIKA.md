@@ -88,8 +88,9 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 **Zašto ovaj pristup.** Alternativa, izračunavati "vrednost seanse" naknadno na osnovu trenutnih cenovnika, bi bila netačna ako se cenovnik u međuvremenu promeni, i ne bi imala jasan odgovor za paket koji meša više usluga. Snimanje u trenutku kupovine čini ovo vremenski stabilnim zapisom, nezavisnim od budućih promena cenovnika.
 
 **Kako je rešeno.**
-- Pošto se kupovine paketa plaćaju van platforme (lično, transfer), **administrator** evidentira kupovinu nakon što je plaćanje primljeno, sa mogućnošću primene kupona pre finalizacije.
+- Pošto se kupovine paketa plaćaju van platforme (lično, transfer), **administrator** evidentira kupovinu i način plaćanja (ili „Još nije plaćeno“), sa mogućnošću primene kupona pre finalizacije.
 - Sistem prati po uslužnoj stavci unutar paketa: ukupno kupljeno, iskorišćeno, i trenutno rezervisano (zakazano ali nije završeno, vraća se nazad ako termin propadne).
+- Pri otkazivanju se upisuje koliko se novca vraća; predlog je vrednost neiskorišćenih seansi.
 - Otkazivanje kupovine paketa ispravno poništava sve vezano za nju, uključujući bilo koju već odobrenu partnersku proviziju (videti sekciju 8).
 
 ---
@@ -106,7 +107,8 @@ Redosled prati prirodan tok posla: prvo ko sme šta (korisnici i role), zatim š
 - Admin pri unosu bira vrstu artikla (odeća, obuća, dodaci, jedan artikal, varijante po nazivu, uređaj), pa forma traži samo polja koja toj vrsti trebaju.
 - Prodaja uz artikal: ručno izabrani dodaci "Uz ovo ide" (stranica artikla, korpa, podsetnik korpe) i "Slični proizvodi", automatski iz iste kategorije kad nisu izabrani.
 - Gosti (neprijavljeni) mogu kompletirati kupovinu i potvrđuju porudžbinu putem sigurnog linka na email, nije potreban nalog.
-- Životni ciklus: Na čekanju → U obradi → Poslato → Dostavljeno → **Završeno** (konačno, nema puta nazad ka otkazivanju, vraćanju ili povraćaju novca odatle). Ova konačnost direktno određuje tajming partnerske provizije (videti sekciju 8).
+- Životni ciklus: Na čekanju → U obradi → Poslato → Dostavljeno → **Završeno**. Isporučena porudžbina se sama završava kad istekne rok za vraćanje (podrazumevano 14 dana). Završena ne može da se otkaže, ali roba može da se vrati, cela ili delimično; tada se smanjuje i partnerska provizija (videti sekciju 8).
+- **Uplate** (keš, na račun, a kartica kad se uključi) i povraćaji se evidentiraju za porudžbine, termine i pakete na isti način. Izveštaj zato razlikuje **prihod** (završen posao), **naplaćeno** (primljen novac) i **očekivano** (još nije plaćeno).
 - Usput moguće grane: Otkazana (pre slanja), Vraćena (nakon prijema), Povraćaj novca.
 - Zalihe se umanjuju u trenutku plaćanja (checkout), a vraćaju automatski pri otkazivanju ili vraćanju porudžbine (rezervisane količine se oslobađaju nazad na stanje).
 - Svaka varijacija proizvoda ima sopstveni prag niskog stanja zaliha (`lowStockThreshold`, podrazumevano 5), posebno po varijaciji jer aparat i sitan potrošni materijal za njega realno imaju vrlo različite pragove. Pad ispod praga pokreće Telegram i email upozorenje (videti sekciju 12).
@@ -158,7 +160,7 @@ Google prijava šalje poseban "dobrodošli" email sa istim kuponom. Email se ša
 | Vrsta kupovine | Kad provizija postaje isplativa | Zašto |
 |---|---|---|
 | Zakazan termin | Čim je termin završen | Kad je usluga pružena, ništa je više ne može poništiti |
-| Porudžbina iz prodavnice | Odmah kada porudžbina dobije status „Završeno“, ili automatski 2 nedelje (rok vraćanja) posle dostave ako je i dalje „Dostavljeno“; u ostalim statusima ostaje na čekanju | Vraćanje ili otkazivanje poništava proviziju, i kada je već priznata; ako je i isplaćena, minus se odbija od sledeće zarade |
+| Porudžbina iz prodavnice | Samo kada je porudžbina „Završeno“ (označi je admin, ili se sama završi 2 nedelje posle dostave); u svim ranijim statusima, i u „Dostavljeno“, ostaje na čekanju | Vraćanje ili otkazivanje poništava proviziju, i kada je već priznata; ako je i isplaćena, minus se odbija od sledeće zarade |
 | Kupovina paketa | Odmah | Plaćeno i evidentirano van platforme, nema šta da se još ospori |
 
 **Zašto ovaj pristup.** Da provizija na porudžbini postane isplativa odmah pri kupovini, vraćanje artikla nekoliko dana kasnije bi značilo da je partner već "zaradio" novac koji biznis mora da povuče nazad. To je administrativno komplikovanije i rizičnije nego čekanje kroz prirodni rok vraćanja pre isplate.
@@ -274,7 +276,7 @@ Periodična provera (umesto trenutne notifikacije od SrediMe-a) je namerni kompr
 
 **Kako je rešeno, email notifikacije klijentu, zaposlenom, partneru:**
 - Nalog: potvrda registracije (sa kuponom dobrodošlice), dobrodošlica za Google prijavu (sa kuponom), preuzimanje gostinskog naloga, reset lozinke, promena lozinke, deaktivacija naloga.
-- Termini: primljen, potvrđen, otkazan, **podsetnik** (24h/4h), promena statusa, preraspodela drugom zaposlenom (obaveštava novog terapeuta).
+- Termini: primljen, potvrđen, otkazan, **podsetnik** (24h/4h), promena statusa, **zahvalnica sa molbom za recenziju** posle završenog termina (Google i sajt, najviše jednom u 90 dana), preraspodela drugom zaposlenom (obaveštava novog terapeuta).
 - Porudžbine: zahtev za potvrdu (gost), primljena, promena statusa (uključujući slanje, dostavu).
 - Paketi: kupovina kreirana, kupovina otkazana.
 - Isplate: promena statusa zahteva (partner i zaposleni).
@@ -303,7 +305,8 @@ Periodična provera (umesto trenutne notifikacije od SrediMe-a) je namerni kompr
 - **Radno vreme salona i neradni dani**: stalni nedeljni raspored (objavljuje se i kao radno vreme u strukturiranim podacima) i neradni datumi (praznici, godišnji odmor, opciono svake godine). Neradni dan blokira zakazivanje i pomeranje za sve, uključujući administratore.
 - **Politika provizije**: minimalna provizija po seansi (vidi sekciju 9).
 - **Podaci o firmi**: naziv, pun naziv, kontakt, PIB, matični broj, adresa, društvene mreže.
-- **Politika prodavnice**: podrazumevana cena dostave i rok čekanja provizije na porudžbinama.
+- **Politika prodavnice**: podrazumevana cena dostave i rok posle dostave (završetak porudžbine i provizija).
+- **Plaćanje i recenzije**: kartica kao način plaćanja, slanje molbe za recenziju i Google link.
 - **Tekstovi sajta** (drugi singleton, `SiteContent`, na `/admin/sajt/sadrzaj`): O nama, FAQ, politika privatnosti, uslovi, partnerski program, hero i uvod početne, kontakt stranica, uvodi stranica i SEO naslov/opis za 14 stranica (vidi sekciju 18).
 
 Izmene su odmah aktivne. Sistem drži trenutne vrednosti u memoriji (`runtime-settings.cache.js`) i osvežava ih čim se sačuva izmena, umesto da čita bazu na svaki pojedinačni zahtev.
@@ -373,7 +376,7 @@ Izmene su odmah aktivne. Sistem drži trenutne vrednosti u memoriji (`runtime-se
 
 **Trenutno stanje:**
 - **4014 od 4015** jediničnih i integracionih testova prolazi (1312 grupa, stanje od 26.12.2026); jedini pad na svežem klonu je test za `favicon.ico`, koji nije u git-u. Finansijski najosetljiviji servisi (`commission.service.js`, `payout-request.service.js`, `resource.service.js`) bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju; ukupna pokrivenost linija pri merenju od 26.11.2026. bila je oko 82% (`npm run test:coverage` daje tačan trenutni broj).
-- **E2E testova ima 25** (poslednji zabeleženi prolaz: 25 od 25), po jedan ili više po ključnom poslovnom toku od početka do kraja: zakazivanje sa provizijom, kupon sa posebnim popustom za artikle, otkazivanje sa vraćanjem zaliha, kompletan ciklus isplate, i (dodato posle otkrivanja bag-a iz sekcije 9) provizija zaposlenog na paketu, sa i bez partnerskog referalnog koda, i tako dalje.
+- **E2E testova ima 26** (poslednji zabeleženi prolaz: 26 od 26), po jedan ili više po ključnom poslovnom toku od početka do kraja: zakazivanje sa provizijom, kupon sa posebnim popustom za artikle, otkazivanje sa vraćanjem zaliha, kompletan ciklus isplate, i (dodato posle otkrivanja bag-a iz sekcije 9) provizija zaposlenog na paketu, sa i bez partnerskog referalnog koda, i tako dalje.
 
 ---
 

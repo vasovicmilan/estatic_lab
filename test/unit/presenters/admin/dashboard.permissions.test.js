@@ -24,7 +24,7 @@ describe("dashboard - scoped roles", () => {
   });
 
   it("without a permissions list nothing is filtered (admin / older callers)", () => {
-    assert.equal(labels(prepareDashboardData(stats, {})).length, 14);
+    assert.equal(labels(prepareDashboardData(stats, {})).length, 15);
   });
 
   it("every permission named on a tile is a real permission", async () => {

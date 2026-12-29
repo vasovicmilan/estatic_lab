@@ -40,16 +40,16 @@ Oba alata samo čitaju kod i ne utiču na aplikaciju. Podešavanja lintera su u 
 ## Šta je pokriveno
 
 ### Jedinični testovi
-Jedinični testovi: **3410 testova u 1059 grupa** (28.12.2026, `test/unit`, 295 fajlova). Integracioni testovi (`test/integration`, 91 fajl) rade nad bazom u memoriji i dodaju se na to; tačan zbir daje `npm test`. Na svežem klonu jedan test pada iz razloga okruženja: `static-cross-origin` traži `src/public/favicon.ico`, koji je u `.gitignore`; gde fajl postoji, test ima šta da posluži. Jedinični su pod `test/unit/`, organizovani po servisu/mapperu/repozitorijumu/validatoru. Finansijski najosetljiviji servisi — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju pokrivenosti.
+Jedinični testovi: **3411 testova u 1059 grupa** (29.12.2026, `test/unit`, 295 fajlova). Integracioni testovi (`test/integration`, 93 fajla) rade nad bazom u memoriji i dodaju se na to; tačan zbir daje `npm test`. Na svežem klonu jedan test pada iz razloga okruženja: `static-cross-origin` traži `src/public/favicon.ico`, koji je u `.gitignore`; gde fajl postoji, test ima šta da posluži. Jedinični su pod `test/unit/`, organizovani po servisu/mapperu/repozitorijumu/validatoru. Finansijski najosetljiviji servisi — `commission.service.js`, `payout-request.service.js`, `resource.service.js` — bili su na 100% pokrivenosti linija i funkcija pri poslednjem merenju pokrivenosti.
 
 ### Provera slobodnih termina pri izmeni (SrediMe)
 `appointment.service.test.js` pokriva i pomeranje i preraspodelu: SrediMe blok, sudar sa sopstvenim terminom zaposlenog i slobodan termin koji se normalno upisuje. Vidi `02-usluge-zakazivanje-termini.md`.
 
 ### Tutorijali (odvojen Playwright skup)
-Pored 25 E2E testova postoji `playwright.tutorials.config.js` čiji scenariji snimaju video uputstva. Nije deo `npm test` ni `npx playwright test`; pokreće se sa `npm run tutorials:all`. Vidi `19-video-uputstva.md`.
+Pored 26 E2E testova postoji `playwright.tutorials.config.js` čiji scenariji snimaju video uputstva. Nije deo `npm test` ni `npx playwright test`; pokreće se sa `npm run tutorials:all`. Vidi `19-video-uputstva.md`.
 
 ### E2E testovi
-25 testova pod `test/e2e/`, po poslovnom toku:
+26 testova pod `test/e2e/`, po poslovnom toku:
 
 | Fajl | Šta proverava |
 |---|---|
@@ -63,6 +63,7 @@ Pored 25 E2E testova postoji `playwright.tutorials.config.js` čiji scenariji sn
 | `package-purchase-commission.spec.js` | Provizija na seansu iz paketa se računa prema stvarnom popustu paketa (ne prema već-diskontovanoj prodajnoj ceni), i ispravno se sabira sa partnerskim referalnim kuponom |
 | `appointment-reassign.spec.js` | Admin premešta termin drugom zaposlenom; padajuća lista već isključuje zaposlene koji nisu dostupni u tom terminu |
 | `order-completion-commission.spec.js` | Provizija sa porudžbine ostaje "na čekanju" kroz obradu/slanje/dostavu, i tek postaje "zarađena" kada je porudžbina označena završenom |
+| `payment-and-partial-return.spec.js` | Uplata u delovima, vraćanje jednog komada, naplata ostatka pri završetku i prikaz u izveštaju |
 | `order-cancellation.spec.js` | Otkazivanje ili vraćanje porudžbine vraća rezervisane količine na stanje zaliha |
 | `payout-cycle.spec.js` | Kompletan ciklus isplate (zahtev → odobrenje → isplaćeno, i odbijanje) za zaposlenog i za partnera odvojeno |
 
@@ -80,7 +81,7 @@ Nekoliko stvari koje nisu očigledne dok se prvi put ne naiđe na njih — vredi
 - **Tri različita obrasca potvrde akcije** postoje u administratorskom interfejsu: obična forma bez potvrde, `data-confirm` koji otvara zajednički Bootstrap modal (`#confirmActionModal`/`#confirmActionButton`, klik na dugme samo otvara modal — `confirmActionModal()` helper ga stvarno potvrđuje), i `needsReason` obrazac koji je prava forma sa poljem za razlog unutar sopstvenog modala (nema `#confirmActionButton`, ima svoje "Potvrdi" dugme unutar `.modal.show`).
 - **Vidžet za radno vreme** (`admin-schedule.js`) ima sopstveni `submit` osluškivač koji ponovo upisuje skriveno polje tačno pre slanja forme — direktno postavljanje vrednosti tog polja se tiho prepisuje. Treba stvarno kliknuti kroz vidžetove kontrole (`setEmployeeWorkingHoursViaUI()` helper to radi ispravno).
 - **Padajuće liste za premeštanje termina već isključuju nedostupne zaposlene** na serverskoj strani — nema toka "izaberi pa dobij grešku", opcija jednostavno nije ponuđena.
-- **Provizija sa porudžbine ne postaje "zarađena" automatski** kada je porudžbina potvrđena, nego tek kada admin porudžbinu označi kao završenu (`order:status_changed` događaj), ili preko noćnog zadatka kada od dostave prođe rok za vraćanje. Povlačenje provizije pri otkazivanju porudžbine ide preko odvojenog planiranog zadatka (`processGracePeriodCommissions`), ne preko događaja — nema direktnog UI okidača za to.
+- **Provizija sa porudžbine ne postaje "zarađena" automatski** kada je porudžbina potvrđena, nego tek kada admin porudžbinu označi kao završenu (`order:status_changed` događaj), ili kad se dostavljena porudžbina sama završi posle roka za vraćanje (`order-auto-completion`). Povlačenje provizije pri otkazivanju porudžbine ide preko odvojenog planiranog zadatka (`processGracePeriodCommissions`), ne preko događaja — nema direktnog UI okidača za to.
 - **Osluškivači događaja se moraju eksplicitno učitati** u `start-server.js` (isti obrazac kao pravi `server.js`) — `app.js` sam po sebi ih ne registruje. Bez ovoga, sve što zavisi od događaja (upis provizije, itd.) tiho nikad ne bi radilo, bez ijedne greške.
 - **CSS klase se ne mogu uvek koristiti kao selektor** — npr. `.btn-outline-primary` se poklapa i sa dugmetom "Registracija" u navigaciji. Bolje osloniti se na `href` obrazac, `role`, ili `data-*` atribute kada su dostupni.
 - **Responsivni prikazi duplikaju sadržaj** (mobilna lista + desktop tabela, jedna sakrivena po CSS-u) — generički `getByText()` selektor može pogoditi sakriveni duplikat. `getByRole("cell", ...)` je pouzdaniji za tabelarne podatke.

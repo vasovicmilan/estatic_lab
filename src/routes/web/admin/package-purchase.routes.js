@@ -5,6 +5,7 @@ import {
   validateUpdatePackagePurchase,
   validatePackagePurchaseId,
 } from "../../../middlewares/validators/package-purchase.validator.js";
+import { validatePaymentCreate, validatePaymentId, validatePaymentVoid } from "../../../middlewares/validators/payment.validator.js";
 import { validateSearch } from "../../../middlewares/validators/search.validator.js";
 
 const router = Router();
@@ -19,6 +20,9 @@ router.post("/", validateCreatePackagePurchase, PackagePurchaseController.create
 
 router.put("/:packagePurchaseId", validatePackagePurchaseId, validateUpdatePackagePurchase, PackagePurchaseController.updatePackagePurchase);
 router.put("/:packagePurchaseId/otkazi", validatePackagePurchaseId, PackagePurchaseController.cancelPackagePurchase);
+
+router.post("/:packagePurchaseId/uplate", validatePackagePurchaseId, validatePaymentCreate, PackagePurchaseController.recordPayment);
+router.put("/:packagePurchaseId/uplate/:paymentId/storniraj", validatePackagePurchaseId, validatePaymentId, validatePaymentVoid, PackagePurchaseController.voidPayment);
 
 router.delete("/:packagePurchaseId", validatePackagePurchaseId, PackagePurchaseController.deletePackagePurchase);
 

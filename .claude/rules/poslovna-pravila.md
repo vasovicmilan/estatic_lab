@@ -16,9 +16,20 @@ Ne menjaj ih bez pitanja.
 - Pomeranje termina: klijent i dodeljeni terapeut dobijaju mejl (terapeut ne, ako je pomerio sam). Podsetnici se resetuju za novo vreme.
 
 ## Provizija partnera za porudžbinu
-- Priznaje se odmah kad je „Završeno“, ili automatski kad od **dostave** prođe rok iz podešavanja (`orderCommissionGraceDays`, podrazumevano 14 dana). U statusima na čekanju, u obradi i poslato čeka, koliko god porudžbina bila stara.
+- Priznaje se **samo kad je porudžbina „Završeno“** (odluka vlasnika). „Dostavljeno“ nije dovoljno; u svim ranijim statusima provizija čeka, koliko god porudžbina bila stara.
+- Dostavljena porudžbina se sama završava posle roka iz podešavanja (`orderCommissionGraceDays`, podrazumevano 14 dana od dostave), pa se tada priznaje i provizija.
 - Otkazano, vraćeno ili refundirano: stornira se, i kada je već priznata. Ako je i isplaćena, minus se odbija od sledeće zarade.
 - Ponovo otvorena porudžbina vraća storniranu proviziju na čekanje.
+
+## Uplate i vraćanje robe
+- Novac se upisuje samo kroz `payment.service.js`: `paidAmount` na dokumentu i stavka u `payments` idu u istoj transakciji. Unos se stornira, ne briše i ne menja.
+- `paidAmount` bez vrednosti znači zapis stariji od evidencije: završen se računa kao plaćen. Novi zapis uvek počinje od 0.
+- Isporučena porudžbina se sama završava posle roka za vraćanje. Uplata se pri tome ne izmišlja.
+- Prihod prodavnice ide na dan završetka, umanjen za vraćenu robu. „Naplaćeno“ i „Očekivano“ su odvojeni od prihoda.
+- Kartica se nudi samo kad je uključena u podešavanjima.
+
+## Recenzije
+- Molba ide svakom klijentu isto, bez nagrade i bez biranja zadovoljnih, najviše jednom u 90 dana.
 
 ## Isplate
 - Zahtev se odobrava i isplaćuje samo dok ga zarada pokriva. Važi i za partnere i za zaposlene.

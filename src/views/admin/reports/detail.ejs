@@ -60,7 +60,48 @@
       </div>
       <% } %>
     </div>
-    <p class="text-muted small mb-4">Zbir prihoda od završenih termina, završenih porudžbina, paketa prodatih u ovom periodu i vaučera izdatih u ovom periodu. Termini plaćeni iz paketa ili vaučera ne dodaju prihod za taj deo (novac je knjižen pri prodaji paketa, odnosno izdavanju vaučera), pa se ništa ne računa dvaput.</p>
+    <p class="text-muted small mb-4">Zbir prihoda od završenih termina, porudžbina završenih u ovom periodu (bez vraćene robe), paketa prodatih u ovom periodu i vaučera izdatih u ovom periodu. Termini plaćeni iz paketa ili vaučera ne dodaju prihod za taj deo (novac je knjižen pri prodaji paketa, odnosno izdavanju vaučera), pa se ništa ne računa dvaput.</p>
+
+    <h2 class="h6 text-uppercase text-muted mb-3">Naplata</h2>
+    <% if (!data.summary.money) { %>
+      <p class="text-muted small mb-4">Uplate u ovom periodu još nisu praćene.</p>
+    <% } else { const money = data.summary.money; %>
+    <div class="row g-3 mb-2">
+      <div class="col-md-4">
+        <div class="card h-100 border-success"><div class="card-body">
+          <p class="text-muted small mb-1">Naplaćeno</p>
+          <p class="h4 mb-2"><%= money.collected.total %></p>
+          <p class="small text-muted mb-0">
+            <% if (features.booking) { %>Termini: <%= money.collected.appointments %><br>Paketi: <%= money.collected.packages %><br><% } %>
+            <% if (features.shop) { %>Prodavnica: <%= money.collected.orders %><br><% } %>
+            <% if (features.vouchers) { %>Vaučeri: <%= money.collected.vouchers %><br><% } %>
+            Povraćaji: &minus; <%= money.collected.refunds %>
+          </p>
+        </div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+          <p class="text-muted small mb-1">Očekivano</p>
+          <p class="h4 mb-2"><%= money.expected.total %></p>
+          <p class="small text-muted mb-0">
+            <% if (features.booking) { %>Termini: <%= money.expected.appointments %><br>Paketi: <%= money.expected.packages %><br><% } %>
+            <% if (features.shop) { %>Prodavnica: <%= money.expected.orders %><br><% } %>
+            <% if (money.hasOverdue) { %><span class="text-danger">Od toga već isporučeno, a neplaćeno: <%= money.expected.overdue %></span><% } %>
+          </p>
+        </div></div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+          <p class="text-muted small mb-2">Naplaćeno po načinu</p>
+          <% if (!money.byMethod.length) { %><p class="small text-muted mb-0">Nema uplata.</p><% } %>
+          <% money.byMethod.forEach(function(row) { %>
+            <div class="d-flex justify-content-between small"><span><%= row.label %></span><strong><%= row.value %></strong></div>
+          <% }) %>
+        </div></div>
+      </div>
+    </div>
+    <p class="text-muted small mb-4">Naplaćeno je novac koji je stvarno primljen u ovom periodu, umanjen za povraćaje. Očekivano je ono što još nije plaćeno za termine, porudžbine i pakete iz ovog perioda. Zato zbir ne mora biti jednak prihodu. Članarine kluba nisu uračunate.</p>
+    <% } %>
 
     <% if (features.booking) { %>
     <h2 class="h6 text-uppercase text-muted mb-3">Zakazivanja</h2>
@@ -223,7 +264,7 @@
                 <% if (data.summary.packages.voucherCovered > 0) { %>
                 <tr><td>Plaćeno vaučerom (prihod je knjižen kod vaučera)</td><td class="text-end">&minus; <%= data.summary.packages.voucherCoveredDisplay %></td></tr>
                 <% } %>
-                <tr class="fw-bold"><td>Naplaćeno (prihod)</td><td class="text-end"><%= data.summary.packages.revenue %></td></tr>
+                <tr class="fw-bold"><td>Prihod</td><td class="text-end"><%= data.summary.packages.revenue %></td></tr>
                 <tr class="text-muted"><td>Paketa kupljeno uz kupon</td><td class="text-end"><%= data.summary.packages.couponPurchases %></td></tr>
                 <tr class="text-muted"><td>Otkazano u periodu (nije uračunato)</td><td class="text-end"><%= data.summary.packages.cancelledCount %> (<%= data.summary.packages.cancelledValue %>)</td></tr>
               </tbody>

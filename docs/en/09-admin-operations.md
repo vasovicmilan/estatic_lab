@@ -46,6 +46,8 @@ Changes here take effect immediately, without a server restart - the app keeps t
 
 This is deliberately separate from `business.config.js`, which stays a static, code-defined place for the default values of the business's identity (name, address, contact...), which values from the admin panel override. Working hours are edited in the admin (`/admin/site-settings/radno-vreme`), and texts such as the "about us" page live in `SiteContent` (see below).
 
+**Payment and reviews**: whether card is offered as a payment method, whether the review request is sent, and the Google link it leads to.
+
 ### Site texts
 
 The texts on the public pages (Content & Marketing > Site Texts, `/admin/sajt/sadrzaj`) live in a second singleton document, `SiteContent`, and are edited in the regular web admin panel (the same data is still available through the API, `/api/v1/admin/site-content/*`). Each section has its own edit page:

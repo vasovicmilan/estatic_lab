@@ -4,12 +4,16 @@ Platforma odvojeno prati dve vrste izveštaja. `10-logovi-i-revizija.md` pokriva
 
 ## Šta izveštaj sadrži
 
-Svaki poslovni izveštaj ima sedam celina:
+Svaki poslovni izveštaj ima osam celina:
 
 - **Zakazivanja** — ukupan broj termina, prihod, stopa ne-pojavljivanja klijenata, raspodela po statusu termina, i razbijanje prihoda po usluzi i po terapeutu.
-- **Prodavnica** — ukupan broj porudžbina, prihod, prosečna vrednost porudžbine, i najprodavaniji proizvodi.
-- **Paketi** — koliko je paketa prodato u periodu i kako se došlo do prihoda od njih: vrednost po cenovniku (bruto) minus dati popusti (kuponi / popust paketa) jednako je naplaćenom iznosu. Uz to: prosečna cena paketa, razrada po pojedinačnom paketu, koliko je seansi prodato a koliko iskorišćeno u periodu, koliko je kupovina bilo uz kupon i koliko je kupovina otkazano (otkazane se ne uračunavaju u prihod, ali se prikazuju zasebno da se razlika vidi). Paket se knjiži u periodu u kom je **prodat**; termini plaćeni iz paketa nose cenu 0 i ne dodaju prihod, pa se ništa ne računa dvaput. Izveštaji sačuvani pre uvođenja ove razrade prikazuju samo broj paketa i prihod, uz napomenu o tome.
+- **Prodavnica** — ukupan broj porudžbina, prihod, prosečna vrednost porudžbine, i najprodavaniji proizvodi. Broj porudžbina se računa po danu poručivanja, a prihod po danu **završetka**, umanjen za vraćenu robu.
+- **Paketi** — koliko je paketa prodato u periodu i kako se došlo do prihoda od njih: vrednost po cenovniku (bruto) minus dati popusti (kuponi / popust paketa) jednako je prihodu od paketa. Uz to: prosečna cena paketa, razrada po pojedinačnom paketu, koliko je seansi prodato a koliko iskorišćeno u periodu, koliko je kupovina bilo uz kupon i koliko je kupovina otkazano (otkazane se ne uračunavaju u prihod, ali se prikazuju zasebno da se razlika vidi). Paket se knjiži u periodu u kom je **prodat**; termini plaćeni iz paketa nose cenu 0 i ne dodaju prihod, pa se ništa ne računa dvaput. Izveštaji sačuvani pre uvođenja ove razrade prikazuju samo broj paketa i prihod, uz napomenu o tome.
 - **Ukupan prihod** — zbir prihoda od završenih termina, završenih porudžbina, prodatih paketa i uplata za izdate vaučere (samo za uključene module), prikazan na vrhu izveštaja, u emailu, u PDF-u i na pregledu.
+- **Naplata** — koliko je novca stvarno primljeno i koliko se još čeka:
+  - **Naplaćeno**: uplate evidentirane u periodu i uplate za izdate vaučere, umanjene za povraćaje, sa podelom na keš i na račun.
+  - **Očekivano**: neplaćeni ostatak za termine, porudžbine i pakete iz tog perioda, uz izdvojen deo koji je već isporučen, a nije plaćen.
+  - Zbir ta dva ne mora biti jednak prihodu, jer uplata može da stigne u drugom periodu. Članarine kluba nisu uračunate. Izveštaji sačuvani pre ove evidencije nemaju taj blok.
 - **Provizije** — koliko su zaposleni i partneri zaradili i koliko im je već isplaćeno u tom periodu (videti `07-naknade-zaposlenih.md` i `08-isplate-i-stanja.md` za kako se sami iznosi računaju).
 - **Kuponi** — koliko puta su kuponi iskorišćeni i koliki je ukupan dat popust, razloženo po pojedinačnom kuponu.
 - **Vaučeri** — izdati, uplaćeno i iskorišćena vrednost (videti odeljak o vaučerima niže).
@@ -24,7 +28,7 @@ Ovo je najbitnija razlika za razumevanje sistema: **tekući, još nezavršen per
 
 Tekući period — recimo, današnji dan pre nego što se završi — nikad se ne čuva u bazi. Umesto toga, svaki put kad se otvori početna stranica poslovnih izveštaja u administraciji, brojke se preračunavaju uživo, u tom trenutku, direktno iz zakazivanja i porudžbina koje postoje do tog momenta. To je namerno: period koji je još u toku nema konačne brojke, pa čuvanje "trenutnog stanja" u bazi ne bi imalo smisla — sledećeg minuta bi već bilo zastarelo. Isti princip se koristi i za operativne izveštaje u `10-logovi-i-revizija.md`.
 
-Kad se period zaista završi (prošao je ceo dan, cela nedelja, itd.), sistem generiše i **trajno sačuva** njegov konačan snimak. Taj snimak se više ne menja i vidljiv je u istoriji, sa dugmetom za detaljan pregled po pojedinačnom periodu.
+Kad se period zaista završi (prošao je ceo dan, cela nedelja, itd.), sistem generiše i sačuva njegov izveštaj, koji je zatim vidljiv u istoriji. Porudžbina se često završi, plati ili vrati tek posle toga, pa se izveštaj **dopunjava još 100 dana**: svake noći za nekoliko poslednjih perioda (`business-report-refresh`) i svaki put kad se otvori. Mejl prikazuje stanje u trenutku slanja. Stariji izveštaji se više ne menjaju.
 
 ## Automatsko i ručno generisanje
 

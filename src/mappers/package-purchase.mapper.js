@@ -1,5 +1,6 @@
 import { formatDateTime, formatDate, toDateInputValue } from "../utils/date.time.util.js";
 import { formatMoney } from "../utils/price.util.js";
+import { roundMoney } from "../utils/money.util.js";
 import { mapAppointmentForUserShort } from "./appointment.mapper.js";
 
 const EXPIRING_SOON_DAYS = 14;
@@ -80,6 +81,18 @@ export function mapPackagePurchasesForAdminList(purchases = []) {
     .filter(Boolean);
 }
 
+/**
+ * What the sessions the client has not used are worth at the price the package was sold for.
+ * @param {any} p
+ * @returns {number}
+ */
+export function unusedValue(p) {
+  const worth = (sessions) => (p.items || []).reduce((sum, item) => sum + (item.unitPrice || 0) * sessions(item), 0);
+  const total = worth((item) => item.sessionsTotal || 0);
+  if (total <= 0) return 0;
+  return roundMoney((p.pricePaid || 0) * (worth((item) => Math.max(0, (item.sessionsTotal || 0) - (item.sessionsUsed || 0))) / total));
+}
+
 export function mapPackagePurchaseForAdminDetail(p) {
   if (!p) return null;
   return {
@@ -90,6 +103,7 @@ export function mapPackagePurchaseForAdminDetail(p) {
     stavke: mapItems(p.items),
     originalnaCena: p.originalPrice,
     popust: p.discountApplied,
+    vrednostNeiskoriscenog: unusedValue(p),
     placeno: p.pricePaid,
     status: translateStatus(effectiveStatus(p)),
     statusRaw: p.status,

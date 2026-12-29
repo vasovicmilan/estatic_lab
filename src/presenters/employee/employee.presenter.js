@@ -1,3 +1,4 @@
+import { buildPaymentChoice } from "../admin/payment.presenter.js";
 import { formatPrice, formatMoney } from "../../utils/price.util.js";
 import { getRescheduleWindow } from "../../utils/appointment-cancellation.util.js";
 import { buildPortalPagination } from "../../utils/portal-list.util.js";
@@ -64,13 +65,14 @@ export function prepareEmployeeAppointmentTabData({ upcoming, past }, query = {}
   };
 }
 
-export function prepareEmployeeAppointmentDetailData(appointment) {
+export function prepareEmployeeAppointmentDetailData(appointment, { payments = null } = {}) {
   const rescheduleWindow = getRescheduleWindow(appointment.statusRaw, appointment.termin?.pocetakRaw);
   return {
     appointment,
     canConfirm: appointment.status === "Na čekanju",
     canReject: appointment.status === "Na čekanju",
     canComplete: appointment.status === "Potvrđeno",
+    paymentChoice: buildPaymentChoice(payments),
     canNoShow: appointment.status === "Potvrđeno",
     canReschedule: rescheduleWindow !== "forbidden",
     rescheduleWindow,

@@ -131,3 +131,15 @@ If a third window is ever wanted (e.g. 1 hour before), adding an entry to `remin
 A status change is written only if the appointment is still in the status that was read. If somebody else changed or deleted it in the meantime (a double click, an admin and an employee at the same moment), the second action gets a 409 error asking to reload the page, and changes nothing.
 
 When a change touches a package session or a coupon, **the appointment status, the session and the coupon are written in one transaction**: all of it happens, or none of it. Deleting an appointment works the same way. One appointment therefore cannot consume or return a session twice. If reopening collides with a slot that has been taken, a clear message is returned and nothing changes.
+
+## Finishing an appointment: payment and thank-you
+
+Completing an appointment asks how it was paid (cash, bank transfer) or "not paid yet"; both the admin and the therapist do this. An appointment covered by a package has nothing to charge. Deleting an appointment voids its payments.
+
+The client then gets a **thank-you email asking for a review** (`appointment-thanks.service.js`), instead of the former "status: completed" one:
+- The main button goes to Google (the link is set in the site settings), with the site's own form next to it. Without a Google link only the site remains.
+- Everybody gets the same request, with no reward and no picking of happy clients, as Google requires.
+- One client is asked at most once in 90 days and gets a plain thank-you in between.
+- Nothing is sent for a visit that ended more than 7 days ago, or to a suspended or deleted account.
+
+**Past appointments nobody closed** (pending or confirmed, but over) are shown on the admin home page and in the "Zatvaranje" filter (`/admin/termini?unclosedOnly=true`). Until they are closed there is no revenue and no commission.

@@ -73,13 +73,15 @@ describe("orders in the admin panel (HTTP)", () => {
     assert.equal(await stockOf(product), 8);
   });
 
-  it("does not let a finished order be cancelled or returned", async () => {
+  it("does not let a finished order be cancelled, but its goods can still come back", async () => {
     await setUp();
     const order = await createOrder(customer, product, { status: "completed" });
     await step(order, "otkazi");
-    await step(order, "vrati");
     assert.equal(await statusOf(order), "completed");
     assert.equal(await stockOf(product), 8);
+    await step(order, "vrati");
+    assert.equal(await statusOf(order), "returned");
+    assert.equal(await stockOf(product), 9);
   });
 
   it("puts returned goods back on the shelf once, and only then allows the refund", async () => {
@@ -312,13 +314,10 @@ describe("orders in the admin panel (HTTP)", () => {
     });
 
     describe("when the goods come back after the commission was earned", () => {
-      async function earnedOnDelivery() {
+      async function earnedOnCompletion() {
         const order = await partnerOrder();
-        for (const action of ["obradi", "posalji", "dostavi"]) await step(order, action);
-        await Order.updateOne({ _id: order._id }, { deliveredAt: inDays(-15) });
-        await processGracePeriodCommissions();
-        const entry = await CommissionEntry.findOne();
-        assert.equal(entry.status, "earned");
+        for (const action of ["obradi", "posalji", "dostavi", "zavrsi"]) await step(order, action);
+        const entry = await waitFor(() => CommissionEntry.findOne({ status: "earned" }), "zaradjena provizija");
         return { order, partnerId: entry.partner };
       }
       const giveBack = async (order) => {
@@ -329,7 +328,7 @@ describe("orders in the admin panel (HTTP)", () => {
         CommissionEntry.create({ earnerType: "partner", partner: partnerId, sourceType: "order", order: new mongoose.Types.ObjectId(), baseValue: 5000, rate: 10, amount, status: "earned", earnedAt: new Date() });
 
       it("takes the commission back and leaves nothing to pay out", async () => {
-        const { order, partnerId } = await earnedOnDelivery();
+        const { order, partnerId } = await earnedOnCompletion();
         await giveBack(order);
         assert.match((await CommissionEntry.findOne()).reversalReason, /returned/);
         assert.deepEqual(await getBalance("partner", partnerId), { earned: 0, paid: 0, reserved: 0, available: 0 });
@@ -339,7 +338,7 @@ describe("orders in the admin panel (HTTP)", () => {
       });
 
       it("covers an already paid commission from the partner's next earnings", async () => {
-        const { order, partnerId } = await earnedOnDelivery();
+        const { order, partnerId } = await earnedOnCompletion();
         await recordPayoutByAdmin("partner", partnerId, 300);
         await giveBack(order);
 
@@ -352,7 +351,7 @@ describe("orders in the admin panel (HTTP)", () => {
       });
 
       it("refuses to approve or pay an open request the earnings no longer cover", async () => {
-        const { order, partnerId } = await earnedOnDelivery();
+        const { order, partnerId } = await earnedOnCompletion();
         const waiting = await requestPayout("partner", partnerId, 100);
         const approved = await requestPayout("partner", partnerId, 200);
         await admin.put(`/admin/isplate/${approved._id}/odobri`);
@@ -375,7 +374,7 @@ describe("orders in the admin panel (HTTP)", () => {
       });
 
       it("is caught by the nightly job if the event was missed", async () => {
-        const { order } = await earnedOnDelivery();
+        const { order } = await earnedOnCompletion();
         await Order.updateOne({ _id: order._id }, { status: "returned" });
         const result = await processGracePeriodCommissions();
         assert.equal(result.reversed, 1);

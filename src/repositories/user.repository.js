@@ -201,6 +201,15 @@ export async function findUsersDueForCartReminderStage2(olderThan, cooldownBefor
     .lean();
 }
 
+// true for exactly one caller: the client was not asked for a review since `askedBefore`, and now is
+export async function claimReviewRequest(userId, askedBefore, now = new Date()) {
+  const result = await User.updateOne(
+    { _id: userId, $or: [{ reviewRequestedAt: null }, { reviewRequestedAt: { $lt: askedBefore } }] },
+    { $set: { reviewRequestedAt: now } }
+  );
+  return result.modifiedCount === 1;
+}
+
 export async function markCartReminderSent(userId, stage, { session } = {}) {
   const update = { cartReminderStage: stage, cartReminderSentAt: new Date() };
   if (stage === 2) update.cartDiscountOfferedAt = new Date();
@@ -344,6 +353,7 @@ export async function findNotSuspendedByIds(ids) {
 }
 
 export default {
+  claimReviewRequest,
   findNotSuspendedByIds,
   findActiveUsersByRoles,
   findTwoFactorState,

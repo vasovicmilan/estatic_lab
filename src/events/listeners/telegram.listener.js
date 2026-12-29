@@ -144,7 +144,8 @@ eventEmitter.on(
 
 eventEmitter.on(
   "order:status_changed",
-  safe("order:status_changed", async ({ orderId, status, previousStatus }) => {
+  safe("order:status_changed", async ({ orderId, status, previousStatus, automatic = false }) => {
+    if (automatic) return;
     const order = await orderService.getOrderById(orderId, null, "admin");
     const flat = toFlatOrder(order);
 

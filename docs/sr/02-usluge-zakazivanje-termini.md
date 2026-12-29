@@ -131,3 +131,15 @@ Ako se u budućnosti želi treći prozor (npr. 1 sat pre termina), dovoljno je d
 Promena statusa se upisuje samo ako je termin još u onom statusu koji je pročitan. Ako ga je u međuvremenu promenio ili obrisao neko drugi (dva klika, admin i zaposleni u isto vreme), druga akcija dobija grešku 409 „Termin je u međuvremenu izmenjen - osvežite stranicu i pokušajte ponovo“ i ništa ne menja.
 
 Kada promena dira seansu iz paketa ili kupon, **status termina, seansa i kupon se upisuju u istoj transakciji**: ili prođe sve, ili ništa. Isto važi za brisanje termina. Zato jedan termin ne može dva puta da potroši ili vrati seansu. Ako ponovno otvaranje sudari sa već zauzetim terminom, vraća se jasna poruka i stanje ostaje nepromenjeno.
+
+## Završetak termina: naplata i zahvalnica
+
+Pri završetku se bira način naplate (keš, na račun) ili „Još nije plaćeno“; to rade i admin i terapeut. Termin pokriven paketom nema šta da se naplati. Obrisan termin stornira svoje uplate.
+
+Klijent zatim dobija **mejl zahvalnice sa molbom za recenziju** (`appointment-thanks.service.js`), umesto ranijeg mejla „status: završeno“:
+- Glavno dugme vodi na Google (link se upisuje u Podešavanjima sajta), a pored njega je forma za utisak na sajtu. Bez Google linka ostaje samo sajt.
+- Molba ide svima isto, bez nagrade i bez biranja zadovoljnih, jer to Google traži.
+- Isti klijent se moli najviše jednom u 90 dana; između toga dobija samo zahvalnicu.
+- Ne šalje se za termin završen pre više od 7 dana, niti suspendovanom ili obrisanom nalogu.
+
+**Prošli, a nezatvoreni termini** (na čekanju ili potvrđeni, a vreme im je prošlo) stoje na početnoj admin strani i u filteru „Zatvaranje“ (`/admin/termini?unclosedOnly=true`). Dok se ne zatvore, nema ni prihoda ni provizije.

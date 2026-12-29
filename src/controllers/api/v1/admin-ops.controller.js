@@ -424,7 +424,9 @@ export async function updateSiteSettings(req, res, next) {
     const afterBusiness = businessInput ? await siteSettingsService.updateBusiness(businessInput) : null;
     const shopInput = siteSettingsService.shopPolicyInputFromBody(req.body, existing.shopPolicy);
     const afterShop = shopInput ? await siteSettingsService.updateShopPolicy(shopInput) : null;
-    const finalSettings = afterShop || afterBusiness || updated;
+    const customerInput = siteSettingsService.customerPolicyInputFromBody(req.body, existing);
+    const afterCustomer = customerInput ? await siteSettingsService.updateCustomerPolicy(customerInput) : null;
+    const finalSettings = afterCustomer || afterShop || afterBusiness || updated;
 
     logInfo("[api/admin/updateSiteSettings] Podešavanja sajta ažurirana", { adminId: req.user.id });
     await auditLogService.recordAuditLog({
@@ -445,6 +447,12 @@ export async function updateSiteSettings(req, res, next) {
             ])
           : {}),
         ...(afterShop ? auditLogService.computeChanges(existing.shopPolicy, afterShop.shopPolicy, ["defaultShippingPrice", "orderCommissionGraceDays"]) : {}),
+        ...(afterCustomer
+          ? {
+              ...auditLogService.computeChanges(existing.paymentPolicy, afterCustomer.paymentPolicy, ["cardEnabled"]),
+              ...auditLogService.computeChanges(existing.reviewPolicy, afterCustomer.reviewPolicy, ["enabled", "googleUrl"]),
+            }
+          : {}),
       },
     });
 

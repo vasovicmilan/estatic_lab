@@ -52,7 +52,7 @@ describe("prepareSiteSettingsFormData", () => {
     });
 
     const policyAndCurrencyFields = view.fields.filter(
-      (f) => f.name !== "heroImage" && f.name !== "heroImageAlt" && !f.name.startsWith("business") && f.name !== "defaultShippingPrice" && f.name !== "orderCommissionGraceDays"
+      (f) => f.name !== "heroImage" && f.name !== "heroImageAlt" && !f.name.startsWith("business") && f.name !== "defaultShippingPrice" && f.name !== "orderCommissionGraceDays" && f.name !== "googleReviewUrl"
     );
     assert.ok(policyAndCurrencyFields.length > 0);
     assert.equal(policyAndCurrencyFields.every((f) => f.required === true), true);
@@ -76,7 +76,7 @@ describe("prepareSiteSettingsFormData", () => {
     const sectioned = view.fields.filter((f) => f.sectionTitle);
     assert.deepEqual(
       sectioned.map((f) => f.name),
-      ["bufferMinutes", "minimumSessionCommission", "businessName", "defaultShippingPrice", "currencyCode"]
+      ["bufferMinutes", "minimumSessionCommission", "businessName", "defaultShippingPrice", "cardPaymentsEnabled", "currencyCode"]
     );
   });
 

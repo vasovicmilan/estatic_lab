@@ -36,7 +36,26 @@ Porudžbina prolazi kroz definisan niz dok se realizuje:
 
 **Na čekanju → U obradi → Poslato → Dostavljeno → Završeno**
 
-Usput, porudžbina može umesto toga biti **otkazana** (pre slanja), **vraćena** (nakon što je klijent primi), ili joj **novac vraćen**. Kada porudžbina dostigne status **Završeno**, ona je zaista finalna — ne postoji put nazad odatle ka otkazivanju, vraćanju, ili povraćaju novca. Ova konačnost je direktno bitna za to kako se tajming provizije na porudžbinama sa referalom određuje (pogledajte `06-partnerski-program.md`) — završena porudžbina se tretira kao potpuno zatvorena, bez ičega što bi još moglo da bude poništeno.
+Usput, porudžbina može umesto toga biti **otkazana** (pre slanja), **vraćena** (nakon što je klijent primi), ili joj **novac vraćen**.
+
+**Završeno** se ne može otkazati, ali roba i posle toga može da se vrati. Isporučena porudžbina **sama prelazi u „Završeno“** kad od dostave prođe rok za vraćanje (`orderCommissionGraceDays`, podrazumevano 14 dana). Datum završetka je dan isteka roka, a kupcu se tada ne šalje mejl. Uplata se pri tome nikad ne izmišlja: neplaćena porudžbina ostaje u „Očekivano“.
+
+### Vraćanje dela porudžbine
+
+Na strani isporučene ili završene porudžbine upisuje se koliko komada se vraća po stavci:
+- vraćena vrednost nosi svoj deo popusta, a dostava se ne vraća
+- roba se vraća na zalihe, osim ako je označena kao oštećena
+- novac se vraća samo u iznosu koji admin upiše
+- provizija partnera se smanjuje na ono što je kupac zadržao, i kad je već priznata
+- kad se vrati i poslednji komad, porudžbina prelazi u „Vraćeno“
+
+### Uplate
+
+Porudžbine, termini i kupljeni paketi imaju istu evidenciju uplata (`payment.service.js`, kolekcija `payments`). Način je **keš** ili **na račun**; **kartica** se nudi tek kad se uključi u Podešavanjima sajta (samo evidencija, ne naplata na sajtu).
+- Uplata može u delovima, ali ne preko duga; povraćaj ne može preko uplaćenog.
+- Unos se ne briše, nego se pogrešan **stornira** i ostaje u istoriji.
+- Povraćaj na već izmirenom računu (npr. reklamacija) ne pravi nov dug.
+- Zapisi od pre ove evidencije nemaju `paidAmount`: završeni se računaju kao plaćeni, ostali kao neplaćeni.
 
 ## Popusti na porudžbinama
 

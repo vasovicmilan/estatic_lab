@@ -72,11 +72,11 @@ describe("prepareOrderDetailsData - statusActions via the real transition table"
     assert.deepEqual(labels.sort(), ["Otkaži porudžbinu", "Označi kao poslato"].sort());
   });
 
-  it("offers no actions at all for a 'completed' order - a terminal state", () => {
+  it("offers only 'return' for a 'completed' order - goods can still come back", () => {
     const view = prepareOrderDetailsData(buildMappedOrder({ statusRaw: "completed" }));
     const actions = view.sidebar.find((s) => s.title === "Promena statusa").data.actions;
 
-    assert.deepEqual(actions, []);
+    assert.deepEqual(actions.map((a) => a.label), ["Označi kao vraćeno"]);
   });
 
   it("offers 'refund' as the only action for a 'returned' order", () => {

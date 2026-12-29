@@ -1,3 +1,4 @@
+import { createPaymentApiHandlers } from "../shared/payment-handlers.js";
 import appointmentService from "../../../services/appointment.service.js";
 import availabilityService from "../../../services/availability.service.js";
 import * as packagePurchaseService from "../../../services/package-purchase.service.js";
@@ -20,7 +21,7 @@ const APPOINTMENT_SORT_FIELDS = { datum: "startTime", status: "status", konacnaC
 
 export async function listAppointments(req, res, next) {
   try {
-    const { search, status, dateFrom, dateTo, unassignedOnly, page = 1, limit = 10, sort, order } = req.query;
+    const { search, status, dateFrom, dateTo, unassignedOnly, unclosedOnly, page = 1, limit = 10, sort, order } = req.query;
     const sortField = APPOINTMENT_SORT_FIELDS[sort];
     const result = await appointmentService.findAppointments({
       search: search || "",
@@ -30,6 +31,7 @@ export async function listAppointments(req, res, next) {
         dateFrom: dateFrom ? getStartOfDayInZone(dateFrom) : undefined,
         dateTo: dateTo ? nextDayStartInZone(dateTo) : undefined,
         unassignedOnly: unassignedOnly === "true",
+        unclosedOnly: unclosedOnly === "true",
       },
       page: resolvePage(page),
       limit: resolveLimit(limit),
@@ -98,9 +100,10 @@ export const cancelAppointment = appointmentAction(
 );
 export const completeAppointment = appointmentAction(
   "completeAppointment", "APPOINTMENT_COMPLETED",
-  (id, req) => appointmentService.completeAppointment(id, req.user.id, "admin"),
+  (id, req) => appointmentService.completeAppointment(id, req.user.id, "admin", { paymentMethod: req.body?.paymentMethod, recordedBy: req.user.id }),
   "Termin je označen kao završen."
 );
+export const { listPayments, recordPayment, voidPayment } = createPaymentApiHandlers({ sourceType: "appointment", idParam: "appointmentId", entityType: "Appointment" });
 export const noShowAppointment = appointmentAction(
   "noShowAppointment", "APPOINTMENT_NO_SHOW",
   (id, req) => appointmentService.noShowAppointment(id, req.body.note, req.user.id, "admin"),

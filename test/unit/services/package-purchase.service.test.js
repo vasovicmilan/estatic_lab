@@ -1,10 +1,11 @@
-import { describe, it } from "node:test";
+import { describe, it, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import packagePurchaseRepo from "../../../src/repositories/package-purchase.repository.js";
 import appointmentRepo from "../../../src/repositories/appointment.repository.js";
 import packageRepo from "../../../src/repositories/package.repository.js";
 import couponService from "../../../src/services/coupon.service.js";
+import paymentService from "../../../src/services/payment.service.js";
 import serviceService from "../../../src/services/service.service.js";
 import userService from "../../../src/services/user.service.js";
 import * as packagePurchaseService from "../../../src/services/package-purchase.service.js";
@@ -22,6 +23,11 @@ function fakeSession() {
 }
 
 describe("package-purchase.service", () => {
+  // the money side is covered against a real database in test/integration/http/payments.http.test.js
+  beforeEach(() => {
+    for (const method of ["settleRemaining", "startTracking", "voidAllFor"]) mock.method(paymentService, method, async () => null);
+  });
+
   describe("createPurchaseForUser", () => {
     it("snapshots the package's items into sessionsTotal/sessionsUsed:0/sessionsReserved:0, carrying servicePackageId through", async (t) => {
       const serviceIdA = id();

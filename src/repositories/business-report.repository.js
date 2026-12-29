@@ -6,6 +6,8 @@ import CommissionEntry from "../models/commission-entry.model.js";
 import PayoutRequest from "../models/payout-request.model.js";
 import Coupon from "../models/coupon.model.js";
 import Voucher from "../models/voucher.model.js";
+import Payment from "../models/payment.model.js";
+import { roundMoney } from "../utils/money.util.js";
 
 const TOP_N = 10; // cap on byService/byEmployee/byProduct/byCoupon breakdown lists
 
@@ -67,26 +69,36 @@ export async function aggregateAppointments(periodStart, periodEnd) {
   };
 }
 
+// a finished order belongs to the period it was finished in (createdAt only for one without that date)
+const completedOrdersIn = (periodStart, periodEnd) => {
+  const range = { $gte: periodStart, $lt: periodEnd };
+  return { status: "completed", $or: [{ completedAt: range }, { completedAt: null, createdAt: range }] };
+};
+const KEPT_VALUE = { $subtract: ["$totalPrice", { $ifNull: ["$returnedAmount", 0] }] };
+
+/** `total`/`byStatus` count the orders PLACED in the period; revenue comes from the orders COMPLETED in it. */
 export async function aggregateOrders(periodStart, periodEnd) {
+  const keptUnits = { $subtract: ["$items.quantity", { $ifNull: ["$items.returnedQuantity", 0] }] };
   const [byStatus, byProduct] = await Promise.all([
     Order.aggregate([{ $match: { createdAt: { $gte: periodStart, $lt: periodEnd } } }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
     Order.aggregate([
-      { $match: { createdAt: { $gte: periodStart, $lt: periodEnd }, status: "completed" } },
+      { $match: completedOrdersIn(periodStart, periodEnd) },
       { $unwind: "$items" },
-      { $group: { _id: "$items.title", count: { $sum: "$items.quantity" }, value: { $sum: { $multiply: ["$items.price", "$items.quantity"] } } } },
+      { $group: { _id: "$items.title", count: { $sum: keptUnits }, value: { $sum: { $multiply: ["$items.price", keptUnits] } } } },
+      { $match: { count: { $gt: 0 } } },
       { $sort: { value: -1 } },
       { $limit: TOP_N },
     ]),
   ]);
 
   const total = byStatus.reduce((sum, row) => sum + row.count, 0);
-  const completedCount = byStatus.find((r) => r._id === "completed")?.count || 0;
 
   const revenueAgg = await Order.aggregate([
-    { $match: { createdAt: { $gte: periodStart, $lt: periodEnd }, status: "completed" } },
-    { $group: { _id: null, revenue: { $sum: "$totalPrice" } } },
+    { $match: completedOrdersIn(periodStart, periodEnd) },
+    { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: KEPT_VALUE } } },
   ]);
   const revenue = revenueAgg[0]?.revenue || 0;
+  const completedCount = revenueAgg[0]?.count || 0;
 
   return {
     total,
@@ -253,6 +265,64 @@ export async function aggregateVouchers(periodStart, periodEnd) {
   };
 }
 
+const sumOf = (rows) => rows[0]?.value || 0;
+const UNTRACKED = { paidAmount: null }; // made before payments were recorded (a missing field matches null too)
+
+/**
+ * Money really taken in during the period, and what is still owed for the orders placed, appointments held and
+ * packages sold in it. A record from before payments were tracked counts as paid once it is finished, on the
+ * day its revenue is booked. Vouchers have their own block and are added in business-report-totals.util.js.
+ * @param {Date} periodStart
+ * @param {Date} periodEnd
+ */
+export async function aggregateMoney(periodStart, periodEnd) {
+  const range = { $gte: periodStart, $lt: periodEnd };
+  const sum = (Model, match, value) => Model.aggregate([{ $match: match }, { $group: { _id: null, value: { $sum: value } } }]);
+  // still owed = due - paid - waived, never below zero; a finished untracked record owes nothing
+  const owed = (Model, match, due, untrackedPaidWhen, overdueWhen) =>
+    Model.aggregate([
+      { $match: match },
+      { $project: { status: 1, left: { $max: [0, { $subtract: [due, { $add: [{ $ifNull: ["$paidAmount", { $cond: [untrackedPaidWhen, due, 0] }] }, { $ifNull: ["$waivedAmount", 0] }] }] }] } } },
+      { $group: { _id: null, value: { $sum: "$left" }, overdue: { $sum: { $cond: [overdueWhen, "$left", 0] } } } },
+    ]);
+  const isCompleted = { $eq: ["$status", "completed"] };
+
+  const [movements, oldOrders, oldAppointments, oldPackages, owedOrders, owedAppointments, owedPackages] = await Promise.all([
+    Payment.aggregate([
+      { $match: { paidAt: range, voidedAt: null } },
+      { $group: { _id: { kind: "$kind", source: "$sourceType", method: "$method" }, value: { $sum: "$amount" } } },
+    ]),
+    sum(Order, { ...completedOrdersIn(periodStart, periodEnd), ...UNTRACKED }, KEPT_VALUE),
+    sum(Appointment, { startTime: range, status: "completed", ...UNTRACKED }, "$finalPrice"),
+    sum(PackagePurchase, { createdAt: range, status: { $ne: "cancelled" }, ...UNTRACKED }, "$pricePaid"),
+    owed(Order, { createdAt: range, status: { $nin: ["cancelled", "returned", "refunded"] } }, KEPT_VALUE, isCompleted, { $in: ["$status", ["delivered", "completed"]] }),
+    owed(Appointment, { startTime: range, status: { $in: ["pending", "confirmed", "completed"] } }, "$finalPrice", isCompleted, isCompleted),
+    owed(PackagePurchase, { createdAt: range, status: { $ne: "cancelled" } }, "$pricePaid", true, true),
+  ]);
+
+  const paidFor = (source) => movements.filter((m) => m._id.kind === "payment" && m._id.source === source).reduce((total, m) => total + m.value, 0);
+  const byMethod = new Map();
+  for (const { _id, value } of movements) byMethod.set(_id.method, (byMethod.get(_id.method) || 0) + (_id.kind === "refund" ? -value : value));
+  const untracked = sumOf(oldOrders) + sumOf(oldAppointments) + sumOf(oldPackages);
+  if (untracked > 0) byMethod.set("legacy", (byMethod.get("legacy") || 0) + untracked);
+
+  return {
+    collected: {
+      orders: roundMoney(paidFor("order") + sumOf(oldOrders)),
+      appointments: roundMoney(paidFor("appointment") + sumOf(oldAppointments)),
+      packages: roundMoney(paidFor("package_purchase") + sumOf(oldPackages)),
+      refunds: roundMoney(movements.filter((m) => m._id.kind === "refund").reduce((total, m) => total + m.value, 0)),
+      byMethod: [...byMethod].map(([method, value]) => ({ method, value: roundMoney(value) })),
+    },
+    expected: {
+      orders: roundMoney(sumOf(owedOrders)),
+      appointments: roundMoney(sumOf(owedAppointments)),
+      packages: roundMoney(sumOf(owedPackages)),
+      overdue: roundMoney((owedOrders[0]?.overdue || 0) + (owedAppointments[0]?.overdue || 0) + (owedPackages[0]?.overdue || 0)),
+    },
+  };
+}
+
 export async function upsertSummary(periodType, periodKey, data) {
   // .lean() is required here, not optional: the only consumer of this
   // function's return value (email.service.js's sendBusinessReportEmail)
@@ -290,6 +360,7 @@ export default {
   aggregateCommissions,
   aggregateCoupons,
   aggregateVouchers,
+  aggregateMoney,
   upsertSummary,
   findSummary,
   listSummaries,

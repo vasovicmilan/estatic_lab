@@ -1,6 +1,6 @@
 import { formatMoney } from "../../../utils/price.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
-import { getReportTotals, getPackageBreakdown } from "../../../utils/business-report-totals.util.js";
+import { getReportTotals, getMoneySplit, getPackageBreakdown } from "../../../utils/business-report-totals.util.js";
 import { FEATURES } from "../../../config/features.config.js";
 
 // History table columns -> stored scalar fields on BusinessReportSummary. The
@@ -60,6 +60,18 @@ function formatTotalsForDisplay(summary) {
   };
 }
 
+function formatMoneySplit(summary) {
+  const split = getMoneySplit(summary, FEATURES);
+  if (!split) return null;
+  const format = (group) => Object.fromEntries(Object.entries(group).map(([key, value]) => [key, formatMoney(value)]));
+  return {
+    collected: format(split.collected),
+    expected: format(split.expected),
+    hasOverdue: split.expected.overdue > 0,
+    byMethod: split.byMethod.map((row) => ({ label: row.label, value: formatMoney(row.value) })),
+  };
+}
+
 function formatSummaryForDisplay(summary) {
   if (!summary) return null;
   return {
@@ -82,6 +94,7 @@ function formatSummaryForDisplay(summary) {
     },
     packages: formatPackagesForDisplay(summary.packages),
     totals: formatTotalsForDisplay(summary),
+    money: formatMoneySplit(summary),
     commissions: {
       employeeEarned: formatMoney(summary.commissions.employeeEarned),
       employeePaid: formatMoney(summary.commissions.employeePaid),
@@ -139,6 +152,8 @@ const HISTORY_COLUMNS = [
   { key: "paketaUkupno", label: "Prodato paketa", feature: "booking" },
   { key: "prihodPaketa", label: "Prihod paketa", feature: "booking" },
   { key: "ukupanPrihod", label: "Ukupan prihod", feature: null },
+  { key: "naplaceno", label: "Naplaćeno", feature: null },
+  { key: "ocekivano", label: "Očekivano", feature: null },
 ];
 
 export function prepareBusinessReportHistoryData(periodType, result, query = {}) {
@@ -150,6 +165,8 @@ export function prepareBusinessReportHistoryData(periodType, result, query = {})
     columns: markSortableColumns(visibleColumns, SORT_MAP),
     sort: buildSortState(query, SORT_MAP),
     items: result.data.map((s) => ({
+      naplaceno: formatMoneySplit(s)?.collected.total ?? "-",
+      ocekivano: formatMoneySplit(s)?.expected.total ?? "-",
       periodKey: s.periodKey,
       terminaUkupno: s.appointments?.total ?? 0,
       prihodTermina: formatMoney(s.appointments?.revenue ?? 0),

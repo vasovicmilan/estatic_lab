@@ -3,7 +3,7 @@ export const ORDER_STATUSES = [
   "processing", // admin is preparing/packing the order
   "shipped", // handed off to delivery
   "delivered", // delivery confirmed
-  "completed", // terminal success state - order fully closed out
+  "completed", // success - closed by an admin or automatically after the return window
   "cancelled", // cancelled before shipping (by admin or by the customer themselves)
   "returned", // customer sent it back after delivery
   "refunded", // money manually returned - terminal
@@ -25,7 +25,8 @@ const TRANSITIONS = {
     admin: ["completed", "returned"],
   },
   completed: {
-    // terminal - no role can transition out of "completed"
+    // only a late return accepted by the salon; delivered orders complete by themselves after the return window
+    admin: ["returned"],
   },
   cancelled: {
     admin: ["pending"], // admin can reopen a mistakenly cancelled order

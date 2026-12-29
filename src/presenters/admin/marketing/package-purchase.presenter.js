@@ -1,3 +1,5 @@
+import { NOT_PAID } from "../../../config/payment.config.js";
+import { buildPaymentSection } from "../payment.presenter.js";
 import { formatMoney } from "../../../utils/price.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 
@@ -59,7 +61,7 @@ export function preparePackagePurchaseListData(result, query = {}) {
   };
 }
 
-export function preparePackagePurchaseDetailsData(purchase) {
+export function preparePackagePurchaseDetailsData(purchase, { payments = null } = {}) {
   return {
     backUrl: "/admin/kupljeni-paketi",
     editUrl: `/admin/kupljeni-paketi/izmena/${purchase.id}`,
@@ -91,9 +93,26 @@ export function preparePackagePurchaseDetailsData(purchase) {
         rows: [
           { label: "Originalna cena", value: formatMoney(purchase.originalnaCena) },
           { label: "Popust", value: formatMoney(purchase.popust) },
-          { label: "Plaćeno", value: formatMoney(purchase.placeno) },
+          { label: "Cena paketa", value: formatMoney(purchase.placeno) },
         ],
       },
+      ...buildPaymentSection(payments, `/admin/kupljeni-paketi/${purchase.id}/uplate`),
+      ...(payments && purchase.statusRaw !== "cancelled"
+        ? [
+            {
+              title: "Otkazivanje paketa",
+              type: "custom",
+              content: "package-purchase-cancel",
+              data: {
+                actionUrl: `/admin/kupljeni-paketi/${purchase.id}/otkazi`,
+                maxRefund: payments.placeno,
+                suggestedRefund: Math.min(payments.placeno, purchase.vrednostNeiskoriscenog),
+                unusedValue: formatMoney(purchase.vrednostNeiskoriscenog),
+                methods: payments.nacini,
+              },
+            },
+          ]
+        : []),
       {
         title: "Vreme",
         type: "table",
@@ -116,7 +135,7 @@ export function preparePackagePurchaseDetailsData(purchase) {
 // .cena) - used to build both the plain <select> options AND the live preview data
 // keyed by package id, since which variant a package covers is fixed by the Package
 // template and can't be chosen at assignment time, only shown.
-export function preparePackagePurchaseFormData({ userOptions = [], packages = [], prefillUserId = "" } = {}) {
+export function preparePackagePurchaseFormData({ userOptions = [], packages = [], prefillUserId = "", paymentMethods = [] } = {}) {
   const packageOptions = packages.map((p) => ({ value: p.id, label: p.naziv }));
   const packagePreviewData = packages.reduce((acc, p) => {
     acc[p.id] = { cena: p.cena, stavke: p.stavke };
@@ -146,10 +165,19 @@ export function preparePackagePurchaseFormData({ userOptions = [], packages = []
         options: packageOptions,
         previewData: packagePreviewData,
       },
-      { name: "pricePaid", label: "Plaćena cena (opciono - podrazumevano cena paketa)", type: "number", min: 0, step: "0.01", width: 6 },
+      { name: "pricePaid", label: "Dogovorena cena (opciono - podrazumevano cena paketa)", type: "number", min: 0, step: "0.01", width: 6 },
+      {
+        name: "paymentMethod",
+        label: "Naplata",
+        type: "select",
+        required: true,
+        width: 6,
+        value: "cash",
+        options: [...paymentMethods, { value: NOT_PAID, label: "Još nije plaćeno" }],
+      },
       { name: "expiresAt", label: "Ističe (opciono - prazno = ne ističe)", type: "date", width: 6 },
       { name: "couponCode", label: "Kupon kod (opciono)", type: "text", width: 6 },
-      { name: "notes", label: "Napomena", type: "textarea", rows: 3, width: 12, help: "npr. „plaćeno gotovinom”, „popust 10% dobre volje”" },
+      { name: "notes", label: "Napomena", type: "textarea", rows: 3, width: 12, help: "npr. „popust 10% dobre volje”" },
     ],
     submitLabel: "Dodeli paket",
     cancelUrl: prefillUserId ? `/admin/korisnici/detalji/${prefillUserId}` : "/admin/kupljeni-paketi",

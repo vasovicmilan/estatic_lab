@@ -106,7 +106,7 @@ export const confirmAppointment = appointmentAction(
 export const completeAppointment = appointmentAction(
   "completeAppointment",
   "APPOINTMENT_COMPLETED",
-  (id, employeeId) => appointmentService.completeAppointment(id, employeeId, "employee"),
+  (id, employeeId, req) => appointmentService.completeAppointment(id, employeeId, "employee", { paymentMethod: req.body?.paymentMethod, recordedBy: req.user.id }),
   "Termin je označen kao završen."
 );
 

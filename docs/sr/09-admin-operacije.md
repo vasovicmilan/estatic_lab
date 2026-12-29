@@ -38,7 +38,7 @@ Vaučeri (`/admin/vauceri`): izdavanje plaćenih poklon vaučera sa slanjem emai
 
 Iz admin panela (Sadržaj i marketing → Podešavanja sajta, `/admin/sajt`) se menja sve u jednom (singleton) `SiteSettings` dokumentu, bez potrebe za izmenom koda ili redeploy-om:
 
-**Podaci o firmi** (naziv, pravni naziv, kontakt email, email za obaveštenja administratoru, telefon, PIB, matični broj, adresa, geo koordinate, društvene mreže) i **Dostava i provizije** (fiksna cena dostave, rok pre odobravanja provizije partnera) se takođe menjaju ovde i važe odmah, bez restarta. Prioritet: vrednosti iz admin panela > env (`SITE_NAME`, `SUPPORT_EMAIL`, `ADMIN_EMAIL`, `DEFAULT_SHIPPING_PRICE`, `ORDER_COMMISSION_GRACE_PERIOD_DAYS`) > podrazumevane vrednosti u kodu (`business.config.js`). API: `PUT /admin/site-settings` prihvata polja `businessName`, `businessLegalName`, `businessEmail`, `businessAdminEmail`, `businessPhone`, `businessTaxId`, `businessRegistrationNumber`, `businessStreetAddress`, `businessAddressLocality`, `businessPostalCode`, `businessAddressCountry`, `businessLatitude`, `businessLongitude`, `businessSameAs` (niz linkova), `defaultShippingPrice`, `orderCommissionGraceDays`.
+**Podaci o firmi** (naziv, pravni naziv, kontakt email, email za obaveštenja administratoru, telefon, PIB, matični broj, adresa, geo koordinate, društvene mreže) i **Dostava i provizije** (fiksna cena dostave, rok posle dostave kada se porudžbina sama završava) se takođe menjaju ovde i važe odmah, bez restarta. Prioritet: vrednosti iz admin panela > env (`SITE_NAME`, `SUPPORT_EMAIL`, `ADMIN_EMAIL`, `DEFAULT_SHIPPING_PRICE`, `ORDER_COMMISSION_GRACE_PERIOD_DAYS`) > podrazumevane vrednosti u kodu (`business.config.js`). API: `PUT /admin/site-settings` prihvata polja `businessName`, `businessLegalName`, `businessEmail`, `businessAdminEmail`, `businessPhone`, `businessTaxId`, `businessRegistrationNumber`, `businessStreetAddress`, `businessAddressLocality`, `businessPostalCode`, `businessAddressCountry`, `businessLatitude`, `businessLongitude`, `businessSameAs` (niz linkova), `defaultShippingPrice`, `orderCommissionGraceDays`.
 
 - **Hero slika** — naslovna slika početne strane. Ako nikad nije ručno postavljena, koristi se podrazumevana slika iz koda.
 - **Politika zakazivanja** — razmak između termina, korak ponuđenih termina, rok za samostalno otkazivanje, pragovi za pomeranje termina (videti `02-usluge-zakazivanje-termini.md`). Vrednosti se čuvaju u bazi i čitaju kroz `runtime-settings.cache.js`.
@@ -47,6 +47,8 @@ Iz admin panela (Sadržaj i marketing → Podešavanja sajta, `/admin/sajt`) se 
 Izmene ovde su odmah aktivne, bez restart-a servera — sistem drži trenutne vrednosti u memoriji (`runtime-settings.cache.js`) i osvežava ih čim se sačuva izmena.
 
 Ovo je namerno odvojeno od `business.config.js`, koji ostaje statičan, kod-definisan mesto sa podrazumevanim vrednostima za identitet biznisa (naziv, adresa, kontakt...), koje vrednosti iz admin panela nadjačavaju. Radno vreme se uređuje u adminu (`/admin/site-settings/radno-vreme`), a tekstovi poput stranice "O nama" u `SiteContent` (videti ispod).
+
+**Plaćanje i recenzije**: da li se kartica nudi kao način plaćanja, da li se šalje molba za recenziju i Google link na koji vodi.
 
 ### Tekstovi sajta
 

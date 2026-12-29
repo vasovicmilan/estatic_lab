@@ -94,7 +94,7 @@ function buildPartnerEarningsSection(balance, earnings) {
     type: "custom",
     content: "employee-earnings",
     data: {
-      note: "Provizije koje su zarađene i promet na koji su obračunate. Porudžbine koje još čekaju rok i stornirane provizije nisu uračunate.",
+      note: "Provizije koje su zarađene i promet na koji su obračunate. Porudžbine koje još nisu završene i stornirane provizije nisu uračunate.",
       kpis: [
         kpi("Ovaj mesec", thisMonth),
         kpi("Prošli mesec", lastMonth),

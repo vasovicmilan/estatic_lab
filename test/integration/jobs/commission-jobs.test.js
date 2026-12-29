@@ -1,9 +1,10 @@
 import { describe, it, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
-import * as dbHandler from "../setup/db-handler.js";
+import { createTestApp, closeTestApp, clearTestDatabase } from "../setup/test-app.js";
 import Order from "../../../src/models/order.model.js";
 import CommissionEntry from "../../../src/models/commission-entry.model.js";
+import { runOrderAutoCompletion } from "../../../src/jobs/order-jobs.js";
 import { runCommissionGracePeriodSweep } from "../../../src/jobs/commission-jobs.js";
 import "../../../src/models/user.model.js";
 import "../../../src/models/coupon.model.js";
@@ -52,19 +53,19 @@ function pendingEntry(orderId, overrides = {}) {
  */
 describe("commission-jobs", () => {
   before(async () => {
-    await dbHandler.connect();
+    await createTestApp();
   });
 
   after(async () => {
-    await dbHandler.closeDatabase();
+    await closeTestApp();
   });
 
   afterEach(async () => {
-    await dbHandler.clearDatabase();
+    await clearTestDatabase();
   });
 
-  it("promotes a pending commission to earned once the return window after delivery has passed", async () => {
-    const order = await Order.create(validOrder({ status: "delivered", createdAt: daysAgo(30), deliveredAt: daysAgo(15) }));
+  it("promotes a pending commission to earned once the order is completed", async () => {
+    const order = await Order.create(validOrder({ status: "completed", createdAt: daysAgo(30), deliveredAt: daysAgo(15), completedAt: daysAgo(1) }));
     const entry = await CommissionEntry.create(pendingEntry(order._id));
 
     await runCommissionGracePeriodSweep();
@@ -84,9 +85,9 @@ describe("commission-jobs", () => {
     assert.equal(unchanged.status, "pending");
   });
 
-  for (const status of ["pending", "processing", "shipped"]) {
+  for (const status of ["pending", "processing", "shipped", "delivered"]) {
     it(`never earns commission by age alone while the order is "${status}"`, async () => {
-      const order = await Order.create(validOrder({ status, createdAt: daysAgo(90) }));
+      const order = await Order.create(validOrder({ status, createdAt: daysAgo(90), ...(status === "delivered" ? { deliveredAt: daysAgo(60) } : {}) }));
       const entry = await CommissionEntry.create(pendingEntry(order._id));
 
       await runCommissionGracePeriodSweep();
@@ -95,14 +96,16 @@ describe("commission-jobs", () => {
     });
   }
 
-  it("counts the return window from delivery, not from when the order was placed", async () => {
+  it("a delivered order pays only after the nightly completion, whose window runs from delivery", async () => {
     const order = await Order.create(validOrder({ status: "delivered", createdAt: daysAgo(40), deliveredAt: daysAgo(13) }));
     const entry = await CommissionEntry.create(pendingEntry(order._id));
 
+    await runOrderAutoCompletion();
     await runCommissionGracePeriodSweep();
     assert.equal((await CommissionEntry.findById(entry._id)).status, "pending");
 
     await Order.updateOne({ _id: order._id }, { deliveredAt: daysAgo(15) });
+    await runOrderAutoCompletion();
     await runCommissionGracePeriodSweep();
     assert.equal((await CommissionEntry.findById(entry._id)).status, "earned");
   });
@@ -142,7 +145,7 @@ describe("commission-jobs", () => {
     // an entry whose order was deleted entirely (not just cancelled) - the
     // populate comes back null, exercising the "order no longer exists" branch
     const orphanEntry = await CommissionEntry.create(pendingEntry(new mongoose.Types.ObjectId()));
-    const goodOrder = await Order.create(validOrder({ status: "delivered", createdAt: daysAgo(30), deliveredAt: daysAgo(15) }));
+    const goodOrder = await Order.create(validOrder({ status: "completed", createdAt: daysAgo(30), deliveredAt: daysAgo(15) }));
     const goodEntry = await CommissionEntry.create(pendingEntry(goodOrder._id));
 
     await assert.doesNotReject(() => runCommissionGracePeriodSweep());

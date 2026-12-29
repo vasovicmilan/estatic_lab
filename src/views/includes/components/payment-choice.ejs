@@ -1,0 +1,5 @@
+<%# "Način plaćanja" uz dugme; choice = { label, options } iz payment.presenter.js, id mora biti jedinstven na strani %>
+<label class="form-label small mb-1" for="<%= id %>"><%= choice.label %></label>
+<select name="paymentMethod" id="<%= id %>" class="form-select form-select-sm mb-2">
+  <% choice.options.forEach(function(option) { %><option value="<%= option.value %>"><%= option.label %></option><% }) %>
+</select>

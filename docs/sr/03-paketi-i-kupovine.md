@@ -10,6 +10,8 @@ Paket može objediniti seanse jedne usluge (npr. "10 seansi konkretnog tretmana"
 
 Pošto kupovine paketa uključuju stvarno plaćanje unapred prikupljeno van platforme (lično, bankovnim transferom, itd.), administrator evidentira kupovinu u ime klijenta nakon što je plaćanje zaista primljeno. U tom trenutku, admin može i primeniti kod za popust, ako klijent na to ima pravo — sistem prikazuje konačnu cenu pre nego što se kupovina finalizuje, tako da nema nagađanja oko toga koliko je klijent zaista naplaćen.
 
+Uz kupovinu se bira i naplata: keš, na račun ili „Još nije plaćeno“. Pravila za uplate su ista kao za porudžbine (`04-prodavnica-proizvodi-porudzbine.md`).
+
 ## Trošenje seansi iz Paketa
 
 Kada klijent poseduje Paket, zakazivanje termina za jednu od uključenih usluga omogućava mu da izabere da iskoristi jednu od preostalih seansi umesto ponovnog plaćanja. Sistem prati, za svaku uslugu uključenu u paket: koliko je seansi ukupno kupljeno, koliko je iskorišćeno, i koliko je trenutno rezervisano (zakazano ali još nije završeno, tako da mogu biti vraćene nazad ako termin ne bude realizovan).
@@ -23,6 +25,8 @@ Sistem ovo rešava tako što, u trenutku kupovine paketa, beleži tačno koliko 
 ## Otkazivanje Paketa
 
 Kupovina paketa može biti otkazana ako je potrebno — na primer, ako klijent zatraži povraćaj novca ubrzo nakon kupovine. Otkazivanje ispravno poništava sve što je bilo vezano za tu kupovinu, uključujući poništavanje bilo koje provizije koja je već bila odobrena kao njen rezultat.
+
+Pri otkazivanju se upisuje koliko se novca stvarno vraća. Forma predlaže vrednost neiskorišćenih seansi, a admin odlučuje o iznosu; 0 znači bez povraćaja.
 
 ## Doslednost stanja seansi
 

@@ -4,10 +4,12 @@ import * as ManualOrderController from "../../../controllers/web/admin/order/man
 import {
   validateOrderCancel,
   validateOrderReturn,
+  validateOrderItemsReturn,
   validateOrderContactUpdate,
   validateManualOrderCreate,
   validateOrderId,
 } from "../../../middlewares/validators/order.validator.js";
+import { validatePaymentCreate, validatePaymentId, validatePaymentVoid } from "../../../middlewares/validators/payment.validator.js";
 import { validateSearch } from "../../../middlewares/validators/search.validator.js";
 
 const router = Router();
@@ -22,6 +24,9 @@ router.put("/:orderId/posalji", validateOrderId, OrderController.markShipped);
 router.put("/:orderId/dostavi", validateOrderId, OrderController.markDelivered);
 router.put("/:orderId/zavrsi", validateOrderId, OrderController.markCompleted);
 router.put("/:orderId/vrati", validateOrderId, validateOrderReturn, OrderController.markReturned);
+router.put("/:orderId/vrati-stavke", validateOrderId, validateOrderItemsReturn, OrderController.returnOrderItems);
+router.post("/:orderId/uplate", validateOrderId, validatePaymentCreate, OrderController.recordPayment);
+router.put("/:orderId/uplate/:paymentId/storniraj", validateOrderId, validatePaymentId, validatePaymentVoid, OrderController.voidPayment);
 router.put("/:orderId/refundiraj", validateOrderId, OrderController.markRefunded);
 router.put("/:orderId/otkazi", validateOrderId, validateOrderCancel, OrderController.cancelOrder);
 router.put("/:orderId/ponovo-otvori", validateOrderId, OrderController.reopenOrder);

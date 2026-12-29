@@ -104,11 +104,16 @@ export async function appointmentLossesByActor(from, to) {
 
 // ---------------------------------------------------------------- shop orders (by createdAt)
 
-/** [{ status, count, value }] - value = totalPrice. */
+// A partly returned order counts for what the customer kept; a fully returned one keeps its value under "returned".
+const partlyReturned = (returned) => ({ $cond: [{ $eq: ["$status", "returned"] }, 0, { $ifNull: [returned, 0] }] });
+const ORDER_VALUE = { $subtract: ["$totalPrice", partlyReturned("$returnedAmount")] };
+const ITEM_UNITS = { $subtract: ["$items.quantity", partlyReturned("$items.returnedQuantity")] };
+
+/** [{ status, count, value }] - value = totalPrice without returned goods. */
 export async function orderStatusTotals(from, to) {
   return Order.aggregate([
     { $match: inRange("createdAt", from, to) },
-    { $group: { _id: "$status", count: { $sum: 1 }, value: { $sum: "$totalPrice" } } },
+    { $group: { _id: "$status", count: { $sum: 1 }, value: { $sum: ORDER_VALUE } } },
     { $project: { _id: 0, status: "$_id", count: 1, value: 1 } },
   ]);
 }
@@ -117,7 +122,7 @@ export async function orderStatusTotals(from, to) {
 export async function ordersByBucketAndStatus(from, to, bucket) {
   return Order.aggregate([
     { $match: inRange("createdAt", from, to) },
-    { $group: { _id: { bucket: bucketOf("$createdAt", bucket), status: "$status" }, count: { $sum: 1 }, value: { $sum: "$totalPrice" } } },
+    { $group: { _id: { bucket: bucketOf("$createdAt", bucket), status: "$status" }, count: { $sum: 1 }, value: { $sum: ORDER_VALUE } } },
     { $project: { _id: 0, bucket: "$_id.bucket", status: "$_id.status", count: 1, value: 1 } },
   ]);
 }
@@ -131,8 +136,8 @@ export async function productsByStatus(from, to) {
       $group: {
         _id: { product: "$items.product", status: "$status" },
         title: { $first: "$items.title" },
-        units: { $sum: "$items.quantity" },
-        value: { $sum: { $multiply: ["$items.price", "$items.quantity"] } },
+        units: { $sum: ITEM_UNITS },
+        value: { $sum: { $multiply: ["$items.price", ITEM_UNITS] } },
       },
     },
     { $project: { _id: 0, productId: "$_id.product", title: 1, status: "$_id.status", units: 1, value: 1 } },

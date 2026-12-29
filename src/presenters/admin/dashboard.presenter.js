@@ -13,6 +13,8 @@ export function prepareDashboardData(stats, recent, { permissions } = {}) {
       title: "Zahteva pažnju",
       tiles: [
         { label: "Termini na čekanju", value: stats.pendingAppointments, url: "/admin/termini?status=pending", icon: "bi-hourglass-split", module: "booking", permission: "manage_appointments_all" },
+        // over, but never marked completed/no-show/cancelled: no revenue and no commission until somebody does
+        { label: "Prošli, a nezatvoreni", value: stats.unclosedAppointments, url: "/admin/termini?unclosedOnly=true", icon: "bi-calendar-x", module: "booking", permission: "manage_appointments_all" },
         // left unassigned on purpose when 2+ employees were free at booking time (see
         // appointment.service.js's resolveEmployeeAssignment) - was invisible anywhere
         // on the dashboard before, easy to lose track of until a customer shows up
@@ -63,6 +65,19 @@ export function prepareDashboardData(stats, recent, { permissions } = {}) {
         url: `/admin/termini/detalji/${a.id}`,
       })),
       emptyText: "Nema termina na čekanju.",
+    },
+    {
+      id: "unclosed-appointments",
+      permission: "manage_appointments_all",
+      module: "booking",
+      label: "Prošli, a nezatvoreni",
+      viewAllUrl: "/admin/termini?unclosedOnly=true",
+      items: (recent.unclosedAppointments || []).map((a) => ({
+        title: a.korisnik,
+        subtitle: `${a.usluga} - ${a.datum}`,
+        url: `/admin/termini/detalji/${a.id}`,
+      })),
+      emptyText: "Svi prošli termini su zatvoreni.",
     },
     {
       id: "unassigned-appointments",

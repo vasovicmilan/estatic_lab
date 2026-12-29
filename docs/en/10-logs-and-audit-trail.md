@@ -50,8 +50,10 @@ All jobs live in `src/jobs/scheduler.js`, run in the `CRON_TIMEZONE` time zone (
 | 00:45 / 00:50 on the 1st | Monthly log report / business report | always |
 | 01:00 Jan 1 / 01:05 Jan, Apr, Jul, Oct 1st / 01:15 Jan 1 | Yearly log report / quarterly business report / yearly business report | always |
 | every hour (:00) | Expired temporary-order cleanup | `shop` |
+| 01:30 daily | Delivered orders past their return window become "Completed" (`order-auto-completion`) | `shop` |
 | 01:45 daily | Missing-commission check (records what an event handler dropped) | `shop` or `booking` |
-| 02:00 daily | Commission grace-period sweep (`commission-grace-period-sweep`) | `shop` or `booking` |
+| 02:00 daily | Recognises commission for completed orders and reverses it for cancelled and returned ones (`commission-grace-period-sweep`) | `shop` or `booking` |
+| 03:10 daily | Recent business reports brought up to date (`business-report-refresh`) | always |
 | 07:30 / 07:40 daily | Abandoned-cart reminder, stage 1 and 2 (stage 2 carries a coupon) | `shop` |
 | every 5 min | Publish scheduled blog posts | `blog` |
 | every 5 min | Send scheduled newsletter campaigns | always |

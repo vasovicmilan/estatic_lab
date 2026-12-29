@@ -54,12 +54,12 @@ describe("preparePackagePurchaseDetailsData", () => {
     assert.match(itemsSection.rows[0].value, /1 iskorišćeno, 0 rezervisano \/ 3 ukupno \(2 slobodno\)/);
   });
 
-  it("shows the price breakdown - original, discount, and what was actually paid", () => {
+  it("shows the price breakdown - original, discount, and the agreed price", () => {
     const view = preparePackagePurchaseDetailsData(buildMappedPurchase({ originalnaCena: 9000, popust: 500, placeno: 8500 }));
     const priceSection = view.sidebar.find((s) => s.title === "Cena");
 
     assert.equal(priceSection.rows.find((r) => r.label === "Originalna cena").value, "9000 RSD");
-    assert.equal(priceSection.rows.find((r) => r.label === "Plaćeno").value, "8500 RSD");
+    assert.equal(priceSection.rows.find((r) => r.label === "Cena paketa").value, "8500 RSD");
   });
 
   it("uses the package name as the last breadcrumb", () => {

@@ -134,7 +134,7 @@ Rute modula koji je isključen za deployment (`ENABLED_MODULES`) odgovaraju sa `
 
 ### Kupljeni paketi (`admin-package-purchase.routes.js`, mount `/admin/package-purchases`)
 
-Ceo router iza `manage_packages` (nema pod-dozvola). `GET /`, `GET /:packagePurchaseId`, `POST /check-coupon` (samo pregled popusta pre finalizacije), `POST /`, `PUT /:packagePurchaseId` (+ `/cancel`), `DELETE /:packagePurchaseId`.
+Ceo router iza `manage_packages` (nema pod-dozvola). `GET /`, `GET /:packagePurchaseId`, `POST /check-coupon` (samo pregled popusta pre finalizacije), `POST /`, `PUT /:packagePurchaseId` (+ `/cancel`), `DELETE /:packagePurchaseId`. `POST /` prima `paymentMethod`, a `/cancel` `refundAmount` i `refundMethod`. Uplate: `GET/POST /:id/payments`, `PUT /:id/payments/:paymentId/void`.
 
 ### Upload (`admin-uploads.routes.js`)
 
@@ -150,11 +150,11 @@ Zahteva admin kapiju (token + `access_admin_panel`) plus istu dozvolu kao create
 
 ### Zakazivanja (`admin-appointment.routes.js`)
 
-Ceo router iza `manage_appointments_all`. `GET /`, `GET /manual/check-package`, `POST /manual`, `GET /:appointmentId`, `PUT /:appointmentId/confirm|reject|cancel|complete|no-show|reopen|reassign|reschedule`, `DELETE /:appointmentId`. Ako je termin u međuvremenu promenjen ili obrisan, promena statusa i brisanje vraćaju `409` (videti `02-usluge-zakazivanje-termini.md`).
+Ceo router iza `manage_appointments_all`. `GET /`, `GET /manual/check-package`, `POST /manual`, `GET /:appointmentId`, `PUT /:appointmentId/confirm|reject|cancel|complete|no-show|reopen|reassign|reschedule`, `DELETE /:appointmentId`. Ako je termin u međuvremenu promenjen ili obrisan, promena statusa i brisanje vraćaju `409` (videti `02-usluge-zakazivanje-termini.md`). `?unclosedOnly=true` vraća prošle, a nezatvorene termine; `complete` prima `paymentMethod`. Uplate: `GET/POST /:id/payments`, `PUT /:id/payments/:paymentId/void`.
 
 ### Porudžbine (`admin-order.routes.js`)
 
-Ceo router iza `manage_orders`. `GET /orders`, `POST /orders/manual`, `GET /orders/:orderId`, `PUT /orders/:orderId/process|ship|deliver|complete|return|refund|cancel|reopen|contact`, plus `GET /temporary-orders`, `GET /temporary-orders/:orderId`, `PUT /temporary-orders/:orderId/confirm|shipping`.
+Ceo router iza `manage_orders`. `GET /orders`, `POST /orders/manual`, `GET /orders/:orderId`, `PUT /orders/:orderId/process|ship|deliver|complete|return|return-items|refund|cancel|reopen|contact`, plus `GET /temporary-orders`, `GET /temporary-orders/:orderId`, `PUT /temporary-orders/:orderId/confirm|shipping`. `complete` i `refund` primaju `paymentMethod`, a `return-items` stavke `[{ index, quantity }]`, `restock`, `refundAmount` i `refundMethod`. Uplate: `GET/POST /orders/:orderId/payments`, `PUT /orders/:orderId/payments/:paymentId/void`.
 
 ### Marketing (`admin-marketing.routes.js`)
 

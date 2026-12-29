@@ -22,6 +22,7 @@ const OrderItemSchema = new Schema(
 
     price: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1, default: 1 },
+    returnedQuantity: { type: Number, min: 0, default: 0 },
 
     image: {
       type: ImageSchema,

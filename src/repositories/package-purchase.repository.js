@@ -3,7 +3,7 @@ import PackagePurchase from "../models/package-purchase.model.js";
 import { resolveLimit, resolveSkip, buildPaginationMeta } from "../utils/pagination.util.js";
 
 export async function createPackagePurchase(data, { session } = {}) {
-  const [purchase] = await PackagePurchase.create([data], { session });
+  const [purchase] = await PackagePurchase.create([{ paidAmount: 0, ...data }], { session });
   return purchase;
 }
 

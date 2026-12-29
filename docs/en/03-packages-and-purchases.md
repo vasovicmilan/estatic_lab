@@ -10,6 +10,8 @@ A Package can bundle sessions of a single service (e.g., "10 sessions of a speci
 
 Because package purchases involve a real upfront payment collected outside the platform (in person, by bank transfer, and so on), an administrator records the purchase on the customer's behalf once payment has actually been received. At that point, the admin can also apply a discount code, if the customer is entitled to one — the system shows the resulting final price before the purchase is finalized, so there's no guesswork about what the customer is actually being charged.
 
+The sale also records how it was paid: cash, bank transfer, or "not paid yet". The payment rules are the same as for orders (`04-shop-products-orders.md`).
+
 ## Spending sessions from a Package
 
 Once a customer holds a Package, booking an appointment for one of the included services lets them choose to use one of their remaining sessions instead of paying again. The system tracks, per service included in the package: how many sessions were purchased in total, how many have been used, and how many are currently reserved (booked but not yet completed, so they can be released back if the appointment falls through).
@@ -23,6 +25,8 @@ The system resolves this by recording, at the moment a package is purchased, exa
 ## Cancelling a Package
 
 A package purchase can be cancelled if needed — for example, if a customer requests a refund shortly after purchasing. Cancellation correctly unwinds anything that was tied to that purchase, including reversing any commission that had already been credited as a result of it.
+
+Cancelling asks how much money is really given back. The form suggests the value of the unused sessions and the admin decides; 0 means no refund.
 
 ## Session state stays consistent
 

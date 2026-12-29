@@ -15,10 +15,14 @@ function applyPopulate(query, populateFields = []) {
 }
 
 export async function createOrder(data, { session } = {}) {
-  const [order] = await Order.create([data], { session });
+  const [order] = await Order.create([{ paidAmount: 0, ...data }], { session });
   return order;
 }
 
+/**
+ * @param {any} id
+ * @param {{ populateFields?: any[], session?: any }} [options]
+ */
 export async function findOrderById(id, { populateFields = DEFAULT_POPULATE, session } = {}) {
   let query = Order.findById(id).session(session || null);
   query = applyPopulate(query, populateFields);
@@ -78,7 +82,13 @@ export async function countOrders(filters = {}, { session } = {}) {
   return Order.countDocuments(buildOrderFilter(filters)).session(session || null);
 }
 
+// delivered orders whose return window has closed, oldest first
+export async function findDeliveredBefore(cutoff, { limit = 100 } = {}) {
+  return Order.find({ status: "delivered", deliveredAt: { $lte: cutoff } }).select("_id deliveredAt").sort({ deliveredAt: 1 }).limit(limit).lean();
+}
+
 export default {
+  findDeliveredBefore,
   findPartnerOrderIdsSince,
   createOrder,
   findOrderById,

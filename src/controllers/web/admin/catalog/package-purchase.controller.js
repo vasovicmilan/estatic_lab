@@ -1,3 +1,5 @@
+import { createPaymentHandlers } from "../../shared/payment-handlers.js";
+import paymentService from "../../../../services/payment.service.js";
 import * as packagePurchaseService from "../../../../services/package-purchase.service.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import * as userService from "../../../../services/user.service.js";
@@ -55,8 +57,11 @@ export async function listPackagePurchases(req, res, next) {
 export async function packagePurchaseDetails(req, res, next) {
   try {
     const { packagePurchaseId } = req.params;
-    const purchase = await packagePurchaseService.getPurchaseById(packagePurchaseId);
-    const viewData = preparePackagePurchaseDetailsData(purchase);
+    const [purchase, payments] = await Promise.all([
+      packagePurchaseService.getPurchaseById(packagePurchaseId),
+      paymentService.getPaymentOverview("package_purchase", packagePurchaseId),
+    ]);
+    const viewData = preparePackagePurchaseDetailsData(purchase, { payments });
 
     return res.render("admin/_details", {
       pageTitle: `Kupljeni paket - ${purchase.paket}`,
@@ -75,7 +80,7 @@ export async function packagePurchaseDetails(req, res, next) {
 export async function newPackagePurchaseForm(req, res, next) {
   try {
     const options = await loadFormOptions();
-    const formData = preparePackagePurchaseFormData({ ...options, prefillUserId: req.query.userId || "" });
+    const formData = preparePackagePurchaseFormData({ ...options, paymentMethods: paymentService.listMethods(), prefillUserId: req.query.userId || "" });
     return res.render("admin/_form", {
       pageTitle: "Dodeli paket",
       pageDescription: "Dodeli kupljeni paket korisniku",
@@ -112,7 +117,7 @@ export async function createPackagePurchase(req, res, next) {
     if (req.validationErrors) {
       logWarn("[createPackagePurchase] Validacione greške pri dodeli paketa", { validationErrors: req.validationErrors, userId: req.session?.user?.id });
       const options = await loadFormOptions();
-      const formData = preparePackagePurchaseFormData({ ...options, prefillUserId: req.body.userId || "" });
+      const formData = preparePackagePurchaseFormData({ ...options, paymentMethods: paymentService.listMethods(), prefillUserId: req.body.userId || "" });
       return res.status(400).render("admin/_form", {
         pageTitle: "Dodeli paket",
         pageDescription: "Dodeli kupljeni paket korisniku",
@@ -120,12 +125,13 @@ export async function createPackagePurchase(req, res, next) {
       });
     }
 
-    const { userId, packageId, expiresAt, pricePaid, couponCode, notes } = req.body;
+    const { userId, packageId, expiresAt, pricePaid, couponCode, notes, paymentMethod } = req.body;
     const purchase = await packagePurchaseService.createPurchaseForUser(userId, packageId, req.session?.user?.id, {
       expiresAt: expiresAt || null,
       pricePaid: pricePaid ? parseFloat(pricePaid) : null,
       couponCode: couponCode || null,
       notes: notes || "",
+      paymentMethod: paymentMethod || undefined,
     });
 
     logInfo(`[createPackagePurchase] Paket dodeljen korisniku #${userId}`, { packagePurchaseId: purchase.id, adminId: req.session?.user?.id });
@@ -149,7 +155,7 @@ export async function createPackagePurchase(req, res, next) {
 
     if (error.statusCode === 400 || error.statusCode === 404) {
       const options = await loadFormOptions();
-      const formData = preparePackagePurchaseFormData({ ...options, prefillUserId: req.body.userId || "" });
+      const formData = preparePackagePurchaseFormData({ ...options, paymentMethods: paymentService.listMethods(), prefillUserId: req.body.userId || "" });
       return res.status(error.statusCode).render("admin/_form", {
         pageTitle: "Dodeli paket",
         pageDescription: "Dodeli kupljeni paket korisniku",
@@ -219,13 +225,13 @@ export async function updatePackagePurchase(req, res, next) {
 export async function cancelPackagePurchase(req, res, next) {
   try {
     const { packagePurchaseId } = req.params;
-    await packagePurchaseService.cancelPurchase(packagePurchaseId, req.session?.user?.id);
+    await packagePurchaseService.cancelPurchase(packagePurchaseId, req.session?.user?.id, { refundAmount: req.body.refundAmount, refundMethod: req.body.refundMethod });
     logInfo(`[cancelPackagePurchase] Kupljeni paket #${packagePurchaseId} otkazan`, { packagePurchaseId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
       action: "PACKAGE_PURCHASE_CANCELLED",
       entity: { type: "PackagePurchase", id: packagePurchaseId },
-      changes: { status: { old: null, new: "cancelled" } },
+      changes: { status: { old: null, new: "cancelled" }, povracaj: { old: null, new: Number(req.body.refundAmount) || 0 } },
       req,
       success: true,
     });
@@ -249,6 +255,8 @@ export async function cancelPackagePurchase(req, res, next) {
     next(error);
   }
 }
+
+export const { recordPayment, voidPayment } = createPaymentHandlers({ sourceType: "package_purchase", idParam: "packagePurchaseId", entityType: "PackagePurchase", detailsUrl: "/admin/kupljeni-paketi/detalji" });
 
 export async function deletePackagePurchase(req, res, next) {
   try {

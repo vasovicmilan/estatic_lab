@@ -41,7 +41,7 @@ export async function lockSchedules({ employeeIds = [], resourceIds = [], days =
 }
 
 export async function createAppointment(data, { session } = {}) {
-  const [appointment] = await Appointment.create([data], { session });
+  const [appointment] = await Appointment.create([{ paidAmount: 0, ...data }], { session });
   return appointment;
 }
 

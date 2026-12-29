@@ -8,7 +8,7 @@ export function preparePartnerAnalytics(data) {
     {
       id: "prodaja",
       title: "Moje preporuke",
-      note: "Prodaja ostvarena preko vaših kodova i provizija od nje. Porudžbine koje još čekaju rok su pod „Na čekanju“.",
+      note: "Prodaja ostvarena preko vaših kodova i provizija od nje. Porudžbine koje još nisu završene su pod „Na čekanju“.",
       kpis: [
         kpi("Zarada ovaj mesec", formatMoney(months.at(-1)?.commission || 0), `promet: ${formatMoney(months.at(-1)?.base || 0)}`),
         kpi("Prošli mesec", formatMoney(months.at(-2)?.commission || 0), `promet: ${formatMoney(months.at(-2)?.base || 0)}`),

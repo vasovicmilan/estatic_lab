@@ -1,3 +1,4 @@
+import { buildPaymentChoice, buildPaymentSection } from "../payment.presenter.js";
 import { getAllowedStatuses } from "../../../models/appointment-status-transitions.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 
@@ -79,19 +80,29 @@ export function prepareAppointmentListData(result, query = {}) {
             { value: "true", label: "Samo nedodeljeni" },
           ],
         },
+        {
+          type: "select",
+          name: "unclosedOnly",
+          label: "Zatvaranje",
+          value: query.unclosedOnly || "",
+          options: [
+            { value: "", label: "Svi" },
+            { value: "true", label: "Prošli, a nezatvoreni" },
+          ],
+        },
       ],
     },
   };
 }
 
-export function prepareAppointmentDetailsData(appointment, { employeeOptions = [] } = {}) {
+export function prepareAppointmentDetailsData(appointment, { employeeOptions = [], payments = null } = {}) {
   const allowedNextStatuses = getAllowedStatuses(appointment.statusRaw, "admin");
 
   const actionMap = {
     confirmed: { label: "Potvrdi termin", url: `/admin/termini/${appointment.id}/potvrdi`, variant: "success", needsReason: false },
     rejected: { label: "Odbij termin", url: `/admin/termini/${appointment.id}/odbij`, variant: "danger", needsReason: true },
     cancelled: { label: "Otkaži termin", url: `/admin/termini/${appointment.id}/otkazi`, variant: "warning", needsReason: true },
-    completed: { label: "Označi kao završen", url: `/admin/termini/${appointment.id}/zavrsi`, variant: "primary", needsReason: false },
+    completed: { label: "Označi kao završen", url: `/admin/termini/${appointment.id}/zavrsi`, variant: "primary", needsReason: false, choice: buildPaymentChoice(payments) },
     no_show: { label: "Klijent se nije pojavio", url: `/admin/termini/${appointment.id}/nije-se-pojavio`, variant: "warning", needsReason: true },
     pending: { label: "Ponovo otvori termin", url: `/admin/termini/${appointment.id}/ponovo-otvori`, variant: "secondary", needsReason: false },
   };
@@ -144,6 +155,7 @@ export function prepareAppointmentDetailsData(appointment, { employeeOptions = [
           actions: statusActions,
         },
       },
+      ...buildPaymentSection(payments, `/admin/termini/${appointment.id}/uplate`),
       {
         title: "Terapeut",
         type: "custom",

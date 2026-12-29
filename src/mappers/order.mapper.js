@@ -42,6 +42,7 @@ function mapItems(items = []) {
     sku: item.sku || null,
     cena: item.price,
     kolicina: item.quantity,
+    vraceno: item.returnedQuantity || 0,
     ukupno: item.price * item.quantity,
     slika: formatImage(item.image),
   }));
@@ -93,6 +94,7 @@ export function mapOrderForAdminDetail(order) {
     kupon: order.coupon?.code || null,
     popust: order.discountApplied || 0,
     ukupnaCena: order.totalPrice != null ? formatMoney(order.totalPrice) : null,
+    vrednostVracenog: order.returnedAmount || 0,
     napomena: order.note || null,
     status: translateStatus(order.status),
     statusRaw: order.status,
@@ -141,6 +143,7 @@ export function mapOrderForUserDetail(order) {
     kupon: order.coupon?.code || null,
     popust: order.discountApplied || 0,
     ukupnaCena: order.totalPrice != null ? formatMoney(order.totalPrice) : null,
+    vrednostVracenog: order.returnedAmount || 0,
     napomena: order.note || null,
     status: translateStatus(order.status),
     statusRaw: order.status,

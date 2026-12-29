@@ -7,6 +7,7 @@ import packageService from "./package.service.js";
 import serviceService from "./service.service.js";
 import userService from "./user.service.js";
 import couponService from "./coupon.service.js";
+import paymentService from "./payment.service.js";
 import { mapPackagePurchasesForAdminList, mapPackagePurchaseForAdminDetail, mapPackagePurchasesForUser, mapPackagePurchaseForUserDetail, effectiveStatus } from "../mappers/package-purchase.mapper.js";
 import { validationError, notFound, forbidden, badRequest } from "../utils/error.util.js";
 import { logInfo, logWarn } from "../utils/logger.util.js";
@@ -54,13 +55,15 @@ async function resolveItemUnitPrices(items, pkg) {
   });
 }
 
-// Admin action: grant a user a package they paid for outside the system (cash, card
-// terminal, bank transfer). This is the ONLY way a PackagePurchase comes into
+// Admin action: grant a user a package they paid for outside the system (cash, bank transfer).
+// The money is recorded with it (`paymentMethod`, cash unless said otherwise); "none" = not paid yet. This is the ONLY way a PackagePurchase comes into
 // existence - there is no self-serve purchase flow, by design (no payment integration).
-export async function createPurchaseForUser(userId, packageId, adminId, { expiresAt = null, pricePaid = null, notes = "", couponCode = null } = {}) {
+export async function createPurchaseForUser(userId, packageId, adminId, { expiresAt = null, pricePaid = null, notes = "", couponCode = null, paymentMethod = "cash" } = {}) {
   if (!userId) validationError("userId");
   if (!packageId) validationError("packageId");
   if (!adminId) validationError("adminId");
+
+  const method = paymentService.resolveMethod(paymentMethod);
 
   const pkg = await packageService.getPackageByIdRaw(packageId);
   if (!pkg) notFound("Paket");
@@ -116,6 +119,8 @@ export async function createPurchaseForUser(userId, packageId, adminId, { expire
         },
         { session }
       );
+
+      if (method) await paymentService.settleRemaining("package_purchase", created._id, { method, recordedBy: adminId }, { session });
 
       if (couponResult) {
         await couponService.redeemCoupon(
@@ -380,8 +385,13 @@ function hasConsumedSessions(purchase) {
 // as deletion). The coupon it was bought with is given back automatically ONLY when nothing was
 // consumed; once a session was delivered the discount was realised and the use stays spent (an admin
 // can still release it by hand from the coupon page).
-export async function cancelPurchase(packagePurchaseId, adminId) {
+// `refundAmount` is what is really given back to the client, usually for the unused part.
+export async function cancelPurchase(packagePurchaseId, adminId, { refundAmount = 0, refundMethod = null } = {}) {
   if (!packagePurchaseId) validationError("packagePurchaseId");
+  const refund = Number(refundAmount) || 0;
+  if (refund < 0) badRequest("Iznos povraćaja ne može biti negativan");
+  const method = refund > 0 ? paymentService.resolveMethod(refundMethod) : null;
+  if (refund > 0 && !method) badRequest("Izaberite način povraćaja novca");
   const existing = await packagePurchaseRepo.findPackagePurchaseById(packagePurchaseId);
   if (!existing) notFound("Kupljeni paket");
 
@@ -397,8 +407,16 @@ export async function cancelPurchase(packagePurchaseId, adminId) {
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
+      // before the status changes, so an older package keeps the payment it was sold for
+      if (existing.paidAmount === undefined || existing.paidAmount === null) await paymentService.startTracking("package_purchase", packagePurchaseId, { session });
       updated = await packagePurchaseRepo.updatePackagePurchaseById(packagePurchaseId, { status: "cancelled" }, { session });
       if (!updated) notFound("Kupljeni paket");
+      if (refund > 0) {
+        await paymentService.addMovement(
+          { kind: "refund", sourceType: "package_purchase", sourceId: packagePurchaseId, amount: refund, method, note: "Otkazan paket", recordedBy: adminId },
+          { session }
+        );
+      }
       if (releasesCoupon) {
         await couponService.releaseCoupon(couponId, { packagePurchaseId }, { session, reason: "auto", releasedBy: adminId, note: "Paket otkazan" });
       }
@@ -454,6 +472,7 @@ export async function deletePurchase(packagePurchaseId, adminId) {
       if (releasesCoupon) {
         await couponService.releaseCoupon(couponId, { packagePurchaseId }, { session, reason: "auto", releasedBy: adminId, note: "Paket obrisan" });
       }
+      await paymentService.voidAllFor("package_purchase", packagePurchaseId, { voidedBy: adminId, reason: "Paket obrisan" }, { session });
       await packagePurchaseRepo.deletePackagePurchaseById(packagePurchaseId, { session });
     });
   } finally {

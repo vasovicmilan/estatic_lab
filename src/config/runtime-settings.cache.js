@@ -40,6 +40,8 @@ let cache = {
     defaultShippingPrice: DEFAULT_SHIPPING_PRICE,
     orderCommissionGraceDays: ORDER_COMMISSION_GRACE_PERIOD_DAYS,
   },
+  paymentPolicy: { cardEnabled: false },
+  reviewPolicy: { enabled: true, googleUrl: "" },
 };
 
 /**
@@ -87,6 +89,8 @@ export async function loadRuntimeSettings() {
         defaultShippingPrice: settings.shopPolicy?.defaultShippingPrice ?? DEFAULT_SHIPPING_PRICE,
         orderCommissionGraceDays: settings.shopPolicy?.orderCommissionGraceDays ?? ORDER_COMMISSION_GRACE_PERIOD_DAYS,
       },
+      paymentPolicy: { cardEnabled: settings.paymentPolicy?.cardEnabled ?? false },
+      reviewPolicy: { enabled: settings.reviewPolicy?.enabled ?? true, googleUrl: settings.reviewPolicy?.googleUrl || "" },
     };
     // Business identity lives on the shared BUSINESS object (business.config.js), mutated in place.
     applyBusinessSettings(settings.business);
@@ -107,6 +111,16 @@ export function getCurrency() {
 /** Shop/commission business rules: { defaultShippingPrice, orderCommissionGraceDays }. */
 export function getShopPolicy() {
   return cache.shopPolicy;
+}
+
+/** @returns {{ cardEnabled: boolean }} */
+export function getPaymentPolicy() {
+  return cache.paymentPolicy;
+}
+
+/** @returns {{ enabled: boolean, googleUrl: string }} */
+export function getReviewPolicy() {
+  return cache.reviewPolicy;
 }
 
 export function getCommissionPolicy() {
@@ -167,6 +181,8 @@ export default {
   getCurrency,
   getCommissionPolicy,
   getShopPolicy,
+  getPaymentPolicy,
+  getReviewPolicy,
   getWorkingHours,
   getClosedDates,
   hasFixedWorkingHours,

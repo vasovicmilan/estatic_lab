@@ -1,3 +1,4 @@
+import appointmentThanksService from "../../services/appointment-thanks.service.js";
 import eventEmitter from "../event.emitter.js";
 import * as emailService from "../../services/email.service.js";
 import * as appointmentService from "../../services/appointment.service.js";
@@ -151,6 +152,10 @@ eventEmitter.on(
   "appointment:status_changed",
   safe("appointment:status_changed", async ({ appointmentId, status, silent = false }) => {
     if (silent) return;
+    if (status === "completed") {
+      await appointmentThanksService.sendAppointmentThanks(appointmentId);
+      return;
+    }
     const appointment = await appointmentService.getAppointmentById(appointmentId, null, "admin");
     const email = appointment.korisnik?.email;
     const firstName = appointment.korisnik?.ime;
@@ -162,7 +167,7 @@ eventEmitter.on(
       await emailService.sendAppointmentCancelledEmail({ email, firstName }, appointment);
       await emailService.notifyAdminAppointmentCancelled(appointment);
     } else {
-      // rejected, completed, no_show - generic fallback template
+      // rejected, no_show - generic fallback template
       await emailService.sendAppointmentStatusUpdateEmail({ email, firstName }, appointment, appointment.status);
     }
   })
@@ -251,7 +256,8 @@ eventEmitter.on(
 
 eventEmitter.on(
   "order:status_changed",
-  safe("order:status_changed", async ({ orderId, status }) => {
+  safe("order:status_changed", async ({ orderId, status, automatic = false }) => {
+    if (automatic) return; // closed by the nightly job, nothing new for the customer
     const order = await orderService.getOrderById(orderId, null, "admin");
     const email = order.korisnik?.email;
     const firstName = order.korisnik?.ime;

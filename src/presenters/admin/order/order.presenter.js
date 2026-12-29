@@ -1,4 +1,5 @@
 import { formatMoney } from "../../../utils/price.util.js";
+import { buildPaymentChoice, buildPaymentSection, buildRefundChoice } from "../payment.presenter.js";
 import { getAllowedStatuses } from "../../../models/order-status-transitions.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -54,7 +55,29 @@ export function prepareOrderListData(result, query = {}) {
   };
 }
 
-export function prepareOrderDetailsData(order) {
+// Items of a delivered order can come back one by one; the whole order at once stays a status action.
+function returnSection(order, payments) {
+  const items = order.stavke
+    .map((s, index) => ({ index, label: `${s.naziv} - ${s.varijanta}`, max: s.kolicina - s.vraceno }))
+    .filter((item) => item.max > 0);
+  if (!["delivered", "completed"].includes(order.statusRaw) || items.length === 0) return [];
+  return [
+    {
+      title: "Vraćanje dela porudžbine",
+      type: "custom",
+      content: "order-return-form",
+      data: {
+        actionUrl: `/admin/porudzbine/${order.id}/vrati-stavke`,
+        items,
+        canRefund: payments?.placeno > 0,
+        maxRefund: payments?.placeno || 0,
+        methods: payments?.nacini || [],
+      },
+    },
+  ];
+}
+
+export function prepareOrderDetailsData(order, { payments = null } = {}) {
   const allowedNextStatuses = getAllowedStatuses(order.statusRaw, "admin");
 
   const actionMap = {
@@ -62,10 +85,10 @@ export function prepareOrderDetailsData(order) {
     processing: { label: "Označi kao u obradi", url: `/admin/porudzbine/${order.id}/obradi`, variant: "primary", needsReason: false },
     shipped: { label: "Označi kao poslato", url: `/admin/porudzbine/${order.id}/posalji`, variant: "primary", needsReason: false },
     delivered: { label: "Označi kao dostavljeno", url: `/admin/porudzbine/${order.id}/dostavi`, variant: "success", needsReason: false },
-    completed: { label: "Označi kao završeno", url: `/admin/porudzbine/${order.id}/zavrsi`, variant: "success", needsReason: false },
+    completed: { label: "Označi kao završeno", url: `/admin/porudzbine/${order.id}/zavrsi`, variant: "success", needsReason: false, choice: buildPaymentChoice(payments) },
     cancelled: { label: "Otkaži porudžbinu", url: `/admin/porudzbine/${order.id}/otkazi`, variant: "danger", needsReason: true },
     returned: { label: "Označi kao vraćeno", url: `/admin/porudzbine/${order.id}/vrati`, variant: "warning", needsReason: true },
-    refunded: { label: "Označi kao refundirano", url: `/admin/porudzbine/${order.id}/refundiraj`, variant: "warning", needsReason: false },
+    refunded: { label: "Označi kao refundirano", url: `/admin/porudzbine/${order.id}/refundiraj`, variant: "warning", needsReason: false, choice: buildRefundChoice(payments) },
   };
   const statusActions = allowedNextStatuses.map((status) => actionMap[status]).filter(Boolean);
 
@@ -97,7 +120,7 @@ export function prepareOrderDetailsData(order) {
         type: "table",
         rows: order.stavke.map((s) => ({
           label: `${s.naziv} - ${s.varijanta}`,
-          value: `${s.kolicina} x ${formatMoney(s.cena)} = ${formatMoney(s.ukupno)}`,
+          value: `${s.kolicina} x ${formatMoney(s.cena)} = ${formatMoney(s.ukupno)}${s.vraceno ? ` (vraćeno: ${s.vraceno} kom.)` : ""}`,
         })),
       },
       {
@@ -109,6 +132,7 @@ export function prepareOrderDetailsData(order) {
           { label: "Kupon", value: order.kupon || "-" },
           { label: "Popust", value: formatMoney(order.popust) },
           { label: "Ukupno", value: order.ukupnaCena },
+          ...(order.vrednostVracenog ? [{ label: "Vrednost vraćene robe", value: `− ${formatMoney(order.vrednostVracenog)}` }] : []),
         ],
       },
     ],
@@ -123,6 +147,8 @@ export function prepareOrderDetailsData(order) {
           actions: statusActions,
         },
       },
+      ...buildPaymentSection(payments, `/admin/porudzbine/${order.id}/uplate`),
+      ...returnSection(order, payments),
       {
         title: "Otkazivanje/vraćanje",
         type: "table",

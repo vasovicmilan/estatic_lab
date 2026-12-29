@@ -133,7 +133,7 @@ Routes belonging to a module that is switched off for the deployment (`ENABLED_M
 
 ### Package purchases (`admin-package-purchase.routes.js`, mounted at `/admin/package-purchases`)
 
-Whole router behind `manage_packages` (no sub-permissions). `GET /`, `GET /:packagePurchaseId`, `POST /check-coupon` (discount preview only, before finalizing), `POST /`, `PUT /:packagePurchaseId` (+ `/cancel`), `DELETE /:packagePurchaseId`.
+Whole router behind `manage_packages` (no sub-permissions). `GET /`, `GET /:packagePurchaseId`, `POST /check-coupon` (discount preview only, before finalizing), `POST /`, `PUT /:packagePurchaseId` (+ `/cancel`), `DELETE /:packagePurchaseId`. `POST /` takes `paymentMethod`, `/cancel` takes `refundAmount` and `refundMethod`. Payments: `GET/POST /:id/payments`, `PUT /:id/payments/:paymentId/void`.
 
 ### Uploads (`admin-uploads.routes.js`)
 
@@ -149,11 +149,11 @@ Requires the admin-mount gate (token + `access_admin_panel`) plus the same permi
 
 ### Appointments (`admin-appointment.routes.js`)
 
-Whole router behind `manage_appointments_all`. `GET /`, `GET /manual/check-package`, `POST /manual`, `GET /:appointmentId`, `PUT /:appointmentId/confirm|reject|cancel|complete|no-show|reopen|reassign|reschedule`, `DELETE /:appointmentId`. If the appointment was changed or deleted in the meantime, status changes and deletion return `409` (see `02-services-booking-appointments.md`).
+Whole router behind `manage_appointments_all`. `GET /`, `GET /manual/check-package`, `POST /manual`, `GET /:appointmentId`, `PUT /:appointmentId/confirm|reject|cancel|complete|no-show|reopen|reassign|reschedule`, `DELETE /:appointmentId`. If the appointment was changed or deleted in the meantime, status changes and deletion return `409` (see `02-services-booking-appointments.md`). `?unclosedOnly=true` returns past appointments nobody closed; `complete` takes `paymentMethod`. Payments: `GET/POST /:id/payments`, `PUT /:id/payments/:paymentId/void`.
 
 ### Orders (`admin-order.routes.js`)
 
-Whole router behind `manage_orders`. `GET /orders`, `POST /orders/manual`, `GET /orders/:orderId`, `PUT /orders/:orderId/process|ship|deliver|complete|return|refund|cancel|reopen|contact`, plus `GET /temporary-orders`, `GET /temporary-orders/:orderId`, `PUT /temporary-orders/:orderId/confirm|shipping`.
+Whole router behind `manage_orders`. `GET /orders`, `POST /orders/manual`, `GET /orders/:orderId`, `PUT /orders/:orderId/process|ship|deliver|complete|return|return-items|refund|cancel|reopen|contact`, plus `GET /temporary-orders`, `GET /temporary-orders/:orderId`, `PUT /temporary-orders/:orderId/confirm|shipping`. `complete` and `refund` take `paymentMethod`; `return-items` takes items `[{ index, quantity }]`, `restock`, `refundAmount` and `refundMethod`. Payments: `GET/POST /orders/:orderId/payments`, `PUT /orders/:orderId/payments/:paymentId/void`.
 
 ### Marketing (`admin-marketing.routes.js`)
 

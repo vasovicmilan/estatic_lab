@@ -1,0 +1,21 @@
+<% const d = data; %>
+<form action="<%= d.actionUrl %>" method="POST" data-confirm="Otkazati ovaj paket? Klijent više neće moći da ga koristi.">
+  <input type="hidden" name="_method" value="PUT">
+  <input type="hidden" name="CSRFToken" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <% if (d.maxRefund > 0) { %>
+    <p class="text-muted small">Neiskorišćeno vredi oko <strong><%= d.unusedValue %></strong>. Upišite koliko se stvarno vraća klijentu; 0 znači bez povraćaja.</p>
+    <div class="row g-2 mb-2">
+      <div class="col-6">
+        <label class="form-label small mb-1" for="cancel-refund">Povraćaj</label>
+        <input type="number" name="refundAmount" id="cancel-refund" min="0" max="<%= d.maxRefund %>" step="0.01" value="<%= d.suggestedRefund %>" class="form-control form-control-sm">
+      </div>
+      <div class="col-6">
+        <label class="form-label small mb-1" for="cancel-method">Način</label>
+        <select name="refundMethod" id="cancel-method" class="form-select form-select-sm">
+          <% d.methods.forEach(function(m) { %><option value="<%= m.value %>"><%= m.label %></option><% }) %>
+        </select>
+      </div>
+    </div>
+  <% } %>
+  <button type="submit" class="btn btn-outline-danger btn-sm w-100">Otkaži paket</button>
+</form>

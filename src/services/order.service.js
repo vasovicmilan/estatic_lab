@@ -5,6 +5,8 @@ import tempOrderService from "./temporary-order.service.js";
 import productService from "./product.service.js";
 import couponService from "./coupon.service.js";
 import userService from "./user.service.js";
+import paymentService from "./payment.service.js";
+import { getShopPolicy } from "../config/runtime-settings.cache.js";
 import { generateRandomToken } from "../utils/crypto.util.js";
 import { mapOrder, mapOrdersForAdminList } from "../mappers/order.mapper.js";
 import { getAllowedStatuses, canUserCancelOrder, canEditContactInfo } from "../models/order-status-transitions.js";
@@ -13,6 +15,7 @@ import { buildAddressRecord } from "../utils/address.util.js";
 import { resolveManualOrderPrices } from "../utils/manual-order-pricing.util.js";
 import { validationError, notFound, forbidden, badRequest, conflict } from "../utils/error.util.js";
 import { logInfo, logError } from "../utils/logger.util.js";
+import { roundMoney } from "../utils/money.util.js";
 
 function canAccessOrder(order, requesterId, requesterRole) {
   if (requesterRole === "admin") return true;
@@ -344,7 +347,9 @@ const STATUS_TIMESTAMP_FIELD = {
   refunded: "refundedAt",
 };
 
-async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra = {}) {
+// `moveMoney(session)` runs in the same transaction, after the status is written (payment, refund).
+// `automatic` marks a change nobody made by hand, so customers and Telegram are not notified about it.
+async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra = {}, { moveMoney = null, automatic = false } = {}) {
   const order = await orderRepo.findOrderById(orderId);
   if (!order) notFound("Porudžbina");
   if (!canAccessOrder(order, actorId, actorRole)) forbidden("Nemate pristup ovoj porudžbini");
@@ -355,8 +360,13 @@ async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra =
   }
 
   const timestampField = STATUS_TIMESTAMP_FIELD[nextStatus];
-  const updateData = { status: nextStatus, ...extra };
-  if (timestampField) updateData[timestampField] = new Date();
+  /** @type {Record<string, any>} */
+  const updateData = { status: nextStatus, ...(timestampField ? { [timestampField]: new Date() } : {}), ...extra };
+  // An order older than payment tracking: a finished one counts as paid and keeps that as a real entry,
+  // an unfinished one starts from zero. Automatic completion leaves the old assumption in place.
+  const untracked = order.paidAmount === undefined || order.paidAmount === null;
+  const wasCollected = untracked && order.status === "completed";
+  if (untracked && !wasCollected && !automatic) updateData.paidAmount = 0;
 
   // BUG FIX: stock restoration and the order's own status update used to be two
   // separate, non-transactional writes (restoreVariationStock was called with no
@@ -387,12 +397,15 @@ async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra =
       // simultaneous requests (double click, two admin tabs) used to both pass the check above and
       // both run the side effects below - a double "cancel" restored the stock and released the
       // coupon twice. Now only one can win; the other gets a conflict and its writes roll back.
+      if (wasCollected) await paymentService.startTracking("order", orderId, { session });
       updated = await orderRepo.updateOrderById(orderId, updateData, { session, expectedStatus: order.status });
       if (!updated) conflict("Porudžbina je u međuvremenu izmenjena - osvežite stranicu i pokušajte ponovo");
 
       if (nextStatus === "cancelled" || nextStatus === "returned") {
         for (const item of order.items) {
-          await productService.restoreVariationStock(item.product, item.variant, item.quantity, { session });
+          // what came back in an earlier partial return was already dealt with then
+          const quantity = item.quantity - (item.returnedQuantity || 0);
+          if (quantity > 0) await productService.restoreVariationStock(item.product, item.variant, quantity, { session });
         }
       } else if (nextStatus === "pending" && order.status === "cancelled") {
         for (const item of order.items) {
@@ -412,6 +425,8 @@ async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra =
           { session }
         );
       }
+
+      if (moveMoney) await moveMoney(session);
     });
   } finally {
     await session.endSession();
@@ -419,7 +434,7 @@ async function transitionStatus(orderId, nextStatus, actorId, actorRole, extra =
 
   logInfo("Order status changed", { orderId, from: order.status, to: nextStatus, actorId, actorRole });
 
-  eventEmitter.emit("order:status_changed", { orderId, status: nextStatus, previousStatus: order.status });
+  eventEmitter.emit("order:status_changed", { orderId, status: nextStatus, previousStatus: order.status, automatic });
 
   const populated = await orderRepo.findOrderById(orderId);
   return mapOrder(populated, actorRole, "detail");
@@ -437,16 +452,127 @@ export async function markDelivered(orderId, actorId) {
   return transitionStatus(orderId, "delivered", actorId, "admin");
 }
 
-export async function markCompleted(orderId, actorId) {
-  return transitionStatus(orderId, "completed", actorId, "admin");
+/** `paymentMethod` records whatever is still owed as paid now; without it the order stays "to be collected". */
+export async function markCompleted(orderId, actorId, { paymentMethod } = {}) {
+  const method = paymentService.resolveMethod(paymentMethod);
+  const moveMoney = method ? (session) => paymentService.settleRemaining("order", orderId, { method, recordedBy: actorId }, { session }) : null;
+  return transitionStatus(orderId, "completed", actorId, "admin", {}, { moveMoney });
+}
+
+/**
+ * Cron target: a delivered order whose return window (settings: orderCommissionGraceDays) has passed is a
+ * finished sale. It is dated to the day the window closed, not to the night the job got to it. Payment is
+ * never invented here - an order nobody marked as paid shows up as money still to be collected.
+ */
+export async function completeDeliveredOrders({ now = new Date(), limit = 100 } = {}) {
+  const windowMs = getShopPolicy().orderCommissionGraceDays * 24 * 60 * 60 * 1000;
+  const due = await orderRepo.findDeliveredBefore(new Date(now.getTime() - windowMs), { limit });
+  const result = { total: due.length, completed: 0, failed: 0 };
+  for (const order of due) {
+    try {
+      const completedAt = new Date(new Date(order.deliveredAt).getTime() + windowMs);
+      await transitionStatus(String(order._id), "completed", null, "admin", { completedAt }, { automatic: true });
+      result.completed += 1;
+    } catch (error) {
+      result.failed += 1;
+      logError("Automatic order completion failed", error, { orderId: order._id });
+    }
+  }
+  return result;
+}
+
+const PARTIAL_RETURN_STATUSES = ["delivered", "completed"];
+
+/**
+ * Part of an order comes back. `items` are positions in the order: [{ index, quantity }]. The returned value
+ * carries its share of the order discount; shipping is not returned. Once everything is back, the order
+ * becomes "returned". `restock: false` is for goods that cannot be sold again.
+ */
+export async function returnOrderItems(orderId, { items = [], reason = "", restock = true, refundAmount = 0, refundMethod = null } = {}, actorId) {
+  const wanted = new Map();
+  for (const { index, quantity } of items) {
+    const count = Number(quantity);
+    if (!count) continue;
+    if (!Number.isInteger(count) || count < 0) badRequest("Količina za vraćanje mora biti ceo broj");
+    wanted.set(Number(index), (wanted.get(Number(index)) || 0) + count);
+  }
+  if (wanted.size === 0) badRequest("Izaberite bar jedan proizvod koji se vraća");
+  const refund = roundMoney(refundAmount);
+  if (refund < 0) badRequest("Iznos povraćaja ne može biti negativan");
+  const method = refund > 0 ? paymentService.resolveMethod(refundMethod) : null;
+  if (refund > 0 && !method) badRequest("Izaberite način povraćaja novca");
+
+  const session = await mongoose.startSession();
+  let outcome;
+  try {
+    await session.withTransaction(async () => {
+      const order = await orderRepo.findOrderById(orderId, { populateFields: [], session });
+      if (!order) notFound("Porudžbina");
+      if (!PARTIAL_RETURN_STATUSES.includes(order.status)) badRequest("Proizvodi mogu da se vrate tek kada je porudžbina dostavljena");
+      if ([...wanted.keys()].some((index) => !order.items[index])) badRequest("Izabrana stavka ne postoji u porudžbini");
+      await paymentService.startTracking("order", orderId, { session });
+
+      let gross = 0;
+      const returnedItems = order.items.map((item, index) => {
+        const count = wanted.get(index) || 0;
+        const left = item.quantity - (item.returnedQuantity || 0);
+        if (count > left) badRequest(`"${item.title}": može da se vrati najviše ${left} kom.`);
+        gross += item.price * count;
+        return { ...item, returnedQuantity: (item.returnedQuantity || 0) + count };
+      });
+      const everything = returnedItems.every((item) => item.returnedQuantity >= item.quantity);
+      const paidShare = order.subtotal > 0 ? Math.max(0, order.subtotal - (order.discountApplied || 0)) / order.subtotal : 0;
+      const value = roundMoney(gross * paidShare);
+
+      const updated = await orderRepo.updateOrderById(
+        orderId,
+        {
+          items: returnedItems,
+          returnedAmount: Math.min(order.totalPrice || 0, roundMoney((order.returnedAmount || 0) + value)),
+          ...(reason ? { returnReason: reason } : {}),
+          ...(everything ? { status: "returned", returnedAt: new Date() } : {}),
+        },
+        { session, expectedStatus: order.status }
+      );
+      if (!updated) conflict("Porudžbina je u međuvremenu izmenjena - osvežite stranicu i pokušajte ponovo");
+
+      if (restock) {
+        for (const [index, quantity] of wanted) {
+          await productService.restoreVariationStock(order.items[index].product, order.items[index].variant, quantity, { session });
+        }
+      }
+      if (refund > 0) {
+        await paymentService.addMovement(
+          { kind: "refund", sourceType: "order", sourceId: orderId, amount: refund, method, note: "Vraćeni proizvodi", recordedBy: actorId },
+          { session }
+        );
+      }
+      outcome = { everything, value, previousStatus: order.status };
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  logInfo("Order items returned", { orderId, value: outcome.value, refund, everything: outcome.everything, actorId });
+  if (outcome.everything) {
+    eventEmitter.emit("order:status_changed", { orderId, status: "returned", previousStatus: outcome.previousStatus, automatic: false });
+  } else {
+    eventEmitter.emit("order:items_returned", { orderId });
+  }
+  const populated = await orderRepo.findOrderById(orderId);
+  return mapOrder(populated, "admin", "detail");
 }
 
 export async function markReturned(orderId, reason, actorId) {
   return transitionStatus(orderId, "returned", actorId, "admin", { returnReason: reason || "" });
 }
 
-export async function markRefunded(orderId, actorId) {
-  return transitionStatus(orderId, "refunded", actorId, "admin");
+/** The customer got their money back: whatever was recorded as paid is recorded as refunded. */
+export async function markRefunded(orderId, actorId, { paymentMethod } = {}) {
+  const method = paymentService.resolveMethod(paymentMethod) || "cash";
+  return transitionStatus(orderId, "refunded", actorId, "admin", {}, {
+    moveMoney: (session) => paymentService.refundRemaining("order", orderId, { method, recordedBy: actorId, note: "Povraćaj porudžbine" }, { session }),
+  });
 }
 
 export async function cancelOrder(orderId, reason, actorId, actorRole) {
@@ -504,6 +630,8 @@ export default {
   markShipped,
   markDelivered,
   markCompleted,
+  completeDeliveredOrders,
+  returnOrderItems,
   markReturned,
   markRefunded,
   cancelOrder,

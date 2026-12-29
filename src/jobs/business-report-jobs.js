@@ -48,7 +48,16 @@ export async function runYearlyBusinessReport(now = new Date()) {
   return runJob("yearly-business-report", () => runPeriodReport("yearly", now));
 }
 
+/** Late payments, late completions and returns belong to a period that already has its report. */
+export async function runBusinessReportRefresh(now = new Date()) {
+  return runJob("business-report-refresh", async () => {
+    const refreshed = await businessReportService.refreshRecentSummaries(now);
+    logInfo(`[cron] Refreshed ${refreshed} business report summaries`);
+  });
+}
+
 export default {
+  runBusinessReportRefresh,
   runDailyBusinessReport,
   runWeeklyBusinessReport,
   runMonthlyBusinessReport,

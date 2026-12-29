@@ -33,6 +33,20 @@
       </tr>
     </table>
 
+    ${typeof moneySplit !== "undefined" && moneySplit ? `
+    <h2 style="font-size:14px; color:#2d2a26; margin:0 0 10px; font-weight:700;">Naplata</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 24px;">
+      <tr>
+        ${statBlock("Naplaćeno (umanjeno za povraćaje)", formatMoney(moneySplit.collected.total))}
+        ${statBlock("Očekivano (još nije plaćeno)", formatMoney(moneySplit.expected.total))}
+      </tr>
+      <tr>
+        ${statBlock("Po načinu plaćanja", moneySplit.byMethod.map((row) => `${row.label}: ${formatMoney(row.value)}`).join("<br>") || "Nema uplata")}
+        ${statBlock("Isporučeno, a neplaćeno", formatMoney(moneySplit.expected.overdue))}
+      </tr>
+    </table>
+    ` : ""}
+
     ${features.booking ? `
     <h2 style="font-size:14px; color:#2d2a26; margin:0 0 10px; font-weight:700;">Zakazivanja</h2>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 12px;">
@@ -72,7 +86,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 12px;">
       <tr>
         ${statBlock("Prodato paketa", packageBreakdown.totalPurchased)}
-        ${statBlock("Prihod od paketa (naplaćeno)", formatMoney(packageBreakdown.revenue))}
+        ${statBlock("Prihod od paketa", formatMoney(packageBreakdown.revenue))}
       </tr>
       ${packageBreakdown.hasBreakdown ? `
       <tr>

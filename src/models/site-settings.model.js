@@ -171,6 +171,18 @@ const ShopPolicySchema = new Schema(
   { _id: false }
 );
 
+// Payment methods: cash and bank transfer always work, card is a prepared option that stays hidden until enabled.
+const PaymentPolicySchema = new Schema({ cardEnabled: { type: Boolean, default: false } }, { _id: false });
+
+// The thank-you email after a completed appointment, with a request for a review.
+const ReviewPolicySchema = new Schema(
+  {
+    enabled: { type: Boolean, default: true },
+    googleUrl: { type: String, trim: true, default: "" },
+  },
+  { _id: false }
+);
+
 const SiteSettingsSchema = new Schema(
   {
     hero: { type: HeroSchema, default: () => ({}) },
@@ -179,6 +191,8 @@ const SiteSettingsSchema = new Schema(
     commissionPolicy: { type: CommissionPolicySchema, default: () => ({}) },
     business: { type: BusinessSchema, default: undefined },
     shopPolicy: { type: ShopPolicySchema, default: undefined },
+    paymentPolicy: { type: PaymentPolicySchema, default: undefined },
+    reviewPolicy: { type: ReviewPolicySchema, default: undefined },
     workingHours: { type: [WorkingHoursDaySchema], default: defaultWorkingHours },
     closedDates: { type: [ClosedDateSchema], default: () => [] },
     // Reserved for the "o nama" (about us) content block mentioned alongside

@@ -43,7 +43,7 @@ describe("API v1: every route (HTTP)", () => {
       appointmentId: w.appointment._id, campaignId: w.campaign._id, categoryId: w.serviceCategory._id, contactId: w.contact._id, couponId: w.coupon._id,
       date: "2026-01-05", employeeId: w.employee._id, expertId: w.expert._id, materialId: w.material._id,
       orderId: (r) => (r.path.includes("temporary") ? w.temporaryOrder._id : w.order._id), packageId: w.pkg._id, packagePurchaseId: w.packagePurchase._id,
-      partnerId: (r) => (r.path.includes("business") ? w.businessPartner._id : w.partner._id), periodKey: "2026-01-05", periodType: "daily", postId: w.post._id,
+      partnerId: (r) => (r.path.includes("business") ? w.businessPartner._id : w.partner._id), paymentId: w.order._id, periodKey: "2026-01-05", periodType: "daily", postId: w.post._id,
       productId: w.product._id, requestId: w.payoutRequest._id, resourceId: w.resource._id, roleId: w.role._id, serviceId: w.service._id,
       subscriberId: w.subscriber._id, tagId: w.tag._id, testimonialId: w.testimonial._id, userId: w.customer._id, addressId: w.customer._id,
       type: (r) => (r.path.includes("archive") ? "kategorija" : "services"), page: (r) => (r.path.includes("intro") ? "services" : "home"),

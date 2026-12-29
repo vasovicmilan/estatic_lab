@@ -34,6 +34,7 @@
         <form action="<%= action.url %>" method="POST" data-confirm="Da li ste sigurni?">
           <input type="hidden" name="_method" value="PUT">
           <input type="hidden" name="CSRFToken" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <% if (action.choice) { %><%- include("../../includes/components/payment-choice", { choice: action.choice, id: "payment-" + index }) %><% } %>
           <button type="submit" class="btn btn-<%= action.variant %> btn-sm w-100"><%= action.label %></button>
         </form>
       <% } %>

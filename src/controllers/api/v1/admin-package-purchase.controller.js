@@ -1,3 +1,4 @@
+import { createPaymentApiHandlers } from "../shared/payment-handlers.js";
 import packagePurchaseService from "../../../services/package-purchase.service.js";
 import * as packageService from "../../../services/package.service.js";
 import couponService from "../../../services/coupon.service.js";
@@ -48,12 +49,13 @@ export async function getPackagePurchase(req, res, next) {
 
 export async function createPackagePurchase(req, res, next) {
   try {
-    const { userId, packageId, expiresAt, pricePaid, couponCode, notes } = req.body;
+    const { userId, packageId, expiresAt, pricePaid, couponCode, notes, paymentMethod } = req.body;
     const purchase = await packagePurchaseService.createPurchaseForUser(userId, packageId, req.user.id, {
       expiresAt: expiresAt || null,
       pricePaid: pricePaid != null ? Number(pricePaid) : null,
       couponCode: couponCode || null,
       notes: notes || "",
+      paymentMethod: paymentMethod || undefined,
     });
 
     logInfo(`[api/admin/createPackagePurchase] Paket dodeljen korisniku #${userId}`, { packagePurchaseId: purchase.id, adminId: req.user.id });
@@ -97,13 +99,13 @@ export async function updatePackagePurchase(req, res, next) {
 export async function cancelPackagePurchase(req, res, next) {
   try {
     const { packagePurchaseId } = req.params;
-    const updated = await packagePurchaseService.cancelPurchase(packagePurchaseId, req.user.id);
+    const updated = await packagePurchaseService.cancelPurchase(packagePurchaseId, req.user.id, { refundAmount: req.body?.refundAmount, refundMethod: req.body?.refundMethod });
     logInfo(`[api/admin/cancelPackagePurchase] Kupljeni paket #${packagePurchaseId} otkazan`, { packagePurchaseId, adminId: req.user.id });
     await auditLogService.recordAuditLog({
       ...buildAuditActor(req),
       action: "PACKAGE_PURCHASE_CANCELLED",
       entity: { type: "PackagePurchase", id: packagePurchaseId },
-      changes: { status: { old: null, new: "cancelled" } },
+      changes: { status: { old: null, new: "cancelled" }, povracaj: { old: null, new: Number(req.body?.refundAmount) || 0 } },
     });
     return res.json({ success: true, data: updated });
   } catch (error) {
@@ -116,6 +118,8 @@ export async function cancelPackagePurchase(req, res, next) {
     next(error);
   }
 }
+
+export const { listPayments, recordPayment, voidPayment } = createPaymentApiHandlers({ sourceType: "package_purchase", idParam: "packagePurchaseId", entityType: "PackagePurchase" });
 
 export async function deletePackagePurchase(req, res, next) {
   try {

@@ -6,6 +6,8 @@ import { getStartOfDayInZone, nextDayStartInZone } from "../../../utils/date.tim
 import { resolvePage, resolveLimit, pickPaginationMeta } from "../../../utils/pagination.util.js";
 import { buildAuditActor } from "../../../utils/audit-actor.util.js";
 import { createEntityActionFactory } from "../shared/entity-action.js";
+import { createPaymentApiHandlers } from "../shared/payment-handlers.js";
+import { parseReturnBody } from "../../web/admin/order/order.controller.js";
 import { parseManualOrderItems } from "../../web/admin/order/manual-order.controller.js";
 
 // Mirrors controllers/web/admin/order/{order,manual-order,temporary-order}
@@ -60,10 +62,12 @@ const orderAction = createEntityActionFactory({
 export const markProcessing = orderAction("markProcessing", "ORDER_STATUS_PROCESSING", (id, req) => orderService.markProcessing(id, req.user.id), "Porudžbina je u obradi.");
 export const markShipped = orderAction("markShipped", "ORDER_STATUS_SHIPPED", (id, req) => orderService.markShipped(id, req.user.id), "Porudžbina je poslata.");
 export const markDelivered = orderAction("markDelivered", "ORDER_STATUS_DELIVERED", (id, req) => orderService.markDelivered(id, req.user.id), "Porudžbina je dostavljena.");
-export const markCompleted = orderAction("markCompleted", "ORDER_STATUS_COMPLETED", (id, req) => orderService.markCompleted(id, req.user.id), "Porudžbina je završena.");
-export const markRefunded = orderAction("markRefunded", "ORDER_STATUS_REFUNDED", (id, req) => orderService.markRefunded(id, req.user.id), "Porudžbina je refundirana.");
+export const markCompleted = orderAction("markCompleted", "ORDER_STATUS_COMPLETED", (id, req) => orderService.markCompleted(id, req.user.id, { paymentMethod: req.body?.paymentMethod }), "Porudžbina je završena.");
+export const markRefunded = orderAction("markRefunded", "ORDER_STATUS_REFUNDED", (id, req) => orderService.markRefunded(id, req.user.id, { paymentMethod: req.body?.paymentMethod }), "Porudžbina je refundirana.");
 export const reopenOrder = orderAction("reopenOrder", "ORDER_REOPENED", (id, req) => orderService.reopenOrder(id, req.user.id), "Porudžbina je ponovo otvorena.");
 export const markReturned = orderAction("markReturned", "ORDER_STATUS_RETURNED", (id, req) => orderService.markReturned(id, req.body.reason, req.user.id), "Porudžbina je vraćena.", { bodyField: "reason" });
+export const returnOrderItems = orderAction("returnOrderItems", "ORDER_ITEMS_RETURNED", (id, req) => orderService.returnOrderItems(id, parseReturnBody(req.body), req.user.id), "Vraćanje je evidentirano.", { bodyField: "items" });
+export const { listPayments, recordPayment, voidPayment } = createPaymentApiHandlers({ sourceType: "order", idParam: "orderId", entityType: "Order" });
 export const cancelOrder = orderAction("cancelOrder", "ORDER_CANCELLED", (id, req) => orderService.cancelOrder(id, req.body.reason, req.user.id, "admin"), "Porudžbina je otkazana.", { bodyField: "reason" });
 
 export async function updateOrderContact(req, res, next) {

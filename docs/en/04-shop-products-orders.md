@@ -36,7 +36,26 @@ An order moves through a defined sequence as it's fulfilled:
 
 **Pending → Processing → Shipped → Delivered → Completed**
 
-Along the way, an order can instead be **cancelled** (before it ships), **returned** (after the customer receives it), or **refunded**. Once an order reaches **Completed**, it's genuinely final — there's no path back from there to a cancellation, return, or refund. This finality matters directly for how commission on referred orders is timed (see `06-affiliate-partner-program.md`) — a completed order is treated as fully settled, with nothing left that could still be reversed.
+Along the way, an order can instead be **cancelled** (before it ships), **returned** (after the customer receives it), or **refunded**.
+
+A **Completed** order cannot be cancelled, but its goods can still come back. A delivered order **becomes "Completed" by itself** once the return window since delivery has passed (`orderCommissionGraceDays`, 14 days by default). It is dated to the day the window closed and the customer gets no email about it. A payment is never invented here: an unpaid order stays under "Expected".
+
+### Returning part of an order
+
+The page of a delivered or completed order takes the number of pieces coming back per line:
+- the returned value carries its share of the discount; shipping is not returned
+- goods go back to stock unless marked as damaged
+- only the amount the admin enters is refunded
+- the partner's commission shrinks to what the customer kept, also when already earned
+- once the last piece is back, the order becomes "Returned"
+
+### Payments
+
+Orders, appointments and purchased packages share one payment ledger (`payment.service.js`, collection `payments`). The method is **cash** or **bank transfer**; **card** is offered only after it is enabled in the site settings (record keeping only, not online charging).
+- A payment can come in parts but never exceed what is owed; a refund never exceeds what was paid.
+- Entries are not deleted: a wrong one is **voided** and stays in the history.
+- A refund on a settled bill (e.g. a complaint) does not create a new debt.
+- Records older than the ledger have no `paidAmount`: finished ones count as paid, the rest as unpaid.
 
 ## Discounts on orders
 

@@ -2,6 +2,27 @@ import { Schema, model } from "mongoose";
 
 const COUNT_SCHEMA = new Schema({ label: { type: String, required: true }, count: { type: Number, default: 0 }, value: { type: Number, default: 0 } }, { _id: false });
 
+// Cash view of the period, next to the revenue below it: what was really taken in and what is still owed.
+// Club membership payments are kept in the club module and are not part of it.
+const MONEY_SCHEMA = new Schema(
+  {
+    collected: {
+      orders: { type: Number, default: 0 },
+      appointments: { type: Number, default: 0 },
+      packages: { type: Number, default: 0 },
+      refunds: { type: Number, default: 0 }, // given back in the period, a positive number
+      byMethod: [{ _id: false, method: String, value: { type: Number, default: 0 } }], // refunds already subtracted
+    },
+    expected: {
+      orders: { type: Number, default: 0 },
+      appointments: { type: Number, default: 0 },
+      packages: { type: Number, default: 0 },
+      overdue: { type: Number, default: 0 }, // part of the three above: already delivered/done, not paid
+    },
+  },
+  { _id: false }
+);
+
 /**
  * One cached snapshot of business metrics for a given period. Deliberately
  * NOT built the way LogSummary is (daily documents aggregated bottom-up into
@@ -47,7 +68,7 @@ const BusinessReportSummarySchema = new Schema(
     orders: {
       total: { type: Number, default: 0 },
       byStatus: [COUNT_SCHEMA],
-      revenue: { type: Number, default: 0 }, // sum of totalPrice for completed orders
+      revenue: { type: Number, default: 0 }, // completed orders by the day they were COMPLETED, returned goods subtracted
       avgOrderValue: { type: Number, default: 0 },
       byProduct: [COUNT_SCHEMA], // top products by units sold, value = revenue
     },
@@ -92,6 +113,8 @@ const BusinessReportSummarySchema = new Schema(
       totalDiscountGiven: { type: Number, default: 0 },
       byCoupon: [COUNT_SCHEMA], // label = code, count = redemptions, value = discount given
     },
+
+    money: { type: MONEY_SCHEMA, default: undefined }, // missing on summaries saved before payments were tracked
 
     generatedAt: { type: Date, default: Date.now },
   },

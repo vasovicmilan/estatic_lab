@@ -9,6 +9,7 @@ import {
   validateAppointmentReschedule,
   validateManualAppointmentCreate,
 } from "../../../middlewares/validators/appointment.validator.js";
+import { validatePaymentCreate, validatePaymentId, validatePaymentVoid } from "../../../middlewares/validators/payment.validator.js";
 import { handleApiValidationErrors } from "../../../middlewares/api-validation.middleware.js";
 import { apiAuthMiddleware } from "../../../middlewares/auth.middleware.js";
 import { requirePermission } from "../../../middlewares/permission.middleware.js";
@@ -29,6 +30,9 @@ router.put("/:appointmentId/no-show", validateAppointmentId, validateAppointment
 router.put("/:appointmentId/reopen", validateAppointmentId, handleApiValidationErrors, AdminAppointmentController.reopenAppointment);
 router.put("/:appointmentId/reassign", validateAppointmentId, validateAppointmentReassign, handleApiValidationErrors, AdminAppointmentController.reassignAppointment);
 router.put("/:appointmentId/reschedule", validateAppointmentId, validateAppointmentReschedule, handleApiValidationErrors, AdminAppointmentController.rescheduleAppointment);
+router.get("/:appointmentId/payments", validateAppointmentId, handleApiValidationErrors, AdminAppointmentController.listPayments);
+router.post("/:appointmentId/payments", validateAppointmentId, validatePaymentCreate, handleApiValidationErrors, AdminAppointmentController.recordPayment);
+router.put("/:appointmentId/payments/:paymentId/void", validateAppointmentId, validatePaymentId, validatePaymentVoid, handleApiValidationErrors, AdminAppointmentController.voidPayment);
 router.delete("/:appointmentId", validateAppointmentId, handleApiValidationErrors, AdminAppointmentController.deleteAppointment);
 
 export default router;

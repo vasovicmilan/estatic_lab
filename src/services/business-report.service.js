@@ -83,15 +83,16 @@ const PERIOD_GETTERS = {
 };
 
 async function computeAggregates(periodStart, periodEnd) {
-  const [appointments, orders, packages, commissions, coupons, vouchers] = await Promise.all([
+  const [appointments, orders, packages, commissions, coupons, vouchers, money] = await Promise.all([
     businessReportRepo.aggregateAppointments(periodStart, periodEnd),
     businessReportRepo.aggregateOrders(periodStart, periodEnd),
     businessReportRepo.aggregatePackages(periodStart, periodEnd),
     businessReportRepo.aggregateCommissions(periodStart, periodEnd),
     businessReportRepo.aggregateCoupons(periodStart, periodEnd),
     businessReportRepo.aggregateVouchers(periodStart, periodEnd),
+    businessReportRepo.aggregateMoney(periodStart, periodEnd),
   ]);
-  return { appointments, orders, packages, commissions, coupons, vouchers };
+  return { appointments, orders, packages, commissions, coupons, vouchers, money };
 }
 
 export async function generateSummary(periodType, now = new Date()) {
@@ -122,8 +123,40 @@ export async function generatePreviousPeriodSummary(periodType, now = new Date()
   return generateSummary(periodType, previousMoment);
 }
 
-export async function getSummary(periodType, periodKey) {
-  return businessReportRepo.findSummary(periodType, periodKey);
+// How long after its end a period is still brought up to date. Orders are completed two weeks after delivery and
+// invoices are paid late; older reports stay as they were saved.
+const SETTLING_MS = 100 * 24 * 60 * 60 * 1000;
+const FRESH_MS = 10 * 60 * 1000;
+
+async function recalculate(summary) {
+  const { periodType, periodKey, periodStart, periodEnd } = summary;
+  const aggregates = await computeAggregates(new Date(periodStart), new Date(periodEnd));
+  return businessReportRepo.upsertSummary(periodType, periodKey, { ...aggregates, generatedAt: new Date() });
+}
+
+/** A recent period is recalculated when somebody opens it, so late payments, completions and returns are in it. */
+export async function getSummary(periodType, periodKey, now = new Date()) {
+  const summary = await businessReportRepo.findSummary(periodType, periodKey);
+  if (!summary?.periodEnd) return summary;
+  const settled = now.getTime() - new Date(summary.periodEnd).getTime() > SETTLING_MS;
+  const fresh = summary.money && now.getTime() - new Date(summary.generatedAt).getTime() < FRESH_MS;
+  return settled || fresh ? summary : recalculate(summary);
+}
+
+const REFRESH_COUNT = { daily: 7, weekly: 2, monthly: 2, quarterly: 1, yearly: 1 };
+
+/** Nightly, for the history list and its totals. One at a time: the free database tier is shared with the site. */
+export async function refreshRecentSummaries(now = new Date()) {
+  let refreshed = 0;
+  for (const [periodType, limit] of Object.entries(REFRESH_COUNT)) {
+    const { data } = await businessReportRepo.listSummaries(periodType, { limit });
+    for (const summary of data) {
+      if (now.getTime() - new Date(summary.periodEnd).getTime() > SETTLING_MS) continue;
+      await recalculate(summary);
+      refreshed += 1;
+    }
+  }
+  return refreshed;
 }
 
 export async function listSummaries(periodType, { sort, ...options } = {}) {
@@ -160,6 +193,7 @@ export default {
   generateSummary,
   generatePreviousPeriodSummary,
   getSummary,
+  refreshRecentSummaries,
   listSummaries,
   getCurrentPeriodSummaryLive,
 };

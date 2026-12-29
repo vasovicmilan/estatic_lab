@@ -1,0 +1,68 @@
+<% const d = data; const csrf = typeof csrfToken !== 'undefined' ? csrfToken : ''; %>
+<dl class="row mb-2">
+  <% d.rows.forEach(function(row) { %>
+    <dt class="col-6 text-muted small fw-normal"><%= row.label %></dt>
+    <dd class="col-6 mb-1 text-end fw-semibold <%= row.tone || '' %>"><%= row.value %></dd>
+  <% }) %>
+</dl>
+<% if (d.assumed) { %>
+  <p class="text-muted small">Završeno pre uvođenja evidencije uplata, pa se računa kao plaćeno.</p>
+<% } %>
+
+<% if (d.entries.length) { %>
+  <ul class="list-group list-group-flush mb-3 border-top border-bottom">
+    <% d.entries.forEach(function(entry) { %>
+      <li class="list-group-item px-0 small">
+        <div class="d-flex justify-content-between gap-2 <%= entry.stornirano ? 'text-decoration-line-through text-muted' : '' %>">
+          <span><%= entry.isRefund ? 'Povraćaj' : 'Uplata' %> · <%= entry.nacin %></span>
+          <strong class="text-nowrap"><%= entry.isRefund ? '−' : '' %><%= entry.iznos %></strong>
+        </div>
+        <div class="text-muted"><%= entry.datum %><% if (entry.evidentirao) { %> · <%= entry.evidentirao %><% } %></div>
+        <% if (entry.napomena) { %><div class="text-muted"><%= entry.napomena %></div><% } %>
+        <% if (entry.stornirano) { %>
+          <div class="text-muted">Stornirano<%= entry.razlogStorniranja ? ': ' + entry.razlogStorniranja : '' %></div>
+        <% } else { %>
+          <form action="<%= d.actionUrl %>/<%= entry.id %>/storniraj" method="POST" data-confirm="Stornirati ovaj unos? Koristi se samo za pogrešan unos.">
+            <input type="hidden" name="_method" value="PUT">
+            <input type="hidden" name="CSRFToken" value="<%= csrf %>">
+            <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Storniraj</button>
+          </form>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<% [
+     { kind: 'payment', show: d.remaining > 0, title: 'Evidentiraj uplatu', max: d.remaining, value: d.remaining, variant: 'primary' },
+     { kind: 'refund', show: d.paid > 0, title: 'Evidentiraj povraćaj', max: d.paid, value: d.overpaid > 0 ? d.overpaid : '', variant: 'outline-secondary' },
+   ].filter(function(f) { return f.show; }).forEach(function(f) { %>
+  <details class="mb-2" <%= f.kind === 'payment' || d.overpaid > 0 ? 'open' : '' %>>
+    <summary class="small fw-semibold mb-2"><%= f.title %></summary>
+    <form action="<%= d.actionUrl %>" method="POST">
+      <input type="hidden" name="CSRFToken" value="<%= csrf %>">
+      <input type="hidden" name="kind" value="<%= f.kind %>">
+      <div class="row g-2">
+        <div class="col-6">
+          <label class="form-label small mb-1" for="<%= f.kind %>-amount">Iznos</label>
+          <input type="number" step="0.01" min="0.01" max="<%= f.max %>" value="<%= f.value %>" name="amount" id="<%= f.kind %>-amount" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6">
+          <label class="form-label small mb-1" for="<%= f.kind %>-date">Datum</label>
+          <input type="date" name="paidAt" id="<%= f.kind %>-date" value="<%= d.today %>" max="<%= d.today %>" class="form-control form-control-sm">
+        </div>
+        <div class="col-12">
+          <label class="form-label small mb-1" for="<%= f.kind %>-method">Način</label>
+          <select name="method" id="<%= f.kind %>-method" class="form-select form-select-sm" required>
+            <% d.methods.forEach(function(m) { %><option value="<%= m.value %>"><%= m.label %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label small mb-1" for="<%= f.kind %>-note">Napomena (opciono)</label>
+          <input type="text" name="note" id="<%= f.kind %>-note" maxlength="300" class="form-control form-control-sm">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-<%= f.variant %> btn-sm w-100 mt-2"><%= f.title %></button>
+    </form>
+  </details>
+<% }) %>

@@ -1,3 +1,5 @@
+import { createPaymentHandlers } from "../../shared/payment-handlers.js";
+import paymentService from "../../../../services/payment.service.js";
 import * as appointmentService from "../../../../services/appointment.service.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import * as employeeService from "../../../../services/employee.service.js";
@@ -19,7 +21,7 @@ import { applyTimeScope } from "../../../../utils/appointment-time-scope.util.js
 
 export async function listAppointments(req, res, next) {
   try {
-    const { search, status, dateFrom, dateTo, unassignedOnly, when, page = 1, limit } = req.query;
+    const { search, status, dateFrom, dateTo, unassignedOnly, unclosedOnly, when, page = 1, limit } = req.query;
 
     // "Vreme" (Danas / Predstojeći / Prošli) narrows the explicit date range; it also picks the
     // natural order (soonest first for today/upcoming, latest first for past) unless the admin
@@ -38,6 +40,7 @@ export async function listAppointments(req, res, next) {
         dateFrom: scoped.dateFrom,
         dateTo: scoped.dateTo,
         unassignedOnly: unassignedOnly === "true",
+        unclosedOnly: unclosedOnly === "true",
       },
       page: parseInt(page, 10) || 1,
       limit: resolveAdminLimit(limit),
@@ -60,7 +63,10 @@ export async function listAppointments(req, res, next) {
 export async function appointmentDetails(req, res, next) {
   try {
     const { appointmentId } = req.params;
-    const appointment = await appointmentService.getAppointmentById(appointmentId, req.session?.user?.id, "admin");
+    const [appointment, payments] = await Promise.all([
+      appointmentService.getAppointmentById(appointmentId, req.session?.user?.id, "admin"),
+      paymentService.getPaymentOverview("appointment", appointmentId),
+    ]);
 
     let employeeOptions = [];
     if (appointment.usluga.id) {
@@ -89,7 +95,7 @@ export async function appointmentDetails(req, res, next) {
       }
     }
 
-    const viewData = prepareAppointmentDetailsData(appointment, { employeeOptions });
+    const viewData = prepareAppointmentDetailsData(appointment, { employeeOptions, payments });
 
     return res.render("admin/_details", {
       pageTitle: `Termin - ${appointment.korisnik.ime}`,
@@ -185,7 +191,10 @@ export async function cancelAppointment(req, res, next) {
 export async function completeAppointment(req, res, next) {
   try {
     const { appointmentId } = req.params;
-    await appointmentService.completeAppointment(appointmentId, req.session?.user?.id, "admin");
+    await appointmentService.completeAppointment(appointmentId, req.session?.user?.id, "admin", {
+      paymentMethod: req.body.paymentMethod,
+      recordedBy: req.session?.user?.id,
+    });
     logInfo(`[completeAppointment] Termin #${appointmentId} označen kao završen`, { appointmentId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -204,6 +213,8 @@ export async function completeAppointment(req, res, next) {
     next(error);
   }
 }
+
+export const { recordPayment, voidPayment } = createPaymentHandlers({ sourceType: "appointment", idParam: "appointmentId", entityType: "Appointment", detailsUrl: "/admin/termini/detalji" });
 
 export async function noShowAppointment(req, res, next) {
   try {

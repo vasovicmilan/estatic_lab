@@ -20,6 +20,19 @@ export const validateOrderReturn = [
   collectValidationErrors,
 ];
 
+export const validateOrderItemsReturn = [
+  body("items").custom((value) => {
+    if (!value || typeof value !== "object" || Object.keys(value).length === 0) throw new Error("Izaberite proizvode koji se vraćaju");
+    return true;
+  }),
+  body("items.*.index").isInt({ min: 0, max: 100 }).withMessage("Neispravna stavka"),
+  body("items.*.quantity").optional({ values: "falsy" }).isInt({ min: 0, max: 10000 }).withMessage("Količina mora biti ceo broj"),
+  body("refundAmount").optional({ values: "falsy" }).isFloat({ min: 0 }).withMessage("Iznos povraćaja mora biti pozitivan broj"),
+  body("reason").optional().trim().isLength({ max: 500 }).withMessage("Razlog može imati najviše 500 karaktera"),
+
+  collectValidationErrors,
+];
+
 export const validateOrderContactUpdate = [
   body("phone")
     .optional()

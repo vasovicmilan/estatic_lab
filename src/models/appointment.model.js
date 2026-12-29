@@ -157,6 +157,11 @@ const AppointmentSchema = new Schema(
       min: 0,
     },
 
+    // money received so far, minus refunds - kept in step with the Payment entries (payment.service.js).
+    // No default on purpose: a missing value marks a record older than payment tracking.
+    paidAmount: { type: Number, min: 0 },
+    waivedAmount: { type: Number, min: 0 }, // given back although nothing was wrong with the bill; no longer owed (payment.service.js)
+
     // true when this appointment was created directly by an admin/employee via
     // createManualAppointment (appointment.service.js), with a hand-set price
     // instead of the service's catalog price - giveaways, prizes, and similar

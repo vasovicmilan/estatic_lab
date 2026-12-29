@@ -41,6 +41,7 @@ export async function dashboard(req, res, next) {
     const [
       pending,
       confirmed,
+      unclosed,
       unassigned,
       today,
       contacts,
@@ -60,6 +61,7 @@ export async function dashboard(req, res, next) {
     ] = await Promise.all([
       gate("manage_appointments_all", () => appointmentService.findAppointments({ role: "admin", filters: { status: "pending" }, limit: 1 })),
       gate("manage_appointments_all", () => appointmentService.findAppointments({ role: "admin", filters: { status: "confirmed" }, limit: 1 })),
+      gate("manage_appointments_all", () => appointmentService.findAppointments({ role: "admin", filters: { unclosedOnly: true }, limit: 5 })),
       // 2+ employees were free at booking time, so the system deliberately left it for
       // an admin to pick (see appointment.service.js's resolveEmployeeAssignment) -
       // these are invisible anywhere else on the dashboard, easy to lose track of
@@ -92,6 +94,7 @@ export async function dashboard(req, res, next) {
     const stats = {
       pendingAppointments: pending.total,
       confirmedAppointments: confirmed.total,
+      unclosedAppointments: unclosed.total,
       unassignedAppointments: unassigned.total,
       todayAppointments: today.total,
       newContacts: contacts.total,
@@ -108,6 +111,7 @@ export async function dashboard(req, res, next) {
 
     const viewData = prepareDashboardData(stats, {
       pendingAppointments: recentPending.data,
+      unclosedAppointments: unclosed.data,
       unassignedAppointments: recentUnassigned.data,
       contacts: recentContacts.data,
       orders: recentOrders.data,

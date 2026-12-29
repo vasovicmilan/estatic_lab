@@ -97,6 +97,8 @@ export async function getSiteSettingsForEdit() {
       defaultShippingPrice: settings.shopPolicy?.defaultShippingPrice ?? DEFAULT_SHIPPING_PRICE,
       orderCommissionGraceDays: settings.shopPolicy?.orderCommissionGraceDays ?? ORDER_COMMISSION_GRACE_PERIOD_DAYS,
     },
+    paymentPolicy: { cardEnabled: settings.paymentPolicy?.cardEnabled ?? false },
+    reviewPolicy: { enabled: settings.reviewPolicy?.enabled ?? true, googleUrl: settings.reviewPolicy?.googleUrl || "" },
     // Salon-wide DISPLAY schedule + one-off closures - see
     // site-settings.model.js's WorkingHoursDaySchema/ClosedDateSchema header
     // comments for why this is deliberately separate from
@@ -367,6 +369,37 @@ export async function updateShopPolicy(input = {}) {
   return getSiteSettingsForEdit();
 }
 
+/** Saves "Plaćanje i recenzije": whether card is offered, and the review request after a treatment. */
+export async function updateCustomerPolicy({ cardEnabled, reviewsEnabled, googleReviewUrl }) {
+  const googleUrl = String(googleReviewUrl || "").trim();
+  if (googleUrl && !/^https:\/\/[^\s"'<>]+$/.test(googleUrl)) badRequest("Google link za recenziju mora počinjati sa https://");
+
+  await siteSettingsRepo.updateSiteSettings({
+    paymentPolicy: { cardEnabled },
+    reviewPolicy: { enabled: reviewsEnabled, googleUrl },
+  });
+  await runtimeSettingsCache.loadRuntimeSettings();
+  logInfo("Plaćanje i recenzije ažurirani", { cardEnabled, reviewsEnabled, hasGoogleUrl: Boolean(googleUrl) });
+  return getSiteSettingsForEdit();
+}
+
+const isOn = (value) => [true, 1, "1", "true"].includes(Array.isArray(value) ? value.at(-1) : value);
+
+/**
+ * Same as shopPolicyInputFromBody below; null when none of the fields is present.
+ * @param {Record<string, any>} body
+ * @param {{ paymentPolicy?: any, reviewPolicy?: any }} [existing]
+ */
+export function customerPolicyInputFromBody(body = {}, { paymentPolicy = {}, reviewPolicy = {} } = {}) {
+  const { cardPaymentsEnabled, reviewRequestsEnabled, googleReviewUrl } = body;
+  if (cardPaymentsEnabled === undefined && reviewRequestsEnabled === undefined && googleReviewUrl === undefined) return null;
+  return {
+    cardEnabled: cardPaymentsEnabled === undefined ? paymentPolicy.cardEnabled : isOn(cardPaymentsEnabled),
+    reviewsEnabled: reviewRequestsEnabled === undefined ? reviewPolicy.enabled : isOn(reviewRequestsEnabled),
+    googleReviewUrl: googleReviewUrl === undefined ? reviewPolicy.googleUrl : googleReviewUrl,
+  };
+}
+
 /** Maps the flat form/API body (businessName, businessEmail...) to updateBusiness input; null when the body has no business fields. */
 export function businessInputFromBody(body = {}, existing = {}) {
   if (body.businessName === undefined) return null;
@@ -401,4 +434,4 @@ export function shopPolicyInputFromBody(body = {}, existing = {}) {
   };
 }
 
-export default { businessInputFromBody, shopPolicyInputFromBody, updateBusiness, updateShopPolicy, getHeroContent, getSiteSettingsForEdit, updateHero, updatePolicy, updateWorkingHours, updateClosedDates };
+export default { businessInputFromBody, shopPolicyInputFromBody, customerPolicyInputFromBody, updateCustomerPolicy, updateBusiness, updateShopPolicy, getHeroContent, getSiteSettingsForEdit, updateHero, updatePolicy, updateWorkingHours, updateClosedDates };

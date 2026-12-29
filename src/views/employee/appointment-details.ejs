@@ -47,6 +47,7 @@
             <form action="/moj-nalog/termini/<%= data.appointment.id %>/zavrsi" method="POST">
               <input type="hidden" name="_method" value="PUT">
               <input type="hidden" name="CSRFToken" value="<%= csrfToken %>">
+              <% if (data.paymentChoice) { %><%- include("../includes/components/payment-choice", { choice: data.paymentChoice, id: "complete-payment" }) %><% } %>
               <button type="submit" class="btn btn-primary w-100">Označi kao završen</button>
             </form>
           <% } %>

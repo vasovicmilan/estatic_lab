@@ -1,3 +1,5 @@
+import { createPaymentHandlers } from "../../shared/payment-handlers.js";
+import paymentService from "../../../../services/payment.service.js";
 import * as orderService from "../../../../services/order.service.js";
 import { resolveAdminLimit } from "../../../../utils/pagination.util.js";
 import { prepareOrderListData, prepareOrderDetailsData } from "../../../../presenters/admin/order/order.presenter.js";
@@ -48,8 +50,11 @@ export async function listOrders(req, res, next) {
 export async function orderDetails(req, res, next) {
   try {
     const { orderId } = req.params;
-    const order = await orderService.getOrderById(orderId, req.session?.user?.id, "admin");
-    const viewData = prepareOrderDetailsData(order);
+    const [order, payments] = await Promise.all([
+      orderService.getOrderById(orderId, req.session?.user?.id, "admin"),
+      paymentService.getPaymentOverview("order", orderId),
+    ]);
+    const viewData = prepareOrderDetailsData(order, { payments });
 
     return res.render("admin/_details", {
       pageTitle: `Porudžbina - ${order.korisnik.ime}`,
@@ -134,7 +139,7 @@ export async function markDelivered(req, res, next) {
 export async function markCompleted(req, res, next) {
   try {
     const { orderId } = req.params;
-    await orderService.markCompleted(orderId, req.session?.user?.id);
+    await orderService.markCompleted(orderId, req.session?.user?.id, { paymentMethod: req.body.paymentMethod });
     logInfo(`[markCompleted] Porudžbina #${orderId} označena kao završena`, { orderId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,
@@ -184,10 +189,48 @@ export async function markReturned(req, res, next) {
   }
 }
 
+export const { recordPayment, voidPayment } = createPaymentHandlers({ sourceType: "order", idParam: "orderId", entityType: "Order", detailsUrl: "/admin/porudzbine/detalji" });
+
+/** Form and API body -> what order.service.js's returnOrderItems expects. */
+export function parseReturnBody(body = {}) {
+  const rows = Array.isArray(body.items) ? body.items : Object.values(body.items || {});
+  return {
+    items: rows.map((row) => ({ index: Number(row?.index), quantity: Number(row?.quantity) })),
+    reason: body.reason,
+    restock: !["0", "false", false].includes(body.restock),
+    refundAmount: Number(body.refundAmount) || 0,
+    refundMethod: body.refundMethod,
+  };
+}
+
+export async function returnOrderItems(req, res, next) {
+  const { orderId } = req.params;
+  const back = `/admin/porudzbine/detalji/${orderId}`;
+  if (req.validationErrors) return flashAndRedirect(req, res, "error", Object.values(req.validationErrors).join(", "), back);
+  try {
+    const input = parseReturnBody(req.body);
+    await orderService.returnOrderItems(orderId, input, req.session?.user?.id);
+    await auditLogService.recordAuditLog({
+      actor: req.session?.user,
+      action: "ORDER_ITEMS_RETURNED",
+      entity: { type: "Order", id: orderId },
+      changes: { returned: { old: null, new: { ...input, items: input.items.filter((item) => item.quantity > 0) } } },
+      req,
+      success: true,
+    });
+    return flashAndRedirect(req, res, "success", "Vraćanje je evidentirano", back);
+  } catch (error) {
+    logError("[returnOrderItems] Greška pri vraćanju dela porudžbine", error, { orderId, userId: req.session?.user?.id });
+    await recordFailedAction(req, { action: "ORDER_ITEMS_RETURNED", entityType: "Order", entityId: orderId, error });
+    if (error.statusCode) return flashAndRedirect(req, res, "error", error.message, back);
+    next(error);
+  }
+}
+
 export async function markRefunded(req, res, next) {
   try {
     const { orderId } = req.params;
-    await orderService.markRefunded(orderId, req.session?.user?.id);
+    await orderService.markRefunded(orderId, req.session?.user?.id, { paymentMethod: req.body.paymentMethod });
     logInfo(`[markRefunded] Porudžbina #${orderId} označena kao refundirana`, { orderId, adminId: req.session?.user?.id });
     await auditLogService.recordAuditLog({
       actor: req.session?.user,

@@ -2,7 +2,6 @@ import commissionRepo from "../repositories/commission-entry.repository.js";
 import appointmentService from "./appointment.service.js";
 import orderService from "./order.service.js";
 import packagePurchaseService from "./package-purchase.service.js";
-import { getShopPolicy } from "../config/runtime-settings.cache.js";
 import runtimeSettingsCache from "../config/runtime-settings.cache.js";
 import { logInfo, logError } from "../utils/logger.util.js";
 import { roundMoney } from "../utils/money.util.js";
@@ -195,6 +194,25 @@ function getPackageProRatedValue(appointment, packagePurchase) {
   return roundMoney(item.unitPrice * discountRatio);
 }
 
+// what the customer kept: the order total without the goods sent back in a partial return
+function keptOrderValue(order) {
+  return roundMoney((order.totalPrice || 0) - (order.returnedAmount || 0));
+}
+
+/**
+ * Called when a part of the order is returned. The commission shrinks to the goods the customer kept, also
+ * when it was already earned - if it was paid out too, the difference comes off the next earnings.
+ */
+export async function recalculateOrderCommission(orderId) {
+  const [entry, order] = await Promise.all([commissionRepo.findActiveCommissionByOrder(orderId), orderService.getOrderForCommission(orderId)]);
+  if (!entry || !order) return;
+  const baseValue = keptOrderValue(order);
+  if (baseValue === entry.baseValue) return;
+  const amount = applyCap(roundMoney(baseValue * (entry.rate / 100)), order.coupon?.partner?.maxCommissionAmountProducts);
+  await commissionRepo.updateCommissionEntryById(entry._id, { baseValue, amount });
+  logInfo("Commission recalculated after a partial return", { orderId, commissionEntryId: entry._id, from: entry.amount, to: amount });
+}
+
 /**
  * Called when an order is confirmed. Only a partner-referred order generates a
  * commission (employees aren't tied to orders in this system - there's no
@@ -205,7 +223,7 @@ export async function recordOrderCommission(orderId) {
   const order = await orderService.getOrderForCommission(orderId);
   if (!order || !order.coupon?.partner) return;
 
-  const baseValue = order.totalPrice || 0;
+  const baseValue = keptOrderValue(order);
   if (baseValue <= 0) return;
 
   const partner = order.coupon.partner;
@@ -290,13 +308,10 @@ export async function reversePackagePurchaseCommission(packagePurchaseId, reason
 }
 
 /**
- * Called when an order reaches "completed" - a terminal state with no path back
- * to cancelled/returned/refunded (see order-status-transitions.js). Since there's
- * no remaining risk of reversal once an order is explicitly marked completed,
- * its pending commission can be promoted to "earned" immediately rather than
- * waiting out the rest of the 14-day grace period. This is a fast-track
- * alongside processGracePeriodCommissions, not a replacement for it - orders
- * left at "delivered" still resolve via the cron.
+ * Called when an order reaches "completed", by an admin or automatically once the
+ * return window has passed. The sale is final, so its pending commission becomes
+ * "earned" right away. processGracePeriodCommissions stays as the safety net. A late
+ * return the salon still accepts takes it back (reverseOrderCommissionOnReturn).
  *
  * An entry the cron already reversed is restored as well: "completed" can't be reached from
  * returned/refunded, so a reversed entry here means the order was cancelled by mistake, reopened
@@ -342,23 +357,15 @@ export async function reverseOrderCommissionOnReturn(orderId, status) {
   logInfo("Commission reversed - order returned", { orderId, commissionEntryId: entry._id, previousStatus: entry.status });
 }
 
-// Only a sale that went the normal way pays commission: completed (final), or delivered with the whole
-// return window behind it. The window runs from DELIVERY, because the customer's right to return does.
-// Anything else (still waiting, in preparation, on its way) stays pending no matter how old the order is.
-function isOrderCommissionDue(order, cutoff) {
-  if (order.status === "completed") return true;
-  return order.status === "delivered" && Boolean(order.deliveredAt) && new Date(order.deliveredAt) <= cutoff;
-}
-
 /**
  * Cron target (see jobs/commission-jobs.js). Every pending order-sourced entry
- * becomes "earned" (see isOrderCommissionDue), "reversed" (the order was
+ * becomes "earned" (the order is completed), "reversed" (the order was
  * cancelled/returned/refunded) or stays pending until one of those happens.
+ * Delivery alone never pays: a delivered order is first completed, by the admin or
+ * after the return window by order.service.js completeDeliveredOrders.
  */
 export async function processGracePeriodCommissions() {
   const pending = await commissionRepo.findOrderCommissionsToResolve();
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - getShopPolicy().orderCommissionGraceDays);
 
   let earned = 0;
   let reversed = 0;
@@ -387,7 +394,10 @@ export async function processGracePeriodCommissions() {
         continue;
       }
 
-      if (isOrderCommissionDue(order, cutoff)) {
+      // normally done the moment the goods came back; this catches a listener that failed
+      if (order.returnedAmount > 0) await recalculateOrderCommission(String(order._id));
+
+      if (order.status === "completed") {
         await commissionRepo.updateCommissionEntryById(entry._id, { status: "earned", earnedAt: new Date() });
         earned += 1;
       } else {
@@ -547,6 +557,7 @@ export default {
   promoteOrderCommissionOnCompletion,
   restoreOrderCommissionOnReopen,
   reverseOrderCommissionOnReturn,
+  recalculateOrderCommission,
   processGracePeriodCommissions,
   recordMissingCommissions,
   getEarnedTotal,

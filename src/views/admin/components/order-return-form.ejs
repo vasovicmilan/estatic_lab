@@ -1,0 +1,37 @@
+<% const d = data; %>
+<p class="text-muted small">Upišite koliko komada se vraća. Kada se vrati sve, porudžbina prelazi u „Vraćeno“.</p>
+<form action="<%= d.actionUrl %>" method="POST" data-confirm="Evidentirati vraćanje izabranih proizvoda?">
+  <input type="hidden" name="_method" value="PUT">
+  <input type="hidden" name="CSRFToken" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <% d.items.forEach(function(item) { %>
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+      <label class="small" for="return-<%= item.index %>"><%= item.label %><br><span class="text-muted">najviše <%= item.max %> kom.</span></label>
+      <input type="hidden" name="items[<%= item.index %>][index]" value="<%= item.index %>">
+      <input type="number" name="items[<%= item.index %>][quantity]" id="return-<%= item.index %>" min="0" max="<%= item.max %>" value="0" class="form-control form-control-sm w-25">
+    </div>
+  <% }) %>
+  <div class="mb-2">
+    <label class="form-label small mb-1" for="return-restock">Roba</label>
+    <select name="restock" id="return-restock" class="form-select form-select-sm">
+      <option value="1">Vraća se u prodaju (na zalihe)</option>
+      <option value="0">Oštećena, ne vraća se na zalihe</option>
+    </select>
+  </div>
+  <% if (d.canRefund) { %>
+    <div class="row g-2 mb-2">
+      <div class="col-6">
+        <label class="form-label small mb-1" for="return-refund">Vraćen novac</label>
+        <input type="number" name="refundAmount" id="return-refund" min="0" max="<%= d.maxRefund %>" step="0.01" placeholder="0" class="form-control form-control-sm">
+      </div>
+      <div class="col-6">
+        <label class="form-label small mb-1" for="return-method">Način</label>
+        <select name="refundMethod" id="return-method" class="form-select form-select-sm">
+          <% d.methods.forEach(function(m) { %><option value="<%= m.value %>"><%= m.label %></option><% }) %>
+        </select>
+      </div>
+    </div>
+  <% } %>
+  <label class="form-label small mb-1" for="return-reason">Razlog (opciono)</label>
+  <input type="text" name="reason" id="return-reason" maxlength="500" class="form-control form-control-sm mb-2">
+  <button type="submit" class="btn btn-outline-warning btn-sm w-100">Evidentiraj vraćanje</button>
+</form>

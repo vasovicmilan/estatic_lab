@@ -37,6 +37,13 @@ eventEmitter.on(
 );
 
 eventEmitter.on(
+  "order:items_returned",
+  safe("order:items_returned", async ({ orderId }) => {
+    await commissionService.recalculateOrderCommission(orderId);
+  })
+);
+
+eventEmitter.on(
   "package_purchase:created",
   safe("package_purchase:created", async ({ packagePurchaseId }) => {
     await commissionService.recordPackagePurchaseCommission(packagePurchaseId);

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as AdminOrderController from "../../../controllers/api/v1/admin-order.controller.js";
-import { validateOrderId, validateOrderCancel, validateOrderReturn, validateOrderContactUpdate, validateManualOrderCreate } from "../../../middlewares/validators/order.validator.js";
+import { validateOrderId, validateOrderCancel, validateOrderReturn, validateOrderItemsReturn, validateOrderContactUpdate, validateManualOrderCreate } from "../../../middlewares/validators/order.validator.js";
+import { validatePaymentCreate, validatePaymentId, validatePaymentVoid } from "../../../middlewares/validators/payment.validator.js";
 import { handleApiValidationErrors } from "../../../middlewares/api-validation.middleware.js";
 import { apiAuthMiddleware } from "../../../middlewares/auth.middleware.js";
 import { requirePermission } from "../../../middlewares/permission.middleware.js";
@@ -18,9 +19,13 @@ router.put("/orders/:orderId/ship", validateOrderId, handleApiValidationErrors, 
 router.put("/orders/:orderId/deliver", validateOrderId, handleApiValidationErrors, AdminOrderController.markDelivered);
 router.put("/orders/:orderId/complete", validateOrderId, handleApiValidationErrors, AdminOrderController.markCompleted);
 router.put("/orders/:orderId/return", validateOrderId, validateOrderReturn, handleApiValidationErrors, AdminOrderController.markReturned);
+router.put("/orders/:orderId/return-items", validateOrderId, validateOrderItemsReturn, handleApiValidationErrors, AdminOrderController.returnOrderItems);
 router.put("/orders/:orderId/refund", validateOrderId, handleApiValidationErrors, AdminOrderController.markRefunded);
 router.put("/orders/:orderId/cancel", validateOrderId, validateOrderCancel, handleApiValidationErrors, AdminOrderController.cancelOrder);
 router.put("/orders/:orderId/reopen", validateOrderId, handleApiValidationErrors, AdminOrderController.reopenOrder);
+router.get("/orders/:orderId/payments", validateOrderId, handleApiValidationErrors, AdminOrderController.listPayments);
+router.post("/orders/:orderId/payments", validateOrderId, validatePaymentCreate, handleApiValidationErrors, AdminOrderController.recordPayment);
+router.put("/orders/:orderId/payments/:paymentId/void", validateOrderId, validatePaymentId, validatePaymentVoid, handleApiValidationErrors, AdminOrderController.voidPayment);
 router.put("/orders/:orderId/contact", validateOrderId, validateOrderContactUpdate, handleApiValidationErrors, AdminOrderController.updateOrderContact);
 
 router.get("/temporary-orders", AdminOrderController.listTemporaryOrders);

@@ -63,6 +63,13 @@ const OrderSchema = new Schema(
       type: Number,
       min: 0,
     },
+    // value of the goods sent back in a partial return; the order is worth totalPrice - returnedAmount
+    returnedAmount: { type: Number, min: 0, default: 0 },
+
+    // money received so far, minus refunds - kept in step with the Payment entries (payment.service.js).
+    // No default on purpose: a missing value marks a record older than payment tracking.
+    paidAmount: { type: Number, min: 0 },
+    waivedAmount: { type: Number, min: 0 }, // given back although nothing was wrong with the bill; no longer owed (payment.service.js)
 
     note: {
       type: String,
