@@ -144,6 +144,24 @@ describe("public booking flow (HTTP)", () => {
       assert.equal(guest.status, "guest");
     });
 
+    it("refuses a phone without digits on the form and books nothing", async () => {
+      const service = await createBookableService();
+      const variantId = service.packages[0]._id.toString();
+      const startTime = futureStartTime().toISOString();
+      const agent = request.agent(app);
+      const token = extractCsrfToken((await agent.get(`/zakazivanje/${service.slug}/podaci?servicePackageId=${variantId}&startTime=${startTime}`)).text);
+
+      const res = await agent.post("/zakazivanje/potvrda").type("form").send({
+        CSRFToken: token, serviceSlug: service.slug, serviceId: service._id.toString(), servicePackageId: variantId, startTime,
+        firstName: "Marko", lastName: "Markovic", email: "slova@example.com", phone: "abcdefgh",
+      });
+
+      assert.equal(res.status, 400);
+      assert.match(res.text, /Telefon nije validan/);
+      assert.match(res.text, /slova@example\.com/);
+      assert.equal(await mongoose.model("Appointment").countDocuments(), 0);
+    });
+
     it("rejects a booking in the past", async () => {
       const service = await createBookableService();
       const variantId = service.packages[0]._id.toString();

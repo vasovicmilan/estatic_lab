@@ -69,6 +69,16 @@ describe("booking.validator", () => {
       assert.ok(res.body.errors.phone);
     });
 
+    it("rejects letters and accepts the usual ways of writing a number", async () => {
+      const agent = buildValidatorHarness(validateBookingConfirm);
+      for (const phone of ["abcdefgh", "tel: 12", "1".repeat(31)]) {
+        assert.equal((await agent.post("/test").send(validBooking({ phone }))).status, 400, phone);
+      }
+      for (const phone of ["064 123 4567", "+381 (0)64/123-45-67", "00381641234567", "011/123-456"]) {
+        assert.equal((await agent.post("/test").send(validBooking({ phone }))).status, 200, phone);
+      }
+    });
+
     it("rejects a phone shorter than 6 characters", async () => {
       const agent = buildValidatorHarness(validateBookingConfirm);
       const res = await agent.post("/test").send(validBooking({ phone: "123" }));

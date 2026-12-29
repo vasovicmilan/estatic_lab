@@ -1,5 +1,6 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
+import { isPhoneNumber } from "./helpers/common.validator.js";
 
 export const validateAddToCart = [
   body("productId")
@@ -73,7 +74,7 @@ export const validateCheckout = [
   body("phone")
     .trim()
     .notEmpty().withMessage("Telefon je obavezan")
-    .isLength({ min: 6, max: 30 }).withMessage("Neispravan broj telefona"),
+    .custom(isPhoneNumber).withMessage("Neispravan broj telefona"),
 
   body("city")
     .trim()

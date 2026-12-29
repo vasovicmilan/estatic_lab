@@ -96,6 +96,15 @@ describe("checkout, 2FA and booking-capacity regressions (real MongoDB transacti
       assert.equal(await TemporaryOrder.countDocuments(), 1);
     });
 
+    it("refuses a phone without digits on the form, reserves no stock and keeps what was typed", async () => {
+      const res = await checkout({ phone: "abcdefgh" });
+      assert.equal(res.status, 400);
+      assert.match(res.text, /Neispravan broj telefona/);
+      assert.match(res.text, /abcdefgh/);
+      assert.equal(await TemporaryOrder.countDocuments(), 0);
+      assert.equal((await productRepo.findProductBySlug("web")).variations[0].stock, 100);
+    });
+
     it("rejects a filled honeypot and reserves no stock", async () => {
       const res = await checkout({ lastName: "Bot", nickname: "bot" });
       assert.equal(res.status, 400);

@@ -1,5 +1,6 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
+import { isPhoneNumber } from "./helpers/common.validator.js";
 
 export const validateBookingConfirm = [
   body("serviceId")
@@ -37,7 +38,7 @@ export const validateBookingConfirm = [
   body("phone")
     .trim()
     .notEmpty().withMessage("Telefon je obavezan")
-    .isLength({ min: 6, max: 30 }).withMessage("Telefon nije validan"),
+    .custom(isPhoneNumber).withMessage("Telefon nije validan"),
 
   body("note")
     .optional()
