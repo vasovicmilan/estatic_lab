@@ -98,7 +98,7 @@
                 <th scope="col" aria-sort="<%= isActiveSort ? (data.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none' %>">
                   <a href="<%= data.pagination.basePath %>?<%= sortParams.toString() %>" class="text-reset text-decoration-none text-nowrap" title="Sortiraj po: <%= col.label %>">
                     <%= col.label %>
-                    <i class="bi <%= isActiveSort ? (data.sort.dir === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted opacity-50' %>" aria-hidden="true"></i>
+                    <i class="bi <%= isActiveSort ? (data.sort.dir === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted' %>" aria-hidden="true"></i>
                   </a>
                 </th>
               <% } else { %>
@@ -111,7 +111,7 @@
         <tbody>
           <% if (data.items.length === 0) { %>
             <tr><td colspan="<%= data.columns.length + 1 %>" class="text-center text-muted py-5">
-              <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50" aria-hidden="true"></i>
+              <i class="bi bi-inbox fs-1 d-block mb-2 opacity-75" aria-hidden="true"></i>
               <div class="mb-2">Nema podataka za prikaz</div>
               <% if (data.topbar && data.topbar.filters && data.topbar.filters.length > 0) { %>
                 <a href="<%= data.pagination.basePath %>" class="btn btn-outline-secondary btn-sm">Ukloni filtere</a>

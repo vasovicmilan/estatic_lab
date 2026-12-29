@@ -22,6 +22,17 @@
 
 // Configuration
 @import "../../../node_modules/bootstrap/scss/functions";
+
+// The same colors as src/public/css/variables.css. Bootstrap bakes some shades in at build time
+// (focus rings, checked boxes, badge text), so without these they stay the default blue.
+$primary: #9c5139;
+$secondary: #6b6248;
+$success: #5a6b45;
+$info: #4b6870;
+$warning: #b3924f;
+$danger: #9b2f2f;
+$dark: #232c20;
+
 @import "../../../node_modules/bootstrap/scss/variables";
 @import "../../../node_modules/bootstrap/scss/variables-dark";
 @import "../../../node_modules/bootstrap/scss/maps";

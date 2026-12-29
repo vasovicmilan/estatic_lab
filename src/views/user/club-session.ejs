@@ -54,7 +54,7 @@
     <% if (!data.registrations.length) { %>
       <form action="/nalog/klub/termini/<%= data.session.id %>/obrisi" method="POST" data-confirm="Obrisati ovaj termin?">
         <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
-        <button type="submit" class="btn btn-outline-danger">Obriši termin</button>
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Obriši termin</button>
       </form>
     <% } %>
   </div>

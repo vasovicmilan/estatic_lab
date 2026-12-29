@@ -17,73 +17,95 @@
   shades into at build time - those get a small, explicit override in
   styles.css, same as before.
 
-  Every text/background pairing below was checked against WCAG AA's 4.5:1
-  threshold with a small contrast script (relative-luminance formula) before
-  being committed - see the ratios noted inline. .btn-primary's background is
-  deliberately a shade darker (#a85a41, 5.00:1 with white text) than the
-  --bs-primary token itself (#bf6a4d, used for accents/links/badges where it
-  sits next to dark text, not white) - #bf6a4d only reaches 3.90:1 with white
-  text, which fails AA for normal-weight button labels.
+  Contrast (WCAG 2.2 AA): text needs 4.5:1, large text, icons, field borders and the
+  keyboard focus ring need 3:1. Every pair in use is checked by
+  test/unit/config/color-contrast.test.js, so change a color here and run that test.
+
+  Roles:
+  - --bs-primary fills buttons and active states (white text) and colors text and icons.
+    The lighter clay (191, 106, 77) stays only in faint decorative tints and glows.
+  - --bs-warning is a fill for dark text. Brass text uses --brass-text, stars --brass-mark.
+  - --bs-border-color is a quiet hairline for cards. Fields use --input-border.
+  - Danger is a deeper, cooler red than the clay buttons, and a delete button also has an
+    icon or a clear label: color is never the only signal.
 */
 
 :root {
   /* ---- Core theme colors ---- */
-  --bs-primary: #bf6a4d;
-  --bs-primary-rgb: 191, 106, 77;
+  --bs-primary: #9c5139;
+  --bs-primary-rgb: 156, 81, 57;
   --bs-secondary: #6b6248;
   --bs-secondary-rgb: 107, 98, 72;
-  --bs-success: #6f8258;
-  --bs-success-rgb: 111, 130, 88;
-  --bs-info: #5c7a82;
-  --bs-info-rgb: 92, 122, 130;
+  --bs-success: #5a6b45;
+  --bs-success-rgb: 90, 107, 69;
+  --bs-info: #4b6870;
+  --bs-info-rgb: 75, 104, 112;
   --bs-warning: #b3924f;
   --bs-warning-rgb: 179, 146, 79;
-  --bs-danger: #a8503f;
-  --bs-danger-rgb: 168, 80, 63;
+  --bs-danger: #9b2f2f;
+  --bs-danger-rgb: 155, 47, 47;
   --bs-light: #efe8d8;
   --bs-light-rgb: 239, 232, 216;
   --bs-dark: #232c20;
   --bs-dark-rgb: 35, 44, 32;
 
+  /* darker steps of the same colors for hover and pressed buttons */
+  --primary-hover: #87452f;
+  --primary-active: #753b28;
+  --secondary-hover: #5c543e;
+  --secondary-active: #524a37;
+  --success-hover: #4d5c3b;
+  --success-active: #424f33;
+  --info-hover: #405a61;
+  --info-active: #374d53;
+  --danger-hover: #852828;
+  --danger-active: #722222;
+
+  --brass-text: #7a6232;
+  --brass-mark: #96773a;
+  --input-border: #8c7f64;
+
   /* ---- Subtle / emphasis tokens (drive alert-*, text-bg-*-subtle, etc.) ----
-     text-emphasis values checked at 4.5:1+ against white AND against
-     body-bg/light - see contrast notes per role below. */
-  --bs-primary-text-emphasis: #6e3a29;   /* 8.53:1 on body-bg, 9.13:1 on white */
+     each text-emphasis is readable on its own bg-subtle and on every page background */
+  --bs-primary-text-emphasis: #6e3a29;
   --bs-primary-bg-subtle: #f5e5dc;
   --bs-primary-border-subtle: #e3c3b3;
 
-  --bs-secondary-text-emphasis: #3a3527; /* 12.22:1 on white */
+  --bs-secondary-text-emphasis: #3a3527;
   --bs-secondary-bg-subtle: #eae6d8;
   --bs-secondary-border-subtle: #d5cdb5;
 
-  --bs-success-text-emphasis: #3a4630;   /* 10.01:1 on white */
+  --bs-success-text-emphasis: #3a4630;
   --bs-success-bg-subtle: #e6ebdf;
   --bs-success-border-subtle: #cad6bc;
 
-  --bs-info-text-emphasis: #33454a;      /* 10.04:1 on white */
+  --bs-info-text-emphasis: #33454a;
   --bs-info-bg-subtle: #e2eaec;
   --bs-info-border-subtle: #bdd0d4;
 
-  --bs-warning-text-emphasis: #5c4a26;   /* 7.45:1 on warning-bg-subtle */
+  --bs-warning-text-emphasis: #5c4a26;
   --bs-warning-bg-subtle: #f7efdc;
   --bs-warning-border-subtle: #e5d3a8;
 
-  --bs-danger-text-emphasis: #562923;    /* 12.09:1 on white */
+  --bs-danger-text-emphasis: #562923;
   --bs-danger-bg-subtle: #f3e0dc;
   --bs-danger-border-subtle: #e2b7ac;
 
   /* ---- Body / typography ---- */
   --bs-body-bg: #faf7f0;
+  --bs-body-bg-rgb: 250, 247, 240;
   --bs-body-color: #232c20;
+  --bs-body-color-rgb: 35, 44, 32;
   --bs-body-font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --bs-emphasis-color: #232c20;
-  /* rgba alpha chosen the same way the previous palette's was: measured against
-     every light background used site-wide (white, --bs-light, --bs-secondary-bg,
-     --bs-tertiary-bg) to clear 4.5:1 - see contrast script note above. */
+  /* the alpha keeps muted text above 4.5:1 on every light background of the site */
   --bs-secondary-color: rgba(35, 44, 32, 0.78);
   --bs-secondary-bg: #ece4d2;
+  --bs-secondary-bg-rgb: 236, 228, 210;
   --bs-tertiary-color: rgba(35, 44, 32, 0.72);
   --bs-tertiary-bg: #f2ecdf;
+  --bs-tertiary-bg-rgb: 242, 236, 223;
+  --bs-code-color: var(--bs-primary-text-emphasis);
 
   /* heading font - applied via element selectors in styles.css, not a new class */
   --font-heading: "Fraunces", Georgia, serif;
@@ -96,8 +118,8 @@
   /* ---- Links ---- */
   --bs-link-color: var(--bs-primary-text-emphasis);
   --bs-link-color-rgb: 110, 58, 41;
-  --bs-link-hover-color: #a85a41;
-  --bs-link-hover-color-rgb: 168, 90, 65;
+  --bs-link-hover-color: #9c5139;
+  --bs-link-hover-color-rgb: 156, 81, 57;
 
   /* ---- Shape ----
      Pulled in sharply from the old 0.6-1.75rem scale toward a near-flat,
@@ -120,5 +142,6 @@
   --bs-box-shadow-lg: 0 1rem 2rem rgba(35, 44, 32, 0.12);
 
   /* ---- Focus ring ---- */
-  --bs-focus-ring-color: rgba(191, 106, 77, 0.25);
+  --bs-focus-ring-color: rgba(156, 81, 57, 0.25); /* soft halo around a solid line, never alone */
+  --focus-outline: #6e3a29; /* swapped for a light one on dark sections, see premium.css */
 }

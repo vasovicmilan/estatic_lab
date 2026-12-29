@@ -19,7 +19,7 @@ export function prepareEmployeeWorkAnalytics(work) {
         monthlyChart("Termini po mesecima", months, [
           { label: "Završeni", field: "completed", color: COLORS.green },
           { label: "Nije se pojavio/la", field: "noShow", color: COLORS.red },
-          { label: "Otkazani i odbijeni", field: "cancelled", color: COLORS.grey },
+          { label: "Otkazani i odbijeni", field: "cancelled", color: COLORS.amber },
         ], { stacked: true }),
       ],
       tables: [{ title: "Najčešće usluge (12 meseci)", columns: ["Usluga", "Termina"], rows: topServices.map((s) => [s.name, s.count]) }],

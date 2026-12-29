@@ -1,3 +1,4 @@
+import { COLORS } from "../../shared/analytics.presenter.js";
 import { escapeHtml } from "../../../utils/html.util.js";
 import { formatMoney } from "../../../utils/price.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
@@ -17,7 +18,7 @@ function summaryCard(label, bucket, tone) {
   return { label, value: formatMoney(bucket.sum), count: bucket.count, tone };
 }
 
-const CHART_COLORS = { partner: "#0d6efd", employee: "#198754" };
+const CHART_COLORS = { partner: COLORS.blue, employee: COLORS.green };
 
 /** Chart.js config (rendered by components/chart.ejs): paid per month, stacked partner/employee on the "Svi" tab. */
 function buildMonthlyChart(monthly, earnerType) {

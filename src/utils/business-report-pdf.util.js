@@ -69,7 +69,7 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
     function breakdownTable(items, emptyText, showValue) {
       ensureSpace(30);
       if (!items || items.length === 0) {
-        doc.font("Body").fontSize(9).fillColor("#999").text(emptyText);
+        doc.font("Body").fontSize(9).fillColor("#666").text(emptyText);
         doc.moveDown(0.5);
         return;
       }
@@ -208,7 +208,7 @@ export function generateBusinessReportPdf(periodLabel, dateRangeLabel, summary) 
 
     doc.moveDown(1.5);
     ensureSpace(24);
-    doc.font("Body").fontSize(8).fillColor("#999").text(
+    doc.font("Body").fontSize(8).fillColor("#666").text(
       `Automatski generisan izveštaj - ${new Date().toLocaleString("sr-RS")}.`,
       PAGE.left,
       doc.y,

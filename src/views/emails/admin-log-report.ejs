@@ -1,6 +1,6 @@
 <%
   function rows(items, emptyText) {
-    if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#aca59d; font-size:13px;">${emptyText}</td></tr>`;
+    if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#6b655e; font-size:13px;">${emptyText}</td></tr>`;
     return items.map(function(item) {
       return `<tr>
         <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${escapeHtml(item.label)}</td>
@@ -9,17 +9,17 @@
     }).join("");
   }
   function perfRows(items, emptyText) {
-    if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#aca59d; font-size:13px;">${emptyText}</td></tr>`;
+    if (!items || !items.length) return `<tr><td style="padding:12px 20px; color:#6b655e; font-size:13px;">${emptyText}</td></tr>`;
     return items.map(function(item) {
       return `<tr>
         <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2;">${escapeHtml(item.label)}</td>
         <td style="padding:9px 20px; font-size:13px; color:#2d2a26; border-bottom:1px solid #ece7e2; text-align:right;">${item.avgMs} ms</td>
-        <td style="padding:9px 20px; font-size:13px; color:#aca59d; border-bottom:1px solid #ece7e2; text-align:right;">${item.count}x</td>
+        <td style="padding:9px 20px; font-size:13px; color:#6b655e; border-bottom:1px solid #ece7e2; text-align:right;">${item.count}x</td>
       </tr>`;
     }).join("");
   }
   function statBlock(label, value) {
-    return `<td style="padding:16px 20px; font-size:14px; color:#2d2a26; width:50%;"><span style="display:block; font-size:12px; color:#9b9490; margin-bottom:2px;">${label}</span><strong style="font-size:16px;">${value}</strong></td>`;
+    return `<td style="padding:16px 20px; font-size:14px; color:#2d2a26; width:50%;"><span style="display:block; font-size:12px; color:#6b655e; margin-bottom:2px;">${label}</span><strong style="font-size:16px;">${value}</strong></td>`;
   }
 
   // daysFound/startDate/endDate come from aggregateRange (log-report.service.js) - only
@@ -36,7 +36,7 @@
   const hasRangeInfo = typeof daysFound !== "undefined" && typeof startDate !== "undefined" && typeof endDate !== "undefined";
   const expectedDays = hasRangeInfo ? Math.round((new Date(endDate) - new Date(startDate)) / 86400000) + 1 : null;
   const incompleteDataNote = hasRangeInfo && daysFound < expectedDays
-    ? `<p style="font-size:12px; color:#b3621a; background-color:#fdf3e7; border-radius:6px; padding:8px 12px; margin:0 0 20px;">Napomena: podaci dostupni za ${daysFound} od ${expectedDays} dana u ovom periodu (praćenje logova nije pokrivalo ceo period).</p>`
+    ? `<p style="font-size:12px; color:#8f5210; background-color:#fdf3e7; border-radius:6px; padding:8px 12px; margin:0 0 20px;">Napomena: podaci dostupni za ${daysFound} od ${expectedDays} dana u ovom periodu (praćenje logova nije pokrivalo ceo period).</p>`
     : "";
 %>
 <%- include("_layout", {
@@ -45,7 +45,7 @@
   heading: periodLabel,
   preheader: `${periodLabel} za period ${dateRangeLabel}`,
   body: `
-    <p style="font-size:13px; color:#9b9490; margin:0 0 20px;">Period: ${dateRangeLabel}</p>
+    <p style="font-size:13px; color:#6b655e; margin:0 0 20px;">Period: ${dateRangeLabel}</p>
     ${incompleteDataNote}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#faf8f6; border-radius:8px; margin:0 0 24px;">
       <tr>

@@ -11,6 +11,7 @@
   var cfg = JSON.parse(dataEl.getAttribute("data-config"));
   var prizes = cfg.prizes || [];
   var SVG_NS = "http://www.w3.org/2000/svg";
+  var DARK = "#232c20";
   var SIZE = 400, C = SIZE / 2, R = C - 6;
 
   function el(name, attrs) {
@@ -23,18 +24,26 @@
     var a = (angleDeg * Math.PI) / 180;
     return [C + radius * Math.sin(a), C - radius * Math.cos(a)];
   }
-  function readableOn(hex) {
+  function luminance(hex) {
     var h = hex.replace("#", "");
     var n = parseInt(h.length === 3 ? h.replace(/(.)/g, "$1$1") : h, 16);
-    var lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-    return lum > 0.62 ? "#2d2a26" : "#ffffff";
+    var c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  // dark or white text, whichever has more contrast (WCAG formula) on the color the admin picked
+  function readableOn(hex) {
+    var lum = luminance(hex);
+    return (lum + 0.05) / (luminance(DARK) + 0.05) >= 1.05 / (lum + 0.05) ? DARK : "#ffffff";
   }
 
   var seg = prizes.length ? 360 / prizes.length : 360;
 
   function draw() {
     var svg = el("svg", { viewBox: "0 0 " + SIZE + " " + SIZE, role: "img", "aria-label": "Točak sreće" });
-    svg.appendChild(el("circle", { cx: C, cy: C, r: R + 4, fill: "#2d2a26" }));
+    svg.appendChild(el("circle", { cx: C, cy: C, r: R + 4, fill: DARK }));
     prizes.forEach(function (p, i) {
       var a0 = i * seg, a1 = (i + 1) * seg, s = pt(a0, R), e = pt(a1, R);
       var large = seg > 180 ? 1 : 0;

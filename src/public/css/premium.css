@@ -289,7 +289,7 @@ body:is(:has(.site-footer), :has(.portal-header)) {
   /* darkest on the text side, letting the room photo breathe on the right */
   .hero-overlay {
     background:
-      linear-gradient(95deg, rgba(28, 22, 18, 0.82) 0%, rgba(28, 22, 18, 0.58) 42%, rgba(28, 22, 18, 0.18) 100%),
+      linear-gradient(95deg, rgba(28, 22, 18, 0.82) 0%, rgba(28, 22, 18, 0.68) 50%, rgba(28, 22, 18, 0.2) 100%),
       linear-gradient(0deg, rgba(28, 22, 18, 0.45) 0%, rgba(28, 22, 18, 0) 38%);
   }
 
@@ -406,8 +406,8 @@ body:is(:has(.site-footer), :has(.portal-header)) {
     isolation: isolate;
     padding-block: clamp(4rem, 8vw, 6.5rem) !important;
     background:
-      radial-gradient(40rem 20rem at 50% 0%, rgba(255, 255, 255, 0.14), transparent 70%),
-      linear-gradient(120deg, #a85a41 0%, #6e3a29 55%, var(--bs-dark) 100%);
+      radial-gradient(40rem 20rem at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
+      linear-gradient(120deg, var(--bs-primary) 0%, #6e3a29 55%, var(--bs-dark) 100%);
   }
 
   .cta-section h2 {
@@ -428,13 +428,13 @@ body:is(:has(.site-footer), :has(.portal-header)) {
     border-radius: var(--radius-control);
     padding: 0.7rem 0.95rem;
     background-color: #fffdf8;
-    border-color: #ddd2bc;
+    border-color: var(--input-border);
     transition: border-color 0.2s var(--ease-soft), box-shadow 0.25s var(--ease-soft),
       background-color 0.2s var(--ease-soft);
   }
 
   .form-control:hover,
-  .form-select:hover { border-color: #c9bc9f; }
+  .form-select:hover { border-color: var(--bs-secondary); }
 
   .form-control:focus,
   .form-select:focus { background-color: #fff; }
@@ -579,11 +579,14 @@ body:is(:has(.site-footer), :has(.portal-header)) {
   }
 
   /* ---------- Keyboard focus: visible, consistent, branded ---------- */
+  .hero-section, .section-dark, .cta-section, .site-footer, .tutorial-dialog, .bg-dark { --focus-outline: #faf7f0; }
+  .section-dark .card { --focus-outline: #6e3a29; }
+
   a:focus-visible,
   button:focus-visible,
   .btn:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--bs-primary);
+    outline: 2px solid var(--focus-outline);
     outline-offset: 3px;
     border-radius: 0.5rem;
   }
@@ -629,7 +632,7 @@ body:is(:has(.site-footer), :has(.portal-header)) {
     .hero-inner { min-height: min(68vh, 560px); }
     .hero-overlay {
       background:
-        linear-gradient(0deg, rgba(28, 22, 18, 0.78) 0%, rgba(28, 22, 18, 0.5) 55%, rgba(28, 22, 18, 0.35) 100%);
+        linear-gradient(0deg, rgba(28, 22, 18, 0.8) 0%, rgba(28, 22, 18, 0.66) 60%, rgba(28, 22, 18, 0.6) 100%);
     }
     .btn-lg { padding: 0.8rem 1.4rem; }
     .card-body { padding: 1.2rem 1.25rem 1.3rem; }

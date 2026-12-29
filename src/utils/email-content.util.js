@@ -31,7 +31,7 @@ const toHtml = (value) => (value instanceof EmailHtml ? value.html : escapeHtml(
 // escaped here; only markup from badge() is let through as it is.
 export function infoRow(label, value) {
   return `<tr>
-    <td style="padding:11px 0; font-size:13px; color:#9b9490; border-bottom:1px solid #f0ebe6; vertical-align:top;">${toHtml(label)}</td>
+    <td style="padding:11px 0; font-size:13px; color:#6b655e; border-bottom:1px solid #f0ebe6; vertical-align:top;">${toHtml(label)}</td>
     <td style="padding:11px 0; font-size:14px; color:#2d2a26; font-weight:600; text-align:right; border-bottom:1px solid #f0ebe6; vertical-align:top;">${toHtml(value)}</td>
   </tr>`;
 }
@@ -53,7 +53,7 @@ export function statusTone(status) {
 }
 
 export function badge(text, tone) {
-  const tones = { green: ["#e8f3ea", "#2f7a42"], red: ["#fbeae8", "#b3402f"], amber: ["#fdf1de", "#a5690a"], gray: ["#f1efec", "#6b655e"] };
+  const tones = { green: ["#e8f3ea", "#2f7a42"], red: ["#fbeae8", "#b3402f"], amber: ["#fdf1de", "#8a5606"], gray: ["#f1efec", "#6b655e"] };
   const c = tones[tone] || tones.gray;
   return new EmailHtml(`<span style="display:inline-block; padding:5px 14px; border-radius:100px; background-color:${c[0]}; color:${c[1]}; font-size:12px; font-weight:700;">${escapeHtml(text)}</span>`);
 }
@@ -65,7 +65,7 @@ export function ctaButton(url, label) {
 }
 
 export function linkFallback(url) {
-  return `<p style="font-size:12px; color:#aca59d; line-height:1.6; margin:20px 0 0; text-align:center;">
+  return `<p style="font-size:12px; color:#6b655e; line-height:1.6; margin:20px 0 0; text-align:center;">
     Dugme ne radi? Kopirajte link u pregledač:<br>
     <a href="${url}" style="color:#7a5c3e; word-break:break-all;">${url}</a>
   </p>`;
@@ -77,7 +77,7 @@ export function linkFallback(url) {
 export function couponBlock(code, description) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;">
     <tr><td style="padding:20px; text-align:center; background-color:#faf5ee; border:1.5px dashed #c9a876; border-radius:10px;">
-      <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#a5794f;">Vaš poklon kod</p>
+      <p style="margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#7a5c3e;">Vaš poklon kod</p>
       <p style="margin:0 0 8px; font-size:22px; font-weight:800; letter-spacing:.06em; color:#2d2a26;">${escapeHtml(code)}</p>
       <p style="margin:0; font-size:13px; color:#5b564f;">${escapeHtml(description)}</p>
     </td></tr>

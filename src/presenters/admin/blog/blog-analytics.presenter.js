@@ -1,14 +1,14 @@
+import { COLORS, CATEGORY_COLORS } from "../../shared/analytics.presenter.js";
 import { formatDate } from "../../../utils/date.time.util.js";
 import { MIN_AGE_DAYS } from "../../../services/blog-analytics.service.js";
 
 /** View data for /admin/pregled/blog/analitika - labels, number formatting and Chart.js configs. */
 
-const COLORS = { green: "#198754", blue: "#0d6efd", amber: "#fd7e14", gray: "#6c757d", red: "#dc3545", teal: "#20c997", purple: "#6f42c1" };
 const STATUS_ITEMS = [
   { key: "published", label: "Objavljeni", color: COLORS.green },
   { key: "scheduled", label: "Zakazani", color: COLORS.blue },
   { key: "draft", label: "Nacrti", color: COLORS.amber },
-  { key: "archived", label: "Arhivirani", color: COLORS.gray },
+  { key: "archived", label: "Arhivirani", color: COLORS.purple },
 ];
 const SOURCE_LABELS = { blog: "Blog (članci)", footer: "Footer (ostale stranice)", tocak: "Točak sreće", api: "API", admin: "Ručno (admin)", unknown: "Nepoznato" };
 
@@ -108,7 +108,7 @@ export function prepareBlogAnalyticsData(a) {
       charts: [
         { wide: true, ...hbar("Najčešće promovisane stranice u člancima (broj članaka)", a.linkTargets.map((t) => short(t.url, 48)), [{ label: "Članaka", data: a.linkTargets.map((t) => t.posts), backgroundColor: COLORS.amber }], a.linkTargets.length) },
         hbar("Članci koji donose pretplatnike", a.signupsByArticle.map((s) => short(s.title)), [{ label: "Pretplatnika", data: a.signupsByArticle.map((s) => s.count), backgroundColor: COLORS.green }], a.signupsByArticle.length),
-        chart("Odakle dolaze pretplatnici (90 dana)", "doughnut", sources.map((s) => SOURCE_LABELS[s.source] || s.source), [{ label: "Pretplatnika", data: sources.map((s) => s.count), backgroundColor: [COLORS.green, COLORS.blue, COLORS.purple, COLORS.amber, COLORS.gray, COLORS.teal] }]),
+        chart("Odakle dolaze pretplatnici (90 dana)", "doughnut", sources.map((s) => SOURCE_LABELS[s.source] || s.source), [{ label: "Pretplatnika", data: sources.map((s) => s.count), backgroundColor: CATEGORY_COLORS }]),
       ],
     },
     {

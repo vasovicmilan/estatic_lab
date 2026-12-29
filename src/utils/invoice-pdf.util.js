@@ -91,7 +91,7 @@ export function generateOrderInvoicePdf(order) {
     doc.text(String(order.ukupnaCena ?? "-"), col.total, y, { underline: true });
 
     doc.moveDown(3);
-    doc.fontSize(8).fillColor("#999").text(
+    doc.fontSize(8).fillColor("#666").text(
       "Ovo je automatski generisana potvrda porudžbine i ne predstavlja fiskalni račun.",
       50,
       doc.y,

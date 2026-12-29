@@ -7,6 +7,11 @@
     return new Intl.NumberFormat("sr-RS", { maximumFractionDigits: 0 }).format(value) + suffix;
   }
 
+  // labels and legend in the site's ink, and a gap between slices and stacked parts,
+  // so neighbors can be told apart by shape too
+  Chart.defaults.color = "#4a5146";
+  var SURFACE = "#fffdf8";
+
   document.querySelectorAll("canvas[data-chart]").forEach(function (canvas) {
     var cfg;
     try {
@@ -24,6 +29,13 @@
     // value axis: whole numbers only (counts of 0-2 used to get ticks like 0.5 rounded to "1, 1, 0, 0")
     var valueAxis = { stacked: !!cfg.stacked, beginAtZero: true, ticks: { precision: 0, callback: function (v) { return fmt(v, ""); } } };
     var categoryAxis = { stacked: !!cfg.stacked };
+
+    if (pie || cfg.stacked) {
+      cfg.datasets.forEach(function (d) {
+        d.borderColor = SURFACE;
+        d.borderWidth = pie ? 2 : 1;
+      });
+    }
 
     new Chart(canvas, {
       type: cfg.type,

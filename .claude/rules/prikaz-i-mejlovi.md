@@ -26,3 +26,10 @@ paths:
 - Koraci kupovine i zakazivanja: `checkout-progress.ejs` i `booking-progress.ejs`.
 - Izgled tabova je svuda isti: klasa `analytics-tabs`. `nav-pills` je samo za izbor perioda i meni portala.
 - Meni portala na telefonu prikazuje najviše pet stavki uz „Više“: ređe korišćena stavka dobija `more: true` (`user-tabs.ejs`, `employee-tabs.ejs`).
+
+## Boje
+- Boje su u `src/public/css/variables.css`; ne upisuj hex u druge fajlove. Osnovne boje postoje i u `src/assets/scss/custom-bootstrap.scss`, pa menjaj oba mesta.
+- Kontrast: 4,5:1 za tekst, 3:1 za krupan tekst, ikonice, ivice polja i okvir fokusa. Čuva ga `test/unit/config/color-contrast.test.js`.
+- `--bs-warning` je samo pozadina za taman tekst; tekst boje mesinga je `.text-warning` (`--brass-text`). Ivica polja je `--input-border`, a `--bs-border-color` je samo za kartice i linije.
+- Boja nije jedini znak: uz nju ide tekst ili ikonica. Ne bledi tekst sa `opacity-*`.
+- Grafikoni uzimaju `COLORS` i `CATEGORY_COLORS` iz `src/presenters/shared/analytics.presenter.js`. Redosled je proveren za daltoniste, ne menjaj ga.

@@ -12,7 +12,7 @@
   <th scope="col" aria-sort="<%= isActiveSort ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none' %>">
     <a href="<%= basePath %>?<%= sortParams.toString() %>" class="text-reset text-decoration-none text-nowrap" title="Sortiraj po: <%= col.label %>">
       <%= col.label %>
-      <i class="bi <%= isActiveSort ? (sort.dir === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted opacity-50' %>" aria-hidden="true"></i>
+      <i class="bi <%= isActiveSort ? (sort.dir === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted' %>" aria-hidden="true"></i>
     </a>
   </th>
 <% } else { %>

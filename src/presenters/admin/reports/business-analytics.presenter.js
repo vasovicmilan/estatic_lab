@@ -1,3 +1,4 @@
+import { COLORS, CATEGORY_COLORS } from "../../shared/analytics.presenter.js";
 import { formatMoney } from "../../../utils/price.util.js";
 import { RANGES } from "../../../services/business-analytics.service.js";
 
@@ -7,13 +8,11 @@ import { RANGES } from "../../../services/business-analytics.service.js";
  * business-analytics.service.js returns.
  */
 
-const COLORS = { green: "#198754", blue: "#0d6efd", amber: "#fd7e14", gray: "#6c757d", red: "#dc3545", teal: "#20c997", purple: "#6f42c1" };
-
 const APPOINTMENT_GROUPS = [
   { key: "done", label: "Završeno", color: COLORS.green },
   { key: "booked", label: "Zakazano", color: COLORS.blue },
   { key: "cancelled", label: "Otkazano", color: COLORS.amber },
-  { key: "rejected", label: "Odbijeno", color: COLORS.gray },
+  { key: "rejected", label: "Odbijeno", color: COLORS.purple },
   { key: "noShow", label: "Nije došao", color: COLORS.red },
 ];
 const ORDER_GROUPS = [
@@ -25,7 +24,7 @@ const ORDER_GROUPS = [
 const PACKAGE_GROUPS = [
   { key: "active", label: "Aktivni", color: COLORS.blue },
   { key: "completed", label: "Iskorišćeni", color: COLORS.green },
-  { key: "expired", label: "Istekli", color: COLORS.gray },
+  { key: "expired", label: "Istekli", color: COLORS.purple },
   { key: "cancelled", label: "Otkazani", color: COLORS.amber },
 ];
 
@@ -171,7 +170,7 @@ function appointmentsSection(a) {
     charts: [
       { wide: true, ...stackedTrend("Termini po statusu kroz vreme", a.trend, APPOINTMENT_GROUPS) },
       groupDonut("Raspodela termina po statusu", a.totals, APPOINTMENT_GROUPS),
-      chart("Ko otkazuje i odbija", "doughnut", actorLabels, [{ label: "Termini", data: actorLabels.map((l) => actorEntries[l]), backgroundColor: [COLORS.amber, COLORS.red, COLORS.gray, COLORS.purple, COLORS.teal, COLORS.blue, "#adb5bd"] }]),
+      chart("Ko otkazuje i odbija", "doughnut", actorLabels, [{ label: "Termini", data: actorLabels.map((l) => actorEntries[l]), backgroundColor: CATEGORY_COLORS }]),
       { wide: true, ...entityComparison("Usluge: šta ide, šta je otkazano (top 10 po broju termina)", a.byService, APPOINTMENT_GROUPS) },
       chart("Popunjenost po danu u nedelji", "bar", a.load.weekdayLabels, [{ label: "Termini", data: a.load.weekdays, backgroundColor: COLORS.blue }]),
       chart("Popunjenost po satu početka", "bar", a.load.hourLabels, [{ label: "Termini", data: a.load.hours, backgroundColor: COLORS.teal }]),
@@ -253,8 +252,8 @@ function couponsSection(c) {
     ],
     charts: [
       { wide: true, ...chart("Iskorišćenja kupona kroz vreme", "bar", c.trend.labels, [{ label: "Iskorišćenja", data: c.trend.uses, backgroundColor: COLORS.purple }]) },
-      chart("Gde se kuponi koriste", "doughnut", targets.map((t) => TARGET_LABELS[t] || t), [{ label: "Iskorišćenja", data: targets.map((t) => c.byTarget[t].count), backgroundColor: [COLORS.blue, COLORS.green, COLORS.amber, COLORS.gray] }]),
-      chart("Poreklo kupona", "doughnut", origins.map((o) => ORIGIN_LABELS[o] || o), [{ label: "Iskorišćenja", data: origins.map((o) => c.byOrigin[o].count), backgroundColor: [COLORS.purple, COLORS.teal, COLORS.amber] }]),
+      chart("Gde se kuponi koriste", "doughnut", targets.map((t) => TARGET_LABELS[t] || t), [{ label: "Iskorišćenja", data: targets.map((t) => c.byTarget[t].count), backgroundColor: CATEGORY_COLORS }]),
+      chart("Poreklo kupona", "doughnut", origins.map((o) => ORIGIN_LABELS[o] || o), [{ label: "Iskorišćenja", data: origins.map((o) => c.byOrigin[o].count), backgroundColor: CATEGORY_COLORS }]),
       { wide: true, ...chart("Najčešće korišćeni kodovi", "bar", c.byCoupon.map((x) => x.code), [{ label: "Iskorišćenja", data: c.byCoupon.map((x) => x.count), backgroundColor: COLORS.purple }], { horizontal: true, size: c.byCoupon.length > 6 ? "tall" : "normal" }) },
     ],
     table: {
@@ -285,8 +284,8 @@ function clubSection(c) {
       { wide: true, ...chart("Dolasci kroz vreme", "bar", c.trend.labels, [{ label: "Dolasci", data: c.trend.visits, backgroundColor: COLORS.green }]) },
       money("Prihod od članarina kroz vreme", c.trend.membershipRevenue, COLORS.blue),
       money("Naplaćeno na događajima kroz vreme", c.trend.eventRevenue, COLORS.teal),
-      chart("Prodati planovi", "doughnut", c.byPlan.map((p) => p.name), [{ label: "Uplate", data: c.byPlan.map((p) => p.count), backgroundColor: [COLORS.blue, COLORS.green, COLORS.amber, COLORS.purple, COLORS.teal, COLORS.gray] }]),
-      chart("Način plaćanja članarine", "doughnut", c.byMethod.map((m) => METHOD_LABELS[m.name] || m.name), [{ label: "Uplate", data: c.byMethod.map((m) => m.count), backgroundColor: [COLORS.green, COLORS.blue, COLORS.amber] }]),
+      chart("Prodati planovi", "doughnut", c.byPlan.map((p) => p.name), [{ label: "Uplate", data: c.byPlan.map((p) => p.count), backgroundColor: CATEGORY_COLORS }]),
+      chart("Način plaćanja članarine", "doughnut", c.byMethod.map((m) => METHOD_LABELS[m.name] || m.name), [{ label: "Uplate", data: c.byMethod.map((m) => m.count), backgroundColor: CATEGORY_COLORS }]),
       { wide: true, ...entityComparison("Događaji: prijave po statusu (top 10)", c.byEvent, REGISTRATION_GROUPS) },
     ],
     tables: [
