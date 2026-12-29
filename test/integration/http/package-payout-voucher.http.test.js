@@ -221,6 +221,20 @@ describe("packages, payouts and vouchers in the admin panel (HTTP)", () => {
       assert.deepEqual(coupon.applicableServices.map(String), [String(service._id)]);
     });
 
+    it("REGRESSION: accepts the services the way the browser form sends them (an empty value comes first)", async () => {
+      admin = await signIn(app, "admin");
+      const service = await createService();
+      const res = await admin.post("/admin/vauceri", form({ kind: "service", amount: "", amountPaid: "2000", services: ["", String(service._id)] }));
+      const voucher = await Voucher.findOne();
+      assert.equal(res.headers.location, `/admin/vauceri/detalji/${voucher?._id}`);
+      assert.deepEqual(voucher.services.map(String), [String(service._id)]);
+      assert.equal(voucher.amountPaid, 2000);
+
+      const none = await admin.post("/admin/vauceri", form({ kind: "service", amount: "", services: "" }));
+      assert.equal(none.status, 400);
+      assert.match(none.text, /Izaberite bar jednu uslugu/);
+    });
+
     it("saves neither voucher nor coupon for a wrong form", async () => {
       admin = await signIn(app, "admin");
       for (const wrong of [form({ recipientEmail: "nije" }), form({ kind: "x" }), form({ amount: "0" }), form({ amountPaid: "-1" }), form({ kind: "service", services: [] }), form({ validUntil: "2020-01-01" }), form({ validUntil: "2099-01-01" })]) {
