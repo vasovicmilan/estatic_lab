@@ -64,8 +64,9 @@ export async function run({ page, browser, tut, mobile, scenarioId }) {
   // the new "Oblast" and "Izvor" columns: what the subscriber is interested in, and which part of the
   // system the signup came from (here: the footer, with the page it was sent from)
   await tut.step("admin-newsletter-oblast-izvor", async () => {
-    await focusIfPresent(adminPage.getByText("Footer sajta").first());
-    await focusIfPresent(adminPage.getByText("Kozmetika i proizvodi").first());
+    await adminPage.goto("/admin/newsletter");
+    await focusIfPresent(adminPage.locator("tbody td", { hasText: "Footer sajta" }).first());
+    await focusIfPresent(adminPage.locator("tbody td", { hasText: "Kozmetika i proizvodi" }).first());
   }, { page: adminPage, video: adminVideo });
 
   await tut.step("admin-newsletter-filteri", async () => {

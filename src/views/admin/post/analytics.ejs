@@ -8,11 +8,17 @@
   <h1 class="h3 mb-1">Analitika bloga</h1>
   <p class="text-muted small mb-4">Uživo iz objavljenih članaka, kategorija, tagova, SEO polja i prijava na newsletter sa članaka. Zbirni pregledi nemaju istoriju po danima.</p>
 
-  <% data.sections.forEach(function(section) { %>
-    <%- include("../components/analytics-section", { data: section }) %>
-  <% }) %>
+  <div data-page-tabs>
+    <%- include("../../includes/components/page-tabs-nav", { tabs: data.sections.map((section) => ({ id: section.id, label: section.tab })) }) %>
+    <% data.sections.forEach(function(section) { %>
+      <div data-tab-panel="<%= section.id %>">
+        <%- include("../components/analytics-section", { data: section }) %>
+      </div>
+    <% }) %>
+  </div>
 </main>
 
+<script src="/js/page-tabs.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <% if (data.hasChart) { %>
 <script src="/js/chart.umd.min.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-charts.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>

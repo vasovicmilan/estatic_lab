@@ -59,7 +59,7 @@ export async function run({ page, tut, mobile }) {
     await focusIfPresent(page.locator("table").first());
   });
   await tut.step("audit-izmene", async () => {
-    await focusIfPresent(page.getByText("COUPON_CREATED").first());
+    await focusIfPresent(page.locator("tbody tr", { hasText: "2490" }).first());
   });
   await tut.step("audit-filteri", async () => {
     await scrollToTop(page);
@@ -82,8 +82,8 @@ export async function run({ page, tut, mobile }) {
     await expect(page).toHaveURL(/\/admin\/logovi\/aktivnost/);
   });
   await tut.step("aktivnost-statistika", async () => {
-    await focusIfPresent(page.locator(".card-header", { hasText: "Akcije po učestalosti" }));
-    await focusIfPresent(page.locator(".card-header", { hasText: "Najviše zakazivane usluge" }));
+    await focusIfPresent(page.getByRole("heading", { name: /Akcije po učestalosti/ }));
+    await focusIfPresent(page.getByRole("heading", { name: /Najviše zakazivane usluge/ }));
   });
   await tut.step("aktivnost-tabela", async () => {
     await focusIfPresent(page.locator("table").first());

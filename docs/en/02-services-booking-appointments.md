@@ -18,7 +18,7 @@ Slot availability is calculated from each staff member's working hours, minus wh
 
 ### Booking policy - what the admin configures
 
-Every value below is edited in `/admin/sajt` (**Booking Policy** section), takes effect immediately (no restart), and has a default used until changed:
+Every value below is edited in `/admin/sajt` (**Zakazivanje** tab), takes effect immediately (no restart), and has a default used until changed:
 
 | Setting | Default | What it does |
 |---|---|---|

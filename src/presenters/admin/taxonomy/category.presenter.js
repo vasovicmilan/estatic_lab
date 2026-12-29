@@ -1,3 +1,4 @@
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { escapeHtml, safeHref, imagePreviewUrl } from "../../../utils/html.util.js";
 import { ENABLED_CATEGORY_DOMAINS } from "../../../utils/category-domains.util.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
@@ -194,11 +195,19 @@ export function prepareCategoryFormData(category = null, { parentOptions = [] } 
     { name: "isActive", label: "Aktivna", type: "checkbox", width: 6, value: values.isActive }
   );
 
+  const steps = applyFormSteps(fields, [
+    { title: "Osnovno" },
+    { title: "Opis i sadržaj", first: "shortDescription" },
+    { title: "Slika", first: "categoryImage" },
+    { title: "SEO i prikaz", first: "seoTitle" },
+  ]);
+
   return {
     formAction: isEdit ? `/admin/kategorije/${category.id}` : "/admin/kategorije",
     formEnctype: "multipart/form-data",
     isEdit,
-    fields,
+    fields: steps.fields,
+    stepped: steps.stepped,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj kategoriju",
     cancelUrl: "/admin/kategorije",
     breadcrumbs: [

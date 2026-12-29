@@ -1,6 +1,6 @@
 import { test, expect } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { setEmployeeWorkingHoursViaUISlowly, loginViaUISlowly } from "../../scripts/slow-actions.js";
+import { setEmployeeWorkingHoursViaUISlowly, loginViaUISlowly, clickPortalTab } from "../../scripts/slow-actions.js";
 import { seedService, seedEmployee, expectFlashSuccess, tomorrowInBelgrade } from "../../../test/e2e/helpers/e2e-helpers.js";
 
 /**
@@ -12,6 +12,8 @@ import { seedService, seedEmployee, expectFlashSuccess, tomorrowInBelgrade } fro
  * ("why don't I see any slots?").
  */
 test.describe("Tutorial: radno vreme zaposlenog", () => {
+  test.use({ tutorialActor: "Zaposleni" });
+
   test.beforeAll(async () => {
     await connectDb();
   });
@@ -36,7 +38,8 @@ test.describe("Tutorial: radno vreme zaposlenog", () => {
     });
 
     await tut.step("otvaranje-profila", async () => {
-      await page.goto("/moj-nalog/profil");
+      await page.goto("/moj-nalog");
+      await clickPortalTab(page, { label: "Profil" });
       await expect(page.locator(`[data-schedule-day="${tomorrowDay}"]`)).toBeVisible();
     });
 

@@ -23,6 +23,7 @@ test.describe("Payments and a partial return on an order", () => {
     await promoteToAdmin(page, email);
     await page.goto(`/admin/porudzbine/detalji/${order._id}`);
 
+    await page.getByRole("tab", { name: "Uplate i vraćanje" }).click();
     await page.locator("#payment-amount").fill("1000");
     await page.locator("#payment-method").selectOption({ label: "Na račun" });
     await page.getByRole("button", { name: "Evidentiraj uplatu" }).click();
@@ -32,6 +33,7 @@ test.describe("Payments and a partial return on an order", () => {
     await page.getByRole("button", { name: "Evidentiraj vraćanje" }).click();
     await confirmActionModal(page);
     await expectFlashSuccess(page);
+    await page.getByRole("tab", { name: "Pregled" }).click();
     await expect(page.getByText("vraćeno: 1 kom.")).toBeVisible();
 
     await page.getByRole("button", { name: "Označi kao završeno" }).click();

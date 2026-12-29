@@ -81,24 +81,32 @@
         "sr": "Izbor proizvoda",
         "en": "Select the product"
       },
-      "sr": "Administrator bira proizvod i njegovu varijantu - lista jasno pokazuje da je cena „na upit”.",
-      "en": "The admin selects the product and its variant - the list clearly shows the price is \"on request\"."
+      "sr": "Forma ide u koracima. U prvom, „Proizvodi“, administrator bira proizvod i njegovu varijantu - lista jasno pokazuje da je cena „na upit“.",
+      "en": "The form goes in steps. In the first, “Proizvodi”, the admin selects the product and its variant - the list clearly shows the price is “na upit”."
     },
-    "admin-unosi-kontakt-i-cenu": {
+    "admin-unosi-cenu": {
       "heading": {
-        "sr": "Unos kontakta i cene",
-        "en": "Enter contact details and price"
+        "sr": "Dogovorena cena i dostava",
+        "en": "Agreed price and shipping"
       },
-      "sr": "Administrator unosi podatke klijenta i, ključno, ručno unetu cenu - bez ovoga porudžbina ne bi mogla da se napravi za ovaj proizvod.",
-      "en": "The admin enters the customer's details and, critically, a hand-entered price - without this, an order for this product couldn't be created at all."
+      "sr": "U istom koraku upisuje dogovorenu cenu i dostavu. Bez cene porudžbina za ovaj proizvod ne može da se napravi.",
+      "en": "In the same step they type the agreed price and the shipping. Without a price, an order for this product can't be created."
+    },
+    "admin-unosi-kontakt": {
+      "heading": {
+        "sr": "Kupac i adresa",
+        "en": "Customer and address"
+      },
+      "sr": "U koracima „Kupac“ i „Adresa“ upisuje podatke klijenta iz upita.",
+      "en": "In the “Kupac” and “Adresa” steps they enter the customer details from the inquiry."
     },
     "admin-kreira-porudzbinu": {
       "heading": {
         "sr": "Kreiranje porudžbine",
         "en": "Create the order"
       },
-      "sr": "Administrator kreira porudžbinu - ovo odmah pravi pravu porudžbinu, bez ikakvog dodatnog koraka potvrde od strane klijenta.",
-      "en": "The admin creates the order - this immediately creates a real order, with no further confirmation step from the customer."
+      "sr": "Dugme za čuvanje je u poslednjem koraku, uz pregled ukupne cene. Administrator kreira porudžbinu - ovo odmah pravi pravu porudžbinu, bez dodatne potvrde od strane klijenta.",
+      "en": "The save button is in the last step, next to the total. The admin creates the order - this immediately creates a real order, with no further confirmation from the customer."
     }
   }
 }

@@ -9,34 +9,52 @@
   },
   "steps": {
     "prijava-zaposlenog": {
-      "heading": { "sr": "Prijava zaposlenog", "en": "Employee logs in" },
+      "heading": {
+        "sr": "Prijava zaposlenog",
+        "en": "Employee logs in"
+      },
       "sr": "Zaposleni se prijavljuje na svoj nalog.",
       "en": "The employee logs into their account."
     },
     "pregled-mojih-termina": {
-      "heading": { "sr": "Pregled mojih termina", "en": "View my appointments" },
-      "sr": "U delu „Moji termini” zaposleni vidi samo termine koji su njemu dodeljeni.",
-      "en": "In the \"My appointments\" section, the employee sees only appointments assigned to them."
+      "heading": {
+        "sr": "Pregled mojih termina",
+        "en": "View my appointments"
+      },
+      "sr": "Na kartici „Termini“ zaposleni vidi samo termine koji su njemu dodeljeni.",
+      "en": "On the “Termini” tab the employee sees only the appointments assigned to them."
     },
     "otvaranje-detalja-termina": {
-      "heading": { "sr": "Detalji termina", "en": "Appointment details" },
+      "heading": {
+        "sr": "Detalji termina",
+        "en": "Appointment details"
+      },
       "sr": "Klikom na termin otvaraju se detalji, sa opcijama za potvrdu i završavanje.",
       "en": "Clicking the appointment opens its details, with options to confirm and complete it."
     },
     "potvrda-termina": {
-      "heading": { "sr": "Potvrda termina", "en": "Confirm the appointment" },
+      "heading": {
+        "sr": "Potvrda termina",
+        "en": "Confirm the appointment"
+      },
       "sr": "Zaposleni potvrđuje termin - klijent sada ima siguran, potvrđen termin.",
       "en": "The employee confirms the appointment - the customer now has a firm, confirmed slot."
     },
     "zavrsavanje-termina": {
-      "heading": { "sr": "Završavanje termina", "en": "Complete the appointment" },
-      "sr": "Nakon što je usluga pružena, zaposleni ga označava kao završen - ovo je i trenutak kada se obračunava njegova provizija.",
-      "en": "Once the service has been delivered, the employee marks it completed - this is also when their commission gets recorded."
+      "heading": {
+        "sr": "Završavanje termina",
+        "en": "Complete the appointment"
+      },
+      "sr": "Kad je usluga pružena, zaposleni bira kako je klijent platio (unapred je izabran keš) i označava termin kao završen. Tada se obračunava njegova provizija, a klijent dobija mejl sa molbom za utisak.",
+      "en": "Once the service has been delivered, the employee picks how the client paid (cash is preselected) and marks the appointment as completed. That is when their commission is recorded, and the client gets an email asking for a review."
     },
     "pregled-provizije": {
-      "heading": { "sr": "Pregled provizije", "en": "View commission" },
-      "sr": "U delu „Provizije” zaposleni odmah vidi zarađeni procenat za ovaj termin.",
-      "en": "In the \"Commissions\" section, the employee immediately sees the earned percentage for this appointment."
+      "heading": {
+        "sr": "Pregled provizije",
+        "en": "View commission"
+      },
+      "sr": "Otvaramo „Analitika“, pa karticu „Provizije“. Zarađeni procenat za ovaj termin je odmah tu.",
+      "en": "We open “Analitika” and then the “Provizije” tab. The percentage earned for this appointment is already there."
     }
   }
 }

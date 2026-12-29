@@ -31,6 +31,27 @@
     </ul>
   <% } %>
 
+  <% if (data.detailTabs) { %>
+    <%# status and money first (on a phone too), the rest in tabs - see presenters/admin/detail-tabs.presenter.js %>
+    <div class="row g-4">
+      <div class="col-lg-4 order-lg-last">
+        <div class="d-flex flex-column gap-4">
+          <% data.detailTabs.top.forEach(function(section) { %><div><%- include("components/detail-card", { section }) %></div><% }) %>
+        </div>
+      </div>
+      <div class="col-lg-8" data-page-tabs>
+        <%- include("../includes/components/page-tabs-nav", { tabs: data.detailTabs.tabs }) %>
+        <% data.detailTabs.tabs.forEach(function(tab) { %>
+          <div class="row g-4 mb-4" data-tab-panel="<%= tab.id %>" role="tabpanel" aria-label="<%= tab.label %>">
+            <% tab.cards.forEach(function(section) { %>
+              <div class="<%= section.wide ? 'col-12' : 'col-md-6' %>"><%- include("components/detail-card", { section }) %></div>
+            <% }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <script src="/js/page-tabs.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
+  <% } else { %>
   <div class="row g-4">
     <div class="col-lg-8">
       <% (data.sections || []).forEach(function(section) { %>
@@ -224,6 +245,7 @@
       <% }) %>
     </div>
   </div>
+  <% } %>
 </main>
 
 <% if (data.hasCharts) { %>

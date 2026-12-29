@@ -25,6 +25,8 @@ const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/proizvod-serum
  * choice every other admin-creation tutorial in this set makes.
  */
 test.describe("Tutorial: kreiranje proizvoda", () => {
+  test.use({ tutorialActor: "Administrator" });
+
   test.beforeAll(async () => {
     await connectDb();
   });

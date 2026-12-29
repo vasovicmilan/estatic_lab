@@ -2,25 +2,42 @@ import { formatMoney } from "../../utils/price.util.js";
 import { toDateInputValue } from "../../utils/date.time.util.js";
 import { NOT_PAID } from "../../config/payment.config.js";
 
-/** The "Uplate" card on the order, appointment and package pages. `actionUrl` is the record's own /uplate address. */
-export function buildPaymentSection(payments, actionUrl) {
-  if (!payments) return [];
-  // nothing to charge and nothing ever charged (a visit covered by a package, a gift)
-  if (!payments.zaNaplatu && !payments.placeno && payments.stavke.length === 0) return [];
+// nothing to charge and nothing ever charged (a visit covered by a package, a gift)
+function hasNothingToPay(payments) {
+  return !payments || (!payments.zaNaplatu && !payments.placeno && payments.stavke.length === 0);
+}
+
+function totalRows(payments) {
+  return [
+    { label: "Za naplatu", value: formatMoney(payments.zaNaplatu) },
+    { label: "Naplaćeno", value: formatMoney(payments.placeno) },
+    ...(payments.preostalo > 0 ? [{ label: "Preostalo", value: formatMoney(payments.preostalo), tone: "text-danger" }] : []),
+    ...(payments.zaPovracaj > 0 ? [{ label: "Za povraćaj kupcu", value: formatMoney(payments.zaPovracaj), tone: "text-warning-emphasis" }] : []),
+  ];
+}
+
+/** The totals that stay visible above the tabs, with a button to the tab that holds the payment forms. */
+export function buildPaymentSummary(payments, { tab, tabLabel }) {
+  if (hasNothingToPay(payments)) return [];
+  return [{ title: "Naplata", type: "custom", content: "payment-summary", data: { rows: totalRows(payments), tab, tabLabel } }];
+}
+
+/**
+ * The "Uplate" card on the order, appointment and package pages. `actionUrl` is the record's own /uplate
+ * address; a page that shows buildPaymentSummary passes `tab`, and the totals are not repeated here.
+ */
+export function buildPaymentSection(payments, actionUrl, { tab } = {}) {
+  if (hasNothingToPay(payments)) return [];
   return [
     {
       title: "Uplate",
       type: "custom",
       content: "payment-panel",
+      ...(tab ? { tab } : {}),
       data: {
         actionUrl,
         today: toDateInputValue(new Date()),
-        rows: [
-          { label: "Za naplatu", value: formatMoney(payments.zaNaplatu) },
-          { label: "Naplaćeno", value: formatMoney(payments.placeno) },
-          ...(payments.preostalo > 0 ? [{ label: "Preostalo", value: formatMoney(payments.preostalo), tone: "text-danger" }] : []),
-          ...(payments.zaPovracaj > 0 ? [{ label: "Za povraćaj kupcu", value: formatMoney(payments.zaPovracaj), tone: "text-warning-emphasis" }] : []),
-        ],
+        rows: tab ? [] : totalRows(payments),
         remaining: payments.preostalo,
         overpaid: payments.zaPovracaj,
         paid: payments.placeno,
@@ -47,4 +64,4 @@ export function buildRefundChoice(payments) {
   return { label: `Povraćaj novca (${formatMoney(payments.placeno)})`, options: payments.nacini };
 }
 
-export default { buildPaymentSection, buildPaymentChoice, buildRefundChoice };
+export default { buildPaymentSection, buildPaymentSummary, buildPaymentChoice, buildRefundChoice };

@@ -25,9 +25,9 @@
   </div>
 
   <% if (data.tabs && data.tabs.length > 0) { %>
-    <ul class="nav nav-tabs mb-3">
+    <ul class="nav analytics-tabs flex-nowrap overflow-x-auto border-bottom mb-3">
       <% data.tabs.forEach(function(tab) { %>
-        <li class="nav-item"><a class="nav-link<%= tab.active ? ' active' : '' %>"<%- tab.active ? ' aria-current="page"' : '' %> href="<%= tab.url %>"><%= tab.label %></a></li>
+        <li class="nav-item"><a class="nav-link text-nowrap<%= tab.active ? ' active' : '' %>"<%- tab.active ? ' aria-current="page"' : '' %> href="<%= tab.url %>"><%= tab.label %></a></li>
       <% }) %>
     </ul>
   <% } %>

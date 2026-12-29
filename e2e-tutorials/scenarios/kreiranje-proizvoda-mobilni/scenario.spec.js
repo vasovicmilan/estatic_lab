@@ -27,7 +27,7 @@ const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/proizvod-serum
 const MOBILE = true;
 
 test.describe("Tutorial: kreiranje proizvoda (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Administrator" });
 
   test.beforeAll(async () => {
     await connectDb();

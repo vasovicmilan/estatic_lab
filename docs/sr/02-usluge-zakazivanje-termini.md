@@ -18,7 +18,7 @@ Dostupnost termina se računa na osnovu radnog vremena svakog zaposlenog, umanje
 
 ### Politika zakazivanja — šta admin podešava
 
-Sve vrednosti ispod se menjaju u `/admin/sajt` (sekcija **Politika zakazivanja**), važe odmah (bez restarta) i imaju podrazumevanu vrednost koja važi dok se ne promene:
+Sve vrednosti ispod se menjaju u `/admin/sajt` (tab **Zakazivanje**), važe odmah (bez restarta) i imaju podrazumevanu vrednost koja važi dok se ne promene:
 
 | Podešavanje | Podrazumevano | Šta radi |
 |---|---|---|

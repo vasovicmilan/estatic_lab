@@ -74,7 +74,7 @@
       b.addEventListener("click", handler);
       return b;
     }
-    return el("div", { className: "btn-group btn-group-sm", role: "group" }, [
+    return el("div", { className: "btn-group btn-group-sm flex-shrink-0 flex-nowrap", role: "group" }, [
       btn("bi-arrow-up", "Pomeri gore", "btn-outline-secondary", onUp),
       btn("bi-arrow-down", "Pomeri dole", "btn-outline-secondary", onDown),
       btn("bi-trash", "Ukloni", "btn-outline-danger", onRemove),
@@ -86,6 +86,34 @@
     if (!parent) return;
     if (direction < 0 && node.previousElementSibling) parent.insertBefore(node, node.previousElementSibling);
     if (direction > 0 && node.nextElementSibling) parent.insertBefore(node.nextElementSibling, node);
+  }
+
+  /**
+   * Row = header (number, title, controls) + body. Stored rows start closed, so a page with
+   * many sections is a short list; a new row starts open.
+   */
+  function collapsibleRow(className, controls, open) {
+    var title = el("span", { className: "fw-normal ms-2 text-break", dataset: { scTitle: "" } });
+    var body = el("div", { className: "mt-3", dataset: { scBody: "" } });
+    var toggle = el("button", { type: "button", className: "btn btn-link btn-sm p-0 text-start text-decoration-none flex-fill", "aria-expanded": String(open) }, [
+      el("span", { className: "small text-muted fw-bold", dataset: { scIndex: "" } }),
+      title,
+    ]);
+    var row = el("div", { className: className }, [
+      el("div", { className: "d-flex justify-content-between align-items-center gap-2", dataset: { scHead: "" } }, [toggle, controls]),
+      body,
+    ]);
+    body.hidden = !open;
+    toggle.addEventListener("click", function () {
+      body.hidden = !body.hidden;
+      toggle.setAttribute("aria-expanded", String(!body.hidden));
+    });
+    return { row: row, body: body };
+  }
+
+  function showRowTitle(row) {
+    var first = row.querySelector("[data-sc-row-title]");
+    row.querySelector("[data-sc-title]").textContent = (first && first.value.trim()) || "(bez naslova)";
   }
 
   // ---------------------------------------------------------------- items
@@ -111,30 +139,30 @@
       Array.prototype.forEach.call(rowsBox.children, function (row, index) {
         var num = row.querySelector("[data-sc-index]");
         if (num) num.textContent = "#" + (index + 1);
+        showRowTitle(row);
       });
     }
 
     function buildRow(data) {
-      var row = el("div", { className: "border rounded p-3 mb-2 bg-body" });
-      var head = el("div", { className: "d-flex justify-content-between align-items-center mb-2" }, [
-        el("span", { className: "small text-muted fw-bold", dataset: { scIndex: "" } }),
-        moveControls(
-          function () { moveNode(row, -1); sync(); },
-          function () { moveNode(row, 1); sync(); },
-          function () { row.remove(); sync(); }
-        ),
-      ]);
-      row.appendChild(head);
+      var parts = collapsibleRow("border rounded p-3 mb-2 bg-body", moveControls(
+        function () { moveNode(row, -1); sync(); },
+        function () { moveNode(row, 1); sync(); },
+        function () { row.remove(); sync(); }
+      ), !data);
+      var row = parts.row;
+      // the row is named after its title (or question), not after the icon that comes first
+      var titleField = schema.find(function (field) { return field.name !== "icon"; });
 
       var grid = el("div", { className: "row g-2" });
       schema.forEach(function (field) {
         var control = textControl(field, data ? data[field.name] : "");
         control.dataset.scField = field.name;
+        if (field === titleField) control.dataset.scRowTitle = "";
         var col = el("div", { className: field.type === "textarea" ? "col-12" : "col-md-6" });
         col.appendChild(labelled(field.label + (field.required ? " *" : ""), control, field.help));
         grid.appendChild(col);
       });
-      row.appendChild(grid);
+      parts.body.appendChild(grid);
       return row;
     }
 
@@ -160,22 +188,18 @@
   // ------------------------------------------------------------- sections
 
   function buildSection(data, isSub, onChange) {
-    var card = el("div", { className: (isSub ? "border-start border-2 ps-3 mb-3" : "border rounded p-3 mb-3 bg-body") });
-    var sectionIndex = el("span", { className: "small text-muted fw-bold", dataset: { scIndex: "" } });
-    card.appendChild(
-      el("div", { className: "d-flex justify-content-between align-items-center mb-2" }, [
-        sectionIndex,
-        moveControls(
-          function () { moveNode(card, -1); onChange(); },
-          function () { moveNode(card, 1); onChange(); },
-          function () { card.remove(); onChange(); }
-        ),
-      ])
-    );
+    var parts = collapsibleRow(isSub ? "border-start border-2 ps-3 mb-3" : "border rounded p-3 mb-3 bg-body", moveControls(
+      function () { moveNode(card, -1); onChange(); },
+      function () { moveNode(card, 1); onChange(); },
+      function () { card.remove(); onChange(); }
+    ), !data);
+    var card = parts.row;
+    var body = parts.body;
 
     var title = textControl({ type: "text", placeholder: isSub ? "Naslov pod-sekcije" : "Naslov sekcije" }, data && data.title);
     title.dataset.scPart = "title";
-    card.appendChild(labelled((isSub ? "Naslov pod-sekcije" : "Naslov sekcije") + " *", title));
+    title.dataset.scRowTitle = "";
+    body.appendChild(labelled((isSub ? "Naslov pod-sekcije" : "Naslov sekcije") + " *", title));
 
     [
       ["paragraphs", "Paragrafi (jedan paragraf po redu)", 4],
@@ -184,7 +208,7 @@
     ].forEach(function (part) {
       var area = textControl({ type: "textarea", rows: part[2] }, fromLines(data && data[part[0]]));
       area.dataset.scPart = part[0];
-      card.appendChild(labelled(part[1], area));
+      body.appendChild(labelled(part[1], area));
     });
 
     if (!isSub) {
@@ -203,15 +227,15 @@
       });
       subBox.appendChild(subRows);
       subBox.appendChild(addSub);
-      card.appendChild(subBox);
+      body.appendChild(subBox);
     }
     return card;
   }
 
   function readSection(card, isSub) {
-    var out = { title: card.querySelector(':scope > .mb-2 [data-sc-part="title"]').value };
+    var out = { title: card.querySelector(':scope > [data-sc-body] > .mb-2 [data-sc-part="title"]').value };
     ["paragraphs", "list", "closingParagraphs"].forEach(function (part) {
-      out[part] = toLines(card.querySelector(':scope > .mb-2 [data-sc-part="' + part + '"]').value);
+      out[part] = toLines(card.querySelector(':scope > [data-sc-body] > .mb-2 [data-sc-part="' + part + '"]').value);
     });
     if (!isSub) {
       var subRows = card.querySelector("[data-sc-sub-rows]");
@@ -234,11 +258,13 @@
       cards.forEach(function (card, index) {
         var num = card.querySelector("[data-sc-index]");
         if (num) num.textContent = "Sekcija " + (index + 1);
+        showRowTitle(card);
         var subs = card.querySelector("[data-sc-sub-rows]");
         if (subs) {
           Array.prototype.forEach.call(subs.children, function (sub, subIndex) {
             var subNum = sub.querySelector("[data-sc-index]");
             if (subNum) subNum.textContent = "Pod-sekcija " + (index + 1) + "." + (subIndex + 1);
+            showRowTitle(sub);
           });
         }
       });

@@ -5,9 +5,9 @@
     { href: "/nalog/termini", label: "Termini", icon: "bi-calendar3", matchPrefix: "/nalog/termini", feature: features.booking },
     { href: "/nalog/paketi", label: "Paketi", icon: "bi-ticket-perforated", matchPrefix: "/nalog/paketi", feature: features.booking },
     { href: "/nalog/porudzbine", label: "Porudžbine", icon: "bi-box-seam", matchPrefix: "/nalog/porudzbine", feature: features.shop },
-    { href: "/nalog/adrese", label: "Adrese", icon: "bi-geo-alt", matchPrefix: "/nalog/adrese", feature: features.shop },
-    { href: "/nalog/aktivnost", label: "Aktivnost", icon: "bi-clock-history", matchPrefix: "/nalog/aktivnost" },
-    { href: "/nalog/podesavanja", label: "Podešavanja", icon: "bi-gear", matchPrefix: "/nalog/podesavanja" },
+    { href: "/nalog/adrese", label: "Adrese", icon: "bi-geo-alt", matchPrefix: "/nalog/adrese", more: true, feature: features.shop },
+    { href: "/nalog/aktivnost", label: "Aktivnost", icon: "bi-clock-history", matchPrefix: "/nalog/aktivnost", more: true },
+    { href: "/nalog/podesavanja", label: "Podešavanja", icon: "bi-gear", matchPrefix: "/nalog/podesavanja", more: true },
   ].filter((tab) => tab.feature === undefined || tab.feature);
 %>
 <%- include("portal-nav", { tabs: userTabs, currentPath: typeof currentPath !== "undefined" ? currentPath : "" }) %>

@@ -31,9 +31,10 @@ export async function run({ page, tut, mobile }) {
   await expect(page).toHaveURL(/\/nalog\/klub$/);
 
   await tut.step("trener-dugmad", async () => {
-    await focusIfPresent(page.locator("main a.btn", { hasText: "Moji termini kluba" }));
+    await focusIfPresent(page.getByRole("list", { name: "Podmeni" }));
   });
   await tut.step("trener-nova-kartica", async () => {
+    await clickPortalTab(page, { mobile, label: "Moj klub", subTab: "Članovi" });
     await click(page.locator("main a.btn", { hasText: "Nova članska kartica" }));
     await expect(page).toHaveURL(/\/clanovi\/novi$/);
   });
@@ -63,12 +64,9 @@ export async function run({ page, tut, mobile }) {
     await focusIfPresent(card.getByRole("button", { name: "Nova članarina" }));
   });
 
-  await tut.step("trener-tab-klub", async () => {
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-    await clickPortalTab(page, { mobile, label: "Moj klub" });
-  });
   await tut.step("trener-termini", async () => {
-    await click(page.locator("main a.btn", { hasText: "Moji termini kluba" }));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    await clickPortalTab(page, { mobile, label: "Moj klub", subTab: "Termini" });
     await expect(page).toHaveURL(/\/klub\/termini$/);
   });
   await tut.step("trener-novi-termin", async () => {

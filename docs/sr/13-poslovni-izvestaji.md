@@ -6,7 +6,7 @@ Platforma odvojeno prati dve vrste izveštaja. `10-logovi-i-revizija.md` pokriva
 
 Svaki poslovni izveštaj ima osam celina:
 
-- **Zakazivanja** — ukupan broj termina, prihod, stopa ne-pojavljivanja klijenata, raspodela po statusu termina, i razbijanje prihoda po usluzi i po terapeutu.
+- **Zakazivanja** — ukupan broj termina, prihod, stopa ne-pojavljivanja klijenata, raspodela po statusu termina, i razbijanje prihoda po usluzi (sve varijante iste usluge zajedno) i po terapeutu.
 - **Prodavnica** — ukupan broj porudžbina, prihod, prosečna vrednost porudžbine, i najprodavaniji proizvodi. Broj porudžbina se računa po danu poručivanja, a prihod po danu **završetka**, umanjen za vraćenu robu.
 - **Paketi** — koliko je paketa prodato u periodu i kako se došlo do prihoda od njih: vrednost po cenovniku (bruto) minus dati popusti (kuponi / popust paketa) jednako je prihodu od paketa. Uz to: prosečna cena paketa, razrada po pojedinačnom paketu, koliko je seansi prodato a koliko iskorišćeno u periodu, koliko je kupovina bilo uz kupon i koliko je kupovina otkazano (otkazane se ne uračunavaju u prihod, ali se prikazuju zasebno da se razlika vidi). Paket se knjiži u periodu u kom je **prodat**; termini plaćeni iz paketa nose cenu 0 i ne dodaju prihod, pa se ništa ne računa dvaput. Izveštaji sačuvani pre uvođenja ove razrade prikazuju samo broj paketa i prihod, uz napomenu o tome.
 - **Ukupan prihod** — zbir prihoda od završenih termina, završenih porudžbina, prodatih paketa i uplata za izdate vaučere (samo za uključene module), prikazan na vrhu izveštaja, u emailu, u PDF-u i na pregledu.

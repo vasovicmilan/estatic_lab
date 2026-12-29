@@ -542,6 +542,8 @@ export async function setEmployeeWorkingHoursViaUI(page, day, slots) {
     const idx = await dayEl.first().evaluate((el) => el.closest(".form-step")?.getAttribute("data-step-index") ?? null).catch(() => null);
     if (idx !== null) await page.locator(".form-steps-tab").nth(Number(idx)).click();
   }
+  const opener = dayEl.locator('[data-schedule-toggle][aria-expanded="false"]');
+  if (await opener.count()) await opener.click();
   while ((await dayEl.locator("[data-schedule-slot]").count()) > 0) {
     await dayEl.locator("[data-schedule-remove-slot]").first().click();
   }

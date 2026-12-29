@@ -1,10 +1,10 @@
 <% const d = data; const csrf = typeof csrfToken !== 'undefined' ? csrfToken : ''; %>
-<dl class="row mb-2">
+<% if (d.rows.length) { %><dl class="row mb-2">
   <% d.rows.forEach(function(row) { %>
     <dt class="col-6 text-muted small fw-normal"><%= row.label %></dt>
     <dd class="col-6 mb-1 text-end fw-semibold <%= row.tone || '' %>"><%= row.value %></dd>
   <% }) %>
-</dl>
+</dl><% } %>
 <% if (d.assumed) { %>
   <p class="text-muted small">Završeno pre uvođenja evidencije uplata, pa se računa kao plaćeno.</p>
 <% } %>

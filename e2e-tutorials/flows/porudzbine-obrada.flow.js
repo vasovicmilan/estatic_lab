@@ -45,6 +45,9 @@ export async function run({ page, tut, mobile }) {
   await advance("porudzbina-obrada", "Označi kao u obradi");
   await advance("porudzbina-slanje", "Označi kao poslato");
   await advance("porudzbina-dostava", "Označi kao dostavljeno");
+  await tut.step("porudzbina-uplata", async () => {
+    await highlight(page.locator('select[name="paymentMethod"]:visible'));
+  });
   await advance("porudzbina-zavrsetak", "Označi kao završeno");
 
   const updated = await Order.findById(order._id);

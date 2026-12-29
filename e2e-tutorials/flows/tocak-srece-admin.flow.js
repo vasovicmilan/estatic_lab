@@ -109,7 +109,7 @@ export async function run({ page, tut, mobile }) {
   });
   await tut.step("tocak-izvoz", async () => {
     await scrollToTop(page);
-    await focusIfPresent(page.locator('a[href="/admin/tocak/izvoz.csv"]'));
+    await focusIfPresent(page.locator('a[href^="/admin/tocak/izvoz.csv"]'));
   });
 
   await tut.step("tocak-kuponi-klik", async () => {

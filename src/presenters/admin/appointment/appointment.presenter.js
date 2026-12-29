@@ -1,4 +1,5 @@
-import { buildPaymentChoice, buildPaymentSection } from "../payment.presenter.js";
+import { buildPaymentChoice, buildPaymentSection, buildPaymentSummary } from "../payment.presenter.js";
+import { buildDetailTabs } from "../detail-tabs.presenter.js";
 import { getAllowedStatuses } from "../../../models/appointment-status-transitions.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 
@@ -108,111 +109,128 @@ export function prepareAppointmentDetailsData(appointment, { employeeOptions = [
   };
   const statusActions = allowedNextStatuses.map((status) => actionMap[status]).filter(Boolean);
 
+  const sections = [
+    {
+      title: "Korisnik",
+      tab: "pregled",
+      type: "table",
+      rows: [
+        { label: "Ime", value: appointment.korisnik.ime },
+        { label: "Email", value: appointment.korisnik.email },
+        { label: "Telefon", value: appointment.korisnik.telefon || "-" },
+      ],
+    },
+    {
+      title: "Usluga i termin",
+      tab: "pregled",
+      type: "table",
+      rows: [
+        { label: "Usluga", value: appointment.usluga.naziv },
+        { label: "Varijanta", value: appointment.usluga.varijanta || "-" },
+        { label: "Trajanje", value: appointment.usluga.trajanje },
+        { label: "Cena usluge", value: appointment.usluga.cena },
+        { label: "Početak", value: appointment.termin.pocetak },
+        { label: "Kraj", value: appointment.termin.kraj },
+        { label: "Terapeut", value: appointment.terapeut || "Nije dodeljen" },
+      ],
+    },
+    {
+      title: "Cena i popust",
+      tab: "pregled",
+      type: "table",
+      rows: [
+        { label: "Kupon", value: appointment.kupon || "-" },
+        { label: "Popust", value: appointment.popust || "-" },
+        { label: "Konačna cena", value: appointment.konacnaCena },
+        ...(appointment.rucnoKreiran ? [{ label: "Napomena", value: "Ručno kreiran termin - cena ručno podešena od strane osoblja" }] : []),
+      ],
+    },
+  ];
+  const sidebar = [
+    {
+      title: "Promena statusa",
+      type: "custom",
+      content: "appointment-status-actions",
+      data: {
+        appointmentId: appointment.id,
+        currentStatus: appointment.status,
+        actions: statusActions,
+      },
+    },
+    ...buildPaymentSummary(payments, { tab: "uplate", tabLabel: "Uplate" }),
+    ...buildPaymentSection(payments, `/admin/termini/${appointment.id}/uplate`, { tab: "uplate" }),
+    {
+      title: "Terapeut",
+      tab: "pregled",
+      type: "custom",
+      content: "appointment-employee-assignment",
+      data: {
+        appointmentId: appointment.id,
+        currentEmployeeId: appointment.terapeutId || null,
+        employeeOptions,
+      },
+    },
+    // Admin bypasses the tiered reschedule window entirely (see
+    // rescheduleAppointment) - only gated on status here, same as the other
+    // status-dependent actions above.
+    ...(["pending", "confirmed"].includes(appointment.statusRaw)
+      ? [
+          {
+            title: "Pomeri termin",
+            tab: "pregled",
+            type: "custom",
+            content: "appointment-reschedule-form",
+            data: {
+              appointmentId: appointment.id,
+              actionUrl: `/admin/termini/${appointment.id}/pomeri`,
+              currentStartTime: appointment.termin.pocetakRaw,
+            },
+          },
+        ]
+      : []),
+    {
+      title: "Istorija",
+      tab: "istorija",
+      type: "table",
+      rows: [
+        { label: "Potvrdio", value: appointment.potvrdio || "-" },
+        { label: "Potvrđen u", value: appointment.potvrdjenU || "-" },
+        { label: "Odbio", value: appointment.odbio || "-" },
+        { label: "Razlog odbijanja", value: appointment.razlogOdbijanja || "-" },
+        { label: "Otkazao", value: appointment.otkazao || "-" },
+        { label: "Razlog otkazivanja", value: appointment.razlogOtkazivanja || "-" },
+        { label: "Označio kao 'nije se pojavio'", value: appointment.oznacioNeDosao || "-" },
+        { label: "Vreme (nije se pojavio)", value: appointment.neDosaoU || "-" },
+        { label: "Napomena (nije se pojavio)", value: appointment.napomenaNeDosao || "-" },
+        { label: "Dodelio", value: appointment.dodelio || "-" },
+      ],
+    },
+    {
+      title: "Napomena",
+      tab: "pregled",
+      type: "table",
+      rows: [{ label: "Napomena korisnika", value: appointment.napomena || "-" }],
+    },
+    {
+      title: "Vreme",
+      tab: "istorija",
+      type: "table",
+      rows: [
+        { label: "Kreiran", value: appointment.createdAt },
+        { label: "Ažuriran", value: appointment.updatedAt },
+      ],
+    },
+  ];
+
   return {
     backUrl: "/admin/termini",
-    sections: [
-      {
-        title: "Korisnik",
-        type: "table",
-        rows: [
-          { label: "Ime", value: appointment.korisnik.ime },
-          { label: "Email", value: appointment.korisnik.email },
-          { label: "Telefon", value: appointment.korisnik.telefon || "-" },
-        ],
-      },
-      {
-        title: "Usluga i termin",
-        type: "table",
-        rows: [
-          { label: "Usluga", value: appointment.usluga.naziv },
-          { label: "Varijanta", value: appointment.usluga.varijanta || "-" },
-          { label: "Trajanje", value: appointment.usluga.trajanje },
-          { label: "Cena usluge", value: appointment.usluga.cena },
-          { label: "Početak", value: appointment.termin.pocetak },
-          { label: "Kraj", value: appointment.termin.kraj },
-          { label: "Terapeut", value: appointment.terapeut || "Nije dodeljen" },
-        ],
-      },
-      {
-        title: "Cena i popust",
-        type: "table",
-        rows: [
-          { label: "Kupon", value: appointment.kupon || "-" },
-          { label: "Popust", value: appointment.popust || "-" },
-          { label: "Konačna cena", value: appointment.konacnaCena },
-          ...(appointment.rucnoKreiran ? [{ label: "Napomena", value: "Ručno kreiran termin - cena ručno podešena od strane osoblja" }] : []),
-        ],
-      },
-    ],
-    sidebar: [
-      {
-        title: "Promena statusa",
-        type: "custom",
-        content: "appointment-status-actions",
-        data: {
-          appointmentId: appointment.id,
-          currentStatus: appointment.status,
-          actions: statusActions,
-        },
-      },
-      ...buildPaymentSection(payments, `/admin/termini/${appointment.id}/uplate`),
-      {
-        title: "Terapeut",
-        type: "custom",
-        content: "appointment-employee-assignment",
-        data: {
-          appointmentId: appointment.id,
-          currentEmployeeId: appointment.terapeutId || null,
-          employeeOptions,
-        },
-      },
-      // Admin bypasses the tiered reschedule window entirely (see
-      // rescheduleAppointment) - only gated on status here, same as the other
-      // status-dependent actions above.
-      ...(["pending", "confirmed"].includes(appointment.statusRaw)
-        ? [
-            {
-              title: "Pomeri termin",
-              type: "custom",
-              content: "appointment-reschedule-form",
-              data: {
-                appointmentId: appointment.id,
-                actionUrl: `/admin/termini/${appointment.id}/pomeri`,
-                currentStartTime: appointment.termin.pocetakRaw,
-              },
-            },
-          ]
-        : []),
-      {
-        title: "Istorija",
-        type: "table",
-        rows: [
-          { label: "Potvrdio", value: appointment.potvrdio || "-" },
-          { label: "Potvrđen u", value: appointment.potvrdjenU || "-" },
-          { label: "Odbio", value: appointment.odbio || "-" },
-          { label: "Razlog odbijanja", value: appointment.razlogOdbijanja || "-" },
-          { label: "Otkazao", value: appointment.otkazao || "-" },
-          { label: "Razlog otkazivanja", value: appointment.razlogOtkazivanja || "-" },
-          { label: "Označio kao 'nije se pojavio'", value: appointment.oznacioNeDosao || "-" },
-          { label: "Vreme (nije se pojavio)", value: appointment.neDosaoU || "-" },
-          { label: "Napomena (nije se pojavio)", value: appointment.napomenaNeDosao || "-" },
-          { label: "Dodelio", value: appointment.dodelio || "-" },
-        ],
-      },
-      {
-        title: "Napomena",
-        type: "table",
-        rows: [{ label: "Napomena korisnika", value: appointment.napomena || "-" }],
-      },
-      {
-        title: "Vreme",
-        type: "table",
-        rows: [
-          { label: "Kreiran", value: appointment.createdAt },
-          { label: "Ažuriran", value: appointment.updatedAt },
-        ],
-      },
-    ],
+    sections,
+    sidebar,
+    detailTabs: buildDetailTabs([...sections, ...sidebar], [
+      { id: "pregled", label: "Pregled" },
+      { id: "uplate", label: "Uplate" },
+      { id: "istorija", label: "Istorija" },
+    ]),
     breadcrumbs: [
       { label: "Admin", url: "/admin" },
       { label: "Termini", url: "/admin/termini" },

@@ -83,7 +83,14 @@ export async function run({ page, browser, tut, mobile, scenarioId }) {
     await selectOptionVisibly(row.locator('select[aria-label="Varijanta"]'), { index: 1 });
   }, { page: adminPage, video: adminVideo });
 
-  await tut.step("admin-unosi-kontakt-i-cenu", async () => {
+  await tut.step("admin-unosi-cenu", async () => {
+    // this product has no price until the admin types one - the whole reason this order exists
+    // outside normal checkout (the row's own "Cena po komadu" field, "obavezno" here)
+    await typeSlowly(adminPage.locator("[data-manual-row]").first().locator('input[aria-label="Cena po komadu"]'), "185000");
+    await typeSlowly(adminPage.locator("#shipping"), "12000");
+  }, { page: adminPage, video: adminVideo });
+
+  await tut.step("admin-unosi-kontakt", async () => {
     await typeSlowly(adminPage.locator("#firstName"), "Vladimir");
     await typeSlowly(adminPage.locator("#lastName"), "Đorđević");
     await typeSlowly(adminPage.locator("#email"), customerEmail);
@@ -92,10 +99,6 @@ export async function run({ page, browser, tut, mobile, scenarioId }) {
     await typeSlowly(adminPage.locator("#addressPostalCode"), "21000");
     await typeSlowly(adminPage.locator("#addressStreet"), "Industrijska zona");
     await typeSlowly(adminPage.locator("#addressNumber"), "5");
-    // this product has no price until the admin types one - the whole reason this order exists
-    // outside normal checkout (the row's own "Cena po komadu" field, "obavezno" here)
-    await typeSlowly(adminPage.locator("[data-manual-row]").first().locator('input[aria-label="Cena po komadu"]'), "185000");
-    await typeSlowly(adminPage.locator("#shipping"), "12000");
   }, { page: adminPage, video: adminVideo });
 
   await tut.step("admin-kreira-porudzbinu", async () => {

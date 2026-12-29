@@ -19,8 +19,8 @@ export async function aggregateAppointments(periodStart, periodEnd) {
     ]),
     // The period's TOTAL revenue has to come from its own un-limited sum. It used
     // to be derived by adding up the byService rows below, but those are capped at
-    // TOP_N (10) - any period with more than 10 distinct service variants silently
-    // under-reported its revenue by whatever the 11th+ variants earned.
+    // TOP_N (10) - any period with more than 10 distinct services silently
+    // under-reported its revenue by whatever the 11th+ services earned.
     // Package-paid appointments are stored with finalPrice 0 (the money was booked
     // when the package was sold - see aggregatePackages), so they add nothing here
     // and nothing is counted twice.
@@ -30,9 +30,13 @@ export async function aggregateAppointments(periodStart, periodEnd) {
     ]),
     Appointment.aggregate([
       { $match: { startTime: { $gte: periodStart, $lt: periodEnd }, status: "completed" } },
-      { $group: { _id: "$variant.name", count: { $sum: 1 }, value: { $sum: "$finalPrice" } } },
-      { $sort: { value: -1 } },
+      // by service, not by variant name: many services have a variant called "Standard"
+      { $group: { _id: "$service", variantName: { $first: "$variant.name" }, count: { $sum: 1 }, value: { $sum: "$finalPrice" } } },
+      { $sort: { value: -1, _id: 1 } },
       { $limit: TOP_N },
+      { $lookup: { from: "services", localField: "_id", foreignField: "_id", as: "serviceDoc", pipeline: [{ $project: { name: 1 } }] } },
+      // a service deleted since then: fall back to the variant name kept on the appointment
+      { $project: { count: 1, value: 1, name: { $ifNull: [{ $first: "$serviceDoc.name" }, "$variantName"] } } },
     ]),
     Appointment.aggregate([
       { $match: { startTime: { $gte: periodStart, $lt: periodEnd }, status: "completed", employee: { $ne: null } } },
@@ -63,7 +67,7 @@ export async function aggregateAppointments(periodStart, periodEnd) {
     total,
     byStatus: byStatus.map((r) => ({ label: r._id || "unknown", count: r.count })),
     revenue,
-    byService: byService.map((r) => ({ label: r._id || "Nepoznata usluga", count: r.count, value: r.value || 0 })),
+    byService: byService.map((r) => ({ label: r.name || "Nepoznata usluga", count: r.count, value: r.value || 0 })),
     byEmployee: byEmployee.map((r) => ({ label: (r.name || "").trim() || "Nepoznat", count: r.count, value: r.value || 0 })),
     noShowRate: settledCount > 0 ? Math.round((noShowCount / settledCount) * 10000) / 100 : 0,
   };

@@ -18,3 +18,11 @@ paths:
 - Šabloni su u `src/views/emails/`. `infoRow` sam čisti tekst, pa ga ne čisti dvaput. Svaki drugi unos korisnika čisti sa `escapeHtml`.
 - Slanje je u `src/services/email.service.js`, a poziv u `src/events/listeners/email.listener.js`.
 - Nov mejl dobija test: pravi primalac, tačan sadržaj, bez `undefined`, i slučaj kad ne sme da se pošalje.
+
+## Tabovi i koraci
+- Duga admin forma ide u korake: `applyFormSteps` (`src/utils/form-steps.util.js`).
+- Detalji u adminu sa više od 6 kartica idu u tabove: `buildDetailTabs` (`src/presenters/admin/detail-tabs.presenter.js`). Kartica bez `tab` je uvek vidljiva, a to su samo status i iznosi.
+- Tabovi unutar jedne strane: komponenta `page-tabs-nav.ejs` i skripta `page-tabs.js`. Kada strana ima više formi, dodaj `data-warn-unsaved`.
+- Koraci kupovine i zakazivanja: `checkout-progress.ejs` i `booking-progress.ejs`.
+- Izgled tabova je svuda isti: klasa `analytics-tabs`. `nav-pills` je samo za izbor perioda i meni portala.
+- Meni portala na telefonu prikazuje najviše pet stavki uz „Više“: ređe korišćena stavka dobija `more: true` (`user-tabs.ejs`, `employee-tabs.ejs`).

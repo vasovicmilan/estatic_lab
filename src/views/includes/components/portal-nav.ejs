@@ -8,6 +8,10 @@
     if (currentPath === tab.href) return true;
     return [].concat(tab.matchPrefix || []).some((prefix) => currentPath.startsWith(prefix));
   }
+  // On a phone more than five items leave no room for readable labels: those marked
+  // `more: true` move into the "Više" menu. The desktop row always shows all of them.
+  const moreTabs = portalTabs.length > 5 ? portalTabs.filter((tab) => tab.more) : [];
+  const barTabs = portalTabs.filter((tab) => !moreTabs.includes(tab));
 %>
 
 <!-- Mobile: fixed bottom tab bar. This is the primary nav on the 90% of traffic that's
@@ -15,7 +19,7 @@
      native app / mobile web app already trains people on. Hidden at lg+ (portal-bottom-nav
      CSS), where the pills row below takes over instead. -->
 <nav class="portal-bottom-nav" aria-label="Navigacija naloga">
-  <% portalTabs.forEach(function(tab) { %>
+  <% barTabs.forEach(function(tab) { %>
     <a href="<%= tab.href %>" class="portal-bottom-nav-item <%= isTabActive(tab) ? 'active' : '' %>">
       <span class="portal-bottom-nav-icon-wrap">
         <i class="bi <%= tab.icon %>" aria-hidden="true"></i>
@@ -24,6 +28,19 @@
       <span class="portal-bottom-nav-label"><%= tab.label %></span>
     </a>
   <% }) %>
+  <% if (moreTabs.length > 0) { %>
+    <div class="dropup portal-bottom-nav-more">
+      <button type="button" class="portal-bottom-nav-item <%= moreTabs.some(isTabActive) ? 'active' : '' %>" data-portal-more data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="portal-bottom-nav-icon-wrap"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+        <span class="portal-bottom-nav-label">Više</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end mb-2">
+        <% moreTabs.forEach(function(tab) { %>
+          <li><a class="dropdown-item py-2<%= isTabActive(tab) ? ' active' : '' %>" href="<%= tab.href %>"><i class="bi <%= tab.icon %> me-2" aria-hidden="true"></i><%= tab.label %></a></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
 </nav>
 
 <!-- Desktop: ordinary pills row, in-flow at the top of the page like before. -->

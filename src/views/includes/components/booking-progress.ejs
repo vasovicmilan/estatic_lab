@@ -1,17 +1,14 @@
 <%
   const currentStep = Number(step) || 1;
 
-  const steps = [
-    { number: 1, label: "Usluga" },
-    { number: 2, label: "Termin" },
-    { number: 3, label: "Podaci" },
-    { number: 4, label: "Potvrda" }
-  ];
+  // the shop checkout passes its own steps (checkout-progress.ejs)
+  const labels = typeof progressSteps !== "undefined" ? progressSteps : ["Usluga", "Termin", "Podaci", "Potvrda"];
+  const steps = labels.map((label, index) => ({ number: index + 1, label }));
 %>
 
 <nav
   class="ritual-progress mb-4"
-  aria-label="Napredak zakazivanja"
+  aria-label="<%= typeof progressLabel !== 'undefined' ? progressLabel : 'Napredak zakazivanja' %>"
 >
   <% steps.forEach(function(item) { %>
     <%

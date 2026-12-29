@@ -16,7 +16,7 @@ import PayoutRequest from "../../../src/models/payout-request.model.js";
 const MOBILE = true;
 
 test.describe("Tutorial: isplata zaposlenom (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Zaposleni" });
 
   test.beforeAll(async () => {
     await connectDb();
@@ -70,7 +70,7 @@ test.describe("Tutorial: isplata zaposlenom (telefon)", () => {
 
     await tut.step("tab-isplate", async () => {
       await scrollToTop(page);
-      await clickPortalTab(page, { mobile: MOBILE, label: "Isplate" });
+      await clickPortalTab(page, { mobile: MOBILE, label: "Analitika", subTab: "Isplate" });
       await expect(visibleStatus(page, "Zatraženo")).toBeVisible();
     });
 
@@ -119,8 +119,8 @@ test.describe("Tutorial: isplata zaposlenom (telefon)", () => {
     expect(paid.paidAt).toBeTruthy();
 
     await tut.step("istorija-isplata", async () => {
-      // klik na već otvoren tab ponovo učitava stranu sa svežim statusom
-      await clickPortalTab(page, { mobile: MOBILE, label: "Isplate" });
+      // ponovno otvaranje kartice učitava stranu sa svežim statusom
+      await clickPortalTab(page, { mobile: MOBILE, label: "Analitika", subTab: "Isplate" });
       await expect(visibleStatus(page, "Isplaćeno")).toBeVisible();
     });
 

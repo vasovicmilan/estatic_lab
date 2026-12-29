@@ -22,6 +22,7 @@ Ovaj dokument opisuje četiri nezavisne celine: više točkova sreće sa leadovi
 ## 3. Vizitka zaposlenog
 
 - Svaki zaposleni ima najviše jednu vizitku (`EmployeeCard`), uređuje je na `/moj-nalog/vizitka`.
+- Strana za uređivanje ima tabove **Osnovno**, **Šta se prikazuje**, **Usluge** (ili **Usluge i artikli**) i **Link i QR kod**. Prva tri su jedna forma i čuva ih jedno dugme.
 - Javna adresa je `/vizitka/:slug`; slug je nasumičnih 8 znakova (bez lako pobrkanih). Kontakt se preuzima kao vCard 3.0 (`/kontakt.vcf`), a QR kod se nudi kao SVG i PNG.
 - **Privatnost**: ništa lično nije javno po podrazumevanoj vrednosti; svako polje se posebno uključuje (`show`). Vizitka je javna tek kad zaposleni uključi `isPublic`.
 - Zaposleni koji ne radi usluge (npr. marketing aparata) može da izdvoji do 6 aktivnih artikala iz prodavnice (`pinnedProducts`, uključuje se opcijom `show.products`). Na vizitki se prikazuje odeljak "Artikli" sa linkovima na `/prodavnica/<slug>`; neaktivni artikli se preskaču, a odeljak se ne prikazuje ako je modul prodavnice isključen. Linkovi nose kod zaposlenog ako ga ima (vidi „Kod zaposlenog na vizitki“ ispod).

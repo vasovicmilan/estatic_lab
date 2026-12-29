@@ -1,7 +1,7 @@
 import { expect, newRecordedContext, typeSlowly } from "../scripts/tutorial.fixture.js";
 import {
   seedAdminUser, adminSignInViaNav, navigateAdminViaMenu, clickAdminCreateButton, searchAndOpenAdminRecord,
-  clickVisibly, scrollToSmoothly, scrollToTop, highlight, uploadFileVisibly, selectOptionVisibly,
+  clickVisibly, scrollToSmoothly, scrollToTop, highlight, uploadFileVisibly, selectOptionVisibly, clickPageTab,
 } from "../scripts/slow-actions.js";
 import { expectFlashSuccess } from "../../test/e2e/helpers/e2e-helpers.js";
 import path from "path";
@@ -29,6 +29,11 @@ export async function run({ page, tut, mobile }) {
     const cutoff = page.locator('input[name="userCancellationCutoffHours"]');
     await highlight(cutoff);
     await cutoff.fill("12");
+  });
+
+  await tut.step("sajt-kartica-placanje", async () => {
+    await scrollToTop(page);
+    await clickPageTab(page, "Prodavnica i plaćanje");
   });
 
   await tut.step("sajt-valuta", async () => {

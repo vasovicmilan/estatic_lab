@@ -54,21 +54,43 @@
     wrapper.className = "border-bottom pb-3 mb-3";
     wrapper.dataset.scheduleDay = day.value;
 
+    // Closed days show one line (name + hours), so the whole week fits on a phone screen;
+    // the hours are edited after the day is opened.
     const header = document.createElement("div");
-    header.className = "d-flex justify-content-between align-items-center mb-2";
+    header.className = "d-flex justify-content-between align-items-center gap-2";
+    const text = document.createElement("div");
     const label = document.createElement("strong");
     label.textContent = day.label;
-    header.appendChild(label);
+    const summary = document.createElement("div");
+    summary.className = "small text-muted";
+    summary.dataset.scheduleSummary = "";
+    text.appendChild(label);
+    text.appendChild(summary);
+    header.appendChild(text);
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "btn btn-sm btn-outline-secondary";
+    toggleBtn.textContent = "Izmeni";
+    toggleBtn.setAttribute("aria-label", `Izmeni: ${day.label}`);
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.dataset.scheduleToggle = "";
+    header.appendChild(toggleBtn);
+    wrapper.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "mt-2";
+    body.hidden = true;
+    body.dataset.scheduleBody = "";
+    wrapper.appendChild(body);
 
     const btns = document.createElement("div");
-    btns.className = "d-flex gap-2";
+    btns.className = "d-flex flex-wrap gap-2 mt-2";
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "btn btn-sm btn-outline-secondary";
     copyBtn.innerHTML = '<i class="bi bi-files"></i> Kopiraj na sve dane';
     copyBtn.title = "Isto radno vreme postavlja za sve ostale dane (postojeće se prepisuje)";
     copyBtn.dataset.scheduleCopy = "";
-    btns.appendChild(copyBtn);
 
     const addBtn = document.createElement("button");
     addBtn.type = "button";
@@ -76,20 +98,13 @@
     addBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Dodaj termin';
     addBtn.dataset.scheduleAddSlot = "";
     btns.appendChild(addBtn);
-    header.appendChild(btns);
-    wrapper.appendChild(header);
+    btns.appendChild(copyBtn);
 
     const slotsContainer = document.createElement("div");
     slotsContainer.dataset.scheduleSlots = "";
     (dayData?.slots || []).forEach((slot) => slotsContainer.appendChild(buildSlotRow(slot)));
-    wrapper.appendChild(slotsContainer);
-
-    const emptyNotice = document.createElement("small");
-    emptyNotice.className = "text-muted";
-    emptyNotice.dataset.scheduleEmpty = "";
-    emptyNotice.textContent = "Neradni dan";
-    emptyNotice.style.display = (dayData?.slots || []).length ? "none" : "";
-    wrapper.appendChild(emptyNotice);
+    body.appendChild(slotsContainer);
+    body.appendChild(btns);
 
     return wrapper;
   }
@@ -113,14 +128,12 @@
     // - an empty entry and a missing entry mean the same thing ("not working that
     // day"), and the validator/service side only ever expects days that have hours.
     const value = dayEls.map(readDay).filter((d) => d.slots.length > 0);
+    dayEls.forEach((dayEl) => {
+      const { slots } = readDay(dayEl);
+      dayEl.querySelector("[data-schedule-summary]").textContent = slots.length ? slots.map((s) => `${s.from}–${s.to}`).join(", ") : "Neradni dan";
+    });
     const hiddenInput = container.parentElement.querySelector(`[data-repeater-input="${name}"]`);
     if (hiddenInput) hiddenInput.value = JSON.stringify(value);
-  }
-
-  function updateEmptyNotice(dayEl) {
-    const slotsContainer = dayEl.querySelector("[data-schedule-slots]");
-    const emptyNotice = dayEl.querySelector("[data-schedule-empty]");
-    if (emptyNotice) emptyNotice.style.display = slotsContainer.children.length ? "none" : "";
   }
 
   function init(container) {
@@ -142,7 +155,13 @@
       const dayEl = e.target.closest("[data-schedule-day]");
       if (!dayEl) return;
 
-      if (e.target.closest("[data-schedule-copy]")) {
+      const toggle = e.target.closest("[data-schedule-toggle]");
+      if (toggle) {
+        const body = dayEl.querySelector("[data-schedule-body]");
+        body.hidden = !body.hidden;
+        toggle.textContent = body.hidden ? "Izmeni" : "Zatvori";
+        toggle.setAttribute("aria-expanded", String(!body.hidden));
+      } else if (e.target.closest("[data-schedule-copy]")) {
         const source = readDay(dayEl).slots;
         if (!source.length) return;
         if (!window.confirm("Ovo radno vreme će zameniti radno vreme svih ostalih dana. Nastaviti?")) return;
@@ -151,16 +170,13 @@
           const box = other.querySelector("[data-schedule-slots]");
           box.innerHTML = "";
           source.forEach((slot) => box.appendChild(buildSlotRow(slot)));
-          updateEmptyNotice(other);
         });
         sync(container);
       } else if (e.target.closest("[data-schedule-add-slot]")) {
         dayEl.querySelector("[data-schedule-slots]").appendChild(buildSlotRow(null));
-        updateEmptyNotice(dayEl);
         sync(container);
       } else if (e.target.closest("[data-schedule-remove-slot]")) {
         e.target.closest("[data-schedule-slot]").remove();
-        updateEmptyNotice(dayEl);
         sync(container);
       }
     });

@@ -19,6 +19,18 @@
     <div class="alert alert-warning">Nema podataka za prikaz.</div>
   <% } else { %>
 
+    <%
+      const reportTabs = [
+        { id: "prihod", label: "Prihod i naplata", show: true },
+        { id: "zakazivanja", label: "Termini i paketi", show: features.booking },
+        { id: "prodavnica", label: "Prodavnica", show: features.shop },
+        { id: "provizije", label: "Provizije", show: features.employees || features.partners },
+        { id: "kuponi", label: features.vouchers ? "Kuponi i vaučeri" : "Kuponi", show: features.coupons },
+      ].filter((tab) => tab.show);
+    %>
+    <div data-page-tabs>
+    <%- include("../../includes/components/page-tabs-nav", { tabs: reportTabs }) %>
+    <section data-tab-panel="prihod">
     <h2 class="h6 text-uppercase text-muted mb-3">Ukupan prihod</h2>
     <div class="row g-3 mb-4">
       <div class="col-md-3">
@@ -103,7 +115,9 @@
     <p class="text-muted small mb-4">Naplaćeno je novac koji je stvarno primljen u ovom periodu, umanjen za povraćaje. Očekivano je ono što još nije plaćeno za termine, porudžbine i pakete iz ovog perioda. Zato zbir ne mora biti jednak prihodu. Članarine kluba nisu uračunate.</p>
     <% } %>
 
+    </section>
     <% if (features.booking) { %>
+    <section data-tab-panel="zakazivanja">
     <h2 class="h6 text-uppercase text-muted mb-3">Zakazivanja</h2>
     <div class="row g-3 mb-4">
       <div class="col-md-3">
@@ -179,8 +193,10 @@
       </div>
     </div>
 
+    </section>
     <% } %>
     <% if (features.shop) { %>
+    <section data-tab-panel="prodavnica">
     <h2 class="h6 text-uppercase text-muted mb-3">Prodavnica</h2>
     <div class="row g-3 mb-4">
       <div class="col-md-4">
@@ -221,8 +237,10 @@
       </div>
     </div>
 
+    </section>
     <% } %>
     <% if (features.booking) { %>
+    <section data-tab-panel="zakazivanja">
     <h2 class="h6 text-uppercase text-muted mb-3">Paketi</h2>
     <div class="row g-3 mb-3">
       <div class="col-md-3">
@@ -297,8 +315,10 @@
     <p class="text-muted small mb-4">Ovaj izveštaj je sačuvan pre uvođenja detaljnog obračuna paketa, pa su dostupni samo broj prodatih paketa i prihod.</p>
     <% } %>
 
+    </section>
     <% } %>
     <% if (features.employees || features.partners) { %>
+    <section data-tab-panel="provizije">
     <h2 class="h6 text-uppercase text-muted mb-3">Provizije</h2>
     <div class="row g-3 mb-4">
       <% if (features.employees) { %>
@@ -331,8 +351,10 @@
       <% } %>
     </div>
 
+    </section>
     <% } %>
     <% if (features.coupons) { %>
+    <section data-tab-panel="kuponi">
     <h2 class="h6 text-uppercase text-muted mb-3">Kuponi</h2>
     <div class="row g-3 mb-3">
       <div class="col-md-6">
@@ -391,8 +413,12 @@
     <p class="text-muted small mb-4">Prihod se knjiži kad je vaučer izdat, ne kad se potroši. Potrošena vrednost je samo informacija o tome koliko je vaučera iskorišćeno.</p>
     <% } %>
 
+    </section>
     <% } %>
+    </div>
   <% } %>
 </main>
+
+<script src="/js/page-tabs.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 
 <%- include("../../includes/footer") %>

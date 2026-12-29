@@ -29,16 +29,16 @@
         "sr": "Alati trenera",
         "en": "Trainer tools"
       },
-      "sr": "Trener ovde ima tri dugmeta: svoje termine, svoje članove i novu karticu.",
-      "en": "Here the trainer has three buttons: own terms, own members and a new card."
+      "sr": "Trener ovde ima četiri kartice: „Moja kartica“, „Članovi“, „Termini“ i „Analitika“.",
+      "en": "Here the trainer has four tabs: “Moja kartica”, “Članovi”, “Termini” and “Analitika”."
     },
     "trener-nova-kartica": {
       "heading": {
         "sr": "Nova kartica",
         "en": "New card"
       },
-      "sr": "{Kliknemo} „Nova članska kartica“.",
-      "en": "We {click} “Nova članska kartica”."
+      "sr": "Otvaramo „Članovi“ i {kliknemo} „Nova članska kartica“.",
+      "en": "We open “Članovi” and {click} “Nova članska kartica”."
     },
     "trener-kartica-podaci": {
       "heading": {
@@ -88,21 +88,13 @@
       "sr": "Kad istekne, nova članarina se evidentira ovde, sa potvrdom.",
       "en": "When it runs out, a new membership is recorded here, after a confirmation."
     },
-    "trener-tab-klub": {
-      "heading": {
-        "sr": "Nazad na klub",
-        "en": "Back to the club"
-      },
-      "sr": "Karticom „Moj klub“ se vraćamo.",
-      "en": "The “Moj klub” tab takes us back."
-    },
     "trener-termini": {
       "heading": {
         "sr": "Moji termini",
         "en": "My terms"
       },
-      "sr": "Otvaramo „Moji termini kluba“.",
-      "en": "We open “Moji termini kluba”."
+      "sr": "U „Moj klub“ prelazimo na karticu „Termini“.",
+      "en": "In “Moj klub” we switch to the “Termini” tab."
     },
     "trener-novi-termin": {
       "heading": {

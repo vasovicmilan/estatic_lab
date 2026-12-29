@@ -50,6 +50,7 @@ export async function run({ page, tut, mobile }) {
   });
   await tut.step("termin-zavrsetak", async () => {
     const done = page.getByRole("button", { name: "Označi kao završen" });
+    await highlight(page.locator('select[name="paymentMethod"]:visible'));
     await scrollToSmoothly(done);
     await clickVisibly(done, { mobile });
     await confirmActionModal(page);

@@ -34,13 +34,14 @@
   <%- include("../../includes/flash-messages") %>
 
   <div class="row">
-    <div class="col-lg-8">
+    <div class="col-lg-8" data-page-tabs data-warn-unsaved>
+      <%- include("../../includes/components/page-tabs-nav", { tabs: data.tabs }) %>
 
       <!-- ============================================================ -->
       <!-- Forma 1: Hero slika, politika zakazivanja, provizija, valuta -->
       <!-- Posts to /admin/sajt (updateSiteSettings) - unchanged behavior -->
       <!-- ============================================================ -->
-      <div class="card mb-4">
+      <div class="card mb-4" data-tab-panel="<%= data.mainTabs.map(function(tab) { return tab.id; }).join(" ") %>">
         <div class="card-header">
           <h6 class="card-title mb-0">Osnovna podešavanja</h6>
         </div>
@@ -61,11 +62,12 @@
               <div class="alert alert-danger" role="alert"><%= data.errors.general %></div>
             <% } %>
 
-            <div class="row g-3">
-            <% data.fields.forEach(function(field) { %>
+            <% data.mainTabs.forEach(function(tab) { %>
+            <div class="row g-3" data-tab-panel="<%= tab.id %>" role="tabpanel" aria-label="<%= tab.label %>">
+            <% data.fields.filter(function(field) { return field.tab === tab.id; }).forEach(function(field, index) { %>
               <% if (field.sectionTitle) { %>
                 <div class="col-12">
-                  <hr class="mt-2">
+                  <% if (index > 0) { %><hr class="mt-2"><% } %>
                   <h6 class="text-uppercase text-muted small fw-bold mb-2"><%= field.sectionTitle %></h6>
                 </div>
               <% } %>
@@ -167,6 +169,9 @@
               </div>
             <% }) %>
             </div>
+            <% }) %>
+
+            <p class="text-muted small">Dugme čuva sve ove tabove odjednom: <%= data.mainTabs.map(function(tab) { return tab.label; }).join(", ") %>.</p>
 
             <div class="d-flex gap-2 pt-3 border-top">
               <button type="submit" class="btn btn-primary" data-submit-btn>
@@ -186,7 +191,7 @@
       <!-- Posts to /admin/sajt/radno-vreme (updateWorkingHours)        -->
       <!-- Fixed 7-row "day-hours" widget - see admin-day-hours.js      -->
       <!-- ============================================================ -->
-      <div class="card mb-4">
+      <div class="card mb-4" data-tab-panel="radno-vreme">
         <div class="card-header">
           <h6 class="card-title mb-0">Radno vreme (prikaz na sajtu)</h6>
         </div>
@@ -227,7 +232,7 @@
       <!-- as-is, exactly like admin/_form.ejs's own 'repeater' branch  -->
       <!-- ============================================================ -->
       <% if (data.closedDatesField) { %>
-      <div class="card mb-4">
+      <div class="card mb-4" data-tab-panel="neradni-dani">
         <div class="card-header">
           <h6 class="card-title mb-0">Neradni dani / praznici</h6>
         </div>
@@ -289,6 +294,7 @@
   </div>
 </main>
 
+<script src="/js/page-tabs.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <script src="/js/admin-repeater.js"></script>
 <script src="/js/time-select.js"></script>
 <script src="/js/admin-day-hours.js"></script>

@@ -7,6 +7,7 @@ import { renderTemplate } from "../../../src/services/email.service.js";
 import { FEATURES } from "../../../src/config/features.config.js";
 import { getReportTotals, getPackageBreakdown } from "../../../src/utils/business-report-totals.util.js";
 import Appointment from "../../../src/models/appointment.model.js";
+import Service from "../../../src/models/service.model.js";
 import Order from "../../../src/models/order.model.js";
 import PackagePurchase from "../../../src/models/package-purchase.model.js";
 import "../../../src/models/user.model.js";
@@ -140,8 +141,8 @@ describe("business-report-jobs / business-report email template", () => {
 
   const TOMORROW = () => new Date(Date.now() + 24 * 60 * 60 * 1000); // "previous period" of tomorrow = today
 
-  it("REGRESSION: appointments.revenue is the whole period's total, not just the top-10 service variants that get listed", async () => {
-    // 12 different variants x 1000 each. The breakdown list is capped at 10 rows, but the total used
+  it("REGRESSION: appointments.revenue is the whole period's total, not just the top-10 services that get listed", async () => {
+    // 12 different services x 1000 each. The breakdown list is capped at 10 rows, but the total used
     // to be summed FROM that capped list, so it came out as 10000 instead of 12000.
     for (let i = 0; i < 12; i++) {
       await Appointment.create(validAppointment({ variant: { name: `Usluga ${i}`, duration: 60, price: 1000 } }));
@@ -151,6 +152,25 @@ describe("business-report-jobs / business-report email template", () => {
 
     assert.equal(summary.appointments.revenue, 12000);
     assert.equal(summary.appointments.byService.length, 10, "the list itself stays capped");
+  });
+
+  it("REGRESSION: byService groups by service, not by variant name", async () => {
+    const [face, legs] = await Promise.all(["Tretman lica", "Depilacija nogu"].map((name) => Service.collection.insertOne({ name, slug: name })));
+    const variant = (name, price) => ({ name, duration: 60, price });
+    await Appointment.create(validAppointment({ service: face.insertedId, variant: variant("Standard", 3000) }));
+    await Appointment.create(validAppointment({ service: face.insertedId, variant: variant("Premium", 4000) }));
+    await Appointment.create(validAppointment({ service: legs.insertedId, variant: variant("Standard", 1000) }));
+    // the service was deleted since: the name booked back then is still better than nothing
+    await Appointment.create(validAppointment({ service: new mongoose.Types.ObjectId(), variant: variant("Stara usluga", 500) }));
+
+    const { appointments } = await businessReportService.generatePreviousPeriodSummary("daily", TOMORROW());
+
+    assert.deepEqual(appointments.byService.map((r) => [r.label, r.count, r.value]), [
+      ["Tretman lica", 2, 7000],
+      ["Depilacija nogu", 1, 1000],
+      ["Stara usluga", 1, 500],
+    ]);
+    assert.equal(appointments.revenue, 8500);
   });
 
   it("packages: shows list value - discount = collected, per package, excludes cancelled sales, and does not double count redeemed sessions", async () => {

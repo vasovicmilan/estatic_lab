@@ -10,6 +10,7 @@
   <% if (data.isEmpty) { %>
     <p class="text-muted">Vaša korpa je prazna. <a href="<%= data.continueShoppingUrl %>">Nastavite kupovinu</a>.</p>
   <% } else { %>
+    <%- include("../includes/components/checkout-progress", { step: 1 }) %>
     <div class="table-responsive mb-4">
       <table class="table align-middle">
         <thead>

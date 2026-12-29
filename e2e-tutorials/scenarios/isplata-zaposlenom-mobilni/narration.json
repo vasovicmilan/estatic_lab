@@ -85,8 +85,8 @@
         "sr": "Tab Isplate",
         "en": "Payouts tab"
       },
-      "sr": "Na donjoj traci dodirnemo „Isplate“ da vidimo zahteve.",
-      "en": "On the bottom bar we tap “Isplate” to see the requests."
+      "sr": "Na donjoj traci dodirnemo „Analitika“, pa karticu „Isplate“ da vidimo zahteve.",
+      "en": "On the bottom bar we tap “Analitika” and then the “Isplate” tab to see the requests."
     },
     "zahtev-na-cekanju": {
       "heading": {
@@ -165,8 +165,8 @@
         "sr": "Istorija isplata",
         "en": "Payout history"
       },
-      "sr": "Zaposleni na tabu „Isplate“ odmah vidi da je isplata izvršena.",
-      "en": "On the “Isplate” tab the employee immediately sees that the payout was completed."
+      "sr": "Na kartici „Isplate“, u delu „Analitika“, zaposleni odmah vidi da je isplata izvršena.",
+      "en": "On the “Isplate” tab, under “Analitika”, the employee immediately sees that the payout was completed."
     }
   }
 }

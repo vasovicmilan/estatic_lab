@@ -21,6 +21,8 @@ const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/paket.jpg");
  * already-seeded images).
  */
 test.describe("Tutorial: kreiranje paketa", () => {
+  test.use({ tutorialActor: "Administrator" });
+
   test.beforeAll(async () => {
     await connectDb();
   });

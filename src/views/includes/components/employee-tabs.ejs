@@ -6,7 +6,7 @@
   ];
   // Provizija and Isplate live under Analitika (see employee-analytics-tabs)
   employeeTabs.push({ href: "/moj-nalog/analitika", label: "Analitika", icon: "bi-graph-up", matchPrefix: ["/moj-nalog/analitika", "/moj-nalog/provizije", "/moj-nalog/isplate"] });
-  employeeTabs.push({ href: "/moj-nalog/vizitka", label: "Vizitka", icon: "bi-person-vcard", matchPrefix: "/moj-nalog/vizitka" });
-  employeeTabs.push({ href: "/moj-nalog/profil", label: "Profil", icon: "bi-person", matchPrefix: "/moj-nalog/profil" });
+  employeeTabs.push({ href: "/moj-nalog/vizitka", label: "Vizitka", icon: "bi-person-vcard", matchPrefix: "/moj-nalog/vizitka", more: true });
+  employeeTabs.push({ href: "/moj-nalog/profil", label: "Profil", icon: "bi-person", matchPrefix: "/moj-nalog/profil", more: true });
 %>
 <%- include("portal-nav", { tabs: employeeTabs, currentPath: typeof currentPath !== "undefined" ? currentPath : "" }) %>

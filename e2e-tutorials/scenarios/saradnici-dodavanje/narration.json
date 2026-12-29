@@ -37,8 +37,8 @@
         "sr": "Naziv",
         "en": "Name"
       },
-      "sr": "Upisujemo naziv saradnika.",
-      "en": "We type the collaborator's name."
+      "sr": "Forma je podeljena na korake. U prvom, „Osnovno“, upisujemo naziv saradnika.",
+      "en": "The form is split into steps. In the first, “Osnovno”, we type the collaborator's name."
     },
     "saradnik-opis": {
       "heading": {
@@ -53,24 +53,24 @@
         "sr": "Naslovna slika",
         "en": "Cover image"
       },
-      "sr": "Naslovna slika je obavezna, uz alt tekst.",
-      "en": "The cover image is required, with alt text."
+      "sr": "U koraku „Slika“ dodajemo naslovnu sliku. Obavezna je, uz alt tekst.",
+      "en": "In the “Slika” step we add the cover image. It is required, with alt text."
     },
     "saradnik-link": {
       "heading": {
         "sr": "Link ka saradniku",
         "en": "Link to the collaborator"
       },
-      "sr": "Izlazni link sa našim referalnim kodom. Aplikacija ga ne prati, prodaju beleži platforma saradnika.",
-      "en": "The outbound link carrying our referral code. The app does not track it; the collaborator's platform records the sale."
+      "sr": "U koraku „Lokacija i link“ je izlazni link sa našim referalnim kodom. Aplikacija ga ne prati, prodaju beleži platforma saradnika.",
+      "en": "The “Lokacija i link” step holds the outbound link carrying our referral code. The app does not track it; the collaborator's platform records the sale."
     },
     "saradnik-cuvanje": {
       "heading": {
         "sr": "Čuvanje",
         "en": "Save"
       },
-      "sr": "Čuvamo saradnika. Pun sadržaj stranice (galerija, video, tekst) može da se dopuni istim uređivačem kao blog.",
-      "en": "We save the collaborator. The full page content (gallery, video, text) can be added with the same editor as the blog."
+      "sr": "U poslednjem koraku čuvamo saradnika. Pun sadržaj stranice (galerija, video, tekst) dodaje se u koraku „Sadržaj“, istim uređivačem kao blog.",
+      "en": "We save the collaborator in the last step. The full page content (gallery, video, text) is added in the “Sadržaj” step, with the same editor as the blog."
     },
     "otvaranje-pocetne": {
       "heading": {

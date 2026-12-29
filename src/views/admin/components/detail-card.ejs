@@ -1,0 +1,16 @@
+<%# One card of a tabbed details page. section: { title, type: "table" | "custom", rows | content + data } %>
+<div class="card h-100">
+  <div class="card-header"><h2 class="h6 card-title mb-0"><%= section.title %></h2></div>
+  <div class="card-body">
+    <% if (section.type === 'table') { %>
+      <dl class="row mb-0">
+        <% section.rows.forEach(function(row) { %>
+          <dt class="col-5 text-muted small"><%= row.label %></dt>
+          <dd class="col-7 text-break"><%= row.value %></dd>
+        <% }) %>
+      </dl>
+    <% } else { %>
+      <%- include("./" + section.content, { data: section.data }) %>
+    <% } %>
+  </div>
+</div>

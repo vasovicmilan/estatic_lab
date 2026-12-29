@@ -85,8 +85,8 @@
         "sr": "Kartica Isplate",
         "en": "Payouts tab"
       },
-      "sr": "Dodirom na „Isplate“ u donjoj traci prelazimo na tu karticu. Tu su svi zahtevi za isplatu.",
-      "en": "Tapping “Isplate” in the bottom bar switches to that tab. It lists all payout requests."
+      "sr": "Dodirom na „Analitika“ u donjoj traci, pa na „Isplate“ u redu ispod naslova, otvaramo spisak zahteva za isplatu.",
+      "en": "Tapping “Analitika” in the bottom bar and then “Isplate” in the row of tabs on the page opens the list of payout requests."
     },
     "zahtev-na-cekanju": {
       "heading": {
@@ -165,8 +165,8 @@
         "sr": "Istorija isplata",
         "en": "Payout history"
       },
-      "sr": "Partner ponovo otvara „Isplate“ i vidi status „Isplaćeno“.",
-      "en": "The partner opens “Isplate” again and sees the status “Isplaćeno”."
+      "sr": "Partner ponovo otvara „Analitika“, pa „Isplate“, i vidi status „Isplaćeno“.",
+      "en": "The partner opens “Analitika” and “Isplate” again and sees the status “Isplaćeno”."
     },
     "stanje-posle-isplate": {
       "heading": {

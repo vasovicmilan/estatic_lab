@@ -51,6 +51,8 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
+    // without it a field that no longer exists is waited for until the whole 9 minutes are up
+    actionTimeout: Number(process.env.E2E_TUTORIAL_ACTION_TIMEOUT_MS || 60_000),
     trace: "off",
     screenshot: "off", // e2e-tutorials/scripts/tutorial.fixture.js takes its own full-page screenshots per step instead
     viewport: VIDEO_SIZE, // must match VIDEO_SIZE - see comment above

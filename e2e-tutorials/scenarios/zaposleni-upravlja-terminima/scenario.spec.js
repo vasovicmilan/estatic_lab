@@ -1,6 +1,6 @@
 import { test, expect } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { loginViaUISlowly } from "../../scripts/slow-actions.js";
+import { loginViaUISlowly, clickPortalTab, scrollToTop } from "../../scripts/slow-actions.js";
 import { seedService, seedEmployee, seedAppointment, findCommissionEntriesForAppointment, expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 
 /**
@@ -13,6 +13,8 @@ import { seedService, seedEmployee, seedAppointment, findCommissionEntriesForApp
  * touching the admin panel.
  */
 test.describe("Tutorial: zaposleni upravlja svojim terminima", () => {
+  test.use({ tutorialActor: "Zaposleni" });
+
   test.beforeAll(async () => {
     await connectDb();
   });
@@ -31,7 +33,8 @@ test.describe("Tutorial: zaposleni upravlja svojim terminima", () => {
     });
 
     await tut.step("pregled-mojih-termina", async () => {
-      await page.goto("/moj-nalog/termini");
+      await page.goto("/moj-nalog");
+      await clickPortalTab(page, { label: "Termini" });
       await expect(page.getByText("Standard")).toBeVisible();
     });
 
@@ -64,7 +67,8 @@ test.describe("Tutorial: zaposleni upravlja svojim terminima", () => {
       .toBe(1);
 
     await tut.step("pregled-provizije", async () => {
-      await page.goto("/moj-nalog/provizije");
+      await scrollToTop(page);
+      await clickPortalTab(page, { label: "Analitika", subTab: "Provizije" });
       // rendered twice (mobile card list + desktop table, one hidden per viewport
       // via Bootstrap's d-lg-none/d-none-d-lg-block) - scoping to the table cell
       // role specifically hits only the visible desktop copy

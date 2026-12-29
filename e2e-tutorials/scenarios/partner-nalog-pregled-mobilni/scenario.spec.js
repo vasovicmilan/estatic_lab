@@ -17,7 +17,7 @@ import { seedPartner, seedCoupon, seedService, seedProduct, seedCommissionEntry,
 const MOBILE = true;
 
 test.describe("Tutorial: partnerski nalog - pregled i kopiranje koda (telefon)", () => {
-  test.use({ tutorialDevice: MOBILE ? "mobile" : "desktop" });
+  test.use({ tutorialDevice: MOBILE ? "mobile" : "desktop", tutorialActor: "Partner" });
 
   test.beforeAll(async () => {
     await connectDb();
@@ -85,7 +85,7 @@ test.describe("Tutorial: partnerski nalog - pregled i kopiranje koda (telefon)",
 
     await tut.step("tab-provizija", async () => {
       await scrollToTop(page);
-      await clickPortalTab(page, { mobile: MOBILE, label: "Provizija" });
+      await clickPortalTab(page, { mobile: MOBILE, label: "Analitika", subTab: "Provizije" });
       await expect(page.getByRole("heading", { name: "Moja provizija" })).toBeVisible();
     });
 
@@ -141,7 +141,7 @@ test.describe("Tutorial: partnerski nalog - pregled i kopiranje koda (telefon)",
 
     await tut.step("tab-isplate", async () => {
       await scrollToTop(page);
-      await clickPortalTab(page, { mobile: MOBILE, label: "Isplate" });
+      await clickPortalTab(page, { mobile: MOBILE, label: "Analitika", subTab: "Isplate" });
       await expect(page.getByRole("heading", { name: "Moje isplate" })).toBeVisible();
       await expect(visibleText(page, "Nemate podnetih zahteva za isplatu.")).toBeVisible();
     });

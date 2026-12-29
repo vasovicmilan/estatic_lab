@@ -123,14 +123,13 @@ body:is(:has(.site-footer), :has(.portal-header)) {
     backdrop-filter: saturate(1.5) blur(16px);
     border-bottom-color: transparent !important;
     padding-block: 0.6rem;
-    transition: box-shadow 0.35s var(--ease-soft), background-color 0.35s var(--ease-soft),
-      padding 0.35s var(--ease-soft);
+    transition: box-shadow 0.35s var(--ease-soft), background-color 0.35s var(--ease-soft);
   }
 
+  /* never change the header's height here: the page would move back under the scroll limit and flicker */
   .navbar.sticky-top.is-scrolled {
     background-color: rgba(250, 247, 240, 0.92) !important;
     box-shadow: 0 1px 0 rgba(35, 44, 32, 0.06), 0 12px 28px -18px rgba(35, 44, 32, 0.35);
-    padding-block: 0.35rem;
   }
 
   .navbar-light .navbar-nav .nav-link {
@@ -987,6 +986,8 @@ body:is(:has(.site-footer), :has(.portal-header)) {
      width - without it a long label such as "Podesavanja" pushed the bar past the screen). */
   .portal-bottom-nav { gap: 0; }
   .portal-bottom-nav-item { min-width: 0; padding-inline: 2px; }
+  .portal-bottom-nav-more { flex: 1 1 0; min-width: 0; }
+  .portal-bottom-nav-more > .portal-bottom-nav-item { width: 100%; border: 0; background: none; }
   .portal-bottom-nav-label {
     max-width: 100%;
     overflow: hidden;
@@ -998,7 +999,7 @@ body:is(:has(.site-footer), :has(.portal-header)) {
 
   @media (max-width: 420px) {
     .portal-bottom-nav { left: 0.5rem; right: 0.5rem; }
-    .portal-bottom-nav-item { font-size: 0.56rem; }
+    .portal-bottom-nav-item { font-size: 0.64rem; padding-inline: 0; }
     .portal-bottom-nav-label { letter-spacing: -0.02em; }
     .portal-bottom-nav-icon-wrap { width: 2.4rem; font-size: 1.15rem; }
   }

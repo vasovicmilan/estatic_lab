@@ -256,8 +256,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const discountValueEl = document.querySelector("[data-order-discount-value]");
       const subtotalEl = document.querySelector("[data-order-subtotal-value]");
       const shippingEl = document.querySelector("[data-order-shipping-value]");
-      const totalEl = document.querySelector("[data-order-total]");
-      if (!totalEl || !subtotalEl) return;
+      const totalEls = document.querySelectorAll("[data-order-total]"); // summary card + above the button on a phone
+      if (!totalEls.length || !subtotalEl) return;
 
       const subtotal = Number(subtotalEl.dataset.orderSubtotalValue) || 0;
       const shipping = shippingEl ? Number(shippingEl.dataset.orderShippingValue) || 0 : 0;
@@ -269,7 +269,9 @@ document.addEventListener("DOMContentLoaded", () => {
         discountValueEl.dataset.orderDiscountValue = String(discount);
         discountValueEl.textContent = `-${discount} ${discountValueEl.dataset.currencySymbol || ""}`.trim();
       }
-      totalEl.textContent = `${subtotal - discount + shipping} ${totalEl.dataset.currencySymbol || ""}`.trim();
+      totalEls.forEach((totalEl) => {
+        totalEl.textContent = `${subtotal - discount + shipping} ${totalEl.dataset.currencySymbol || ""}`.trim();
+      });
     }
 
     function showError(message) {

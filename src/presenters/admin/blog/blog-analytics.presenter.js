@@ -44,6 +44,7 @@ export function prepareBlogAnalyticsData(a) {
   const sections = [
     {
       id: "objavljivanje",
+      tab: "Objavljivanje",
       title: "Objavljivanje",
       note: null,
       kpis,
@@ -57,6 +58,7 @@ export function prepareBlogAnalyticsData(a) {
     },
     {
       id: "citanost",
+      tab: "Čitanost",
       title: "Šta se čita",
       note: `Pregledi su zbirni brojač po članku (bez istorije po danima), pa stariji članci imaju prirodnu prednost. Zato je drugi grafikon pregled po danu od objave; članci mlađi od ${MIN_AGE_DAYS} dana su izostavljeni da ne bi iskrivili rang.`,
       kpis: [],
@@ -75,6 +77,7 @@ export function prepareBlogAnalyticsData(a) {
     },
     {
       id: "teme-i-format",
+      tab: "Teme i format",
       title: "Teme i format: šta radi bolje",
       note: "Prosek pregleda po članku. Mali uzorak (nekoliko članaka) ne dokazuje ništa, gledaj brojke u zagradama.",
       kpis: [],
@@ -98,6 +101,7 @@ export function prepareBlogAnalyticsData(a) {
     },
     {
       id: "akcija",
+      tab: "Prijave i linkovi",
       title: "Od čitanja do akcije",
       note: "Pretplatnici se pripisuju članku sa kog je poslata prijava na newsletter (forma u footeru). Linkovi su CTA i preporuke usluge ili proizvoda unutar članaka.",
       kpis: [],
@@ -109,6 +113,7 @@ export function prepareBlogAnalyticsData(a) {
     },
     {
       id: "kvalitet",
+      tab: "Kvalitet i SEO",
       title: "Kvalitet sadržaja i SEO",
       note: "Šta vredi popraviti u objavljenim člancima. Primeri su najčitaniji članci kojima to nedostaje.",
       kpis: [],

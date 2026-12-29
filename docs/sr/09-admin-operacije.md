@@ -34,9 +34,22 @@ Kodovi za popust, kuponi povezani sa referalima, i strana isplata partnerskog pr
 
 Vaučeri (`/admin/vauceri`): izdavanje plaćenih poklon vaučera sa slanjem emaila, ponovno slanje i otkazivanje; detalji prikazuju preostali iznos i istoriju korišćenja (vidi `05-kuponi-i-popusti.md`).
 
+## Duge forme i strane
+
+- **Forme u koracima:** proizvod, usluga, paket, članak, zaposleni, kupon, saradnik, ekspert, kategorija i ručna porudžbina. Kod novog unosa dugme za čuvanje je na poslednjem koraku, a kod izmene je uvek vidljivo. Ako je neko polje pogrešno, otvara se korak u kom se ono nalazi (kod ručne porudžbine greške su ispisane na vrhu forme).
+- **Tekstovi sajta:** svaka sačuvana sekcija ili stavka je sklopljena i vidi se samo njen naslov. Klik na naslov je otvara.
+- **Radno vreme zaposlenog:** svaki dan je jedan red sa satnicom, a dugme „Izmeni“ otvara dan.
+- **Detalj izveštaja** je podeljen na tabove Prihod i naplata, Termini i paketi, Prodavnica, Provizije i Kuponi i vaučeri, a **analitika bloga** ima tab za svaku celinu. PDF izveštaja i dalje sadrži sve.
+
+## Detalji termina i porudžbine
+
+Status, dugmad za njegovu promenu i iznosi (za naplatu, naplaćeno, preostalo) su uvek vidljivi, na telefonu na vrhu strane. Ostalo je u tabovima **Pregled**, **Uplate** (kod porudžbine **Uplate i vraćanje**) i **Istorija**. Dodela terapeuta i pomeranje termina su na tabu Pregled. Tab za uplate se ne prikazuje kada nema šta da se naplati (npr. termin iz paketa). Posle čuvanja ostaje otvoren isti tab.
+
 ## Sadržaj sajta i podešavanja
 
 Iz admin panela (Sadržaj i marketing → Podešavanja sajta, `/admin/sajt`) se menja sve u jednom (singleton) `SiteSettings` dokumentu, bez potrebe za izmenom koda ili redeploy-om:
+
+Strana je podeljena na tabove **Zakazivanje**, **Firma**, **Prodavnica i plaćanje**, **Radno vreme** i **Neradni dani**. Prva tri taba su jedna forma i jedno dugme čuva sva tri; radno vreme i neradni dani se čuvaju zasebno. Posle čuvanja ostaje otvoren isti tab, a ako u drugoj formi postoje nesačuvane izmene, pregledač upozorava pre nego što se izgube.
 
 **Podaci o firmi** (naziv, pravni naziv, kontakt email, email za obaveštenja administratoru, telefon, PIB, matični broj, adresa, geo koordinate, društvene mreže) i **Dostava i provizije** (fiksna cena dostave, rok posle dostave kada se porudžbina sama završava) se takođe menjaju ovde i važe odmah, bez restarta. Prioritet: vrednosti iz admin panela > env (`SITE_NAME`, `SUPPORT_EMAIL`, `ADMIN_EMAIL`, `DEFAULT_SHIPPING_PRICE`, `ORDER_COMMISSION_GRACE_PERIOD_DAYS`) > podrazumevane vrednosti u kodu (`business.config.js`). API: `PUT /admin/site-settings` prihvata polja `businessName`, `businessLegalName`, `businessEmail`, `businessAdminEmail`, `businessPhone`, `businessTaxId`, `businessRegistrationNumber`, `businessStreetAddress`, `businessAddressLocality`, `businessPostalCode`, `businessAddressCountry`, `businessLatitude`, `businessLongitude`, `businessSameAs` (niz linkova), `defaultShippingPrice`, `orderCommissionGraceDays`.
 

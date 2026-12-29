@@ -47,12 +47,12 @@
 
   <% if (data.activityTabs.length > 0) { %>
   <div class="card">
-    <div class="card-header">
-      <ul class="nav nav-tabs card-header-tabs" role="tablist">
+    <div class="card-header py-0">
+      <ul class="nav analytics-tabs flex-nowrap overflow-x-auto" role="tablist">
         <% data.activityTabs.forEach(function(tab, index) { %>
           <li class="nav-item" role="presentation">
             <button
-              class="nav-link <%= index === 0 ? 'active' : '' %>"
+              class="nav-link text-nowrap <%= index === 0 ? 'active' : '' %>"
               id="tab-btn-<%= tab.id %>"
               data-bs-toggle="tab"
               data-bs-target="#tab-<%= tab.id %>"

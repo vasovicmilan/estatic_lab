@@ -37,8 +37,8 @@
         "sr": "Naziv kategorije",
         "en": "Category name"
       },
-      "sr": "Upisujemo naziv. Adresa (slug) se pravi sama iz naziva.",
-      "en": "We type the name. The address (slug) is generated from it."
+      "sr": "Forma je podeljena na korake. U prvom upisujemo naziv, a adresa (slug) se pravi sama iz naziva.",
+      "en": "The form is split into steps. In the first we type the name; the address (slug) is generated from it."
     },
     "kategorija-domen": {
       "heading": {
@@ -53,24 +53,24 @@
         "sr": "Kratak opis",
         "en": "Short description"
       },
-      "sr": "Kratak opis se prikazuje na arhivi kategorije i u rezultatima pretrage.",
-      "en": "The short description appears on the category archive and in search results."
+      "sr": "U koraku „Opis i sadržaj“ upisujemo kratak opis. Prikazuje se na arhivi kategorije i u rezultatima pretrage.",
+      "en": "In the “Opis i sadržaj” step we type the short description. It appears on the category archive and in search results."
     },
     "kategorija-slika": {
       "heading": {
         "sr": "Slika kategorije",
         "en": "Category image"
       },
-      "sr": "Slika je obavezna, a alt tekst opisuje sliku za čitače ekrana i pretragu.",
-      "en": "The image is required, and the alt text describes it for screen readers and search."
+      "sr": "U koraku „Slika“ dodajemo sliku. Obavezna je, a alt tekst je opisuje za čitače ekrana i pretragu.",
+      "en": "In the “Slika” step we add the image. It is required, and the alt text describes it for screen readers and search."
     },
     "kategorija-cuvanje": {
       "heading": {
         "sr": "Čuvanje kategorije",
         "en": "Save the category"
       },
-      "sr": "Čuvamo kategoriju.",
-      "en": "We save the category."
+      "sr": "Dugme za čuvanje je u poslednjem koraku. Čuvamo kategoriju.",
+      "en": "The save button is in the last step. We save the category."
     },
     "admin-tagovi-otvara-meni": {
       "heading": {

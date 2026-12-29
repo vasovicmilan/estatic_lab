@@ -6,7 +6,7 @@ The platform tracks two distinct kinds of reporting. `10-logs-and-audit-trail.md
 
 Every business report has eight sections:
 
-- **Bookings** — total appointments, revenue, the no-show rate, a breakdown by appointment status, and revenue broken down by service and by employee.
+- **Bookings** — total appointments, revenue, the no-show rate, a breakdown by appointment status, and revenue broken down by service (all variants of one service together) and by employee.
 - **Shop** — total orders, revenue, average order value, and best-selling products. Orders are counted by the day they were placed, revenue by the day they were **completed**, less returned goods.
 - **Packages** — how many packages were sold in the period and how the revenue is arrived at: list value (gross) minus the discounts given (coupons / bundle discount) equals the package revenue. Also shown: average package price, a per-package breakdown, sessions sold vs. redeemed in the period, how many purchases used a coupon, and how many were cancelled (cancelled sales are excluded from revenue but listed separately so the difference is visible). A package is recognized in the period it was **sold**; appointments paid from a package carry a price of 0 and add no revenue, so nothing is counted twice. Reports saved before this breakdown existed show only the package count and revenue, with a note saying so.
 - **Total revenue** — the sum of revenue from completed appointments, completed orders, sold packages and payments for issued vouchers (enabled modules only), shown at the top of the report, in the email, in the PDF and on the overview.

@@ -45,8 +45,8 @@
         "sr": "Novi termin čeka potvrdu",
         "en": "A new appointment awaits confirmation"
       },
-      "sr": "Termin koji je klijent zakazao je „na čekanju“. Dok ga ne potvrdimo, nije konačan.",
-      "en": "An appointment the client booked is “pending”. Until we confirm it, it is not final."
+      "sr": "Termin koji je klijent zakazao je „na čekanju“. Status i dugmad za njegovu promenu su uvek vidljivi, a ostalo je na karticama „Pregled“, „Uplate“ i „Istorija“.",
+      "en": "An appointment the client booked is “pending”. The status and the buttons that change it are always visible; the rest is on the “Pregled”, “Uplate” and “Istorija” tabs."
     },
     "termin-potvrda": {
       "heading": {
@@ -69,8 +69,8 @@
         "sr": "Završetak termina",
         "en": "Complete the appointment"
       },
-      "sr": "Kad je tretman obavljen, {kliknemo} „Označi kao završen“. Tada se obračunava provizija zaposlenog, a ako je plaćeno paketom, troši se jedna seansa.",
-      "en": "When the treatment is done, we {click} “Označi kao završen”. That is when the employee's commission is calculated and, if paid by a package, one session is spent."
+      "sr": "Kad je tretman obavljen, izaberemo način plaćanja (unapred je izabran keš) i {kliknemo} „Označi kao završen“. Ako klijent još nije platio, biramo „Još nije plaćeno“. Tada se obračunava provizija zaposlenog, a ako je plaćeno paketom, troši se jedna seansa.",
+      "en": "When the treatment is done, we pick the payment method (cash is preselected) and {click} “Označi kao završen”. If the client has not paid yet, we pick “Još nije plaćeno”. That is when the employee's commission is calculated and, if paid by a package, one session is spent."
     }
   }
 }

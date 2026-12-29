@@ -125,8 +125,8 @@
         "sr": "Izvoz kontakata",
         "en": "Export"
       },
-      "sr": "„Izvoz svih kontakata (CSV)“ pravi tabelu koja se otvara u Excelu, za slanje poruka ili uvoz u neki drugi alat.",
-      "en": "“Izvoz svih kontakata (CSV)” makes a table that opens in Excel, for sending messages or importing into another tool."
+      "sr": "„Izvoz kontakata ovog točka (CSV)“ pravi tabelu koja se otvara u Excelu, za slanje poruka ili uvoz u neki drugi alat.",
+      "en": "“Izvoz kontakata ovog točka (CSV)” makes a table that opens in Excel, for sending messages or importing into another tool."
     },
     "tocak-kuponi-klik": {
       "heading": {

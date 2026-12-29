@@ -1,5 +1,6 @@
 import { formatMoney } from "../../../utils/price.util.js";
-import { buildPaymentChoice, buildPaymentSection, buildRefundChoice } from "../payment.presenter.js";
+import { buildPaymentChoice, buildPaymentSection, buildPaymentSummary, buildRefundChoice } from "../payment.presenter.js";
+import { buildDetailTabs } from "../detail-tabs.presenter.js";
 import { getAllowedStatuses } from "../../../models/order-status-transitions.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -66,6 +67,7 @@ function returnSection(order, payments) {
       title: "Vraćanje dela porudžbine",
       type: "custom",
       content: "order-return-form",
+      tab: "uplate",
       data: {
         actionUrl: `/admin/porudzbine/${order.id}/vrati-stavke`,
         items,
@@ -92,90 +94,107 @@ export function prepareOrderDetailsData(order, { payments = null } = {}) {
   };
   const statusActions = allowedNextStatuses.map((status) => actionMap[status]).filter(Boolean);
 
+  const sections = [
+    {
+      title: "Korisnik",
+      tab: "pregled",
+      type: "table",
+      rows: [
+        { label: "Ime", value: order.korisnik.ime },
+        { label: "Email", value: order.korisnik.email },
+        { label: "Telefon", value: order.korisnik.telefon || "-" },
+      ],
+    },
+    {
+      title: "Adresa za dostavu",
+      tab: "pregled",
+      type: "table",
+      rows: order.adresa
+        ? [
+            { label: "Grad", value: order.adresa.grad },
+            { label: "Poštanski broj", value: order.adresa.postanskiBroj },
+            { label: "Ulica i broj", value: `${order.adresa.ulica} ${order.adresa.broj}` },
+          ]
+        : [{ label: "Adresa", value: "-" }],
+    },
+    {
+      title: "Stavke",
+      tab: "pregled",
+      wide: true,
+      type: "table",
+      rows: order.stavke.map((s) => ({
+        label: `${s.naziv} - ${s.varijanta}`,
+        value: `${s.kolicina} x ${formatMoney(s.cena)} = ${formatMoney(s.ukupno)}${s.vraceno ? ` (vraćeno: ${s.vraceno} kom.)` : ""}`,
+      })),
+    },
+    {
+      title: "Cena",
+      tab: "pregled",
+      type: "table",
+      rows: [
+        { label: "Subtotal", value: formatMoney(order.subtotal) },
+        { label: "Dostava", value: formatMoney(order.dostava) },
+        { label: "Kupon", value: order.kupon || "-" },
+        { label: "Popust", value: formatMoney(order.popust) },
+        { label: "Ukupno", value: order.ukupnaCena },
+        ...(order.vrednostVracenog ? [{ label: "Vrednost vraćene robe", value: `− ${formatMoney(order.vrednostVracenog)}` }] : []),
+      ],
+    },
+  ];
+  const sidebar = [
+    {
+      title: "Promena statusa",
+      type: "custom",
+      content: "order-status-actions",
+      data: {
+        orderId: order.id,
+        currentStatus: order.status,
+        actions: statusActions,
+      },
+    },
+    ...buildPaymentSummary(payments, { tab: "uplate", tabLabel: "Uplate i vraćanje" }),
+    ...buildPaymentSection(payments, `/admin/porudzbine/${order.id}/uplate`, { tab: "uplate" }),
+    ...returnSection(order, payments),
+    {
+      title: "Otkazivanje/vraćanje",
+      tab: "istorija",
+      type: "table",
+      rows: [
+        { label: "Otkazao", value: order.otkazao || "-" },
+        { label: "Otkazano u", value: order.otkazanoU || "-" },
+        { label: "Razlog otkazivanja", value: order.razlogOtkazivanja || "-" },
+        { label: "Razlog vraćanja", value: order.razlogVracanja || "-" },
+      ],
+    },
+    {
+      title: "Napomena",
+      tab: "pregled",
+      type: "table",
+      rows: [{ label: "Napomena kupca", value: order.napomena || "-" }],
+    },
+    {
+      title: "Vreme",
+      tab: "istorija",
+      type: "table",
+      rows: [
+        { label: "Naručeno", value: order.vreme.naruceno },
+        { label: "U obradi od", value: order.vreme.uObradiOd || "-" },
+        { label: "Poslato", value: order.vreme.poslatoU || "-" },
+        { label: "Dostavljeno", value: order.vreme.dostavljenoU || "-" },
+        { label: "Završeno", value: order.vreme.zavrsenoU || "-" },
+      ],
+    },
+  ];
+
   return {
     backUrl: "/admin/porudzbine",
-    sections: [
-      {
-        title: "Korisnik",
-        type: "table",
-        rows: [
-          { label: "Ime", value: order.korisnik.ime },
-          { label: "Email", value: order.korisnik.email },
-          { label: "Telefon", value: order.korisnik.telefon || "-" },
-        ],
-      },
-      {
-        title: "Adresa za dostavu",
-        type: "table",
-        rows: order.adresa
-          ? [
-              { label: "Grad", value: order.adresa.grad },
-              { label: "Poštanski broj", value: order.adresa.postanskiBroj },
-              { label: "Ulica i broj", value: `${order.adresa.ulica} ${order.adresa.broj}` },
-            ]
-          : [{ label: "Adresa", value: "-" }],
-      },
-      {
-        title: "Stavke",
-        type: "table",
-        rows: order.stavke.map((s) => ({
-          label: `${s.naziv} - ${s.varijanta}`,
-          value: `${s.kolicina} x ${formatMoney(s.cena)} = ${formatMoney(s.ukupno)}${s.vraceno ? ` (vraćeno: ${s.vraceno} kom.)` : ""}`,
-        })),
-      },
-      {
-        title: "Cena",
-        type: "table",
-        rows: [
-          { label: "Subtotal", value: formatMoney(order.subtotal) },
-          { label: "Dostava", value: formatMoney(order.dostava) },
-          { label: "Kupon", value: order.kupon || "-" },
-          { label: "Popust", value: formatMoney(order.popust) },
-          { label: "Ukupno", value: order.ukupnaCena },
-          ...(order.vrednostVracenog ? [{ label: "Vrednost vraćene robe", value: `− ${formatMoney(order.vrednostVracenog)}` }] : []),
-        ],
-      },
-    ],
-    sidebar: [
-      {
-        title: "Promena statusa",
-        type: "custom",
-        content: "order-status-actions",
-        data: {
-          orderId: order.id,
-          currentStatus: order.status,
-          actions: statusActions,
-        },
-      },
-      ...buildPaymentSection(payments, `/admin/porudzbine/${order.id}/uplate`),
-      ...returnSection(order, payments),
-      {
-        title: "Otkazivanje/vraćanje",
-        type: "table",
-        rows: [
-          { label: "Otkazao", value: order.otkazao || "-" },
-          { label: "Otkazano u", value: order.otkazanoU || "-" },
-          { label: "Razlog otkazivanja", value: order.razlogOtkazivanja || "-" },
-          { label: "Razlog vraćanja", value: order.razlogVracanja || "-" },
-        ],
-      },
-      {
-        title: "Napomena",
-        type: "table",
-        rows: [{ label: "Napomena kupca", value: order.napomena || "-" }],
-      },
-      {
-        title: "Vreme",
-        type: "table",
-        rows: [
-          { label: "Naručeno", value: order.vreme.naruceno },
-          { label: "U obradi od", value: order.vreme.uObradiOd || "-" },
-          { label: "Poslato", value: order.vreme.poslatoU || "-" },
-          { label: "Dostavljeno", value: order.vreme.dostavljenoU || "-" },
-          { label: "Završeno", value: order.vreme.zavrsenoU || "-" },
-        ],
-      },
-    ],
+    sections,
+    sidebar,
+    detailTabs: buildDetailTabs([...sections, ...sidebar], [
+      { id: "pregled", label: "Pregled" },
+      { id: "uplate", label: "Uplate i vraćanje" },
+      { id: "istorija", label: "Istorija" },
+    ]),
     breadcrumbs: [
       { label: "Admin", url: "/admin" },
       { label: "Porudžbine", url: "/admin/porudzbine" },

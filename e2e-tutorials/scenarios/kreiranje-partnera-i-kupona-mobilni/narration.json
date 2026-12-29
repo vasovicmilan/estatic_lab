@@ -109,8 +109,8 @@
         "sr": "Unos koda kupona",
         "en": "Enter the coupon code"
       },
-      "sr": "Administrator unosi jedinstven kod kupona.",
-      "en": "The admin enters a unique coupon code."
+      "sr": "Forma za kupon je podeljena na korake. U prvom, „Kod i popust“, administrator unosi jedinstven kod.",
+      "en": "The coupon form is split into steps. In the first, “Kod i popust”, the admin enters a unique code."
     },
     "unos-popusta": {
       "heading": {
@@ -125,16 +125,16 @@
         "sr": "Vezivanje za partnera",
         "en": "Link to the partner"
       },
-      "sr": "Ovo je ono što kupon čini referalnim - svako korišćenje sada generiše proviziju baš za ovog partnera.",
-      "en": "This is what makes the coupon a referral coupon - every use now generates commission for this specific partner."
+      "sr": "U koraku „Partner i zaposleni“ bira partnera. Ovo je ono što kupon čini referalnim - svako korišćenje sada generiše proviziju baš za njega.",
+      "en": "In the “Partner i zaposleni” step they pick the partner. This is what makes the coupon a referral coupon - every use now generates commission for that partner."
     },
     "cuvanje-kupona": {
       "heading": {
         "sr": "Čuvanje kupona",
         "en": "Save the coupon"
       },
-      "sr": "Administrator čuva kupon - partner sad ima svoj referalni kod spreman za deljenje.",
-      "en": "The admin saves the coupon - the partner now has their own referral code ready to share."
+      "sr": "U poslednjem koraku, „Trajanje i ograničenja“, administrator čuva kupon - partner sad ima svoj referalni kod spreman za deljenje.",
+      "en": "In the last step, “Trajanje i ograničenja”, the admin saves the coupon - the partner now has their own referral code ready to share."
     }
   }
 }

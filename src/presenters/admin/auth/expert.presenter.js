@@ -1,3 +1,4 @@
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 import { imagePreviewUrl } from "../../../utils/html.util.js";
 export const SORT_MAP = {
@@ -176,11 +177,20 @@ export function prepareExpertFormData(expert = null, { serviceOptions = [] } = {
     { name: "isActive", label: "Aktivan", type: "checkbox", width: 6, value: values.isActive }
   );
 
+  const steps = applyFormSteps(fields, [
+    { title: "Osnovno" },
+    { title: "Biografija", first: "shortBio" },
+    { title: "Usluge", first: "services" },
+    { title: "Društvene mreže", first: "socialLinks[instagram]" },
+    { title: "Slika i prikaz", first: "expertImage" },
+  ]);
+
   return {
     formAction: isEdit ? `/admin/eksperti/${expert.id}` : "/admin/eksperti",
     formEnctype: "multipart/form-data",
     isEdit,
-    fields,
+    fields: steps.fields,
+    stepped: steps.stepped,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj eksperta",
     cancelUrl: "/admin/eksperti",
     breadcrumbs: [

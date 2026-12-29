@@ -14,7 +14,7 @@ import { seedService, seedEmployee, expectFlashSuccess, tomorrowInBelgrade } fro
 const MOBILE = true;
 
 test.describe("Tutorial: radno vreme zaposlenog (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Zaposleni" });
 
   test.beforeAll(async () => {
     await connectDb();

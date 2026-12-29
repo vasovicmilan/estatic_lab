@@ -1,0 +1,8 @@
+<%# Tabs of one page, switched by /js/page-tabs.js. tabs: [{ id, label }]. Without JavaScript everything stays visible. %>
+<ul class="nav analytics-tabs flex-nowrap overflow-x-auto border-bottom mb-3" role="tablist">
+  <% tabs.forEach(function(tab, index) { %>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link text-nowrap<%= index === 0 ? ' active' : '' %>" role="tab" aria-selected="<%= index === 0 ? 'true' : 'false' %>" data-tab-target="<%= tab.id %>"><%= tab.label %></button>
+    </li>
+  <% }) %>
+</ul>

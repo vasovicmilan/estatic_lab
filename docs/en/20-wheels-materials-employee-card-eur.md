@@ -22,6 +22,7 @@ This document describes four independent areas: multiple prize wheels with leads
 ## 3. Employee card
 
 - Every employee has at most one card (`EmployeeCard`), edited at `/moj-nalog/vizitka`.
+- The edit page has the tabs **Osnovno** (basics), **Šta se prikazuje** (what is shown), **Usluge** or **Usluge i artikli** (services and products) and **Link i QR kod** (link and QR code). The first three are one form saved by one button.
 - The public address is `/vizitka/:slug`; the slug is 8 random characters (without easily confused ones). The contact is downloaded as vCard 3.0 (`/kontakt.vcf`) and the QR code is offered as SVG and PNG.
 - **Privacy**: nothing personal is public by default; every field is switched on separately (`show`). The card is public only once the employee turns on `isPublic`.
 - An employee who does not perform services (e.g. device marketing) can feature up to 6 active shop items (`pinnedProducts`, enabled with `show.products`). The card then has a products section with links to `/prodavnica/<slug>`; inactive items are skipped and the section is hidden when the shop module is off. The links carry the employee code if there is one (see "Employee code on the card" below).

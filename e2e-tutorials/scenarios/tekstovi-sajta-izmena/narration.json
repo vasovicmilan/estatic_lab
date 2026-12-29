@@ -37,8 +37,8 @@
         "sr": "Izmena teksta",
         "en": "Edit the text"
       },
-      "sr": "Menjamo uvodni tekst. Dozvoljen je i HTML, npr. link.",
-      "en": "We change the intro text. HTML such as a link is allowed."
+      "sr": "Menjamo uvodni tekst. Dozvoljen je i HTML, npr. link. Sekcije i stavke ispod su sklopljene, a otvaraju se klikom na naslov.",
+      "en": "We change the intro text. HTML such as a link is allowed. The sections and items below are collapsed and open with a click on their title."
     },
     "tekstovi-cuvanje": {
       "heading": {

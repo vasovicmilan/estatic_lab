@@ -29,8 +29,8 @@
         "sr": "Razmak između termina",
         "en": "Gap between appointments"
       },
-      "sr": "Politika zakazivanja je podatak, a ne kod. Razmak između termina menjamo ovde, npr. na 45 minuta.",
-      "en": "The booking policy is data, not code. We change the gap between appointments here, e.g. to 45 minutes."
+      "sr": "Podešavanja su podeljena na kartice: „Zakazivanje“, „Firma“, „Prodavnica i plaćanje“, „Radno vreme“ i „Neradni dani“. Na prvoj menjamo razmak između termina, npr. na 45 minuta.",
+      "en": "The settings are split into tabs: “Zakazivanje”, “Firma”, “Prodavnica i plaćanje”, “Radno vreme” and “Neradni dani”. On the first one we change the gap between appointments, e.g. to 45 minutes."
     },
     "sajt-otkazivanje": {
       "heading": {
@@ -39,6 +39,14 @@
       },
       "sr": "Rok do kog klijent sam otkazuje termin, npr. 12 sati unapred.",
       "en": "The deadline until which a client may cancel their own appointment, e.g. 12 hours ahead."
+    },
+    "sajt-kartica-placanje": {
+      "heading": {
+        "sr": "Kartica „Prodavnica i plaćanje“",
+        "en": "“Prodavnica i plaćanje” tab"
+      },
+      "sr": "{Kliknemo} karticu „Prodavnica i plaćanje“. Izmene sa prethodne kartice ostaju upisane.",
+      "en": "We {click} the “Prodavnica i plaćanje” tab. The changes from the previous tab stay filled in."
     },
     "sajt-valuta": {
       "heading": {
@@ -53,8 +61,8 @@
         "sr": "Čuvanje",
         "en": "Save"
       },
-      "sr": "Čuvamo. Izmena važi odmah, bez ponovnog pokretanja servera.",
-      "en": "We save. The change is effective at once, with no server restart."
+      "sr": "Jedno dugme čuva prve tri kartice zajedno, dok se radno vreme i neradni dani čuvaju zasebno. Izmena važi odmah, bez ponovnog pokretanja servera.",
+      "en": "One button saves the first three tabs together, while working hours and closed days are saved separately. The change is effective at once, with no server restart."
     }
   }
 }

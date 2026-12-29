@@ -294,10 +294,22 @@ Svi primaju `mobile` i na telefonu sami otvore burger meni (korak `nav-otvara-me
 | `bookServiceViaNav` | put klijenta do stranice sa podacima za rezervaciju: „Zakažite termin“ → usluga → varijanta → datum → termin | `nav-zakazite-termin`, `otvaranje-stranice-usluge`, `izbor-varijante-usluge`, `izbor-datuma`, `izbor-termina` |
 | `openListedItem` | kartica usluge/proizvoda/termina iz liste | zadati `id` |
 | `adminSignInViaNav` | cela uvodna sekvenca administratora: početna → „Prijava“ → forma → meni naloga → „Admin panel“ | `admin-otvaranje-pocetne`, `admin-login-*`, `admin-prijava`, `admin-ulazak-*` |
-| `clickVisibly` | klik; na telefonu prethodno glatko skrola do elementa | - |
+| `clickPortalTab` | kartica naloga (gornja traka na računaru, donja na telefonu; ako je stavka pod „Više“, sam ga otvori); `subTab` bira karticu iz reda ispod, npr. `{ label: "Analitika", subTab: "Isplate" }` | - |
+| `clickPageTab` | kartica unutar strane, npr. „Prodavnica i plaćanje“ u podešavanjima sajta | - |
+| `clickVisibly` | klik; na telefonu prethodno glatko skrola do elementa; dugme za čuvanje u formi sa koracima traži u poslednjem koraku | - |
 | `tutFor(tut, page, video)` | `tut` vezan za drugog aktera (admin) da se isti helperi mogu koristiti i za njega | - |
 
 **Polja koja se ne vide u snimku** (nativni `<select>`, `<input type="date">`, upload fajla - OS prozor se nikad ne snima): `selectOptionVisibly`, `chooseDateVisibly`, `uploadFileVisibly` prvo glatko skroluju do polja i ističu ga crvenim okvirom, pa tek onda postave vrednost.
+
+**Forme podeljene na korake:** `typeSlowly`, `highlight`, `selectOptionVisibly` i `uploadFileVisibly` sami otvore korak u kom je polje. Polja popunjavaj redom kojim idu koraci, inače snimak skače napred-nazad.
+
+**Kad se promeni izgled strane**, brzo proveri scenario bez usporavanja i traži upozorenje `[tutorial] nothing to highlight`. Ono znači da skripta ističe blok kog više nema, ili je sakriven u drugoj kartici:
+
+```bash
+E2E_TUTORIAL_SLOWMO_MS=0 E2E_TUTORIAL_STEP_PAUSE_MS=0 npx playwright test --config=playwright.tutorials.config.js scenarios/<ime>/
+```
+
+Pogrešno polje obara scenario posle 60 sekundi (`actionTimeout`). Proba prepisuje `manifest.json` tog scenarija, pa ga pre objave snimi ponovo punom brzinom. Više proba istovremeno: svakoj daj svoj `E2E_TUTORIAL_PORT` i svoj `TMPDIR`, jer u njemu stoji adresa probne baze.
 
 **Napomene**
 - „Dodaj u korpu“ već sam preusmerava na `/korpa` - nema posebnog koraka „otvori korpu“.

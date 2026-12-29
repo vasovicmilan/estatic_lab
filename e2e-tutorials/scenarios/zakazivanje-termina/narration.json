@@ -109,8 +109,8 @@
         "sr": "Admin završava termin",
         "en": "Admin completes the appointment"
       },
-      "sr": "Nakon što je usluga stvarno pružena, administrator označava termin kao završen. Tada se, ako je uključen partner/zaposleni sa provizijom, ona i obračunava.",
-      "en": "Once the service has really been provided, the admin marks the appointment as completed. That is also when a partner's/employee's commission, if any, is calculated."
+      "sr": "Kad je usluga stvarno pružena, administrator bira način plaćanja (unapred je izabran keš) i označava termin kao završen. Tada se obračunava provizija, ako je ima, a klijent dobija mejl sa molbom za utisak.",
+      "en": "Once the service has really been provided, the admin picks the payment method (cash is preselected) and marks the appointment as completed. That is when any commission is calculated, and the customer gets an email asking for a review."
     }
   }
 }

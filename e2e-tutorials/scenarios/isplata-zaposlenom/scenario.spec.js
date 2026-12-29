@@ -1,6 +1,6 @@
 import { test, expect, newRecordedContext, typeSlowly } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu } from "../../scripts/slow-actions.js";
+import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickPortalTab } from "../../scripts/slow-actions.js";
 import { seedEmployee, seedCommissionEntry, confirmActionModal, expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import PayoutRequest from "../../../src/models/payout-request.model.js";
 
@@ -15,6 +15,8 @@ import PayoutRequest from "../../../src/models/payout-request.model.js";
  * they've actually earned minus what's already pending.
  */
 test.describe("Tutorial: isplata zaposlenom", () => {
+  test.use({ tutorialActor: "Zaposleni" });
+
   test.beforeAll(async () => {
     await connectDb();
   });
@@ -102,7 +104,7 @@ test.describe("Tutorial: isplata zaposlenom", () => {
       // "Isplaćeno" se prikazuje i kao <option> u filteru statusa i kao skriven
       // mobilni-kartica duplikat (videti payouts.ejs) - table cell role pogađa
       // samo vidljivi desktop red
-      await page.goto("/moj-nalog/isplate");
+      await clickPortalTab(page, { label: "Analitika", subTab: "Isplate" });
       await expect(page.getByRole("cell", { name: "Isplaćeno" })).toBeVisible();
     });
 

@@ -76,7 +76,7 @@ describe("prepareSiteSettingsFormData", () => {
     const sectioned = view.fields.filter((f) => f.sectionTitle);
     assert.deepEqual(
       sectioned.map((f) => f.name),
-      ["bufferMinutes", "minimumSessionCommission", "businessName", "defaultShippingPrice", "cardPaymentsEnabled", "currencyCode"]
+      ["heroImage", "bufferMinutes", "minimumSessionCommission", "businessName", "defaultShippingPrice", "cardPaymentsEnabled", "currencyCode"]
     );
   });
 

@@ -425,6 +425,33 @@ export async function newRecordedContext(browser, scenarioId, label, actorLabel 
   return { context, finalize, video: { label, startedAt } };
 }
 
+/** Opens whichever step contains `locator` (when it sits in a hidden step panel). */
+export async function revealFormStepOf(locator) {
+  if ((await locator.count()) === 0 || (await locator.first().isVisible())) return;
+  const idx = await locator.first().evaluate((el) => el.closest(".form-step")?.getAttribute("data-step-index") ?? null).catch(() => null);
+  if (idx === null) return;
+  const page = locator.page();
+  await page.locator(".form-steps-tab").nth(Number(idx)).click();
+}
+
+/**
+ * Brings the element comfortably into view and keeps the page out of the first few scrolled pixels, where the
+ * header changes its look, so nothing is moving when the click lands.
+ */
+export async function settleScroll(locator) {
+  const el = locator.first();
+  if (!(await el.count())) return;
+  const moved = await el.evaluate((node) => {
+    const { top, bottom } = node.getBoundingClientRect();
+    const outside = top < 80 || bottom > window.innerHeight - 20;
+    if (outside) node.scrollIntoView({ behavior: "smooth", block: "center" });
+    else if (window.scrollY > 0 && window.scrollY < 40) window.scrollTo({ top: top > 200 ? 100 : 0, behavior: "smooth" });
+    else return false;
+    return true;
+  });
+  if (moved) await el.page().waitForTimeout(700);
+}
+
 /**
  * Types into a field character-by-character, like a real person, instead of
  * `locator.fill()` - which sets the DOM value in one instant, invisible frame with
@@ -440,6 +467,8 @@ export async function newRecordedContext(browser, scenarioId, label, actorLabel 
  * playback; tune this per call for a longer/shorter value worth lingering on.
  */
 export async function typeSlowly(locator, text, { delay = 110 } = {}) {
+  await revealFormStepOf(locator);
+  await settleScroll(locator);
   await locator.click();
   await locator.pressSequentially(text, { delay });
 }

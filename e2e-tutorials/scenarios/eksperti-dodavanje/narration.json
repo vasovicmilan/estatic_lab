@@ -37,24 +37,24 @@
         "sr": "Ime i prezime",
         "en": "First and last name"
       },
-      "sr": "Upisujemo ime i prezime.",
-      "en": "We type the first and last name."
+      "sr": "Forma je podeljena na korake, a između njih se ide dugmetom „Dalje“ ili klikom na naziv koraka. U prvom upisujemo ime i prezime.",
+      "en": "The form is split into steps; we move with the “Dalje” button or by clicking a step name. In the first one we type the first and last name."
     },
     "ekspert-titula": {
       "heading": {
         "sr": "Titula i biografija",
         "en": "Title and bio"
       },
-      "sr": "Titula i kratka biografija se prikazuju na kartici.",
-      "en": "The title and short bio are shown on the card."
+      "sr": "Upisujemo titulu, a u koraku „Biografija“ kratku biografiju. Obe se prikazuju na kartici.",
+      "en": "We type the title and, in the “Biografija” step, the short bio. Both are shown on the card."
     },
     "ekspert-slika": {
       "heading": {
         "sr": "Slika",
         "en": "Photo"
       },
-      "sr": "Slika je obavezna, uz alt tekst.",
-      "en": "The photo is required, with alt text."
+      "sr": "Usluge i društvene mreže su opcione, pa prelazimo na „Slika i prikaz“. Slika je obavezna, uz alt tekst.",
+      "en": "Services and social links are optional, so we go to “Slika i prikaz”. The photo is required, with alt text."
     },
     "ekspert-cuvanje": {
       "heading": {

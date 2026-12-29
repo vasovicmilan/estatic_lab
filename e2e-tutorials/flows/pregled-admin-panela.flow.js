@@ -32,7 +32,7 @@ export async function run({ page, tut, mobile }) {
   });
 
   await tut.step("pocetna-aktivnost-tabovi", async () => {
-    const tabs = page.locator(".nav-tabs .nav-link");
+    const tabs = page.locator(".analytics-tabs .nav-link");
     if ((await tabs.count()) > 0) {
       await scrollToSmoothly(tabs.first());
       await focusIfPresent(tabs.first());
@@ -40,7 +40,7 @@ export async function run({ page, tut, mobile }) {
   });
 
   await tut.step("pocetna-drugi-tab", async () => {
-    const tabs = page.locator(".nav-tabs .nav-link");
+    const tabs = page.locator(".analytics-tabs .nav-link");
     if ((await tabs.count()) > 1) {
       await tabs.nth(1).click({ timeout: 10000 });
       await page.waitForTimeout(800);

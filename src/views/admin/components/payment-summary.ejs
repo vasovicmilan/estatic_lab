@@ -1,0 +1,8 @@
+<%# What is owed and what is paid, always visible; the forms are in the payments tab. %>
+<dl class="row mb-2">
+  <% data.rows.forEach(function(row) { %>
+    <dt class="col-6 text-muted small fw-normal"><%= row.label %></dt>
+    <dd class="col-6 mb-1 text-end fw-semibold <%= row.tone || '' %>"><%= row.value %></dd>
+  <% }) %>
+</dl>
+<button type="button" class="btn btn-outline-primary btn-sm w-100" data-open-tab="<%= data.tab %>"><%= data.tabLabel %></button>

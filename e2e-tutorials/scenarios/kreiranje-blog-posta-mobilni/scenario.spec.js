@@ -21,7 +21,7 @@ const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/blog-nega-koze
 const MOBILE = true;
 
 test.describe("Tutorial: kreiranje blog posta (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Administrator" });
 
   test.beforeAll(async () => {
     await connectDb();

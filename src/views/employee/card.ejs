@@ -12,11 +12,18 @@
 
   <%- include("../includes/components/employee-tabs") %>
 
-  <div class="row g-4">
-    <div class="col-lg-8">
+  <div class="mxw-640" data-page-tabs data-warn-unsaved>
+    <%- include("../includes/components/page-tabs-nav", { tabs: [
+      { id: "osnovno", label: "Osnovno" },
+      { id: "prikaz", label: "Šta se prikazuje" },
+      { id: "ponuda", label: e.availableProducts.length ? "Usluge i artikli" : "Usluge" },
+      { id: "link", label: "Link i QR kod" },
+    ] }) %>
+    <div data-tab-panel="osnovno prikaz ponuda">
       <form action="<%= data.actionUrl %>" method="POST" enctype="multipart/form-data" class="card">
         <input type="hidden" name="CSRFToken" value="<%= data.csrfToken %>">
         <div class="card-body">
+          <div data-tab-panel="osnovno">
           <p class="text-muted small">Ime, titula i slika su uvek vidljivi na vizitki. Sve ostalo (telefon, email, mreže, opis, usluge) prikazuje se samo ako to sami štikliraš.</p>
 
           <div class="form-check form-switch mb-4">
@@ -52,7 +59,8 @@
             </div>
           </div>
 
-          <hr class="my-4">
+          </div>
+          <div data-tab-panel="prikaz">
           <h2 class="h6">Šta se prikazuje</h2>
 
           <div class="row g-3">
@@ -82,7 +90,8 @@
             </div>
           </div>
 
-          <hr class="my-4">
+          </div>
+          <div data-tab-panel="ponuda">
           <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="showServices" name="showServices" value="true" <%= chk(c.show.services) %>><label class="form-check-label fw-semibold" for="showServices">Prikaži usluge i dugme „Zakaži kod mene”</label></div>
 
           <% if (!e.availableCategories.length) { %>
@@ -131,12 +140,16 @@
               <% e.materials.forEach(function(m) { %><option value="<%= m.id %>" <%= c.materialId === m.id ? "selected" : "" %>><%= m.title %></option><% }) %>
             </select>
           <% } %>
+          </div>
         </div>
-        <div class="card-footer text-end"><button type="submit" class="btn btn-primary">Sačuvaj vizitku</button></div>
+        <div class="card-footer d-flex justify-content-between align-items-center gap-3 flex-wrap">
+          <span class="text-muted small">Čuva sva tri taba: Osnovno, Šta se prikazuje i Usluge.</span>
+          <button type="submit" class="btn btn-primary">Sačuvaj vizitku</button>
+        </div>
       </form>
     </div>
 
-    <div class="col-lg-4">
+    <div data-tab-panel="link">
       <div class="card">
         <div class="card-header"><h2 class="h6 mb-0">Link i QR kod</h2></div>
         <div class="card-body text-center">
@@ -165,4 +178,5 @@
   </div>
 </main>
 
+<script src="/js/page-tabs.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '' %>"></script>
 <%- include("../includes/portal-footer") %>

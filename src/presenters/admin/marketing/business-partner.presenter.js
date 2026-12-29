@@ -1,3 +1,4 @@
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { BLOG_BLOCK_TYPES } from "../../../models/schemas/content.blog.schema.js";
 import { escapeHtml, safeHref, renderImage, imagePreviewUrl } from "../../../utils/html.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
@@ -163,7 +164,6 @@ export function prepareBusinessPartnerFormData(partner = null) {
     // ---- SEO ---- (javna stranica saradnika već čita partner.seo - vidi
     // business-partner.service.js - ali do sada se nije moglo uneti iz admina)
     {
-      sectionTitle: "SEO",
       name: "seoTitle",
       label: "SEO naslov",
       type: "text",
@@ -189,11 +189,20 @@ export function prepareBusinessPartnerFormData(partner = null) {
     }
   );
 
+  const steps = applyFormSteps(fields, [
+    { title: "Osnovno" },
+    { title: "Sadržaj", first: "content" },
+    { title: "Slika", first: "coverImage" },
+    { title: "Lokacija i link", first: "address" },
+    { title: "SEO", first: "seoTitle" },
+  ]);
+
   return {
     formAction: isEdit ? `/admin/saradnici/${partner.id}` : "/admin/saradnici",
     isEdit,
     formEnctype: "multipart/form-data",
-    fields,
+    fields: steps.fields,
+    stepped: steps.stepped,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj saradnika",
   };
 }

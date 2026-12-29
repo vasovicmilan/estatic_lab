@@ -14,7 +14,7 @@ import { seedService, seedEmployee, seedAppointment, findCommissionEntriesForApp
 const MOBILE = true;
 
 test.describe("Tutorial: zaposleni upravlja svojim terminima (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Zaposleni" });
 
   test.beforeAll(async () => {
     await connectDb();
@@ -72,7 +72,7 @@ test.describe("Tutorial: zaposleni upravlja svojim terminima (telefon)", () => {
 
     await tut.step("pregled-provizije", async () => {
       await scrollToTop(page);
-      await clickPortalTab(page, { mobile: MOBILE, label: "Provizija" });
+      await clickPortalTab(page, { mobile: MOBILE, label: "Analitika", subTab: "Provizije" });
       await expect(visibleText(page, "30%")).toBeVisible();
     });
   });

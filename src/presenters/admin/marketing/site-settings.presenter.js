@@ -51,6 +51,7 @@ export function prepareSiteSettingsFormData(settings) {
 
   const fields = [
     {
+      sectionTitle: "Naslovna slika",
       name: "heroImage",
       label: "Hero slika (naslovna slika početne strane)",
       type: "file",
@@ -355,18 +356,41 @@ export function prepareSiteSettingsFormData(settings) {
   // Grupe polja vezane za modul koji ovaj deployment nema se ne prikazuju (i ne šalju se nazad
   // u formi, pa ostaju netaknute u bazi).
   const GROUP_MODULE = { "Politika zakazivanja": "booking", "Provizija": "booking", "Dostava i provizije": "shop" };
+  const GROUP_TAB = {
+    "Politika zakazivanja": "zakazivanje",
+    "Provizija": "zakazivanje",
+    "Naslovna slika": "firma",
+    "Podaci o firmi": "firma",
+    "Dostava i provizije": "prodavnica",
+    "Plaćanje i recenzije": "prodavnica",
+    "Valuta": "prodavnica",
+  };
   let currentGroup = null;
-  const visibleFields = fields.filter((field) => {
-    if (field.sectionTitle) currentGroup = field.sectionTitle;
-    const moduleName = GROUP_MODULE[currentGroup];
-    return !moduleName || FEATURES[moduleName];
-  });
+  const visibleFields = fields
+    .map((field) => {
+      if (field.sectionTitle) currentGroup = field.sectionTitle;
+      return { ...field, group: currentGroup, tab: GROUP_TAB[currentGroup] };
+    })
+    .filter(({ group }) => !GROUP_MODULE[group] || FEATURES[GROUP_MODULE[group]]);
+
+  // Prva tri taba su JEDNA forma (jedno dugme čuva sva tri), radno vreme i neradni dani imaju svoje.
+  const mainTabs = [
+    { id: "zakazivanje", label: "Zakazivanje" },
+    { id: "firma", label: "Firma" },
+    { id: "prodavnica", label: FEATURES.shop ? "Prodavnica i plaćanje" : "Plaćanje" },
+  ].filter((tab) => visibleFields.some((field) => field.tab === tab.id));
 
   return {
     formAction: "/admin/sajt",
     formEnctype: "multipart/form-data",
     isEdit: true,
     fields: visibleFields,
+    mainTabs,
+    tabs: [
+      ...mainTabs,
+      { id: "radno-vreme", label: "Radno vreme" },
+      ...(FEATURES.booking ? [{ id: "neradni-dani", label: "Neradni dani" }] : []),
+    ],
     submitLabel: "Sačuvaj izmene",
     cancelUrl: "/admin",
     workingHoursField,

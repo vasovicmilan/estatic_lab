@@ -34,9 +34,22 @@ Discount codes, referral-linked coupons, and the payout side of the partner prog
 
 Vouchers (`/admin/vauceri`): issue paid gift vouchers with an email to the recipient, re-send and cancel; the details page shows the remaining amount and usage history (see `05-coupons-and-discounts.md`).
 
+## Long forms and pages
+
+- **Forms in steps:** product, service, package, post, employee, coupon, associate, expert, category and manual order. For a new record the save button is on the last step; when editing it is always visible. If a field is wrong, the step that holds it opens (for a manual order the errors are listed at the top of the form).
+- **Site texts:** every saved section or item is collapsed to its title. Clicking the title opens it.
+- **Employee working hours:** every day is one row with its hours, and the "Izmeni" button opens the day.
+- **Report details** are split into the tabs Prihod i naplata (revenue and payments), Termini i paketi (appointments and packages), Prodavnica (shop), Provizije (commissions) and Kuponi i vaučeri (coupons and vouchers), and **blog analytics** has a tab for each area. The report PDF still contains everything.
+
+## Appointment and order details
+
+The status, the buttons that change it and the amounts (due, collected, remaining) are always visible, at the top of the page on a phone. The rest is in the tabs **Pregled** (overview), **Uplate** (payments; **Uplate i vraćanje**, payments and returns, on an order) and **Istorija** (history). Assigning a therapist and rescheduling are on the overview tab. The payments tab is not shown when there is nothing to charge (e.g. a visit covered by a package). The same tab stays open after saving.
+
 ## Site content and settings
 
 The admin panel (Content & Marketing > Site Settings, `/admin/sajt`) edits everything in one singleton `SiteSettings` document, with no code change or redeploy needed:
+
+The page is split into the tabs **Zakazivanje** (booking), **Firma** (business), **Prodavnica i plaćanje** (shop and payment), **Radno vreme** (opening hours) and **Neradni dani** (closed days). The first three are one form and one button saves all three; opening hours and closed days are saved separately. The same tab stays open after saving, and if another form has unsaved changes the browser warns before they are lost.
 
 - **Hero image** — the homepage's headline image. If it's never been set by hand, the code's default image is used instead.
 - **Booking policy** — the gap between appointments, the slot grid step, the self-cancellation cutoff, the reschedule thresholds (see `02-services-booking-appointments.md`). Values are stored in the database and read through `runtime-settings.cache.js`.

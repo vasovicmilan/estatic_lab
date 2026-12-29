@@ -45,8 +45,8 @@
         "sr": "Nova porudžbina",
         "en": "A new order"
       },
-      "sr": "Nova porudžbina je „na čekanju“. Dugmad ispod vode je kroz ceo put do klijenta, korak po korak.",
-      "en": "A new order is “pending”. The buttons below lead it through the whole journey to the customer, step by step."
+      "sr": "Nova porudžbina je „na čekanju“. Dugmad uz status vode je kroz ceo put do klijenta, korak po korak, a na karticama ispod su stavke, uplate i istorija.",
+      "en": "A new order is “pending”. The buttons next to the status lead it through the whole journey to the customer, step by step, while the tabs hold the items, payments and history."
     },
     "porudzbina-obrada": {
       "heading": {
@@ -72,13 +72,21 @@
       "sr": "Kad kurir dostavi, {kliknemo} „Označi kao dostavljeno“.",
       "en": "Once the courier has delivered it, we {click} “Označi kao dostavljeno”."
     },
+    "porudzbina-uplata": {
+      "heading": {
+        "sr": "Način plaćanja",
+        "en": "Payment method"
+      },
+      "sr": "Pre završetka biramo kako je plaćeno. Unapred je izabran keš, a ako novac još nije stigao, biramo „Još nije plaćeno“.",
+      "en": "Before completing we pick how it was paid. Cash is preselected; if the money has not arrived yet, we pick “Još nije plaćeno”."
+    },
     "porudzbina-zavrsetak": {
       "heading": {
         "sr": "Završeno",
         "en": "Completed"
       },
-      "sr": "Na kraju {kliknemo} „Označi kao završeno“. Tada se obračunava provizija partnera, ako je porudžbina došla preko kupona.",
-      "en": "Finally we {click} “Označi kao završeno”. That is when the partner's commission is calculated, if the order came through a coupon."
+      "sr": "Na kraju {kliknemo} „Označi kao završeno“. Tek tada se priznaje provizija partnera, ako je porudžbina došla preko kupona. Dostavljena porudžbina koju ne zatvorimo sama se završava posle 14 dana.",
+      "en": "Finally we {click} “Označi kao završeno”. Only then is the partner's commission earned, if the order came through a coupon. A delivered order we do not close completes by itself after 14 days."
     }
   }
 }

@@ -1,6 +1,6 @@
 import { test, expect, typeSlowly } from "../../scripts/tutorial.fixture.js";
 import { connectDb, disconnectDb } from "../../../test/e2e/helpers/db.js";
-import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton } from "../../scripts/slow-actions.js";
+import { loginViaUISlowly, seedAdminUser, enterAdminPanel, navigateAdminViaMenu, clickAdminCreateButton, revealFormStepOf, goToLastFormStep } from "../../scripts/slow-actions.js";
 import { seedCustomer, expectFlashSuccess } from "../../../test/e2e/helpers/e2e-helpers.js";
 import Partner from "../../../src/models/partner.model.js";
 import Coupon from "../../../src/models/coupon.model.js";
@@ -19,7 +19,7 @@ import Coupon from "../../../src/models/coupon.model.js";
 const MOBILE = true;
 
 test.describe("Tutorial: kreiranje partnera i kupona za njega (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Administrator" });
 
   test.beforeAll(async () => {
     await connectDb();
@@ -82,10 +82,12 @@ test.describe("Tutorial: kreiranje partnera i kupona za njega (telefon)", () => 
     await tut.step("vezivanje-za-partnera", async () => {
       // ovo je ono što kupon čini REFERALNIM - svako korišćenje generiše
       // proviziju za ovog partnera, po stopi sa njegovog profila
+      await revealFormStepOf(page.locator('select[name="partner"]'));
       await page.locator('select[name="partner"]').selectOption({ value: partner._id.toString() });
     });
 
     await tut.step("cuvanje-kupona", async () => {
+      await goToLastFormStep(page);
       await page.locator("[data-submit-btn]").click();
       await expectFlashSuccess(page);
     });

@@ -19,6 +19,8 @@ const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/blog-nega-koze
  * see that file's own BLOCK_FIELDS map if a future scenario needs a different one.
  */
 test.describe("Tutorial: kreiranje blog posta", () => {
+  test.use({ tutorialActor: "Administrator" });
+
   test.beforeAll(async () => {
     await connectDb();
   });

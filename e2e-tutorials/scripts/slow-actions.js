@@ -2,7 +2,9 @@ import { expect } from "@playwright/test";
 import bcrypt from "bcryptjs";
 import User from "../../src/models/user.model.js";
 import Role from "../../src/models/role.model.js";
-import { typeSlowly } from "./tutorial.fixture.js";
+import { typeSlowly, revealFormStepOf, settleScroll } from "./tutorial.fixture.js";
+
+export { revealFormStepOf };
 
 const PASSWORD = "Lozinka1234";
 
@@ -123,29 +125,20 @@ export async function fillCheckoutContactAndAddressSlowly(page) {
  * widget-driving logic (see that function's own comment on why the hidden input
  * can't be set directly).
  *
- * The from/to inputs are native `<input type="time">` (see admin-schedule.js's
- * buildSlotRow), NOT plain text fields - typeSlowly's character-by-character
- * pressSequentially("09:00") sends a literal ":" keystroke, which a native time
- * input doesn't accept as part of its HH:MM value (Chromium's time input expects
- * digit-only sequential keystrokes, e.g. "0900", to fill its hour/minute
- * segments); the ":" left the value malformed/empty, which is why working hours
- * silently failed to save (no validation error either - see this scenario's own
- * failure log). Left as plain `.fill()` here rather than switched to typeSlowly -
- * both because it needs valid digit-only input, and because a native time
- * picker's value doesn't visually "type across the screen" like a text field even
- * when it IS typed character by character, so there'd be nothing extra to see in
- * the video either way.
+ * Every day is one collapsed row; its "Izmeni" button opens the editor. The from/to fields
+ * are 24-hour <select>s (time-select.js).
  */
 export async function setEmployeeWorkingHoursViaUISlowly(page, day, slots) {
   const dayEl = page.locator(`[data-schedule-day="${day}"]`);
   await revealFormStepOf(dayEl);
+  const opener = dayEl.locator('[data-schedule-toggle][aria-expanded="false"]');
+  if (await opener.count()) await opener.click();
   while ((await dayEl.locator("[data-schedule-slot]").count()) > 0) {
     await dayEl.locator("[data-schedule-remove-slot]").first().click();
   }
   for (const slot of slots) {
     await dayEl.locator("[data-schedule-add-slot]").click();
     const newRow = dayEl.locator("[data-schedule-slot]").last();
-    // the time fields are 24-hour <select>s (time-select.js), no longer <input type="time">
     await newRow.locator("[data-schedule-from]").selectOption(slot.from);
     await newRow.locator("[data-schedule-to]").selectOption(slot.to);
   }
@@ -169,15 +162,6 @@ export async function goToLastFormStep(page) {
   if (n === 0) return;
   const last = tabs.nth(n - 1);
   if (!(await last.evaluate((el) => el.classList.contains("active")))) await last.click();
-}
-
-/** Opens whichever step contains `locator` (when it sits in a hidden step panel). */
-export async function revealFormStepOf(locator) {
-  if (await locator.first().isVisible().catch(() => false)) return;
-  const idx = await locator.first().evaluate((el) => el.closest(".form-step")?.getAttribute("data-step-index") ?? null).catch(() => null);
-  if (idx === null) return;
-  const page = locator.page();
-  await page.locator(".form-steps-tab").nth(Number(idx)).click();
 }
 
 /**
@@ -432,13 +416,28 @@ export async function openAccountMenuItem(page, tut, { mobile = false, href, ste
   });
 }
 
-/** Clicks a tab of the self-service portal: top pills on desktop, fixed bottom bar on a phone. */
-export async function clickPortalTab(page, { mobile = false, label }) {
+/**
+ * Clicks a tab of the self-service portal: top pills on desktop, fixed bottom bar on a phone.
+ * `subTab` then picks a page from the second row of tabs ("Provizije" and "Isplate" live under "Analitika").
+ */
+export async function clickPortalTab(page, { mobile = false, label, subTab = null }) {
   const bar = page.locator(mobile ? ".portal-bottom-nav" : ".portal-desktop-nav");
-  await bar.getByRole("link", { name: label, exact: true }).click({ timeout: NAV_ACTION_TIMEOUT });
+  const link = bar.getByRole("link", { name: label, exact: true });
+  // on a phone the rarely used pages sit in the "Više" menu
+  if (mobile && !(await link.isVisible())) await bar.locator("[data-portal-more]").click({ timeout: NAV_ACTION_TIMEOUT });
+  await link.click({ timeout: NAV_ACTION_TIMEOUT });
+  await page.waitForLoadState("networkidle");
+  if (!subTab) return;
+  await page.getByRole("list", { name: "Podmeni" }).getByRole("link", { name: subTab, exact: true }).click({ timeout: NAV_ACTION_TIMEOUT });
   await page.waitForLoadState("networkidle");
 }
 
+/** Opens a tab inside a page (page-tabs.js), e.g. "Prodavnica i plaćanje" in the site settings. */
+export async function clickPageTab(page, label) {
+  const tab = page.getByRole("tab", { name: label, exact: typeof label === "string" });
+  await scrollToSmoothly(tab);
+  await tab.first().click({ timeout: NAV_ACTION_TIMEOUT });
+}
 
 // ---------------------------------------------------------------------------
 // Public-site navigation + "visible" form interactions (desktop + mobile).
@@ -457,6 +456,7 @@ export async function clickPortalTab(page, { mobile = false, label }) {
  */
 export async function highlight(locator, { ms = 1400 } = {}) {
   const el = locator.first();
+  await revealFormStepOf(el);
   await scrollToSmoothly(el);
   await el.evaluate((node, duration) => {
     const prevOutline = node.style.outline;
@@ -638,7 +638,17 @@ export async function openListedItem(page, tut, { mobile = false, href, id }) {
  * never on screen. Desktop: plain click.
  */
 export async function clickVisibly(locator, { mobile = false } = {}) {
+  // in a form split into steps the button may sit in another step; a new record is saved from the last one
+  // (a hidden button is not found by its role at all, hence the count)
+  const el = locator.first();
+  const page = locator.page();
+  if ((await page.locator(".form-steps-tab").count()) > 0 && !(await el.isVisible())) {
+    const isSave = (await el.count()) === 0 || (await el.evaluate((node) => node.type === "submit"));
+    if (isSave) await goToLastFormStep(page);
+    else await revealFormStepOf(el);
+  }
   if (mobile) await scrollToSmoothly(locator);
+  else await settleScroll(locator);
   await locator.first().click({ timeout: NAV_ACTION_TIMEOUT });
 }
 
@@ -712,7 +722,11 @@ export async function bookServiceViaNav(page, tut, { mobile = false, service }) 
  */
 export async function focusIfPresent(locator, opts = {}) {
   const visible = locator.locator("visible=true");
-  if ((await visible.count()) === 0) return false;
+  if ((await visible.count()) === 0) {
+    // the recording goes on, but a renamed or hidden block must not go unnoticed
+    console.warn(`[tutorial] nothing to highlight: ${locator}`);
+    return false;
+  }
   await highlight(visible, opts);
   return true;
 }

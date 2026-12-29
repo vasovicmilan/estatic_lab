@@ -23,7 +23,7 @@ const DEMO_IMAGE = path.resolve(__dirname, "../../fixtures/images/paket.jpg");
 const MOBILE = true;
 
 test.describe("Tutorial: kreiranje paketa (telefon)", () => {
-  test.use({ tutorialDevice: "mobile" });
+  test.use({ tutorialDevice: "mobile", tutorialActor: "Administrator" });
 
   test.beforeAll(async () => {
     await connectDb();

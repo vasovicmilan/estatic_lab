@@ -1,3 +1,4 @@
+import { applyFormSteps } from "../../../utils/form-steps.util.js";
 import { toDateInputValue } from "../../../utils/date.time.util.js";
 import { buildAdminPagination, markSortableColumns, buildSortState } from "../../../utils/admin-list.util.js";
 export const SORT_MAP = {
@@ -188,10 +189,8 @@ export function prepareCouponFormData(coupon = null, { serviceOptions = [], pack
 
   // Unlike name/slug elsewhere, a coupon code has no auto-generation - it's always a
   // deliberate value the admin chooses, so it's required on both create and edit.
-  return {
-    formAction: isEdit ? `/admin/kuponi/${coupon.id}` : "/admin/kuponi",
-    isEdit,
-    fields: [
+  const { fields, stepped } = applyFormSteps(
+    [
       { name: "code", label: "Kod", type: "text", required: true, width: 6, value: values.code, help: "Automatski se čuva velikim slovima." },
       {
         name: "discountType",
@@ -217,8 +216,6 @@ export function prepareCouponFormData(coupon = null, { serviceOptions = [], pack
         help: "Bez efekta kod fiksnog tipa. Kod procentualnog popusta sprečava da % ispadne prevelik u RSD.",
       },
       { name: "minValue", label: "Minimalna vrednost (usluge i paketi)", type: "number", min: 0, step: "0.01", width: 6, value: values.minValue },
-      { name: "maxUses", label: "Maksimalan broj upotreba (ukupno, opciono)", type: "number", min: 0, width: 6, value: values.maxUses, help: "Ostavite prazno ili unesite 0 za neograničen broj upotreba." },
-      { name: "maxUsesPerUser", label: "Maksimalan broj upotreba po korisniku", type: "number", min: 0, width: 6, value: values.maxUsesPerUser, help: "Ostavite prazno ili unesite 0 za neograničen broj upotreba po korisniku." },
       {
         name: "applicableServices",
         label: "Važi samo za usluge (opciono - prazno = sve usluge)",
@@ -316,8 +313,24 @@ export function prepareCouponFormData(coupon = null, { serviceOptions = [], pack
         width: 6,
         value: toDateInputValue(values.validUntil),
       },
+      { name: "maxUses", label: "Maksimalan broj upotreba (ukupno, opciono)", type: "number", min: 0, width: 6, value: values.maxUses, help: "Ostavite prazno ili unesite 0 za neograničen broj upotreba." },
+      { name: "maxUsesPerUser", label: "Maksimalan broj upotreba po korisniku", type: "number", min: 0, width: 6, value: values.maxUsesPerUser, help: "Ostavite prazno ili unesite 0 za neograničen broj upotreba po korisniku." },
       { name: "isActive", label: "Aktivan", type: "checkbox", width: 6, value: values.isActive },
     ],
+    [
+      { title: "Kod i popust" },
+      { title: "Usluge i paketi", first: "applicableServices" },
+      { title: "Artikli", first: "productDiscountEnabled" },
+      { title: "Partner i zaposleni", first: "partner" },
+      { title: "Trajanje i ograničenja", first: "validFrom" },
+    ]
+  );
+
+  return {
+    formAction: isEdit ? `/admin/kuponi/${coupon.id}` : "/admin/kuponi",
+    isEdit,
+    fields,
+    stepped,
     submitLabel: isEdit ? "Sačuvaj izmene" : "Kreiraj kupon",
     cancelUrl: "/admin/kuponi",
     breadcrumbs: [

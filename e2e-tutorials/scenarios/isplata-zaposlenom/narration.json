@@ -109,8 +109,8 @@
         "sr": "Istorija isplata",
         "en": "Payout history"
       },
-      "sr": "Zaposleni u svom nalogu odmah vidi da je isplata izvršena.",
-      "en": "The employee immediately sees in their account that the payout was completed."
+      "sr": "Zaposleni otvara „Analitika“, pa karticu „Isplate“, i odmah vidi da je isplata izvršena.",
+      "en": "The employee opens “Analitika” and then the “Isplate” tab, and immediately sees that the payout was completed."
     }
   }
 }

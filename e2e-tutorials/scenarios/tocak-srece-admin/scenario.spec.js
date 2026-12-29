@@ -13,7 +13,7 @@ const SCENARIO_ID = path.basename(path.dirname(fileURLToPath(import.meta.url)));
 const MOBILE = false;
 
 test.describe("Tutorial: točak sreće - administracija", () => {
-  test.use({ tutorialDevice: MOBILE ? "mobile" : "desktop" });
+  test.use({ tutorialDevice: MOBILE ? "mobile" : "desktop", tutorialActor: "Administrator" });
 
   test.beforeAll(async () => {
     await connectDb();

@@ -82,11 +82,11 @@
     },
     "tab-provizija": {
       "heading": {
-        "sr": "Kartica Provizija",
-        "en": "Commission tab"
+        "sr": "Analitika, kartica Provizije",
+        "en": "Analitika, Provizije tab"
       },
-      "sr": "Klikom na „Provizija“ u gornjoj traci prelazimo na tu karticu. Ovde je lista svih provizija.",
-      "en": "Clicking “Provizija” in the top bar switches to that tab. It lists every commission."
+      "sr": "Klikom na „Analitika“ u gornjoj traci, pa na „Provizije“ u redu kartica na strani, otvaramo listu svih provizija.",
+      "en": "Clicking “Analitika” in the top bar and then “Provizije” in the row of tabs on the page opens the list of every commission."
     },
     "pregled-provizije": {
       "heading": {
@@ -141,8 +141,8 @@
         "sr": "Kartica Isplate",
         "en": "Payouts tab"
       },
-      "sr": "Klikom na „Isplate“ u gornjoj traci prelazimo na tu karticu. Tu partner vidi sve svoje zahteve za isplatu. Ovde još nema nijednog.",
-      "en": "Clicking “Isplate” in the top bar switches to that tab. Here the partner sees all their payout requests. There are none yet."
+      "sr": "Klikom na „Analitika“ u gornjoj traci, pa na „Isplate“ u redu ispod naslova, otvaramo spisak zahteva za isplatu. Ovde još nema nijednog.",
+      "en": "Clicking “Analitika” in the top bar and then “Isplate” in the row of tabs on the page opens the list of payout requests. There are none yet."
     },
     "tab-pregled": {
       "heading": {

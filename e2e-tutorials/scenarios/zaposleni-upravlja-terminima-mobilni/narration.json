@@ -85,16 +85,16 @@
         "sr": "Završavanje termina",
         "en": "Complete the appointment"
       },
-      "sr": "Nakon što je usluga pružena, zaposleni ga označava kao završen - ovo je i trenutak kada se obračunava njegova provizija.",
-      "en": "Once the service has been delivered, the employee marks it completed - this is also when their commission gets recorded."
+      "sr": "Kad je usluga pružena, zaposleni bira kako je klijent platio (unapred je izabran keš) i označava termin kao završen. Tada se obračunava njegova provizija, a klijent dobija mejl sa molbom za utisak.",
+      "en": "Once the service has been delivered, the employee picks how the client paid (cash is preselected) and marks the appointment as completed. That is when their commission is recorded, and the client gets an email asking for a review."
     },
     "pregled-provizije": {
       "heading": {
         "sr": "Zarađena provizija",
         "en": "Earned commission"
       },
-      "sr": "Na tabu „Provizija“ zaposleni vidi proviziju koju je termin doneo.",
-      "en": "On the “Provizija” tab the employee sees the commission the appointment earned."
+      "sr": "Na donjoj traci dodirnemo „Analitika“, pa karticu „Provizije“, gde je provizija koju je termin doneo.",
+      "en": "On the bottom bar we tap “Analitika” and then the “Provizije” tab, which shows the commission the appointment earned."
     }
   }
 }
