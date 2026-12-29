@@ -46,7 +46,7 @@ These two paths are mutually exclusive by design: an appointment paid for with a
 
 On the contact-details step, the "Appointment summary" shows the price, the coupon discount and the **total** as soon as a coupon is applied or removed (the same as "Your order" in the shop). The server always computes the final price itself (`finalPrice`), so the display is a preview only. An appointment is shown in the admin and in the customer's account as the **service name** on one line and the **variant** on another.
 
-A phone needs at least 6 digits (30 characters at most), in any usual notation. The same check (`isPhoneNumber`) covers public and manual booking, shop checkout, the manual order and editing the order contact, on the site and through the API. Text without digits cannot be stored as a number, which would leave the salon with no way to call the customer.
+A phone needs at least 6 digits (30 characters at most), in any usual notation. The same check (`isPhoneNumber`) covers public and manual booking, shop checkout, the manual order and editing the order contact, on the site and through the API. Text without digits cannot be stored as a number, which would leave the salon with no way to call the customer. The same applies to registration, the profile and the contact form, where the phone is optional and may stay empty (`optionalPhoneField`), and to a guest signing up for a club event, where it is required. The prize wheel and adding a club member have their own, stricter check of at least 8 digits.
 
 ## The lifecycle of an appointment
 

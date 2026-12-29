@@ -1,6 +1,6 @@
 import { body, param } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
-import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { mongoIdParamValidator, isPhoneNumber } from "./helpers/common.validator.js";
 import { CLUB_PAYMENT_METHODS } from "../../models/club-payment.model.js";
 import { CLUB_EVENT_TYPES, CLUB_EVENT_VISIBILITY } from "../../models/club-event.model.js";
 
@@ -96,7 +96,7 @@ export const validateClubSignUp = [
   body("firstName").if(guest).trim().isLength({ min: 2, max: 50 }).withMessage("Ime mora imati između 2 i 50 karaktera"),
   body("lastName").if(guest).trim().isLength({ min: 2, max: 50 }).withMessage("Prezime mora imati između 2 i 50 karaktera"),
   body("email").if(guest).trim().isEmail().withMessage("Neispravan email").normalizeEmail({ gmail_remove_dots: false }),
-  body("phone").if(guest).trim().isLength({ min: 6, max: 30 }).withMessage("Unesite broj telefona"),
+  body("phone").if(guest).trim().custom(isPhoneNumber).withMessage("Unesite ispravan broj telefona"),
   body("consent").if(guest).equals("true").withMessage("Morate prihvatiti politiku privatnosti"),
   collectValidationErrors,
 ];

@@ -46,7 +46,7 @@ Ova dva puta se međusobno isključuju po dizajnu: termin plaćen paketom ne mo�
 
 Na koraku sa kontakt podacima, „Pregled termina" odmah prikazuje cenu, popust kupona i **ukupnu cenu** čim se kupon primeni ili ukloni (isto kao „Vaša porudžbina" u prodavnici). Server svakako računa konačnu cenu sam (`finalPrice`), pa prikaz služi samo kao pregled. Termin se u adminu i u nalogu klijenta prikazuje kao **naziv usluge** u jednom redu i **varijanta** u drugom.
 
-Telefon mora da ima bar 6 cifara (najviše 30 znakova), u bilo kom uobičajenom zapisu. Ista provera (`isPhoneNumber`) važi za javno i ručno zakazivanje, naplatu u prodavnici, ručnu porudžbinu i izmenu kontakta porudžbine, na sajtu i kroz API. Tekst bez cifara ne može da se sačuva kao broj, pa bi salon ostao bez kontakta.
+Telefon mora da ima bar 6 cifara (najviše 30 znakova), u bilo kom uobičajenom zapisu. Ista provera (`isPhoneNumber`) važi za javno i ručno zakazivanje, naplatu u prodavnici, ručnu porudžbinu i izmenu kontakta porudžbine, na sajtu i kroz API. Tekst bez cifara ne može da se sačuva kao broj, pa bi salon ostao bez kontakta. Isto važi za registraciju, profil i kontakt formu, gde telefon nije obavezan i polje sme da ostane prazno (`optionalPhoneField`), i za prijavu gosta na događaj kluba, gde jeste obavezan. Točak sreće i unos člana kluba imaju svoju, strožu proveru od bar 8 cifara.
 
 ## Životni ciklus termina
 

@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
-import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { mongoIdParamValidator, optionalPhoneField } from "./helpers/common.validator.js";
 import { isVoucherTopic, parseVoucherAmount, VOUCHER_KINDS, VOUCHER_PAYMENTS } from "../../utils/voucher-request.util.js";
 import { isClubTopic, hasClubChoice, CLUB_INTEREST_OPTIONS, CLUB_TIME_OPTIONS } from "../../utils/club-request.util.js";
 
@@ -24,10 +24,7 @@ export const validateContactCreate = [
     .isEmail().withMessage("Neispravan email format")
     .normalizeEmail({ gmail_remove_dots: false }),
 
-  body("phone")
-    .optional({ values: "falsy" })
-    .trim()
-    .isLength({ max: 30 }).withMessage("Telefon nije validan"),
+  optionalPhoneField(),
 
   body("topic")
     .optional()

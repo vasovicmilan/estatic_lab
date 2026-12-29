@@ -1,5 +1,6 @@
 import { body, param } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
+import { optionalPhoneField } from "./helpers/common.validator.js";
 import { getPasswordProblem } from "../../utils/password-policy.util.js";
 
 // Pravila za novu lozinku (min. dužina, malo i veliko slovo, broj, najviše 72 bajta) žive u
@@ -38,10 +39,7 @@ export const validateRegister = [
     .notEmpty().withMessage("Prezime je obavezno")
     .isLength({ min: 2, max: 50 }).withMessage("Prezime mora imati između 2 i 50 karaktera"),
 
-  body("phone")
-    .optional({ values: "falsy" })
-    .trim()
-    .isLength({ max: 30 }).withMessage("Telefon nije validan"),
+  optionalPhoneField(),
 
   collectValidationErrors,
 ];

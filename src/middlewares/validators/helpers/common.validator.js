@@ -86,6 +86,14 @@ export function isPhoneNumber(value) {
   return String(value).length <= 30 && normalizePhone(value).replace(/\D/g, "").length >= 6;
 }
 
+/** An optional phone: empty is fine, anything typed must be a number. */
+export function optionalPhoneField() {
+  return body("phone")
+    .optional({ values: "falsy" })
+    .trim()
+    .custom((value) => value === "" || isPhoneNumber(value)).withMessage("Telefon nije validan");
+}
+
 export function booleanishField(fieldName, allowCheckbox = false) {
   const allowed = allowCheckbox
     ? ["true", "false", true, false, "on", "1", "0"]
@@ -109,4 +117,4 @@ export function mongoIdParamValidator(paramName, label) {
   ];
 }
 
-export default { isJsonArrayOrArray, isArrayOrString, slugField, booleanishField, mongoIdParamValidator, isPhoneNumber, isSafeContentUrl, contentBlocksHaveSafeUrls };
+export default { isJsonArrayOrArray, isArrayOrString, slugField, booleanishField, mongoIdParamValidator, isPhoneNumber, optionalPhoneField, isSafeContentUrl, contentBlocksHaveSafeUrls };

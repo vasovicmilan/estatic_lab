@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 import { collectValidationErrors } from "./collect-validation-errors.js";
-import { mongoIdParamValidator } from "./helpers/common.validator.js";
+import { mongoIdParamValidator, optionalPhoneField } from "./helpers/common.validator.js";
 
 export const validateUserStatus = [
   body("status")
@@ -33,10 +33,7 @@ export const validateProfileUpdate = [
     .trim()
     .isLength({ min: 2, max: 50 }).withMessage("Prezime mora imati između 2 i 50 karaktera"),
 
-  body("phone")
-    .optional({ values: "falsy" })
-    .trim()
-    .isLength({ max: 30 }).withMessage("Telefon nije validan"),
+  optionalPhoneField(),
 
   collectValidationErrors,
 ];

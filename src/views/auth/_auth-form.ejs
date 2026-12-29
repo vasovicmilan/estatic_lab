@@ -84,6 +84,7 @@
               <div class="mb-3">
                 <label class="form-label">Telefon</label>
                 <input type="text" name="phone" class="form-control" value="<%= data.formData.phone %>">
+                <% if (data.errors && data.errors.phone) { %><div class="text-danger small mt-1"><%= data.errors.phone %></div><% } %>
               </div>
               <div class="row g-2 mb-3">
                 <div class="col-6">
